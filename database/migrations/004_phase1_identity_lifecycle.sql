@@ -176,11 +176,23 @@ BEGIN
    OR (
     cs.active_batch_id IS NOT NULL
     AND (
-     NOT EXISTS (
-      SELECT 1 FROM crm_runtime.response_batches rb
-      WHERE rb.response_batch_id=cs.active_batch_id AND rb.business_id=cs.business_id
-       AND rb.channel=cs.channel AND rb.channel_account_id=cs.channel_account_id
-       AND rb.conversation_id=cs.conversation_id
+     (
+      NOT EXISTS (
+       SELECT 1 FROM crm_runtime.response_batches rb
+       WHERE rb.response_batch_id=cs.active_batch_id AND rb.business_id=cs.business_id
+        AND rb.channel=cs.channel AND rb.channel_account_id=cs.channel_account_id
+        AND rb.conversation_id=cs.conversation_id
+      )
+      AND EXISTS (
+       SELECT 1 FROM crm_runtime.inbound_messages im
+       WHERE im.business_id=cs.business_id AND im.channel=cs.channel
+        AND im.channel_account_id=cs.channel_account_id AND im.conversation_id=cs.conversation_id
+        AND (
+         im.identity_id=p_identity_id
+         OR (im.identity_id IS NULL AND im.platform_user_id=v_identity.platform_user_id
+          AND im.identity_status='identity_review')
+        )
+      )
      )
      OR EXISTS (
       SELECT 1
@@ -252,11 +264,23 @@ BEGIN
  WHERE cs.business_id=v_identity.business_id AND cs.channel=v_identity.channel
   AND cs.channel_account_id=v_identity.channel_account_id AND cs.active_batch_id IS NOT NULL
   AND (
-   NOT EXISTS (
-    SELECT 1 FROM crm_runtime.response_batches rb
-    WHERE rb.response_batch_id=cs.active_batch_id AND rb.business_id=cs.business_id
-     AND rb.channel=cs.channel AND rb.channel_account_id=cs.channel_account_id
-     AND rb.conversation_id=cs.conversation_id
+   (
+    NOT EXISTS (
+     SELECT 1 FROM crm_runtime.response_batches rb
+     WHERE rb.response_batch_id=cs.active_batch_id AND rb.business_id=cs.business_id
+      AND rb.channel=cs.channel AND rb.channel_account_id=cs.channel_account_id
+      AND rb.conversation_id=cs.conversation_id
+    )
+    AND EXISTS (
+     SELECT 1 FROM crm_runtime.inbound_messages im
+     WHERE im.business_id=cs.business_id AND im.channel=cs.channel
+      AND im.channel_account_id=cs.channel_account_id AND im.conversation_id=cs.conversation_id
+      AND (
+       im.identity_id=p_identity_id
+       OR (im.identity_id IS NULL AND im.platform_user_id=v_identity.platform_user_id
+        AND im.identity_status='identity_review')
+      )
+    )
    )
    OR EXISTS (
     SELECT 1
@@ -897,6 +921,6 @@ GRANT EXECUTE ON FUNCTION crm_runtime.list_identity_review_inbounds(uuid,integer
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('004_phase1_identity_lifecycle',
  'Audited versioned customer-channel identity lifecycle and one-current-binding invariant',
- '498e82f6ddd923743edf7fcf55b21f401202a803373e5cba0f3b3d175edbe24e');
+ 'acb64aecf012eb63ab8b0c2578bfaee8d2e77c563970249c8cca1b737d504469');
 
 COMMIT;
