@@ -1,0 +1,84 @@
+# Phase 1 — Migration 004 Independent Source Review
+
+**Date:** 2026-11-10  
+**Status:** Source-level review complete; PostgreSQL execution NOT RUN.  
+**Scope:** Migration 004, rollback 004, identity smoke fixture, identity/ingress concurrency runbook, sandbox preflight/apply/smoke/rollback scripts, role grants, and outbound claim/receipt/timeout functions in migration 002.
+
+## Executive result
+
+The static source review found and corrected three material implementation issues during this continuation:
+
+1. **Identity vs. first-message race:** inbound acceptance and identity operator actions now use the same participant-scoped transaction advisory lock before row-lock work. This prevents a new conversation's first inbound from arriving after the revoke/rebind conversation scan.
+2. **Completed message inside an active batch:** revoke/rebind now remain blocked while the frozen sequence range is still active even if the inbound rows have already been marked completed. A missing/mismatched active-batch record fails closed when the conversation contains this participant.
+3. **Outbound intent lifecycle:** the pending-work helper locks identity before matching outbox rows. Pending unsent intents are cancelled atomically during revoke/rebind and counted in the audited result. Attempting/unknown sends remain blockers until provider outcome reconciliation. Both revoke and rebind have rollback-only fixture coverage.
+
+A rollback discrepancy was also corrected: the rollback now restores the original Migration 002 accept_inbound_message definition byte-for-byte.
+
+These are **source-review findings**, not runtime test passes. No migration was applied and no database object or row was changed.
+
+## Final Migration 004 checksum
+
+Normalized SHA-256, calculated over the complete UTF-8 source with the embedded checksum replaced by 64 zeroes:
+
+83a58cebe7205ac691da98c8520396426517fdfbf2ef34e881b8ec652d9d8059
+
+The sandbox preflight expected hash, migration README, API contract, finite test register, session checkpoint and NEXT_ACTION checkpoint were synchronized to this exact value.
+
+## Static cross-check results
+
+| Check | Result |
+|---|---|
+| Migration 001 normalized checksum | Match — 612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941 |
+| Migration 002 normalized checksum | Match — f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350 |
+| Migration 003 normalized checksum | Match — 2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295 |
+| Migration 004 normalized checksum | Match — 83a58cebe7205ac691da98c8520396426517fdfbf2ef34e881b8ec652d9d8059 |
+| Migration 004 function definitions | 10 total: 9 new identity helper/operator/list functions + 1 replacement inbound function |
+| SECURITY DEFINER / fixed search_path | 10 / 10 |
+| Explicit role grant statements in Migration 004 | 2 runtime grant statements (inbound acceptance and bounded review-ID listing); 5 operator-function grants to crm_migrator |
+| Private identity helpers | No direct EXECUTE grants to runtime or migrator |
+| Rollback function drops | 9 new function signatures |
+| Rollback inbound function | Exact byte-for-byte match to Migration 002 |
+| Identity smoke fixture | 37 source-level RAISE EXCEPTION assertions; NOT EXECUTED |
+| Identity concurrency runbook | Four scenarios (accept/rebind both orders, concurrent provision replay, outbound claim/rebind both orders); NOT EXECUTED |
+| SQL lexical delimiter scan | Migration, rollback and smoke fixture all balanced |
+| Sandbox checksum / apply / smoke / rollback references | All include Migration 004 and the final checksum |
+
+The 37 fixture assertion strings are **not 37 passing tests**. They are source-level assertions that still require PostgreSQL execution.
+
+## Lock protocol reviewed
+
+- Ingress and identity operations share a participant advisory lock keyed by business_id + channel + channel_account_id + platform_user_id, seed 41.
+- Ingress then takes its delivery-idempotency advisory lock and follows account → conversation → identity → new inbound insert row-lock order.
+- Identity operators take participant lock, then operation-idempotency lock, then relevant conversation rows → inbound rows → identity FOR UPDATE → matching outbox rows.
+- claim_outbound_intent takes identity FOR SHARE before changing the outbox row. If the claim wins, operator review sees attempting and blocks. If revoke/rebind wins, it cancels pending and the later claim cannot pass verification for the superseded identity.
+- create_outbound_intent follows conversation/result/batch → identity FOR SHARE → outbox insertion. The stale-attempt sweep and receipt recorder lock outbox rows but do not then request identity locks, so they do not introduce the reverse identity/outbox edge.
+
+## Outbound state contract
+
+| Outbox status | Revoke/rebind behavior |
+|---|---|
+| pending | Lock and atomically change to cancelled; return count as cancelled_outbound_intents and include in operation audit result |
+| attempting | Return pending_work; do not cancel because provider call may already have been sent |
+| unknown | Return pending_work; reconcile provider result before identity change |
+| accepted, rejected, cancelled | Terminal for sending; do not block identity lifecycle |
+
+The helper includes active frozen batch ranges even after inbound rows become completed. It also fails closed if an active-batch pointer has no matching batch row while that conversation contains this identity.
+
+## Rollback and grants
+
+- Migration 002 already grants USAGE on crm_runtime to crm_runtime; Migration 003 already grants it to crm_migrator. Migration 004's repeated schema grant is therefore idempotent with respect to the prior state.
+- Migration 002 had already revoked direct table privileges in crm_identity from PUBLIC and crm_runtime; Migration 003 adds no direct identity-table grant to crm_migrator. Migration 004 closes direct table privileges for all three roles.
+- New operator/list functions are dropped by rollback. The restored inbound function is byte-identical to the baseline. No new schema privilege from Migration 004 needs a rollback revoke.
+- Rollback remains conditional on reconciling any rows already marked revoked or superseded; the old status constraint cannot represent those lifecycle values.
+
+## Explicit remaining gates
+
+1. PostgreSQL 17.11 parser/apply/smoke/concurrency/rollback rehearsal on the **separate disposable sandbox** has not run. The production crm_state database/volume is not a target.
+2. The owner has not yet confirmed the actual intended Bale bot/account binding through a read-only provider check or supplied a redacted genuine update payload. No tenant/customer mapping may be inferred from a bare chat/user ID.
+3. Retention durations, legal-hold behavior, and policy for disposing/rejecting unresolved identity-review messages require owner approval. Migration 004 intentionally does not invent retention durations or a discard/skip policy.
+4. The existing sandbox run scripts are source-reviewed but not executed in the user's Windows/Docker environment.
+5. No n8n workflow, credential, Sheets/Qdrant content, live webhook, provider send/receive, or main bale_crm 2 workflow was changed. Main remains inactive/unpublished.
+
+## Next bounded step
+
+After the owner confirms a genuine provider account identity and authorizes the disposable sandbox rehearsal, run the four migrations plus rollback-only fixtures and the documented two-session concurrency runbook. Record actual PostgreSQL output and only then update registered acceptance statuses. Until that point, Migration 004 remains a reviewed draft, not an applied or accepted runtime change.
