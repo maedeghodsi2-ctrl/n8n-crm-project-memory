@@ -77,3 +77,7 @@ The workflow now has a `windows-powershell-preflight` job on `windows-latest`. I
 The Windows job added to the workflow passed in run `42853261202` (commit `b4e171adb7f5f47349987e5a7aeddf0051c6e155`). Windows PowerShell 5.1 parsed all seven sandbox scripts, and `Verify-Phase1MigrationFiles.ps1` passed in both Windows PowerShell 5.1 and PowerShell 7. Detailed record: `PHASE1_WINDOWS_POWERSHELL_PREFLIGHT_CI_VALIDATION_2026-11-10.md`.
 
 This is not a local Docker rehearsal. The `windows-powershell-preflight` job does not start a PostgreSQL container, test Docker Desktop/Compose, call `docker compose exec`, or run the SQL scripts from PowerShell. The owner-local Verify → Start → Apply → Smoke → Rollback → Stop sequence remains open.
+
+## Current Bale CRM2 integration gate
+
+A separate read-only audit of `bale_crm 2` found that its webhook uses `onReceived` (acknowledges before downstream durable acceptance), the workflow has no PostgreSQL/database nodes, its adapter hard-codes `channel_account_id=bale-primary` and Business_ID `A001`, and its direct Bale sender stores the bot token in the HTTP URL. The exact token is intentionally not copied. The workflow remains inactive/unpublished; do not activate it. The token must be rotated and replaced with a managed secret mechanism before release. The ingress/outbound integration must use the validated PostgreSQL inbox/provider journal/outbox APIs before any Sheets/LLM work or direct send. Details: `PHASE1_BALE_CRM2_INGRESS_READONLY_AUDIT_2026-11-10.md`.
