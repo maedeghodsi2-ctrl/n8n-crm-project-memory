@@ -1,3 +1,17 @@
+> **CURRENT RESUME CHECKPOINT — 2026-11-10 (Migrations 001–004 CI PASS; Windows preflight PASS; Bale CRM2 ingress audit complete):** Phase 1 only; Response Builder T-500 frozen; no Phase 2/4 work. Spec119 remains **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No registered test IDs or statuses changed.
+>
+> **Verified CI:** sequential PostgreSQL 17.11 migrations/smoke/rollback run `42832849433` PASS; M004 A/B/C/D1/D2 identity concurrency run `42845176747` PASS; M003 A–E provider ordering concurrency run `42846452845` PASS; Windows PowerShell 5.1 parse + 5.1/7 checksum preflight run `42853261202` PASS. Windows job did not start Docker.
+>
+> **Read-only workflow audit:** `bale_crm 2` (`5JoiNHqrA5YFLnYS`) remains inactive/unpublished. 79 nodes, 2 Google Sheets nodes, 6 subworkflow calls, 1 webhook trigger, 1 direct HTTP sender, zero database nodes. Bale webhook is POST `onReceived` (immediate acknowledgement); current adapter accepts private text only; hard-codes `channel_account_id=bale-primary`; `Identify Business` fixes `Business_ID=A001`. These are configuration constants, not verified database account mappings. Direct sender embeds the bot token in the HTTP URL and has no n8n credential attached. Do not activate this draft; rotate the token before any release. Exact token/path not reproduced.
+>
+> **Integration blocker:** current webhook acknowledges before any durable provider-update journal or inbound inbox commit. Workflow has no PostgreSQL calls. Correct design: provider Update ID acceptance + canonical inbound inbox acceptance must commit before webhook success; only then proceed to Sheet/LLM work. Outbound must use canonical response/outbox claim/provider outcome/receipt APIs rather than direct send path. Verify the real Bale retry/ack contract and `A001`/`bale-primary` channel account via owner-approved read-only evidence before any patch.
+>
+> Audit report: `PHASE1_BALE_CRM2_INGRESS_READONLY_AUDIT_2026-11-10.md`. No workflow execution/edit/activation, credential read, Sheet/Qdrant/PostgreSQL write or Bale API request was made.
+>
+> **Still open:** owner-local Windows Docker Verify/Start/Apply/Smoke/Rollback/Stop; actual Bale bot/account/trusted tenant mapping and retry envelope; token rotation/managed-secret replacement; owner-approved retention Migration005 policy. Main `crm_state` untouched and `bale_crm 2` inactive/unpublished.
+>
+> ---
+>
 > **CURRENT RESUME CHECKPOINT — 2026-11-10 (PostgreSQL 17 + M003/M004 concurrency + Windows PowerShell preflight PASS):** Phase 1 only; Response Builder T-500 frozen; no Phase 2/4 work. Spec 119 remains **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**; no acceptance IDs/statuses changed.
 >
 > **GitHub Actions evidence:**
