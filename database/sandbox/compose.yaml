@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: phase1_sandbox
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Use Start-Phase1Sandbox.ps1 to provide a temporary password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
       POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=trust"
     ports:
       - "127.0.0.1:55432:5432"
