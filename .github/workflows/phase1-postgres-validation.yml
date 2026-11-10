@@ -186,7 +186,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes postgresql-client python3-venv
           python3 -m venv .venv
-          .venv/bin/pip install --disable-pip-version-check "psycopg[binary]==3.2.3"
+          .venv/bin/pip install --disable-pip-version-check "psycopg[binary]==3.2.13"
 
       - name: Wait for the isolated PostgreSQL service
         run: |
