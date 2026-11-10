@@ -1634,7 +1634,7 @@ BEGIN
         'provider_update_batch_id', p_provider_update_batch_id,
         'first_update_id', v_batch.first_update_id,
         'last_update_id', v_batch.last_update_id,
-        'next_lease_generation', v_cursor.lease_generation + 1
+        'cursor_fence_generation', v_cursor.lease_generation + 1
     );
 END;
 $function$;
@@ -1674,7 +1674,7 @@ INSERT INTO crm_control.schema_migrations (migration_id, description, checksum_s
 VALUES (
     '003_phase1_provider_update_ordering',
     'Account-level provider update journal, ordered batches, cursor and audited hold resolution',
-    '4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f'
+    '2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295'
 );
 
 COMMIT;
