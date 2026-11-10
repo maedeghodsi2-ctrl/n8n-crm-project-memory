@@ -639,3 +639,16 @@ No existing acceptance ID was added or changed.
 ## 2026-11-09 — Sandbox preflight hardening
 
 The disposable rehearsal now includes an offline migration-file checksum command (`database/sandbox/Verify-Phase1MigrationFiles.ps1`). It checks the normalized file SHA-256 and embedded ledger checksum for all three migrations. `Apply-Phase1Migrations.ps1` repeats this before prompting, and `Assert-Phase1MigrationsInstalled` checks the database migration ledger against the exact expected checksum set before smoke or rollback flows. The sandbox README lists the offline verification step first. This is a static/source-only addition; the PowerShell scripts, Docker container and SQL remain unexecuted.
+
+
+## AUTHORITATIVE CHECKPOINT — audited provider dead-letter release API (2026-11-09)
+
+Migration 003 adds `crm_runtime.release_provider_update_dead_letter(text,text,text,uuid,text,text)`, granted only to `crm_migrator`. Migration 003 now has ten provider functions, ten exact rollback signatures and ten exact grants (seven runtime, three operator/provisioning).
+
+The release function requires a verified/enabled account, the cursor in `review_hold` on the exact active batch, cleared worker lease fields, a complete journal range and zero `review_required` rows. It returns `review_required` without mutation while an unresolved event remains. After explicit per-event adjudication, an operator approval reference resets a fresh bounded attempt/reclaim window, requeues the same batch ID/range, advances the cursor fencing generation and appends a `dead_letter_released` operation with previous counters/error evidence. It cannot skip an update ID or rewrite original journal payloads.
+
+The provider smoke fixture exercises attempt-limit dead-letter, conflicting replay while dead-lettered, release refusal until conflict adjudication, audited release, attempt/lease reset, same-batch reclaim under a newer fence and completion through update 107. It now contains 67 `RAISE EXCEPTION` assertions and remains NOT RUN.
+
+Current normalized Migration 003 SHA-256: `4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`.
+
+No PostgreSQL parser/apply/runtime/rollback/concurrency execution has occurred. No container, real database, n8n workflow/credential, Bale webhook, Sheet, Qdrant or real message state changed. `crm_state` and `bale_crm 2` remain untouched; the latter stays inactive/unpublished.
