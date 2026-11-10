@@ -163,3 +163,8 @@ The full source review is recorded in `PHASE1_BALE_POLL_ACK_CURSOR_006_SOURCE_RE
 ## Ordered-worker classification cross-check — 2026-11-10
 
 Migration 003 finalize_provider_update already supports review_required. The planned ordered worker can therefore route known unsupported Update types to ignored and unknown-but-well-formed Update shapes to review_required through the existing fenced batch API; it does not need to update the journal table directly. Poll safe-ack remains separate from processing: a review_required item may be provider-acknowledged once its canonical journal payload is durable. If the review_required reason is a changed-payload conflict, the matching provider_update_conflicts row must also be present. Migration 003's worker cursor stays review_hold until an operator resolves the event.
+
+
+## Retention and adapter documents — 2026-11-10
+
+Migration 005's owner decision requirements are captured in `PHASE1_M005_RETENTION_OWNER_DECISION_MATRIX_2026-11-10.md`. It includes M006 poll-failure and poll-operation audit classes; no retention durations are assumed. The separate receive-only workflow topology is in `PHASE1_BALE_POLL_ADAPTER_N8N_WORKFLOW_DESIGN_2026-11-10.md`. These are design documents only; no provider method or n8n workflow was called/created.
