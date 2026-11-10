@@ -298,3 +298,24 @@ The owner rejected repeated Gemini clarification requests. The duplicate-column/
 - C02: only typed `Automation_State.opt_out` controls opt-out; missing/null is unknown and proactive send is fail-closed. `contact_preference` is separate. BD is raw-only; BE is not Opt_Out and may be an AW timestamp alias only when equal in the row.
 - C04: canonical events are appended to PostgreSQL inbox/state-event journal. CRM_Final remains read-only legacy history and is not the event ledger.
 - Local contract-resolution smoke checks passed 14/14; this does not count as the registered n8n/DB acceptance run. No test IDs were added and the frozen scenario count/status totals are unchanged.
+
+## Persistence package addendum — identity lifecycle migration 004 (2026-11-10)
+
+Migration 004 is now drafted as an additive identity-lifecycle change. It does not close any registered acceptance scenario and does not alter the fixed 45-scenario register.
+
+- The scoped provider-participant key now has a database partial unique index for one current `verified` binding and a second partial unique index for one open `unverified/review_required` candidate.
+- Operator actions are append-audited with actor role, explicit reason, evidence reference, approval reference and idempotency key. Provision/verify/reject/revoke/rebind are restricted to `crm_migrator`; the runtime only receives bounded read-only review-inbound ID listing and the unchanged inbound API signature.
+- `accept_inbound_message` is replaced in migration 004 to lock the conversation row before resolving/locking the current identity row. The companion rollback restores the exact original migration-002 implementation.
+- Revoke/rebind check both linked pending inbound messages and earlier `identity_review` messages whose `identity_id` is NULL. The new rollback-only fixture deliberately leaves one such message unresolved while another is resolved and asserts that revocation remains blocked.
+- Migration 004 normalized checksum: `9a017564957925e605e461944d73e1514f41c15314f91edc11f83e4f8a4c32af`.
+- The identity smoke fixture contains 30 source-level `RAISE EXCEPTION` assertions. It is **NOT EXECUTED** and is not counted as a new test ID. It is an implementation rehearsal fixture mapped to the existing persistence prerequisites.
+- Sandbox tooling now checks all four migrations, applies 001→004, runs the three rollback-only smoke fixtures, and rolls back 004→001. This is package preparation only; no sandbox container or SQL was run in this authoring session.
+
+Remaining owner/release gates are unchanged:
+1. Actual Bale bot account ID and trusted route/tenant mapping have not been verified; no live provider update has been used.
+2. Canonical Customer_ID source remains an explicit owner-controlled provisioning/link input. Unknown participant handling stays review-only; no auto-customer creation or legacy Sheet-ID inference is implemented.
+3. Retention durations, legal holds and conflict disposition are not approved. Migration 005 is reserved for policy registry and bounded redaction/purge; no duration is invented.
+4. Disposable PostgreSQL 17 apply/smoke/concurrency/rollback remains NOT RUN until its target/write scope is explicitly authorized. Existing `crm_state` is not the test target.
+5. Main `bale_crm 2` remains inactive/unpublished; no DB DDL/rows, Sheets writes, real sends, webhook registration or provider activation occurred.
+
+The register remains exactly **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. Green candidate suites remain frozen. Only dependent registered scenarios should run after the sandbox and owner gates pass.
