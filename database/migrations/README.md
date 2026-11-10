@@ -89,7 +89,7 @@ Seven functions receive exact EXECUTE grants to `crm_runtime`; two operator/prov
 
 `database/tests/002_phase1_atomic_runtime_api_smoke.sql` is a transaction-wrapped, rollback-only fixture. It maps to existing acceptance scenarios and is **not executed**. It covers inbound deduplication/conflicts, lease/state commit and replay, immutable Guard-result recovery, one outbound intent, pending-queue claim, abandoned-attempt-to-unknown recovery, early read receipt followed by acceptance, independent delivery receipt, and late identity resolution. It rolls back all fixture writes, then opens a second read-only transaction to assert that no synthetic tenant rows remain. Its SQL assertions cannot prove the webhook's actual HTTP 2xx/5xx behavior; that remains an n8n integration requirement.
 
-`database/tests/003_phase1_provider_update_ordering_smoke.sql` is a separate rollback-only fixture with 54 assertions for baseline, out-of-order gaps, duplicates, changed-payload conflicts, hold/reclaim fencing and exact CRM dispatch linkage. It is **not executed**.
+`database/tests/003_phase1_provider_update_ordering_smoke.sql` is a separate rollback-only fixture with 67 assertions for baseline, out-of-order gaps, duplicates, changed-payload conflicts, hold/reclaim fencing and exact CRM dispatch linkage. It is **not executed**.
 
 ## Explicitly excluded
 
@@ -218,7 +218,7 @@ The account-level provider update journal/cursor is now present as a design-draf
 
 Normalized SHA-256 for migration 003: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518` (replace the ledger digest with 64 zeroes before hashing the complete UTF-8 file).
 
-Static review: 5 tables ↔ 5 rollback drops; 9 functions ↔ 9 rollback signatures ↔ 9 explicit grants (7 runtime and 2 migrator); all 9 functions use SECURITY DEFINER and fixed `pg_catalog, crm_control, crm_runtime` search_path. Lexical quote/comment/dollar-block/parenthesis scan is balanced. The rollback-only smoke contains 54 exception assertions after the latest fencing additions; no SQL was run.
+Static review: 5 tables ↔ 5 rollback drops; 9 functions ↔ 9 rollback signatures ↔ 9 explicit grants (7 runtime and 2 migrator); all 9 functions use SECURITY DEFINER and fixed `pg_catalog, crm_control, crm_runtime` search_path. Lexical quote/comment/dollar-block/parenthesis scan is balanced. The rollback-only smoke contains 67 exception assertions after the latest fencing additions; no SQL was run.
 
 Third-pass protections: account-level provider cursor remains distinct from per-chat CRM sequence; duplicate-payload conflict fences an in-flight worker even after the original event is terminal; `review_required` immediately fences the worker; read/heartbeat/finalize/complete reject a held cursor; dispatch validates the full provider-to-inbox identity tuple; single-event adjudication does not release a dead-lettered active batch.
 
@@ -250,6 +250,13 @@ Updated normalized migration 003 SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e579756
 
 ## Current provider API hardening and sandbox package — 2026-11-09
 
-Migration 003 now explicitly rejects NULL `p_action`, NULL `p_outcome`, NULL `p_lease_seconds`, NULL `p_max_updates`, and NULL `p_gap_wait_seconds` before state changes. The rollback-only provider smoke fixture contains 54 `RAISE EXCEPTION` assertions, including negative tests for each nullable input class and state-preservation checks. Latest normalized SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
+Migration 003 now explicitly rejects NULL `p_action`, NULL `p_outcome`, NULL `p_lease_seconds`, NULL `p_max_updates`, and NULL `p_gap_wait_seconds` before state changes. The rollback-only provider smoke fixture contains 67 `RAISE EXCEPTION` assertions, including negative tests for each nullable input class and state-preservation checks. Latest normalized SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
 
 Disposable execution package: `database/sandbox/` pins the image to PostgreSQL 17.11, binds only `127.0.0.1:55432`, stores database data in container-local tmpfs, creates sandbox-only NOLOGIN roles, and includes guarded apply/smoke/rollback/stop scripts. The bounded two-session test procedure is `database/tests/003_phase1_provider_update_ordering_concurrency_runbook.md`. These files are preparation only; no container or SQL has been executed from this authoring session.
+
+
+## Fifth-pass provider-operator API — 2026-11-09
+
+Migration 003 now defines ten provider API functions with ten matching rollback signatures and ten exact grants (seven runtime, three privileged operator/provisioning). The added `release_provider_update_dead_letter` function requeues only the exact active dead-lettered batch; it requires a verified/enabled account, cleared worker lease, complete journal range and no `review_required` rows. It resets retry/reclaim counters only with a recorded operator reason/approval reference, increments the cursor fence, and writes a `dead_letter_released` audit operation. The rollback-only smoke fixture now covers a blocked release before conflict adjudication, audited acceptance of the immutable original payload, same-batch release/reclaim under a newer lease generation and completion through update 107. The fixture contains 67 `RAISE EXCEPTION` assertions and remains NOT RUN.
+
+Latest normalized Migration 003 SHA-256: `4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`.
