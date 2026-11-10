@@ -4,7 +4,7 @@
 **Migration:** `database/migrations/004_phase1_identity_lifecycle.sql`  
 **Rollback:** `database/migrations/004_phase1_identity_lifecycle.rollback.sql`  
 **Smoke fixture:** `database/tests/004_phase1_identity_lifecycle_smoke.sql`  
-**Normalized checksum:** `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`
+**Normalized checksum:** `db7d87d53c93724dc2314b9c6bb29c8d45ef9d7af5ff4236ebb43573c5be37d7`
 
 ## Design invariants
 
@@ -49,7 +49,7 @@ The two-session race cases are specified in `database/tests/004_phase1_identity_
 
 ### Outbound intent disposition on revoke/rebind
 
-A Guard-approved `pending` outbound intent is not sent using a superseded identity. Once the helper has taken the identity row lock and locked the matching outbox rows, revoke/rebind atomically change matching `pending` intents to `cancelled` with a specific error code and include the count in the audited result payload. This prevents the sender from later claiming an intent addressed under the old identity.
+A Guard-approved `pending` outbound intent is not sent using a superseded identity. After the helper has locked the identity and outbox rows, revoke/rebind re-check that the identity is still `verified`; only then do they atomically change matching `pending` intents to `cancelled` with a specific error code and include the count in the audited result payload. This prevents the sender from later claiming an intent addressed under the old identity.
 
 An `attempting` or `unknown` intent is **not** cancelled: the provider call may already have happened. Those statuses return `pending_work` with `ambiguous_outbound_intents` and must be reconciled through the provider outcome API before revocation/rebind can proceed. `accepted`, `rejected` and already `cancelled` are terminal for sending and do not block identity lifecycle changes.
 
