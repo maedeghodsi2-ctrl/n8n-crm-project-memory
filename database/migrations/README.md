@@ -85,10 +85,13 @@ Migration 003 adds ten functions beyond the 16 CRM runtime functions listed abov
 7. `complete_provider_update_batch` — advance the account cursor only after the full contiguous range is terminal; `crm_runtime`.
 8. `retry_provider_update_batch` — retry the same frozen range with a new fencing generation; `crm_runtime`.
 9. `resolve_provider_update_hold` — audited gap/conflict/ignored-event operator decision; `crm_migrator` only.
+10. `release_provider_update_dead_letter` — audited same-batch dead-letter release after review disposition; `crm_migrator` only.
 
-Seven functions receive exact EXECUTE grants to `crm_runtime`; two operator/provisioning functions receive exact grants to `crm_migrator`. No direct table DML is granted to the workflow role. Migration 003 is a design draft until PostgreSQL 17 apply, rollback and concurrency rehearsal pass on an approved disposable target.
+Seven functions receive exact EXECUTE grants to `crm_runtime`; three operator/provisioning functions receive exact grants to `crm_migrator`. No direct table DML is granted to the workflow role. Migration 003 is a design draft until PostgreSQL 17 apply, rollback and concurrency rehearsal pass on an approved disposable target.
 
 ## Migration 004 — identity lifecycle API
+
+Normalized checksum: `9a017564957925e605e461944d73e1514f41c15314f91edc11f83e4f8a4c32af`. The file defines ten SECURITY DEFINER functions (nine new identity helper/operator/list functions plus a replacement of `accept_inbound_message`); all ten use fixed `search_path`.
 
 Migration 004 extends the one canonical identity map:
 - A partial unique index permits only one current verified binding per business/channel/account/platform participant.
@@ -119,7 +122,7 @@ Migration 004 does not set retention durations or implement purge. Retention is 
 
 ## Mandatory review and validation gates
 
-1. The normalized-file SHA-256 values were re-fetched and verified against the standard SHA256("test") vector: 001 = `612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941`; 002 = `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`; 003 = `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`. Recompute after any byte-level edit.
+1. The normalized-file SHA-256 values were re-fetched and verified against the standard SHA256("test") vector: 001 = `612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941`; 002 = `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`; 003 = `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`; 004 = `9a017564957925e605e461944d73e1514f41c15314f91edc11f83e4f8a4c32af`. Recompute after any byte-level edit.
 2. Verify roles exist and `crm_migrator` may `SET ROLE crm_owner`; confirm `crm_runtime` has no table, schema-owner, role-management or DDL privileges.
 3. Run migrations 001→002→003→004 on a separately approved disposable PostgreSQL 17 database and validate all constraints/functions. A static delimiter scan is not a PostgreSQL parser check.
 4. Run rollbacks 004→003→002→001 against the same disposable database and verify all introduced objects and migration ledger rows are gone.
@@ -130,7 +133,7 @@ Migration 004 does not set retention durations or implement purge. Retention is 
 
 ## Checksum and rollback policy
 
-The checksum sentinels have been replaced with the two verified normalized SHA-256 values listed above. A checksum match proves file integrity only; it does not prove PostgreSQL parser acceptance or runtime correctness. Do not use `DROP SCHEMA ... CASCADE`. Stop all callers, retain any required synthetic evidence, validate the target identity, and only then use the matching rollback.
+The embedded checksum for migration 004 and the three earlier normalized sentinels are verified against the values listed above. A checksum match proves file integrity only; it does not prove PostgreSQL parser acceptance or runtime correctness. Do not use `DROP SCHEMA ... CASCADE`. Stop all callers, retain any required synthetic evidence, validate the target identity, and only then use the matching rollback.
 
 
 Debounce values are mandatory per channel account and have no default; the documented 1.5-second quiet window / 4-second max-wait are simulation candidates only. Outbound destination is derived from the conversation endpoint, not the sender user ID. Bale's account-level Update ID ordering is represented by migration 003; it is still a design draft pending PostgreSQL execution and provider cutover proof. The CRM `received_sequence` remains per-conversation database commit-arrival order, not the provider's global sequence.
