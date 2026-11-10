@@ -89,7 +89,7 @@ Seven functions receive exact EXECUTE grants to `crm_runtime`; two operator/prov
 
 `database/tests/002_phase1_atomic_runtime_api_smoke.sql` is a transaction-wrapped, rollback-only fixture. It maps to existing acceptance scenarios and is **not executed**. It covers inbound deduplication/conflicts, lease/state commit and replay, immutable Guard-result recovery, one outbound intent, pending-queue claim, abandoned-attempt-to-unknown recovery, early read receipt followed by acceptance, independent delivery receipt, and late identity resolution. It rolls back all fixture writes, then opens a second read-only transaction to assert that no synthetic tenant rows remain. Its SQL assertions cannot prove the webhook's actual HTTP 2xx/5xx behavior; that remains an n8n integration requirement.
 
-`database/tests/003_phase1_provider_update_ordering_smoke.sql` is a separate rollback-only fixture with 43 assertions for baseline, out-of-order gaps, duplicates, changed-payload conflicts, hold/reclaim fencing and exact CRM dispatch linkage. It is **not executed**.
+`database/tests/003_phase1_provider_update_ordering_smoke.sql` is a separate rollback-only fixture with 54 assertions for baseline, out-of-order gaps, duplicates, changed-payload conflicts, hold/reclaim fencing and exact CRM dispatch linkage. It is **not executed**.
 
 ## Explicitly excluded
 
@@ -218,7 +218,7 @@ The account-level provider update journal/cursor is now present as a design-draf
 
 Normalized SHA-256 for migration 003: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518` (replace the ledger digest with 64 zeroes before hashing the complete UTF-8 file).
 
-Static review: 5 tables ↔ 5 rollback drops; 9 functions ↔ 9 rollback signatures ↔ 9 explicit grants (7 runtime and 2 migrator); all 9 functions use SECURITY DEFINER and fixed `pg_catalog, crm_control, crm_runtime` search_path. Lexical quote/comment/dollar-block/parenthesis scan is balanced. The rollback-only smoke contains 43 exception assertions after the latest fencing additions; no SQL was run.
+Static review: 5 tables ↔ 5 rollback drops; 9 functions ↔ 9 rollback signatures ↔ 9 explicit grants (7 runtime and 2 migrator); all 9 functions use SECURITY DEFINER and fixed `pg_catalog, crm_control, crm_runtime` search_path. Lexical quote/comment/dollar-block/parenthesis scan is balanced. The rollback-only smoke contains 54 exception assertions after the latest fencing additions; no SQL was run.
 
 Third-pass protections: account-level provider cursor remains distinct from per-chat CRM sequence; duplicate-payload conflict fences an in-flight worker even after the original event is terminal; `review_required` immediately fences the worker; read/heartbeat/finalize/complete reject a held cursor; dispatch validates the full provider-to-inbox identity tuple; single-event adjudication does not release a dead-lettered active batch.
 
