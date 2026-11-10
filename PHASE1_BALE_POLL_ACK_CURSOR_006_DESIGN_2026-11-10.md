@@ -247,3 +247,8 @@ The public Bale reference describes update_id as an Integer but does not publish
 ### 11.9 Protected poll failure ledger and hold behavior
 
 The earlier references to a protected page-failure record are represented by the proposed `provider_poll_failures` table in §2.2. It stores only account scope, request offset, lease generation, page hash, item ordinal, allowlisted failure stage/code and an optional hash of the malformed ID token. It never stores raw page JSON, message text, full request URL, headers or token. Exact retries increment an occurrence counter on the same scoped replay key. A malformed/unrepresentable page sets poll_status=review_hold and leaves safe_ack_update_id unchanged. The initial resolution action is retry_same_offset only: an operator verifies the parser correction and authorizes a retry at the same offset, never an ID skip. Any true numeric-range skip must use the combined M003+poll ingress-gap operation. The API, its audit semantics and the failure ledger's retention remain design prerequisites, not implemented SQL.
+
+
+## 12. Retention dependency
+
+The proposed `provider_poll_failures` and `provider_poll_operations` are content/diagnostic and audit classes that must be included in Migration 005's owner-approved retention policy. The decision matrix `PHASE1_M005_RETENTION_OWNER_DECISION_MATRIX_2026-11-10.md` also covers M003 journal/conflict payloads, inbound, response, outbox, receipts, identity history and state deltas. No retention duration is assumed. Do not author M006 until the owner has approved the migration sequence and retention matrix.
