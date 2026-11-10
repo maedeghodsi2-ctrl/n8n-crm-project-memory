@@ -170,24 +170,23 @@ SELECT crm_runtime.provision_customer_identity(
   'race-user-d1','race-customer-d1','synthetic:race-source-d1',
   'outbox race setup D1','synthetic:evidence-d1','synthetic:approval-d1','race-provision-d1'
 );
-SELECT crm_runtime.verify_customer_identity(
-  (SELECT identity_id FROM crm_identity.customer_channel_identities
-   WHERE business_id='SYNTHETIC_IDENTITY_RACE' AND channel='test_channel'
-     AND channel_account_id='test_account_race' AND platform_user_id='race-user-d1'
-     AND verification_status='unverified'),
-  'verify D1','synthetic:evidence-d1-verify','synthetic:approval-d1-verify','race-verify-d1'
-);
 SELECT crm_runtime.provision_customer_identity(
   'SYNTHETIC_IDENTITY_RACE','test_channel','test_account_race',
   'race-user-d2','race-customer-d2','synthetic:race-source-d2',
   'outbox race setup D2','synthetic:evidence-d2','synthetic:approval-d2','race-provision-d2'
 );
+COMMIT;
+
+-- Read identity_id values from the provision results above; crm_migrator intentionally has no direct table SELECT.
+BEGIN;
+SET LOCAL ROLE crm_migrator;
 SELECT crm_runtime.verify_customer_identity(
-  (SELECT identity_id FROM crm_identity.customer_channel_identities
-   WHERE business_id='SYNTHETIC_IDENTITY_RACE' AND channel='test_channel'
-     AND channel_account_id='test_account_race' AND platform_user_id='race-user-d2'
-     AND verification_status='unverified'),
-  'verify D2','synthetic:evidence-d2-verify','synthetic:approval-d2-verify','race-verify-d2'
+  '<IDENTITY_D1>'::uuid,'verify D1','synthetic:evidence-d1-verify',
+  'synthetic:approval-d1-verify','race-verify-d1'
+);
+SELECT crm_runtime.verify_customer_identity(
+  '<IDENTITY_D2>'::uuid,'verify D2','synthetic:evidence-d2-verify',
+  'synthetic:approval-d2-verify','race-verify-d2'
 );
 COMMIT;
 ```
