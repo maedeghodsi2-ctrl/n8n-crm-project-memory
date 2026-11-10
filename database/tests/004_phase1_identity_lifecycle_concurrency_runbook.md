@@ -298,6 +298,29 @@ COMMIT;
 
 Read-only preflight as `crm_owner`: exactly two pending outbox rows, both linked to completed Guard-approved batches and a completed inbound row whose identity is still verified. Capture the two identity IDs for D1/D2.
 
+```sql
+SELECT oo.conversation_id,oo.send_status,oo.attempt_count,
+       rb.batch_status,rr.result_status,im.processing_status,
+       ci.verification_status,ci.customer_id
+FROM crm_runtime.outbound_outbox oo
+JOIN crm_runtime.response_results rr ON rr.response_result_id=oo.response_result_id
+JOIN crm_runtime.response_batches rb ON rb.response_batch_id=rr.response_batch_id
+JOIN crm_runtime.inbound_messages im
+  ON im.business_id=oo.business_id AND im.channel=oo.channel
+ AND im.channel_account_id=oo.channel_account_id
+ AND im.conversation_id=oo.conversation_id
+ AND im.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
+JOIN crm_identity.customer_channel_identities ci
+  ON ci.identity_id=im.identity_id AND ci.business_id=im.business_id
+ AND ci.channel=im.channel AND ci.channel_account_id=im.channel_account_id
+ AND ci.platform_user_id=im.platform_user_id AND ci.customer_id=im.customer_id
+WHERE oo.business_id='SYNTHETIC_IDENTITY_RACE'
+  AND oo.channel='test_channel' AND oo.channel_account_id='test_account_race'
+ORDER BY oo.conversation_id;
+```
+
+Expected preflight: two rows, `race-conversation-d1` and `race-conversation-d2`; both `pending`, attempt_count 0, batch `completed`, result `guard_approved`, inbound `completed`, and identity `verified`.
+
 ### D1 — claim wins
 
 Terminal A:
@@ -340,5 +363,7 @@ COMMIT;
 While A sleeps, Terminal B calls `claim_outbound_intent` for the same account as `crm_runtime`.
 
 Expected: operator's identity FOR UPDATE wins, the D2 pending intent is cancelled, and the new mapping commits. The waiting claim rechecks identity after the lock is released and returns `identity_not_currently_verified` or `no_pending_intent`; it must never return `attempting`. Read-only assertions confirm the old identity is `superseded`, the replacement identity is `verified`, the D2 outbox row is `cancelled`, and attempt_count remains zero.
+
+After D1 and D2, run the same joined read-only query again. D1 must show `attempting` with attempt_count 1 and the original identity still `verified`; D2 must show `cancelled` with attempt_count 0 and the original identity `superseded`. Confirm exactly one replacement verified identity exists for `race-user-d2`.
 
 This scenario is NOT EXECUTED. The rollback-only smoke fixture separately covers attempting/unknown holds and pending cancellation.
