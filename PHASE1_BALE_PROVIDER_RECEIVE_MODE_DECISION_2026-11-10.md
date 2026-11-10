@@ -142,3 +142,19 @@ Migration 001 already has the required trusted account columns:
 The table primary key is `(business_id, channel, channel_account_id)` and a database unique constraint enforces `(channel, provider_account_id)`; the same provider account cannot be assigned to two Business_ID values on one channel. Thus `bale-primary` belongs in `channel_account_id`; the actual numeric/string Bale Bot `getMe().id` belongs in `provider_account_id`. The current `A001 / bale / bale-primary` workflow constants are not a substitute for that verified row.
 
 Owner-controlled verification procedure (not performed by this review): call the read-only `getMe` method using the newly rotated managed credential, capture only the non-secret returned bot `id` and `username`, compare the exact ID string with the intended `channel_accounts.provider_account_id`, and separately inspect `getWebhookInfo` before choosing polling/webhook mode. No token value or API response was read during this work.
+
+
+
+## Poll-cursor source-review addendum — 2026-11-10
+
+A deeper review of the provisional Migration 006 design clarified three receive-boundary rules:
+
+1. The local poll cursor is now named `safe_ack_update_id`: it is the highest contiguous Update ID whose journal/conflict evidence is durable and which is safe to confirm on the *next* getUpdates request. It does not claim Bale has already received that acknowledgement. If a request times out, retry the same offset and re-read local state.
+2. A changed-payload conflict may be provider-acknowledged only after both the original provider journal row and immutable conflict evidence have committed. The poller can then continue intake; Migration 003 remains `review_hold` and does not dispatch the conflict without operator resolution.
+3. A numeric gap must be resolved across both the poll safe-ack cursor and Migration 003's processing cursor in one audited transaction. A poll-only gap skip is not acceptable.
+
+### Existing-bot cutover baseline
+
+A new, never-consumed stream may use baseline `-1` and first offset `0`. An existing bot/webhook-to-polling cutover must use an explicit owner-approved baseline; it must not assume `-1` or auto-anchor to the first event observed. The reviewed Bale WebhookInfo schema documents the current URL, but not a pending-update count or the last confirmed Update ID. A diagnostic getUpdates call without an offset does not itself confirm the returned page; a later call with an offset greater than an Update ID performs confirmation. If a staged first-unconfirmed page is used to propose a baseline, both M003 and poll cursors must be initialized to that exact approved baseline before journal processing starts. An existing initialized M003 cursor cannot be silently rebased.
+
+The full source review is recorded in `PHASE1_BALE_POLL_ACK_CURSOR_006_SOURCE_REVIEW_2026-11-10.md`. No getMe, getWebhookInfo, deleteWebhook, setWebhook or getUpdates request was made. No DDL, credential or n8n workflow was changed.
