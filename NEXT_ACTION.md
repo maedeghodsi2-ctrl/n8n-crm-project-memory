@@ -10,7 +10,7 @@ This checkpoint supersedes older next-action notes where they conflict. Continue
 4. Added rollback-only smoke fixture `database/tests/004_phase1_identity_lifecycle_smoke.sql` with 30 source-level `RAISE EXCEPTION` checks, including a still-unresolved NULL-identity review event blocking revocation. NOT EXECUTED; not a new acceptance ID.
 5. Updated sandbox tooling for four checksummed migrations, 002/003/004 smoke fixtures and guarded reverse rollback 004→001. Existing migration hashes 001–003 remain unchanged.
 
-Migration 004 normalized SHA-256: `9a017564957925e605e461944d73e1514f41c15314f91edc11f83e4f8a4c32af`. Static checksum and lexical delimiter checks passed; ten SECURITY DEFINER definitions have ten fixed search_path clauses. This does **not** prove PostgreSQL 17 parsing or execution.
+Migration 004 normalized SHA-256: `59fb25370b1ae6f315ed0b287bb45f5a691a7966eb6d1bf89d780bc7db2dd51f`. Static checksum and lexical delimiter checks passed; ten SECURITY DEFINER definitions have ten fixed search_path clauses. This does **not** prove PostgreSQL 17 parsing or execution.
 
 ## Next work, in order
 
