@@ -9,11 +9,11 @@
 The provider transport journal in Migration 003 and Bale's polling acknowledgement are two different watermarks:
 
 - `provider_update_cursors.last_contiguous_update_id` advances after every ID in a frozen provider-processing batch is terminally `dispatched` or `ignored`. It represents CRM processing completion.
-- The proposed `provider_poll_cursors.acknowledged_update_id` advances after the complete contiguous prefix of a fetched Bale page has a durable journal row in `provider_update_journal`. It represents safe provider acknowledgement.
+- The proposed `provider_poll_cursors.safe_ack_update_id` advances after the complete contiguous prefix of a fetched Bale page has a durable journal row in `provider_update_journal`. It represents safe provider acknowledgement.
 
 The poll acknowledgement cursor is allowed to be ahead of Migration 003's processing cursor. It must never be behind an Update ID that Bale has already been told to forget. **Never reuse or alter Migration 003's processing cursor as the polling offset.**
 
-The next Bale request uses `offset = acknowledged_update_id + 1`. The owner-approved `baseline_update_id` must match Migration 003's existing baseline for the same account. A genuinely new stream uses baseline `-1`; never auto-anchor to the first event observed.
+The next Bale request uses `offset = safe_ack_update_id + 1`. The owner-approved `baseline_update_id` must match Migration 003's existing baseline for the same account. A genuinely new stream uses baseline `-1`; never auto-anchor to the first event observed.
 
 ## 2. Proposed account-scoped state
 
@@ -26,7 +26,7 @@ Proposed fields:
 | Field | Purpose |
 |---|---|
 | `baseline_update_id numeric(20,0)` | Explicit owner-approved poll epoch baseline; must equal Migration 003's baseline |
-| `acknowledged_update_id numeric(20,0)` | Highest provider Update ID confirmed safe to acknowledge |
+| `safe_ack_update_id numeric(20,0)` | Highest contiguous Update ID with a durable journal row/conflict record; safe to confirm on the next poll request |
 | `poll_status` | `ready`, `gap_hold`, `review_hold`, `disabled` |
 | `lease_owner` | One poller execution identity |
 | `lease_expires_at`, `lease_heartbeat_at` | Bounded singleton lease |
@@ -36,7 +36,7 @@ Proposed fields:
 | `row_version`, timestamps | CAS/audit metadata |
 
 Constraints:
-- `acknowledged_update_id >= baseline_update_id`.
+- `safe_ack_update_id >= baseline_update_id`.
 - Lease owner, expiry and heartbeat are either all present or all absent.
 - `lease_generation` and `row_version` are monotonic and never reset.
 - One poll cursor exists per trusted provider account, not per chat/customer.
@@ -53,22 +53,22 @@ Names/signatures below are design placeholders, not SQL promises.
 | API | Role | Responsibility |
 |---|---|---|
 | `initialize_provider_poll_cursor` | `crm_migrator` | Create the cursor from an explicit baseline; verify the same account exists, is verified, and the Migration 003 baseline matches exactly |
-| `claim_provider_poll_lease` | `crm_runtime` | Atomically acquire/renew the singleton account lease; increment generation; return `acknowledged_update_id` and computed `next_offset` |
+| `claim_provider_poll_lease` | `crm_runtime` | Atomically acquire/renew the singleton account lease; increment generation; return `safe_ack_update_id` and computed `next_offset` |
 | `heartbeat_provider_poll_lease` | `crm_runtime` | Extend only the exact owner + generation lease |
-| `advance_provider_poll_ack` | `crm_runtime` | Verify the exact owner + generation, verify the entire requested contiguous ID range is already journaled and conflict-free, then atomically advance the acknowledgement watermark |
+| `advance_provider_poll_safe_ack` | `crm_runtime` | Verify the exact owner + generation, verify every numeric ID in the contiguous prefix has a durable journal row; for review_required, require immutable conflict evidence, then atomically advance the acknowledgement watermark |
 | `release_provider_poll_lease` | `crm_runtime` | Release only the exact owner + generation lease |
-| `resolve_provider_poll_gap` | `crm_migrator` | Explicit audited adjudication of a missing range, only after provider evidence and coordinated Migration 003 cursor disposition |
+| `resolve_provider_ingress_gap` | `crm_migrator` | Explicit audited adjudication of a missing range, only after provider evidence and coordinated Migration 003 cursor disposition |
 
 Every mutating API must reject NULL required inputs before mutation, use fixed `search_path`, be idempotent where replay is possible, and fence stale owners by generation. Runtime must receive EXECUTE only; no direct table DML/DDL.
 
 ## 4. Poll page state machine
 
 1. **Acquire.** A scheduled poller claims the one account lease. If another unexpired owner holds it, return `poller_busy`; do not start another Bale request.
-2. **Read offset.** Use only `acknowledged_update_id + 1` returned under that lease generation. Never use a negative offset.
+2. **Read offset.** Use only `safe_ack_update_id + 1` returned under that lease generation. Never use a negative offset.
 3. **Fetch one bounded page.** Call `getUpdates` using the approved managed secret and a configured `limit` in 1–100. Keep the long-poll timeout shorter than the lease lifetime by an explicit safety margin; otherwise heartbeat/renewal must be designed and tested so two long polls cannot overlap.
 4. **Normalize all updates.** Preserve exact `update_id` as decimal text and validated `numeric(20,0)`; keep `chat.id` separate from optional `from.id`; compute deterministic canonical JSON and SHA-256. Known unsupported event types are still journaled. Unknown well-formed event shapes are journaled for review, not silently discarded.
 5. **Journal each item.** Call existing `record_provider_update` for every Update. Each call commits its own transaction. Acceptable per-item durable outcomes are `accepted_new` and exact `duplicate_noop`. A malformed ID, SQL/connection error, uncertain commit, changed-payload `review_required` conflict, or account/cursor hold stops the page and must not advance the poll offset.
-6. **Advance only a contiguous prefix.** The atomic advance API verifies every numeric ID from the current acknowledged watermark + 1 through the proposed high watermark has a durable journal row, and no ID in that range has a payload conflict. A page containing a gap must not be acknowledged beyond the last fully contiguous ID. On a gap, set `gap_hold`; never jump the offset automatically.
+6. **Advance only a contiguous prefix.** The atomic advance API verifies every numeric ID from the current acknowledged watermark + 1 through the proposed high watermark has a durable journal row, and for a review_required journal row, matching immutable conflict evidence exists. A page containing a gap must not be acknowledged beyond the last fully contiguous ID. On a gap, set `gap_hold`; never jump the offset automatically.
 7. **Release.** Release the exact lease generation after the page is safely committed/acknowledged or after a recoverable error. If the process crashes, the lease expires; the next poller starts from the unchanged durable offset and exact journal replays return `duplicate_noop`.
 
 An empty page does not advance the offset. It updates poll telemetry and releases/renews the lease. If a conflict or gap is found, stop polling for that account until the audited review path resolves it; do not spin on the same provider page.
@@ -135,3 +135,52 @@ Do not create new acceptance IDs or change the fixed 45-scenario register. All t
 ## 10. Current state
 
 This is a design document only. Migration 006 does not exist. Migration 003/004, `bale_crm 2`, credentials, channel-account rows, `crm_state`, Sheets, Qdrant and provider configuration were not changed by this design. Owner-local Docker rehearsal, real bot/account verification, token rotation, receive-mode approval and Migration 005 policy approval remain release gates.
+
+
+## 11. Source-review addendum — semantics and cross-cursor safety (2026-11-10)
+
+This review is design-only; no SQL migration, n8n workflow, provider request, credential or live database state was created or changed.
+
+### 11.1 Safe-to-ack watermark is not a completed remote acknowledgement
+
+The column name is now safe_ack_update_id. It means the highest contiguous update whose journal/conflict evidence is durable and therefore safe to confirm on the next getUpdates(offset=safe_ack_update_id+1) request. The provider confirms prior IDs when it receives that later request. A lost response or n8n timeout makes the remote acknowledgement outcome uncertain; retry the same offset and read the local cursor, rather than claiming the provider already acknowledged it.
+
+### 11.2 Durable payload conflicts may be provider-acknowledged
+
+Migration 003 record_provider_update stores the original journal payload and a separate immutable row in provider_update_conflicts, then returns review_required and places the processing cursor in review_hold. Once that transaction commits, the conflicting Update ID is durably represented. The poller may advance the safe-to-ack prefix through it after verifying the conflict row exists; it must not dispatch the event or clear M003's processing hold. This prevents an exact conflicting replay from permanently pinning the provider's 24-hour/2000-update receive queue. If the conflict transaction outcome is uncertain or the evidence row cannot be verified, do not advance.
+
+### 11.3 Poll gaps and M003 processing gaps must be resolved together
+
+A gap affects both the provider acknowledgement offset and Migration 003's processing-completion cursor. A poll-only resolve_provider_ingress_gap could let the provider forget IDs while M003 still waits forever at the same missing numeric ID. The only supported numeric-gap skip must therefore be one crm_migrator API, executed in one database transaction. It must:
+
+1. Lock the verified account, poll cursor and M003 processing cursor in one documented order; require both cursors to be in the exact expected gap state, with no active poll lease or M003 batch/lease.
+2. Require explicit reason, approval reference and evidence of the missing provider range/retention loss; do not infer a gap simply from seeing a later ID.
+3. Require every known journal row in the proposed skipped range to be terminal (dispatched or ignored); any received, claimed or review_required row blocks the skip.
+4. Invoke the existing M003 resolve_provider_update_hold(..., 'advance_gap', ...) logic inside the same transaction, then advance safe_ack_update_id to the same approved boundary and append a poll-operation audit record.
+5. Commit both cursor changes or neither. Do not expose independent poll-only and processing-only gap advancement to the runtime workflow.
+
+Migration 006 must decide how to withdraw or wrap the existing direct crm_migrator EXECUTE permission for M003's advance_gap action, so the combined resolver cannot be bypassed accidentally after polling is enabled. Other M003 hold actions (ignore_review_event, accept_original_conflict) must remain available through a wrapper or their existing explicitly controlled path.
+
+### 11.4 Explicit bootstrap/cutover baseline
+
+- For a genuinely new, never-consumed provider stream, the approved baseline may be -1, making the first offset 0.
+- For an existing bot or a webhook-to-polling cutover, do not assume -1 and do not silently set the baseline to the first event seen. The owner must approve a cutover boundary based on existing M003 journal/cursor evidence and the prior receive mode.
+- Bale's documented getWebhookInfo response schema in the reviewed reference lists the current url; it does not document a pending-update count or an acknowledged Update ID. It is therefore not enough by itself to reconstruct the next poll offset.
+- A first diagnostic getUpdates call without an offset does not by itself confirm the returned page; confirmation requires a later request whose offset is greater than the update ID. If the owner explicitly approves using the first still-unconfirmed returned Update ID as the cutover boundary, record that decision and initialize both M003 and poll cursors to the exact same baseline before journaling/processing the page. If no pending Update is returned or prior acknowledgement state cannot be established, stop and obtain an explicit owner-selected baseline; never invent it.
+- An initialized M003 cursor cannot be silently rebased. Migration 006 must either require both cursors to be provisioned together before any journal row exists, or add a narrowly scoped migrator-only baseline transition API that is blocked after the first journal/batch/poll operation and appends a full audit record.
+
+### 11.5 Page ordering and stale poller behavior
+
+Bale notes that Update IDs can help recover sequence when updates arrive out of order. The adapter must preserve the provider's exact decimal text, validate its numeric form, sort the bounded page numerically for contiguous-prefix calculation, and journal every item; it must not use array position as ordering evidence.
+
+The poll lease generation fences only poll cursor mutations/ack advancement. A poller that loses its lease after fetching a page may still have already journaled some IDs: this is safe because M003's account-scoped Update ID uniqueness and immutable-payload conflict detection make exact retries idempotent. The stale generation must never advance safe_ack_update_id. The next owner reads the unchanged cursor, fetches the same offset and receives duplicate_noop for already stored items. Execute at most one provider page per lease generation; do not issue a second poll request after lease loss.
+
+### 11.6 Receive-mode and backlog boundary
+
+Polling and webhook remain mutually exclusive per bot. Bale's current documentation describes the latest 2000 updates as retained for 24 hours; operational alerts must fire before that receive window is approached. Because the published WebhookInfo schema does not expose a pending count or next offset, any provider-mode cutover must remain owner-controlled and auditable. No getMe, getWebhookInfo, deleteWebhook or getUpdates request has been made.
+
+### 11.7 Additional synthetic rehearsal cases
+
+Before Migration 006 can be frozen, add implementation-rehearsal coverage for: (a) durable review_required conflict with a conflict row can advance poll safe-ack while M003 remains review_hold; (b) the same response with uncertain/absent conflict evidence cannot advance; (c) a page returned out of order advances only its sorted contiguous prefix; (d) an expired stale poll generation can journal idempotent duplicates but cannot advance the cursor; (e) coordinated gap resolution either advances M003+poll cursors atomically or changes neither; and (f) fresh-stream -1 and owner-approved existing-stream cutover baselines are separately validated. These are rehearsal cases, not new acceptance IDs.
+
+**Current decision:** Migration 006 remains provisional and no DDL is authorized. Migration 003/004 and the 45-scenario register remain frozen. Before implementation, the owner must explicitly approve the M005 retention/M006 poll migration sequence and the provider stream bootstrap/cutover baseline.
