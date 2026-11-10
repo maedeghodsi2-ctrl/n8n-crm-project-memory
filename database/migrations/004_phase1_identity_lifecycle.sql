@@ -150,6 +150,8 @@ DECLARE
  v_identity crm_identity.customer_channel_identities%ROWTYPE;
  v_pending bigint;
  v_active bigint;
+ v_outbound_pending bigint:=0;
+ v_outbound_ambiguous bigint:=0;
 BEGIN
  SELECT ci.* INTO v_identity FROM crm_identity.customer_channel_identities ci WHERE ci.identity_id=p_identity_id;
  IF NOT FOUND THEN
@@ -257,6 +259,62 @@ BEGIN
  ORDER BY im.inbound_message_id
  FOR UPDATE OF im;
 
+ -- Lock identity after conversation/inbound, before outbox. Outbound claim takes identity SHARE
+ -- then updates outbox; this order serializes claim vs revoke/rebind without lock inversion.
+ SELECT ci.* INTO v_identity
+ FROM crm_identity.customer_channel_identities ci
+ WHERE ci.identity_id=p_identity_id
+ FOR UPDATE;
+ IF NOT FOUND THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','identity_not_found');
+ END IF;
+
+ PERFORM oo.outbound_intent_id
+ FROM crm_runtime.outbound_outbox oo
+ JOIN crm_runtime.response_results rr
+  ON rr.response_result_id=oo.response_result_id
+  AND rr.business_id=oo.business_id AND rr.channel=oo.channel
+  AND rr.channel_account_id=oo.channel_account_id AND rr.conversation_id=oo.conversation_id
+ JOIN crm_runtime.response_batches rb
+  ON rb.response_batch_id=rr.response_batch_id
+  AND rb.business_id=rr.business_id AND rb.channel=rr.channel
+  AND rb.channel_account_id=rr.channel_account_id AND rb.conversation_id=rr.conversation_id
+ WHERE oo.business_id=v_identity.business_id AND oo.channel=v_identity.channel
+  AND oo.channel_account_id=v_identity.channel_account_id
+  AND oo.send_status IN ('pending','attempting','unknown')
+  AND EXISTS (
+   SELECT 1 FROM crm_runtime.inbound_messages im
+   WHERE im.business_id=rb.business_id AND im.channel=rb.channel
+    AND im.channel_account_id=rb.channel_account_id AND im.conversation_id=rb.conversation_id
+    AND im.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
+    AND im.identity_id=p_identity_id
+  )
+ ORDER BY oo.outbound_intent_id
+ FOR UPDATE OF oo;
+
+ SELECT count(*) FILTER (WHERE oo.send_status='pending'),
+        count(*) FILTER (WHERE oo.send_status IN ('attempting','unknown'))
+ INTO v_outbound_pending,v_outbound_ambiguous
+ FROM crm_runtime.outbound_outbox oo
+ JOIN crm_runtime.response_results rr
+  ON rr.response_result_id=oo.response_result_id
+  AND rr.business_id=oo.business_id AND rr.channel=oo.channel
+  AND rr.channel_account_id=oo.channel_account_id AND rr.conversation_id=oo.conversation_id
+ JOIN crm_runtime.response_batches rb
+  ON rb.response_batch_id=rr.response_batch_id
+  AND rb.business_id=rr.business_id AND rb.channel=rr.channel
+  AND rb.channel_account_id=rr.channel_account_id AND rb.conversation_id=rr.conversation_id
+ WHERE oo.business_id=v_identity.business_id AND oo.channel=v_identity.channel
+  AND oo.channel_account_id=v_identity.channel_account_id
+  AND oo.send_status IN ('pending','attempting','unknown')
+  AND EXISTS (
+   SELECT 1 FROM crm_runtime.inbound_messages im
+   WHERE im.business_id=rb.business_id AND im.channel=rb.channel
+    AND im.channel_account_id=rb.channel_account_id AND im.conversation_id=rb.conversation_id
+    AND im.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
+    AND im.identity_id=p_identity_id
+  );
+
  -- A completed inbound remains a blocker until its active response batch closes.
  -- A missing/mismatched active-batch row fails closed when it may contain this identity.
  SELECT count(*) INTO v_active
@@ -311,8 +369,10 @@ BEGIN
   );
 
  RETURN pg_catalog.jsonb_build_object(
-  'outcome',CASE WHEN v_active>0 OR v_pending>0 THEN 'pending_work' ELSE 'clear' END,
-  'active_conversations',v_active,'pending_messages',v_pending
+  'outcome',CASE WHEN v_active>0 OR v_pending>0 OR v_outbound_ambiguous>0 THEN 'pending_work' ELSE 'clear' END,
+  'active_conversations',v_active,'pending_messages',v_pending,
+  'pending_outbound_intents',v_outbound_pending,
+  'ambiguous_outbound_intents',v_outbound_ambiguous
  );
 END;
 $function$;
@@ -506,7 +566,7 @@ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog,crm_control,crm_identity,crm_runtime
 AS $function$
 DECLARE v_identity crm_identity.customer_channel_identities%ROWTYPE;
- v_request jsonb; v_result jsonb; v_replay jsonb; v_pending jsonb; v_now timestamptz:=pg_catalog.clock_timestamp();
+ v_request jsonb; v_result jsonb; v_replay jsonb; v_pending jsonb; v_cancelled_outbound bigint:=0; v_now timestamptz:=pg_catalog.clock_timestamp();
 BEGIN
  IF p_identity_id IS NULL OR coalesce(btrim(p_reason),'')='' OR coalesce(btrim(p_evidence_reference),'')=''
   OR coalesce(btrim(p_approval_reference),'')='' OR coalesce(btrim(p_idempotency_key),'')='' THEN
@@ -532,6 +592,27 @@ BEGIN
  v_pending:=crm_runtime.identity_pending_work_state(p_identity_id);
  IF v_pending->>'outcome'<>'clear' THEN RETURN v_pending; END IF;
 
+ -- Pending Guard-approved outbound is cancelled atomically before revocation.
+ -- Attempting/unknown provider outcomes remain blockers until reconciled.
+ UPDATE crm_runtime.outbound_outbox oo
+ SET send_status='cancelled',last_error_code='identity_revoked_before_send',updated_at=v_now
+ FROM crm_runtime.response_results rr
+ JOIN crm_runtime.response_batches rb ON rb.response_batch_id=rr.response_batch_id
+  AND rb.business_id=rr.business_id AND rb.channel=rr.channel
+  AND rb.channel_account_id=rr.channel_account_id AND rb.conversation_id=rr.conversation_id
+ WHERE oo.response_result_id=rr.response_result_id
+  AND oo.business_id=v_identity.business_id AND oo.channel=v_identity.channel
+  AND oo.channel_account_id=v_identity.channel_account_id
+  AND oo.send_status='pending'
+  AND EXISTS (
+   SELECT 1 FROM crm_runtime.inbound_messages im
+   WHERE im.business_id=rb.business_id AND im.channel=rb.channel
+    AND im.channel_account_id=rb.channel_account_id AND im.conversation_id=rb.conversation_id
+    AND im.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
+    AND im.identity_id=p_identity_id
+  );
+ GET DIAGNOSTICS v_cancelled_outbound=ROW_COUNT;
+
  SELECT ci.* INTO v_identity FROM crm_identity.customer_channel_identities ci
  WHERE ci.identity_id=p_identity_id FOR UPDATE;
  IF NOT FOUND OR v_identity.verification_status<>'verified' THEN
@@ -541,7 +622,8 @@ BEGIN
  SET verification_status='revoked',valid_until=v_now,closed_at=v_now,
   closure_reason=p_reason,updated_at=v_now
  WHERE identity_id=p_identity_id;
- v_result:=pg_catalog.jsonb_build_object('outcome','revoked','identity_id',p_identity_id);
+ v_result:=pg_catalog.jsonb_build_object('outcome','revoked','identity_id',p_identity_id,
+  'cancelled_outbound_intents',v_cancelled_outbound);
  PERFORM crm_runtime.write_identity_operation(
   v_identity.business_id,v_identity.channel,v_identity.channel_account_id,p_identity_id,NULL,'revoked',
   v_identity.customer_id,NULL,p_reason,p_evidence_reference,p_approval_reference,p_idempotency_key,v_request,v_result
@@ -559,7 +641,7 @@ SET search_path=pg_catalog,crm_control,crm_identity,crm_runtime
 AS $function$
 DECLARE v_identity crm_identity.customer_channel_identities%ROWTYPE;
  v_request jsonb; v_result jsonb; v_replay jsonb; v_pending jsonb;
- v_new_identity_id uuid; v_now timestamptz:=pg_catalog.clock_timestamp();
+ v_new_identity_id uuid; v_cancelled_outbound bigint:=0; v_now timestamptz:=pg_catalog.clock_timestamp();
 BEGIN
  IF p_identity_id IS NULL OR coalesce(btrim(p_new_customer_id),'')=''
   OR coalesce(btrim(p_reason),'')='' OR coalesce(btrim(p_evidence_reference),'')=''
@@ -586,6 +668,28 @@ BEGIN
 
  v_pending:=crm_runtime.identity_pending_work_state(p_identity_id);
  IF v_pending->>'outcome'<>'clear' THEN RETURN v_pending; END IF;
+
+ -- Pending outbound addressed under the old identity is cancelled before rebind.
+ -- An attempting/unknown provider call blocks and must be reconciled first.
+ UPDATE crm_runtime.outbound_outbox oo
+ SET send_status='cancelled',last_error_code='identity_rebound_before_send',updated_at=v_now
+ FROM crm_runtime.response_results rr
+ JOIN crm_runtime.response_batches rb ON rb.response_batch_id=rr.response_batch_id
+  AND rb.business_id=rr.business_id AND rb.channel=rr.channel
+  AND rb.channel_account_id=rr.channel_account_id AND rb.conversation_id=rr.conversation_id
+ WHERE oo.response_result_id=rr.response_result_id
+  AND oo.business_id=v_identity.business_id AND oo.channel=v_identity.channel
+  AND oo.channel_account_id=v_identity.channel_account_id
+  AND oo.send_status='pending'
+  AND EXISTS (
+   SELECT 1 FROM crm_runtime.inbound_messages im
+   WHERE im.business_id=rb.business_id AND im.channel=rb.channel
+    AND im.channel_account_id=rb.channel_account_id AND im.conversation_id=rb.conversation_id
+    AND im.received_sequence BETWEEN rb.first_sequence AND rb.last_sequence
+    AND im.identity_id=p_identity_id
+  );
+ GET DIAGNOSTICS v_cancelled_outbound=ROW_COUNT;
+
  SELECT ci.* INTO v_identity FROM crm_identity.customer_channel_identities ci
  WHERE ci.identity_id=p_identity_id FOR UPDATE;
  IF NOT FOUND OR v_identity.verification_status<>'verified' THEN
@@ -606,7 +710,7 @@ BEGIN
  );
  v_result:=pg_catalog.jsonb_build_object(
   'outcome','rebound','previous_identity_id',p_identity_id,'identity_id',v_new_identity_id,
-  'previous_customer_id',v_identity.customer_id,'customer_id',p_new_customer_id
+  'previous_customer_id',v_identity.customer_id,'customer_id',p_new_customer_id,'cancelled_outbound_intents',v_cancelled_outbound
  );
  PERFORM crm_runtime.write_identity_operation(
   v_identity.business_id,v_identity.channel,v_identity.channel_account_id,v_new_identity_id,p_identity_id,
@@ -931,6 +1035,6 @@ GRANT EXECUTE ON FUNCTION crm_runtime.list_identity_review_inbounds(uuid,integer
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('004_phase1_identity_lifecycle',
  'Audited versioned customer-channel identity lifecycle and one-current-binding invariant',
- '946f02e6736daf616677ad5c2ae3f386926a11fdceeb749ada7ba318aa4f627e');
+ '83a58cebe7205ac691da98c8520396426517fdfbf2ef34e881b8ec652d9d8059');
 
 COMMIT;
