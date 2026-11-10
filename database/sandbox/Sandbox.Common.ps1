@@ -3,7 +3,7 @@ $script:Phase1Compose = Join-Path $PSScriptRoot "compose.yaml"
 $script:Phase1ExpectedChecksums = @{
     "001_phase1_canonical_runtime_schema" = "612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941"
     "002_phase1_atomic_runtime_functions" = "f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350"
-    "003_phase1_provider_update_ordering" = "8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518"
+    "003_phase1_provider_update_ordering" = "4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f"
 }
 
 function Invoke-Phase1Compose {
