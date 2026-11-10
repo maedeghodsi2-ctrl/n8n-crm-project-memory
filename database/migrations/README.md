@@ -14,13 +14,14 @@
 | `003_phase1_provider_update_ordering.rollback.sql` | Reverse-order rollback for migration 003 |
 | `004_phase1_identity_lifecycle.sql` | Audited identity provision/verify/reject/revoke/rebind, one-current-binding constraint and ingress lock-order correction |
 | `004_phase1_identity_lifecycle.rollback.sql` | Restores the baseline inbound API and removes migration 004 additions; refuses rollback while identity audit rows or revoked/superseded mappings remain |
-| `../tests/003_phase1_provider_update_ordering_smoke.sql` | Rollback-only provider-ordering fixture; not executed |
+| `../tests/003_phase1_provider_update_ordering_smoke.sql` | Rollback-only provider-ordering fixture; PASS in PostgreSQL 17.11 CI run `42832849433` |
 
 Detailed contracts:
 - `database/functions/002_phase1_atomic_runtime_api_contract.md`
 - `PHASE1_POSTGRES_CANONICAL_RUNTIME_SCHEMA_RECONCILIATION_2026-11-09.md`
 - `PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md`
 - `database/functions/003_provider_update_ordering_api_contract.md`
+- `PHASE1_BALE_PROVIDER_RECEIVE_MODE_DECISION_2026-11-10.md`
 - `PHASE1_IDENTITY_LIFECYCLE_AND_RETENTION_DESIGN_2026-11-09.md`
 - `database/functions/004_identity_lifecycle_api_contract.md`
 - `database/tests/004_phase1_identity_lifecycle_concurrency_runbook.md`
@@ -112,13 +113,13 @@ Migration 004 does not set retention durations or implement purge. Retention is 
 
 ## Synthetic smoke scripts
 
-`database/tests/002_phase1_atomic_runtime_api_smoke.sql` is a transaction-wrapped, rollback-only fixture. It maps to existing acceptance scenarios and is **not executed**. It covers inbound deduplication/conflicts, lease/state commit and replay, immutable Guard-result recovery, one outbound intent, pending-queue claim, abandoned-attempt-to-unknown recovery, early read receipt followed by acceptance, independent delivery receipt, and late identity resolution. It rolls back all fixture writes, then opens a second read-only transaction to assert that no synthetic tenant rows remain. Its SQL assertions cannot prove the webhook's actual HTTP 2xx/5xx behavior; that remains an n8n integration requirement.
+`database/tests/002_phase1_atomic_runtime_api_smoke.sql` is a transaction-wrapped, rollback-only fixture. It maps to existing acceptance scenarios and passed in isolated PostgreSQL 17.11 CI run `42832849433` (not run on the owner's local Docker). It covers inbound deduplication/conflicts, lease/state commit and replay, immutable Guard-result recovery, one outbound intent, pending-queue claim, abandoned-attempt-to-unknown recovery, early read receipt followed by acceptance, independent delivery receipt, and late identity resolution. It rolls back all fixture writes, then opens a second read-only transaction to assert that no synthetic tenant rows remain. Its SQL assertions cannot prove the webhook's actual HTTP 2xx/5xx behavior; that remains an n8n integration requirement.
 
-`database/tests/003_phase1_provider_update_ordering_smoke.sql` is a separate rollback-only fixture with 67 assertions for baseline, out-of-order gaps, duplicates, changed-payload conflicts, hold/reclaim fencing and exact CRM dispatch linkage. It is **not executed**.
+`database/tests/003_phase1_provider_update_ordering_smoke.sql` is a separate rollback-only fixture with 67 assertions for baseline, out-of-order gaps, duplicates, changed-payload conflicts, hold/reclaim fencing and exact CRM dispatch linkage. It passed in isolated PostgreSQL 17.11 CI run `42832849433` (not run on the owner's local Docker). Migration 003 two-session concurrency A–E also passed in run `42846452845`.
 
 `database/tests/004_phase1_identity_lifecycle_concurrency_runbook.md` is a two-session runbook for inbound-vs-rebind ordering and concurrent provision idempotency. It is **NOT EXECUTED**.
 
-`database/tests/004_phase1_identity_lifecycle_smoke.sql` is a rollback-only fixture with 38 source-level `RAISE EXCEPTION` assertions for unknown identity review, provisioning, verification/rejection, idempotency, late resolution, revoke/rebind blocking for queued/unresolved messages, completed messages inside an open batch, attempting/unknown outbound holds and pending-intent cancellation on both revoke and rebind, historical binding preservation, uniqueness and role-grant checks. It is **not executed**.
+`database/tests/004_phase1_identity_lifecycle_smoke.sql` is a rollback-only fixture with 38 source-level `RAISE EXCEPTION` assertions for unknown identity review, provisioning, verification/rejection, idempotency, late resolution, revoke/rebind blocking for queued/unresolved messages, completed messages inside an open batch, attempting/unknown outbound holds and pending-intent cancellation on both revoke and rebind, historical binding preservation, uniqueness and role-grant checks. It passed in isolated PostgreSQL 17.11 CI run `42832849433` (not run on the owner's local Docker).
 
 ## Explicitly excluded
 
