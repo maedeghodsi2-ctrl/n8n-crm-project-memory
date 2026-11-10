@@ -116,7 +116,7 @@ The frozen register remains 45 scenarios: **32 PASS_CANDIDATE / 11 BLOCKED / 2 N
 
 ## Current package checkpoint — 2026-11-10
 
-- Migration 004 identity lifecycle and its rollback are drafted; checksum `498e82f6ddd923743edf7fcf55b21f401202a803373e5cba0f3b3d175edbe24e` is verified. It adds one-current-verified/one-open-candidate uniqueness, audited migrator-only identity APIs and a corrected inbound conversation-before-identity lock order.
+- Migration 004 identity lifecycle and its rollback are drafted; checksum `acb64aecf012eb63ab8b0c2578bfaee8d2e77c563970249c8cca1b737d504469` is verified. It adds one-current-verified/one-open-candidate uniqueness, audited migrator-only identity APIs and a corrected inbound conversation-before-identity lock order.
 - Identity review messages with NULL identity_id are included in revoke/rebind pending-work checks. Rollback restores the original migration-002 inbound API.
 - Identity smoke fixture and sandbox apply/smoke/rollback scripts are updated for migration 004, but no parser/apply/smoke/concurrency/rollback has been run.
 - Retention is now separated as Migration 005 and remains blocked pending owner-approved durations/legal-hold/disposition. No retention duration is invented.
