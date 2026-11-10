@@ -9,11 +9,11 @@
 The provider transport journal in Migration 003 and Bale's polling acknowledgement are two different watermarks:
 
 - `provider_update_cursors.last_contiguous_update_id` advances after every ID in a frozen provider-processing batch is terminally `dispatched` or `ignored`. It represents CRM processing completion.
-- The proposed `provider_poll_cursors.safe_ack_update_id` advances after the complete contiguous prefix of a fetched Bale page has a durable journal row in `provider_update_journal`. It represents safe provider acknowledgement.
+- The proposed `provider_poll_cursors.safe_ack_update_id` advances after the complete contiguous prefix of a fetched Bale page has a durable journal row in `provider_update_journal`. It is the local safe-to-ack watermark, not evidence that Bale has already received the confirming offset.
 
 The poll acknowledgement cursor is allowed to be ahead of Migration 003's processing cursor. It must never be behind an Update ID that Bale has already been told to forget. **Never reuse or alter Migration 003's processing cursor as the polling offset.**
 
-The next Bale request uses `offset = safe_ack_update_id + 1`. The owner-approved `baseline_update_id` must match Migration 003's existing baseline for the same account. A genuinely new stream uses baseline `-1`; never auto-anchor to the first event observed.
+The next Bale request uses `offset = safe_ack_update_id + 1`. When Bale receives that later request, it confirms all earlier Update IDs. If the request response is lost or times out, repeat the same offset and read the local cursor; do not infer provider confirmation from a local timeout. The owner-approved `baseline_update_id` must match Migration 003's baseline for the same account. A genuinely new, never-consumed stream may use baseline `-1`; an existing bot or receive-mode cutover needs a separately approved baseline and must never auto-anchor to the first event observed.
 
 ## 2. Proposed account-scoped state
 
@@ -31,7 +31,7 @@ Proposed fields:
 | `lease_owner` | One poller execution identity |
 | `lease_expires_at`, `lease_heartbeat_at` | Bounded singleton lease |
 | `lease_generation bigint` | Monotonic fencing generation |
-| `last_poll_started_at`, `last_page_received_at`, `last_ack_at` | Operational observability |
+| `last_poll_started_at`, `last_page_received_at`, `last_offset_request_at`, `last_offset_request_value`, `last_offset_response_at` | Operational observability; an uncertain response is retried at the same offset |
 | `last_page_first_update_id`, `last_page_last_update_id`, `last_page_count` | Last successfully examined page boundary |
 | `row_version`, timestamps | CAS/audit metadata |
 
@@ -67,11 +67,11 @@ Every mutating API must reject NULL required inputs before mutation, use fixed `
 2. **Read offset.** Use only `safe_ack_update_id + 1` returned under that lease generation. Never use a negative offset.
 3. **Fetch one bounded page.** Call `getUpdates` using the approved managed secret and a configured `limit` in 1–100. Keep the long-poll timeout shorter than the lease lifetime by an explicit safety margin; otherwise heartbeat/renewal must be designed and tested so two long polls cannot overlap.
 4. **Normalize all updates.** Preserve exact `update_id` as decimal text and validated `numeric(20,0)`; keep `chat.id` separate from optional `from.id`; compute deterministic canonical JSON and SHA-256. Known unsupported event types are still journaled. Unknown well-formed event shapes are journaled for review, not silently discarded.
-5. **Journal each item.** Call existing `record_provider_update` for every Update. Each call commits its own transaction. Acceptable per-item durable outcomes are `accepted_new` and exact `duplicate_noop`. A malformed ID, SQL/connection error, uncertain commit, changed-payload `review_required` conflict, or account/cursor hold stops the page and must not advance the poll offset.
-6. **Advance only a contiguous prefix.** The atomic advance API verifies every numeric ID from the current acknowledged watermark + 1 through the proposed high watermark has a durable journal row, and for a review_required journal row, matching immutable conflict evidence exists. A page containing a gap must not be acknowledged beyond the last fully contiguous ID. On a gap, set `gap_hold`; never jump the offset automatically.
+5. **Journal each item.** Call existing `record_provider_update` for every Update, ordered by numeric update_id after preserving its exact decimal text. Each call commits its own transaction. Durable per-item outcomes are `accepted_new`, exact `duplicate_noop`, and `review_required` only when the original journal row plus immutable provider_update_conflicts evidence committed successfully. A durable payload conflict holds Migration 003 processing at review_hold, but it does not erase the event: the poller may safely confirm that Update ID and continue journaling later IDs. A malformed ID, SQL/connection error, uncertain commit, disabled account/cursor state, or inability to establish durable conflict evidence stops the page and must not advance the poll offset.
+6. **Advance only a contiguous prefix.** The atomic advance API verifies every numeric ID from the current safe_ack_update_id + 1 through the proposed high watermark has a durable journal row. For a review_required row, it also verifies matching immutable conflict evidence. It does not require business processing to be terminal: provider receipt is decoupled from Migration 003 dispatch. A page containing a numeric gap must not be acknowledged beyond the last fully contiguous ID. On a gap, set gap_hold; never jump the offset automatically.
 7. **Release.** Release the exact lease generation after the page is safely committed/acknowledged or after a recoverable error. If the process crashes, the lease expires; the next poller starts from the unchanged durable offset and exact journal replays return `duplicate_noop`.
 
-An empty page does not advance the offset. It updates poll telemetry and releases/renews the lease. If a conflict or gap is found, stop polling for that account until the audited review path resolves it; do not spin on the same provider page.
+An empty page does not advance the safe-ack watermark. It updates poll telemetry and releases/renews the lease. A durably recorded payload conflict holds Migration 003 processing but does not by itself stop polling. A numeric gap, disabled account, malformed envelope or uncertain journal commit holds poll acknowledgement until audited resolution; do not spin through the same page.
 
 ## 5. Crash and replay guarantees
 
@@ -83,7 +83,7 @@ An empty page does not advance the offset. It updates poll telemetry and release
 | After all items journaled, before ack transaction | Full journal page, old ack offset | Retry same offset; all are exact duplicates; then advance once |
 | Ack commit outcome uncertain | Database is source of truth | Re-read cursor under a fresh lease; never infer success from n8n node timeout |
 | After ack committed, before next request | Full page journaled and ack watermark advanced | Next owner requests offset = ack + 1 |
-| Changed payload under existing Update ID | Original journal plus immutable conflict evidence; processing account is held | Keep poll ack held at/before conflict until audited resolution; never overwrite original payload |
+| Changed payload under existing Update ID | Original journal plus immutable conflict evidence; Migration 003 processing account is held | Advance poll safe-ack only after the conflict row is durably verified; keep M003 in review_hold until audited resolution; never overwrite original payload |
 | Numeric gap | Later IDs may be journaled but ack cannot cross missing ID | Set `gap_hold`; obtain provider evidence and explicitly adjudicate with an audited operation |
 
 A page-level manifest table is not currently required for the first design: the cursor's exact previous ack plus the unique account-scoped journal keys and a bounded contiguous-range check can reconstruct whether the page prefix is durable. Revisit a manifest only if the real provider response proves pages can be non-repeatable or not reconstructible.
