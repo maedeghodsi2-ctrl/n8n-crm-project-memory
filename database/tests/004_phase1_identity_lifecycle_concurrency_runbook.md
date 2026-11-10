@@ -156,14 +156,190 @@ Do not delete individual journal/audit rows manually to make a test pass. Retain
 
 ## Scenario D — outbound claim vs revoke/rebind
 
-Use a verified identity with a completed Guard-approved batch and a linked `pending` outbox intent.
+### D0 — create two complete sender fixtures through the real intent API
 
-**D1 — claim wins:** Terminal A begins a transaction as `crm_runtime`, calls `claim_outbound_intent('SYNTHETIC_IDENTITY_RACE','test_channel','test_account_race','race-sender-a')`, sleeps for eight seconds, then commits. During the sleep, Terminal B calls `revoke_customer_identity` or `rebind_customer_identity` for the same participant as `crm_migrator`.
+Use two fresh verified participants `race-user-d1` and `race-user-d2`; do not reuse A/B participants because their earlier scenarios have pending inbox or superseded identity state.
 
-Expected: the claim holds identity SHARE before updating outbox. The operator waits, then sees `attempting` and returns `pending_work` with `ambiguous_outbound_intents=1`; the identity mapping is unchanged.
+Provision and verify both mappings as the operator role:
 
-**D2 — operator wins:** Reset the synthetic fixture to a fresh participant and one pending outbox intent. Terminal A begins an operator rebind, sleeps eight seconds before commit; Terminal B concurrently calls `claim_outbound_intent`.
+```sql
+BEGIN;
+SET LOCAL ROLE crm_migrator;
+SELECT crm_runtime.provision_customer_identity(
+  'SYNTHETIC_IDENTITY_RACE','test_channel','test_account_race',
+  'race-user-d1','race-customer-d1','synthetic:race-source-d1',
+  'outbox race setup D1','synthetic:evidence-d1','synthetic:approval-d1','race-provision-d1'
+);
+SELECT crm_runtime.verify_customer_identity(
+  (SELECT identity_id FROM crm_identity.customer_channel_identities
+   WHERE business_id='SYNTHETIC_IDENTITY_RACE' AND channel='test_channel'
+     AND channel_account_id='test_account_race' AND platform_user_id='race-user-d1'
+     AND verification_status='unverified'),
+  'verify D1','synthetic:evidence-d1-verify','synthetic:approval-d1-verify','race-verify-d1'
+);
+SELECT crm_runtime.provision_customer_identity(
+  'SYNTHETIC_IDENTITY_RACE','test_channel','test_account_race',
+  'race-user-d2','race-customer-d2','synthetic:race-source-d2',
+  'outbox race setup D2','synthetic:evidence-d2','synthetic:approval-d2','race-provision-d2'
+);
+SELECT crm_runtime.verify_customer_identity(
+  (SELECT identity_id FROM crm_identity.customer_channel_identities
+   WHERE business_id='SYNTHETIC_IDENTITY_RACE' AND channel='test_channel'
+     AND channel_account_id='test_account_race' AND platform_user_id='race-user-d2'
+     AND verification_status='unverified'),
+  'verify D2','synthetic:evidence-d2-verify','synthetic:approval-d2-verify','race-verify-d2'
+);
+COMMIT;
+```
 
-Expected: rebind cancels the pending intent and commits the new mapping. The waiting claim cannot verify the historical identity and must not return an `attempting` intent. Read-only assertions confirm outbox `cancelled` and no send attempt.
+Accept one synthetic inbound into each new conversation as the runtime role:
+
+```sql
+BEGIN;
+SET LOCAL ROLE crm_runtime;
+SELECT crm_runtime.accept_inbound_message(
+  'SYNTHETIC_IDENTITY_RACE','test_channel','test_account_race',
+  'race-inbound-d1','race-event-d1','race-update-d1','race-message-d1',NULL,
+  clock_timestamp(),'race-conversation-d1','race-user-d1',repeat('d',64),
+  '{"text":"synthetic D1 outbound fixture"}'::jsonb,NULL
+);
+SELECT crm_runtime.accept_inbound_message(
+  'SYNTHETIC_IDENTITY_RACE','test_channel','test_account_race',
+  'race-inbound-d2','race-event-d2','race-update-d2','race-message-d2',NULL,
+  clock_timestamp(),'race-conversation-d2','race-user-d2',repeat('e',64),
+  '{"text":"synthetic D2 outbound fixture"}'::jsonb,NULL
+);
+COMMIT;
+```
+
+Create each completed batch and Guard-approved response through the existing outbound-intent API. The SQL below runs as the sandbox owner because it creates only synthetic coordinator fixtures; `create_outbound_intent` itself performs the production-path identity checks and creates the pending outbox rows.
+
+```sql
+BEGIN;
+SET LOCAL ROLE crm_owner;
+DO $outbox_fixture$
+DECLARE
+  v_d1_inbound uuid;
+  v_d2_inbound uuid;
+  v_d1_batch uuid:=pg_catalog.gen_random_uuid();
+  v_d2_batch uuid:=pg_catalog.gen_random_uuid();
+  v_d1_result uuid:=pg_catalog.gen_random_uuid();
+  v_d2_result uuid:=pg_catalog.gen_random_uuid();
+  v_out jsonb;
+BEGIN
+  SELECT inbound_message_id INTO STRICT v_d1_inbound FROM crm_runtime.inbound_messages
+  WHERE business_id='SYNTHETIC_IDENTITY_RACE' AND idempotency_key='race-inbound-d1';
+  SELECT inbound_message_id INTO STRICT v_d2_inbound FROM crm_runtime.inbound_messages
+  WHERE business_id='SYNTHETIC_IDENTITY_RACE' AND idempotency_key='race-inbound-d2';
+
+  UPDATE crm_runtime.inbound_messages SET processing_status='completed'
+  WHERE inbound_message_id IN (v_d1_inbound,v_d2_inbound);
+  UPDATE crm_runtime.conversation_state
+  SET processed_sequence=received_sequence,pending_count=0,
+      first_pending_at=NULL,last_pending_at=NULL,next_attempt_at=NULL,
+      updated_at=clock_timestamp()
+  WHERE business_id='SYNTHETIC_IDENTITY_RACE' AND channel='test_channel'
+    AND channel_account_id='test_account_race'
+    AND conversation_id IN ('race-conversation-d1','race-conversation-d2');
+
+  INSERT INTO crm_runtime.response_batches(
+    response_batch_id,business_id,channel,channel_account_id,conversation_id,
+    first_sequence,last_sequence,batch_status,worker_id,lease_generation,claimed_at
+  ) VALUES
+    (v_d1_batch,'SYNTHETIC_IDENTITY_RACE','test_channel','test_account_race',
+     'race-conversation-d1',1,1,'processing','race-worker-d1',1,clock_timestamp()),
+    (v_d2_batch,'SYNTHETIC_IDENTITY_RACE','test_channel','test_account_race',
+     'race-conversation-d2',1,1,'processing','race-worker-d2',1,clock_timestamp());
+
+  UPDATE crm_runtime.conversation_state
+  SET active_batch_id=CASE conversation_id
+        WHEN 'race-conversation-d1' THEN v_d1_batch ELSE v_d2_batch END,
+      lease_owner=CASE conversation_id
+        WHEN 'race-conversation-d1' THEN 'race-worker-d1' ELSE 'race-worker-d2' END,
+      lease_expires_at=clock_timestamp()+interval '60 seconds',
+      lease_heartbeat_at=clock_timestamp(),lease_generation=1,
+      updated_at=clock_timestamp()
+  WHERE business_id='SYNTHETIC_IDENTITY_RACE' AND channel='test_channel'
+    AND channel_account_id='test_account_race'
+    AND conversation_id IN ('race-conversation-d1','race-conversation-d2');
+
+  INSERT INTO crm_runtime.response_results(
+    response_result_id,response_batch_id,business_id,channel,channel_account_id,
+    conversation_id,result_status,response_text
+  ) VALUES
+    (v_d1_result,v_d1_batch,'SYNTHETIC_IDENTITY_RACE','test_channel','test_account_race',
+     'race-conversation-d1','guard_approved','synthetic D1 Guard-approved response'),
+    (v_d2_result,v_d2_batch,'SYNTHETIC_IDENTITY_RACE','test_channel','test_account_race',
+     'race-conversation-d2','guard_approved','synthetic D2 Guard-approved response');
+
+  v_out:=crm_runtime.create_outbound_intent(v_d1_result,'race-send-d1');
+  IF v_out->>'outcome'<>'created' THEN
+    RAISE EXCEPTION 'D1 create_outbound_intent failed: %',v_out;
+  END IF;
+  v_out:=crm_runtime.create_outbound_intent(v_d2_result,'race-send-d2');
+  IF v_out->>'outcome'<>'created' THEN
+    RAISE EXCEPTION 'D2 create_outbound_intent failed: %',v_out;
+  END IF;
+
+  UPDATE crm_runtime.response_batches
+  SET batch_status='completed',completed_at=clock_timestamp(),
+      worker_id=NULL,lease_generation=NULL,claimed_at=NULL
+  WHERE response_batch_id IN (v_d1_batch,v_d2_batch);
+  UPDATE crm_runtime.conversation_state
+  SET active_batch_id=NULL,lease_owner=NULL,lease_expires_at=NULL,
+      lease_heartbeat_at=NULL,processed_sequence=received_sequence,
+      updated_at=clock_timestamp()
+  WHERE business_id='SYNTHETIC_IDENTITY_RACE' AND channel='test_channel'
+    AND channel_account_id='test_account_race'
+    AND conversation_id IN ('race-conversation-d1','race-conversation-d2');
+END;
+$outbox_fixture$;
+COMMIT;
+```
+
+Read-only preflight as `crm_owner`: exactly two pending outbox rows, both linked to completed Guard-approved batches and a completed inbound row whose identity is still verified. Capture the two identity IDs for D1/D2.
+
+### D1 — claim wins
+
+Terminal A:
+
+```sql
+BEGIN;
+SET LOCAL ROLE crm_runtime;
+SET LOCAL statement_timeout='30s';
+SELECT crm_runtime.claim_outbound_intent(
+  'SYNTHETIC_IDENTITY_RACE','test_channel','test_account_race','race-sender-d1'
+);
+-- Require outcome=attempting, then keep the identity SHARE lock alive.
+SELECT pg_sleep(8);
+COMMIT;
+```
+
+While A sleeps, Terminal B calls `rebind_customer_identity('<IDENTITY_D1>'::uuid,...)` as `crm_migrator`.
+
+Expected: the sender holds identity SHARE before changing outbox to `attempting`. The operator waits; after A commits it sees `ambiguous_outbound_intents=1` and returns `pending_work`. The D1 identity remains verified and the outbox remains `attempting`.
+
+### D2 — operator wins
+
+Use the separate D2 fixture, which must still have a `pending` intent.
+
+Terminal A:
+
+```sql
+BEGIN;
+SET LOCAL ROLE crm_migrator;
+SET LOCAL statement_timeout='30s';
+SELECT crm_runtime.rebind_customer_identity(
+  '<IDENTITY_D2>'::uuid,'race-customer-d2-rebound','race D2 operator-first rebind',
+  'synthetic:evidence-d2-rebind','synthetic:approval-d2-rebind','race-rebind-d2'
+);
+-- Require outcome=rebound and cancelled_outbound_intents=1.
+SELECT pg_sleep(8);
+COMMIT;
+```
+
+While A sleeps, Terminal B calls `claim_outbound_intent` for the same account as `crm_runtime`.
+
+Expected: operator's identity FOR UPDATE wins, the D2 pending intent is cancelled, and the new mapping commits. The waiting claim rechecks identity after the lock is released and returns `identity_not_currently_verified` or `no_pending_intent`; it must never return `attempting`. Read-only assertions confirm the old identity is `superseded`, the replacement identity is `verified`, the D2 outbox row is `cancelled`, and attempt_count remains zero.
 
 This scenario is NOT EXECUTED. The rollback-only smoke fixture separately covers attempting/unknown holds and pending cancellation.
