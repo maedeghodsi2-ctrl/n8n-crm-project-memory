@@ -307,7 +307,7 @@ Migration 004 is now drafted as an additive identity-lifecycle change. It does n
 - Operator actions are append-audited with actor role, explicit reason, evidence reference, approval reference and idempotency key. Provision/verify/reject/revoke/rebind are restricted to `crm_migrator`; the runtime only receives bounded read-only review-inbound ID listing and the unchanged inbound API signature.
 - `accept_inbound_message` is replaced in migration 004 to lock the conversation row before resolving/locking the current identity row. The companion rollback restores the exact original migration-002 implementation.
 - Revoke/rebind check both linked pending inbound messages and earlier `identity_review` messages whose `identity_id` is NULL. The new rollback-only fixture deliberately leaves one such message unresolved while another is resolved and asserts that revocation remains blocked.
-- Migration 004 normalized checksum: `acb64aecf012eb63ab8b0c2578bfaee8d2e77c563970249c8cca1b737d504469`.
+- Migration 004 normalized checksum: `946f02e6736daf616677ad5c2ae3f386926a11fdceeb749ada7ba318aa4f627e`.
 - The identity smoke fixture contains 32 source-level `RAISE EXCEPTION` assertions. It additionally covers completed inbound rows inside a still-open response-batch sequence range. It is **NOT EXECUTED** and is not counted as a new test ID. It is an implementation rehearsal fixture mapped to the existing persistence prerequisites.
 - Sandbox tooling now checks all four migrations, applies 001→004, runs the three rollback-only smoke fixtures, and rolls back 004→001. This is package preparation only; no sandbox container or SQL was run in this authoring session.
 
