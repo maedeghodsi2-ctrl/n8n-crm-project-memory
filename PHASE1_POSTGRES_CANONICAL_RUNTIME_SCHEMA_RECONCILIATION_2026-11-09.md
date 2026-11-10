@@ -349,8 +349,21 @@ The static review of migrations 001–003 found two additional implementation ga
 - The current identity map does not enforce a single current verified mapping for each scoped provider participant. Its existing composite UNIQUE includes the identity UUID and does not enforce the participant key.
 - The current package has only lookup/attachment behavior for unresolved identities. Audited provision, verify, revoke and rebind lifecycle operations are still missing.
 - Retention timestamps exist on inbound/provider journal records, but there is no approved retention policy registry or bounded purge/redaction API. Several conflict, state-delta and outbound-content records have no complete retention path.
-- Preserve migrations 001–003 and their existing normalized checksums. Implement these corrections in a new additive migration 004 after policy/source gates are approved.
-- Default unknown participant handling remains identity_review. Automatic channel-scoped customer creation is an optional per-account policy and remains disabled until explicitly enabled. Cross-channel linking or mapping to a legacy customer always requires verified evidence.
+- Preserve migrations 001–003 and their existing normalized checksums. Identity lifecycle corrections are drafted in additive Migration 004; retention policy/content purge is separated into Migration 005 after record-class durations and legal-hold/disposition are approved.
+- Phase 1 v1 keeps unknown participant handling code-fixed to identity_review. Migration 004 supports only explicit migrator-controlled mapping to a supplied canonical Customer_ID; it does not auto-create customers or map legacy Sheet IDs. Cross-channel linking or mapping to a legacy customer always requires verified evidence.
 - No retention duration is invented. Every persisted content class needs an owner-approved duration and a purge disposition before production use.
 
 No test status or test ID changed. No migration was applied, no database row was written, and no n8n workflow or provider state was changed.
+
+
+## Addendum — Migration 004 identity lifecycle draft and Migration 005 retention gate (2026-11-10)
+
+Migration 004 is now authored as a separate additive identity lifecycle package. It adds the one-current-verified-binding and one-open-candidate partial unique indexes, an append-only identity operation audit, migrator-only provision/verify/reject/revoke/rebind APIs, a read-only bounded identity-review inbox list, and a replacement inbound acceptance function that takes the conversation lock before identity lookup. Revoke/rebind consider unresolved pre-verification identity_review events, including rows whose identity_id is still NULL. The companion rollback restores the original Migration 002 inbound acceptance function.
+
+- Normalized Migration 004 checksum: `9a017564957925e605e461944d73e1514f41c15314f91edc11f83e4f8a4c32af`.
+- Static source scan: ten SECURITY DEFINER definitions with ten fixed search_path clauses; nine newly introduced helper/API functions plus the replacement inbound API; rollback contains nine function drops plus restoration of the baseline inbound function.
+- Identity lifecycle smoke: rollback-only fixture drafted; it covers two inbound messages arriving before identity verification, and explicitly asserts revoke is blocked while one is still identity_review with NULL identity_id. It remains NOT EXECUTED.
+- Sandbox scripts now include 004 apply, smoke, checksum and reverse rollback ordering. No container or SQL has been run.
+- No existing migration 001–003 was edited; their prior checksums remain unchanged.
+
+Migration 004 does not implement retention. Exact retention durations and legal-hold/conflict disposition remain owner-approved prerequisites for Migration 005. No duration is hard-coded. Neither migration 004 nor 005 has been applied to the live crm_state database or the disposable sandbox.
