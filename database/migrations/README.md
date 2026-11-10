@@ -301,4 +301,4 @@ The dead-letter release response field is `cursor_fence_generation`: it reports 
 
 ## Automated validation
 
-`.github/workflows/phase1-postgres-validation.yml` runs the four migrations, the 002/003/004 rollback-only smoke fixtures and reverse rollback against an ephemeral PostgreSQL 17.11 service on relevant pushes/PRs. It also validates normalized UTF-8 migration checksums. The workflow is committed; no successful Actions run has yet been confirmed, so the SQL package remains unexecuted pending that result.
+`.github/workflows/phase1-postgres-validation.yml` runs the four migrations, the 002/003/004 rollback-only smoke fixtures and reverse rollback against an ephemeral PostgreSQL 17.11 service on relevant pushes/PRs. It also validates normalized UTF-8 migration checksums. Run `42832849433` on commit `ff4347a1196e782da8b0e2588e2b7d6702c05dc9` completed successfully: checksum validation, apply 001–004, smoke 002/003/004 and reverse rollback 004→001 all passed on PostgreSQL 17.11. Two-session concurrency remains unexecuted.
