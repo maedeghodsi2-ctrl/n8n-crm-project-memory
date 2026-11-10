@@ -12,9 +12,11 @@ This addendum closes two structural gaps found by a static review of the existin
 The canonical runtime remains one shared CRM core with channel adapters. The existing SQL model already separates the account registry, participant identity mapping, one durable inbound inbox, one conversation coordinator row, customer-state projection, state-event journal, response result, outbound outbox, and Bale account-level provider-update journal.
 
 The current SQL files remain frozen draft inputs:
-- Migration 001: 17 tables.
-- Migration 002: 16 atomic functions.
+- Migration 001: 17 base tables.
+- Migration 002: 16 atomic runtime functions.
 - Migration 003: 5 provider-ordering tables and 10 functions.
+- Migration 004: 1 identity-operation audit table, 9 new identity helper/operator/list APIs, and one replacement of the existing inbound-acceptance API to align lock ordering.
+- Migration 005 is reserved for retention policy, content redaction and purge after retention durations and legal-hold/disposition are approved.
 - No migration has been applied to the live database or a disposable test database.
 - Preserve the existing normalized checksums for migrations 001–003. Add any new DDL as a separately versioned migration 004; do not silently rewrite an already-referenced migration.
 
@@ -34,7 +36,7 @@ The current customer_channel_identities table has a UUID primary key and a verif
 
 The current accept_inbound_message function performs a SELECT INTO over verified mappings for the provider participant. Without an enforced one-current-mapping invariant, multiple verified rows could make resolution depend on whichever row PostgreSQL returns first.
 
-The current status set has no revoked or superseded state, no validity-end metadata, and no append-only identity-operation audit. The current resolve_inbound_identity function only attaches an already-existing verified mapping to an unresolved inbound row. It does not create, approve, revoke or rebind mappings.
+The current status set has no revoked or superseded state, no validity-end metadata, and no append-only identity-operation audit. The current resolve_inbound_identity function only attaches an already-existing verified mapping to an unresolved inbound row. Migration 004 now drafts the missing audited lifecycle functions and single-current-mapping constraint.
 
 ### 2.2 Retention
 
@@ -90,7 +92,7 @@ For a first-seen participant, support two explicit account policies:
 - review: persist the trusted inbound event with identity_review and do not load customer state; an operator must establish the mapping.
 - create_channel_scoped_customer: create a new tenant-scoped customer_id and verified identity mapping for this channel participant only. This does not claim that the participant is the same person as any legacy Sheet row or another channel identity.
 
-Default unknown_identity_policy to review. Enabling automatic channel-scoped customer creation is an explicit per-account configuration choice. Cross-channel linking and reassignment to an existing customer always require a separate verified/manual operation.
+Phase 1 v1 uses a code-fixed, fail-closed review-only policy for unknown participants. Migration 004 does not auto-create Customer_IDs. Provisioning requires an explicitly supplied existing canonical Customer_ID plus source/evidence/approval references and is restricted to crm_migrator. Cross-channel linking and reassignment to an existing customer always require a separate verified/manual operation. A configurable per-account auto-create policy is deferred and is not implemented by this migration.
 
 ## 4. Identity lifecycle
 
@@ -161,7 +163,7 @@ Do not keep full canonical provider payloads indefinitely merely because an idem
 
 ### 5.2 Policy registry — no invented duration
 
-Add crm_control.retention_policies in migration 004, keyed by business and record_class, with:
+Add crm_control.retention_policies in migration 005, keyed by business and record_class, with:
 - positive retention_days;
 - policy_version;
 - active flag and effective timestamps;
@@ -183,7 +185,7 @@ Do not invent or hard-code retention durations. A production account must have a
 
 ### 5.3 Expiry and purge behavior
 
-Add row-level retention_until, content_purged_at and policy_version metadata to the relevant content-bearing records. At write time, resolve the active approved policy and calculate retention_until in PostgreSQL. Do not trust an LLM, n8n expression or caller to set an arbitrary expiry.
+Migration 005 must add row-level retention_until, content_purged_at and policy_version metadata to the relevant content-bearing records. At write time, resolve the active approved policy and calculate retention_until in PostgreSQL. Do not trust an LLM, n8n expression or caller to set an arbitrary expiry.
 
 Add a bounded purge API/job with these properties:
 - small fixed maximum batch size per call;
@@ -233,7 +235,7 @@ The current crm_app credential is a bootstrap superuser. Do not use it in custom
 1. Verify the actual Bale bot account ID with a read-only provider identity call; confirm trusted business_id A001 and register the verified provider account ID against the internal channel_account_id.
 2. Confirm the per-account unknown identity policy. Default remains review; automatic channel-scoped new-customer creation stays disabled until explicitly enabled. Existing legacy User_ID values are not auto-linked.
 3. Approve retention durations and legal-hold/disposition policy for the listed record classes. No default durations are assumed.
-4. Freeze migration 004 and the final combined 001→004 DDL/rollback plan. Perform static syntax, signature, constraint, checksum and privilege review before any apply.
+4. Complete static and PostgreSQL 17 review of identity migration 004, then separately approve retention periods and freeze migration 005. The combined 001→005 package cannot be called production-ready before both are parser/apply/rollback validated.
 5. Obtain explicit approval for the disposable synthetic database target/write rehearsal. The live crm_state database and Docker volume are not a test sandbox.
 6. Create the separate migration/runtime roles and n8n runtime credential. Do not assign CRM PostgreSQL - Local to normal customer workflows.
 7. Apply and test only against the approved disposable PostgreSQL target. The registered acceptance register remains the fixed 45 scenarios; run only D01/D06/D07 and G01–G03 after their prerequisites pass.
@@ -246,7 +248,7 @@ This design adds no new test IDs and changes no existing scenario status. Do not
 Stop architecture work when:
 - exactly one current verified identity binding is database-enforced;
 - identity provision/verify/revoke/rebind are audited and race-safe;
-- every content-bearing class has an approved retention policy and bounded purge behavior;
+- every content-bearing class has an approved retention policy and bounded purge behavior (Migration 005, still blocked);
 - the one-inbox/one-conversation-lease/customer-state/event/outbox boundaries are reconciled into migration 001–004;
 - the public-provider route and commit-before-ack semantics are specified.
 
