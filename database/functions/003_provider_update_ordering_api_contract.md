@@ -81,7 +81,7 @@ The exact PostgreSQL API is frozen in `database/migrations/003_phase1_provider_u
 
 The migration creates five tables: `provider_update_cursors`, `provider_update_batches`, `provider_update_journal`, `provider_update_conflicts`, and `provider_update_operations`. The cursor/batch relationship is circular by design and both sides are constrained; rollback first drops the active-batch FK, then reverses the dependency order.
 
-The normalized-file SHA-256 for migration 003 is `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`. It is a file-integrity check only, not PostgreSQL parser/runtime evidence.
+The normalized-file SHA-256 for migration 003 is `4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`. It is a file-integrity check only, not PostgreSQL parser/runtime evidence.
 
 ## 4. Transaction and ordering rules
 
@@ -131,7 +131,7 @@ Migration 003, its rollback and a rollback-only smoke fixture now exist as desig
 - `database/migrations/003_phase1_provider_update_ordering.rollback.sql`
 - `database/tests/003_phase1_provider_update_ordering_smoke.sql`
 
-Static review found balanced lexical delimiters, five table definitions with five matching drops, nine function definitions with nine matching rollback signatures and nine exact grants (seven runtime, two migrator). All nine functions use SECURITY DEFINER and the fixed search path. These are static checks only: no PostgreSQL 17 parser, migration apply, function invocation, rollback or concurrency test has been run.
+Static review found balanced lexical delimiters, five table definitions with five matching drops, nine function definitions with nine matching rollback signatures and nine exact grants (seven runtime, two migrator). All ten functions use SECURITY DEFINER and the fixed search path. These are static checks only: no PostgreSQL 17 parser, migration apply, function invocation, rollback or concurrency test has been run.
 
 
 ## Third-pass implementation reconciliation — 2026-11-09
@@ -146,7 +146,7 @@ The executable draft in migration 003 has now received a third static review. Th
 
 Current migration 003 normalized-file SHA-256 (the ledger value is excluded by replacing it with 64 zeroes before hashing):
 
-`8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
+`4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`.
 
 Current static counts: five table definitions/five reverse-order drops; nine functions/nine rollback signatures/nine exact grants (seven `crm_runtime`, two `crm_migrator`); nine SECURITY DEFINER functions with the fixed search path. The updated smoke fixture is rollback-only and has **not** been executed. PostgreSQL 17 parser/application, rollback and concurrency behavior remain unverified.
 
@@ -157,7 +157,7 @@ A further edge-case review found that `accept_original_conflict` intentionally r
 
 The rollback-only smoke now tests both payload-conflict shapes: (a) a changed replay after the original item was dispatched, and (b) a changed replay while a later item is still nonterminal. Both fence the old worker; the latter verifies audited resolution, same-batch reclaim, re-claim of the row, and successful later processing. It also asserts that `review_required` finalization fences the worker.
 
-Final normalized migration 003 SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`. Static crosswalk after this correction: five tables/five rollback drops; nine functions/nine rollback signatures/nine explicit grants; nine fixed-search-path SECURITY DEFINER functions; 54 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
+Final normalized migration 003 SHA-256: `4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`. Static crosswalk after this correction: five tables/five rollback drops; ten functions/ten rollback signatures/ten explicit grants; ten fixed-search-path SECURITY DEFINER functions; 67 smoke `RAISE EXCEPTION` assertions; lexical delimiter checks balanced. PostgreSQL parser/apply/rollback/concurrency execution remains NOT RUN.
 
 
 ## Null-argument validation addendum — 2026-11-09
@@ -170,14 +170,14 @@ The provider runtime API explicitly rejects NULL enum/required numeric inputs be
 
 The rollback-only smoke file contains negative checks for these cases and verifies no corresponding cursor, lease, journal, or batch mutation. These remain unexecuted until an isolated PostgreSQL 17 target is approved.
 
-Latest normalized migration 003 checksum: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
+Latest normalized migration 003 checksum: `4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`.
 
 
 ## Latest validation hardening and disposable test package — 2026-11-09
 
-NULL values are explicitly rejected for the following required inputs: `resolve_provider_update_hold.p_action`, `finalize_provider_update.p_outcome`, `claim_provider_update_batch.p_lease_seconds`, `.p_max_updates`, `.p_gap_wait_seconds`, and `heartbeat_provider_update_batch.p_lease_seconds`. The smoke fixture now includes negative cases and verifies no cursor, lease, journal or batch change. The fixture contains 54 `RAISE EXCEPTION` assertions and remains NOT RUN.
+NULL values are explicitly rejected for the following required inputs: `resolve_provider_update_hold.p_action`, `finalize_provider_update.p_outcome`, `claim_provider_update_batch.p_lease_seconds`, `.p_max_updates`, `.p_gap_wait_seconds`, and `heartbeat_provider_update_batch.p_lease_seconds`. The smoke fixture now includes negative cases and verifies no cursor, lease, journal or batch change. The fixture contains 67 `RAISE EXCEPTION` assertions and remains NOT RUN.
 
-Current normalized migration 003 SHA-256: `8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518`.
+Current normalized migration 003 SHA-256: `4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`.
 
 The prepared disposable PostgreSQL 17.11 harness is in `database/sandbox/`; the two-session concurrency sequence is in `database/tests/003_phase1_provider_update_ordering_concurrency_runbook.md`. These are owner-run local scripts only. No PostgreSQL container, migration, smoke test, concurrency test or rollback has been executed by this session.
 
@@ -191,3 +191,10 @@ The release operation requires a verified, enabled provider account; the account
 After an explicit reason and approval reference, the function requeues the same batch ID and frozen range, resets the bounded processing/reclaim counters to start a new bounded attempt window, increments the cursor fencing generation, and appends `dead_letter_released` to `provider_update_operations` with the previous error/counters and approval reference. It does not skip an update ID, alter journal payloads, or create a new batch.
 
 The rollback-only smoke fixture covers the one-attempt dead-letter path, proves release is blocked while a payload conflict remains unresolved, records explicit original-payload adjudication, releases only after that resolution, verifies budget/lease reset, reclaims the exact same batch under a newer lease generation, and completes update 107. This fixture remains unexecuted.
+
+
+## Fifth-pass current package status — 2026-11-09
+
+Current migration 003 contains ten functions, ten exact rollback signatures and ten explicit grants: seven runtime functions and three operator/provisioning functions restricted to `crm_migrator`. All ten provider functions are `SECURITY DEFINER` with the fixed safe search path. The five provider tables have five reverse-order rollback drops. The smoke fixture now contains 67 `RAISE EXCEPTION` assertions, including dead-letter release refusal before review adjudication, audited release, counter/lease reset, same-batch reclaim under a newer generation and update 107 completion. The fixture remains NOT RUN.
+
+Latest normalized migration 003 SHA-256: `4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`.
