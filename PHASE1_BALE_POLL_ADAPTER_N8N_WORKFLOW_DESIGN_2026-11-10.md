@@ -112,7 +112,7 @@ A malformed/lossily parsed response is not converted to a made-up provider Updat
 - allowlisted failure stage/code;
 - optional SHA-256 of the malformed numeric token.
 
-No raw response body, Update JSON, message text, URL, header or token is stored. Exact retries increment the failure occurrence counter. The poll cursor enters `review_hold`; safe_ack remains unchanged. An operator-approved retry disposition only clears the hold for replay at the same offset after the parser/adapter correction is deployed. It does not advance or skip an ID. A numeric skip, where exact provider evidence establishes a missing range, uses only the combined M003+006 ingress-gap resolver.
+No raw response body, Update JSON, message text, URL, header or token is stored. Exact retries increment the failure occurrence counter. The poll cursor enters `review_hold`; safe_ack remains unchanged. A migrator-only resolve_provider_poll_failure operation with action retry_same_offset only clears the hold for replay at the same offset after the parser/adapter correction is deployed; it records the actor, reason, approval/evidence reference and exact failure row. It does not advance or skip an ID. A numeric skip, where exact provider evidence establishes a missing range, uses only the combined M003+006 resolve_provider_ingress_gap resolver.
 
 ### D. Safe-ack and release
 
