@@ -177,3 +177,14 @@ A numeric gap may be skipped only by the coordinated migrator-only Migration 006
 - The 45-scenario Spec 119 register remains frozen: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN. Poll parser-failure, safe-ack conflict evidence and dual-cursor gap resolution are implementation-rehearsal cases only; they are not new acceptance IDs. No new acceptance IDs.
 - No real Bale call, credential read, webhook change, n8n workflow creation/edit/activation, live DB write, Sheet/Qdrant write, or customer message was performed by this design.
 - Local Windows Docker execution remains separate from the GitHub Actions PostgreSQL/PowerShell CI evidence.
+
+
+## 9. Lossless raw-response and poll-failure boundary
+
+The Bale HTTP Request node must expose the response body as raw text (or a byte-preserving representation) to the Lossless Update Parser. It must not parse JSON integers into JavaScript Number before the original decimal tokens are preserved. Before implementation, verify the installed n8n HTTP Request node's response-format and error-output behavior in a synthetic-only harness.
+
+HTTP status, Bale API `ok` flag and response body are checked independently. A non-2xx, timeout, malformed response envelope or `ok=false` branch must never reach the successful journal/ack branch. When an HTTP error does not provide a body, emit compact telemetry and retry the same offset under a fresh lease; no raw token URL is included in the error output.
+
+For a response body that exists but cannot be losslessly parsed, call Migration 006 `record_provider_poll_failure` with request offset, lease generation, page SHA-256, 1-based item ordinal (or NULL for response-level parse failure), allowlisted stage/code and optional hash of the malformed ID token. Store no response body, Update JSON, message text, URL, headers or token. The cursor enters `review_hold` and safe_ack remains unchanged. A migrator-only `resolve_provider_poll_failure(..., 'retry_same_offset', reason, evidence_reference)` marks the exact failure reviewed and clears the hold only after the parser/adapter fix is deployed; it does not change the offset. Any numeric skip must use the combined M003+006 gap resolver.
+
+Bale's API embeds the token in its URL path. The installed n8n version must be proven not to persist the resolved token in workflow JSON, execution data, node error text, logs or telemetry. Do not assume managed-secret interpolation automatically masks it. If the transport cannot meet that boundary, do not activate a poller through that node; resolve the transport/secret mechanism first.
