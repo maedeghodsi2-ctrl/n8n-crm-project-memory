@@ -312,7 +312,7 @@ Migration 004 is now drafted as an additive identity-lifecycle change. It does n
 - A separate two-session identity/ingress concurrency runbook covers both orderings of accept-vs-rebind and concurrent provision idempotency. It is NOT EXECUTED and does not add or alter a registered scenario.
 - The runbook now also adds outbox-claim-vs-rebind in both orderings; NOT EXECUTED.
 
-- The identity smoke fixture contains 35 source-level `RAISE EXCEPTION` assertions. It additionally covers completed inbound rows inside a still-open response-batch sequence range. It is **NOT EXECUTED** and is not counted as a new test ID. It is an implementation rehearsal fixture mapped to the existing persistence prerequisites.
+- The identity smoke fixture contains 37 source-level `RAISE EXCEPTION` assertions. It additionally covers completed inbound rows inside a still-open response-batch sequence range. It is **NOT EXECUTED** and is not counted as a new test ID. It is an implementation rehearsal fixture mapped to the existing persistence prerequisites.
 - Sandbox tooling now checks all four migrations, applies 001→004, runs the three rollback-only smoke fixtures, and rolls back 004→001. This is package preparation only; no sandbox container or SQL was run in this authoring session.
 
 Remaining owner/release gates are unchanged:
