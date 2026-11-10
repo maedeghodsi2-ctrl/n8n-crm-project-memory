@@ -20,7 +20,7 @@ These are **source-review findings**, not runtime test passes. No migration was 
 
 Normalized SHA-256, calculated over the complete UTF-8 source with the embedded checksum replaced by 64 zeroes:
 
-cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a
+db7d87d53c93724dc2314b9c6bb29c8d45ef9d7af5ff4236ebb43573c5be37d7
 
 The sandbox preflight expected hash, migration README, API contract, finite test register, session checkpoint and NEXT_ACTION checkpoint were synchronized to this exact value.
 
@@ -31,7 +31,7 @@ The sandbox preflight expected hash, migration README, API contract, finite test
 | Migration 001 normalized checksum | Match — 612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941 |
 | Migration 002 normalized checksum | Match — f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350 |
 | Migration 003 normalized checksum | Match — 2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295 |
-| Migration 004 normalized checksum | Match — cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a |
+| Migration 004 normalized checksum | Match — db7d87d53c93724dc2314b9c6bb29c8d45ef9d7af5ff4236ebb43573c5be37d7 |
 | Migration 004 function definitions | 10 total: 9 new identity helper/operator/list functions + 1 replacement inbound function |
 | SECURITY DEFINER / fixed search_path | 10 / 10 |
 | Explicit role grant statements in Migration 004 | 2 runtime grant statements (inbound acceptance and bounded review-ID listing); 5 operator-function grants to crm_migrator |
@@ -90,7 +90,7 @@ A post-review comparison found that Migration 001 already creates the canonical 
 
 The smoke fixture was then extended to test this new open-candidate index directly: after provisioning one unverified candidate, a second direct row insert for the same participant must raise `unique_violation`. This brings the fixture to 38 source-level assertions. The existing direct second-verified-mapping rejection remains and is enforced by Migration 001's index.
 
-Final Migration 004 normalized SHA-256: `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`. All four migration checksums were recomputed over UTF-8 source and matched; rollback still restores the baseline Migration 002 inbound acceptance function byte-for-byte. PostgreSQL execution remains NOT RUN.
+Final Migration 004 normalized SHA-256: `db7d87d53c93724dc2314b9c6bb29c8d45ef9d7af5ff4236ebb43573c5be37d7`. All four migration checksums were recomputed over UTF-8 source and matched; rollback still restores the baseline Migration 002 inbound acceptance function byte-for-byte. PostgreSQL execution remains NOT RUN.
 
 
 ## Rollback safety addendum — 2026-11-10
@@ -130,3 +130,8 @@ Run 18 `42846452845`, commit `a4419922c13b4619574f8e6df1835cebcc5b4d1e`, job `12
 Run 19 `42853261202`, commit `b4e171adb7f5f47349987e5a7aeddf0051c6e155`, completed with all three jobs successful. The `windows-powershell-preflight` job parsed all seven sandbox PowerShell files under Windows PowerShell 5.1 and executed `Verify-Phase1MigrationFiles.ps1` under both Windows PowerShell 5.1 and PowerShell 7; all four normalized UTF-8 migration checksums matched. Detailed record: `PHASE1_WINDOWS_POWERSHELL_PREFLIGHT_CI_VALIDATION_2026-11-10.md`.
 
 This does not execute Docker Compose or the SQL operator scripts on the owner's Windows host. Local Docker Start/Apply/Smoke/Rollback/Stop remains unverified; actual Bale ingress/account mapping and retention policy also remain open.
+
+
+## Non-current identity side-effect guard — 2026-11-10
+
+Revoke/rebind now re-read and lock the target identity after the pending-work helper has completed its conversation → inbound → identity → outbox lock sequence, and confirm status remains `verified` before cancelling any pending outbox intent. A stale/revoked/rejected/superseded identity therefore returns `not_currently_verified` without changing outbox state. The migration checksum has been updated accordingly.
