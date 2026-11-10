@@ -21,10 +21,21 @@ Confirmed current configuration:
 - The workflow's Bale Bot API token is embedded in the sender node URL, not attached through an n8n credential. **Do not reactivate this draft with that configuration. Treat the stored token as exposed to workflow readers and rotate it before any release.** The exact secret is not reproduced in the audit.
 - The sender records API `ok:true` as `accepted`; that is not a delivery/read receipt. Current path does not call the canonical PostgreSQL outbox APIs.
 
+## Official Bale provider-receive evidence — 2026-11-10
+
+The official API reference at `https://docs.bale.ai/` was reviewed (Update, getUpdates, setWebhook, deleteWebhook, getWebhookInfo, User, Chat and Message sections). Full evidence and the recommended mode are in `PHASE1_BALE_PROVIDER_RECEIVE_MODE_DECISION_2026-11-10.md`.
+
+- Bale documents two separate receive modes: `getUpdates` polling and HTTPS POST webhook. Polling's offset rule is explicit: a later `getUpdates` call with offset greater than an update's `update_id` confirms that update. Polling limit is 1–100; a negative offset intentionally forgets earlier updates and is forbidden for this CRM.
+- `update_id` is documented as unique/increasing; `message_id` is unique only within its chat. Preserve `chat.id` as conversation and `from.id` as participant; do not substitute one for the other when `from` is missing.
+- Official docs do not specify failed-webhook retry semantics, retry schedule, or a documented secret-token/signature header. This is a documentation gap, not proof that the features are unsupported. Do not assume Telegram behavior applies.
+- **Recommendation:** first Bale POC should use one database-fenced `getUpdates` poller until webhook retry/authentication behavior is demonstrated. Polling and webhook must not run concurrently for one bot.
+- Migration 003's `last_contiguous_update_id` is the processing-completion watermark, not a provider poll acknowledgement cursor. A safe poller needs its own durable poll-ack watermark and single-poller lease/generation; do not change Migration 003 or advance provider offset before the complete fetched page is journaled.
+- No Bale API method was called. No token was read; no webhook changed. Actual bot identity and trusted `A001 / bale-primary` mapping remain owner-controlled verification gates.
+
 ## Next architecture work — do not activate or patch live workflow yet
 
 1. Resolve the actual Bale bot/account identity and trusted mapping from `A001` + `bale-primary` to the canonical `channel_accounts` row via owner-controlled read-only verification. Do not infer this mapping from the workflow constants or token URL.
-2. Confirm the real Bale webhook retry/failure acknowledgement contract. Design webhook response to occur only after provider update and inbound inbox records are durably accepted. Map duplicate-idempotent accept to success; map database/accept failure to non-success so provider retry semantics can work.
+2. Select the first Bale receive mode. Current recommendation is `getUpdates` polling because its offset-confirmation rule is documented while webhook retry/authentication behavior is not. Design a separate durable poll-ack cursor + singleton poller lease; never reuse Migration 003 `last_contiguous_update_id`. Keep webhook as a conditional alternative only after an owner-controlled retry/authentication probe.
 3. Integrate provider Update ID journal acceptance (Migration003) and canonical inbound inbox acceptance (Migrations001/002/004) before any Google Sheets/customer-state read or LLM work.
 4. Route response output through canonical response result/outbox, identity-aware claim and provider-outcome APIs; reconcile accepted/rejected/unknown and eventual receipt separately. Remove the direct sender path only when the replacement is validated.
 5. Rotate the hard-coded bot token and use an approved managed secret mechanism before any activation.
