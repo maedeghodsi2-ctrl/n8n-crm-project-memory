@@ -308,7 +308,7 @@ Migration 004 is now drafted as an additive identity-lifecycle change. It does n
 - `accept_inbound_message` is replaced in migration 004 to lock the conversation row before resolving/locking the current identity row. The companion rollback restores the exact original migration-002 implementation.
 - Revoke/rebind check both linked pending inbound messages and earlier `identity_review` messages whose `identity_id` is NULL. The new rollback-only fixture deliberately leaves one such message unresolved while another is resolved and asserts that revocation remains blocked.
 - Migration 004 normalized checksum: `59fb25370b1ae6f315ed0b287bb45f5a691a7966eb6d1bf89d780bc7db2dd51f`.
-- The identity smoke fixture contains 30 source-level `RAISE EXCEPTION` assertions. It is **NOT EXECUTED** and is not counted as a new test ID. It is an implementation rehearsal fixture mapped to the existing persistence prerequisites.
+- The identity smoke fixture contains 31 source-level `RAISE EXCEPTION` assertions. It is **NOT EXECUTED** and is not counted as a new test ID. It is an implementation rehearsal fixture mapped to the existing persistence prerequisites.
 - Sandbox tooling now checks all four migrations, applies 001→004, runs the three rollback-only smoke fixtures, and rolls back 004→001. This is package preparation only; no sandbox container or SQL was run in this authoring session.
 
 Remaining owner/release gates are unchanged:
