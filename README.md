@@ -246,6 +246,7 @@ Use [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINI
 
 ## فایل‌های کلیدی
 - [CURRENT_STATE.md](CURRENT_STATE.md): وضعیت اکنون و checkpoint.
+- [Phase 4 — SMS.ir Poller-to-Receipt Integration Checkpoint (2026-11-10)](PHASE4_SMSIR_POLL_RECEIPT_INTEGRATION_2026-11-10.md): اجرای انتها‌به‌انتهای مصنوعی ۱۰/۱۰، وضعیت قفل‌های Provider و اقدام بعدی گیت ۲.
 - [TEST_INDEX.md](TEST_INDEX.md): دفتر شماره‌گذاری تست‌ها و نگاشتشان به execution ID.
 - [NEXT_ACTION.md](NEXT_ACTION.md): دقیقاً یک اقدام بعدی.
 - [SESSION_LOG.md](SESSION_LOG.md): تاریخچهٔ کامل تغییرات و شواهد.
