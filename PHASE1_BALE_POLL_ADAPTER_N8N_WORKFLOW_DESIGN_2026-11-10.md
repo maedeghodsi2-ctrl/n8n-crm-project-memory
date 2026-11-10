@@ -94,12 +94,25 @@ Names are logical roles, not implemented node IDs.
     - Preserve unknown and unsupported Update types as canonical payload; do not drop an Update merely because it is outside current CRM scope.
 11. **Canonical Hash** — hash deterministic canonical JSON for the complete Update and relevant routing metadata. Do not include local receive timestamp, random n8n execution ID or LLM-authored values.
 12. **Numeric Sort** — order the bounded page by numeric Update ID for contiguous-prefix calculation. Do not use array order as ordering evidence.
-13. **Loop / Journal One Update** — call Migration 003 record_provider_update once per item; each call must commit independently. Expected outcomes:
+13. **Loop / Journal One Update** — call Migration 003 record_provider_update once per item, in numeric Update ID order; each call must commit independently. Expected outcomes:
     - `accepted_new`: the immutable journal row is committed.
     - `duplicate_noop`: the existing row exactly matches.
-    - `review_required`: the original row and immutable payload-conflict evidence are committed; this holds M003 processing but is safe to provider-acknowledge.
+    - `review_required` from record_provider_update: the original row and immutable payload-conflict evidence are committed; this holds M003 processing but is safe to provider-acknowledge after verifying that evidence.
+    - A worker-created `review_required` for an unknown/unsupported event shape is already durable in the canonical journal; it is safe to provider-acknowledge while M003 remains held.
     - SQL error, uncertain commit, account disabled/unverified, invalid ID or inability to establish durable evidence: stop immediately and do not move the poll safe-ack watermark.
 14. If some updates in the page commit and a later one fails, leave the safe-ack watermark unchanged. The next execution re-fetches the same offset; already committed rows return exact duplicate_noop.
+
+
+### C.1 Protected parse-failure handling
+
+A malformed/lossily parsed response is not converted to a made-up provider Update. The adapter calls the proposed Migration 006 `record_provider_poll_failure` API with only:
+- account scope, lease generation and requested offset;
+- SHA-256 of the exact response bytes;
+- 1-based item ordinal (or NULL for response-level parse errors);
+- allowlisted failure stage/code;
+- optional SHA-256 of the malformed numeric token.
+
+No raw response body, Update JSON, message text, URL, header or token is stored. Exact retries increment the failure occurrence counter. The poll cursor enters `review_hold`; safe_ack remains unchanged. An operator-approved retry disposition only clears the hold for replay at the same offset after the parser/adapter correction is deployed. It does not advance or skip an ID. A numeric skip, where exact provider evidence establishes a missing range, uses only the combined M003+006 ingress-gap resolver.
 
 ### D. Safe-ack and release
 
@@ -161,6 +174,6 @@ A numeric gap may be skipped only by the coordinated migrator-only Migration 006
 
 - Keep Migrations 003/004 frozen and CI-green.
 - Migration 005 remains reserved for owner-approved retention policy/purge. Migration 006 is provisional until the owner approves sequencing.
-- The 45-scenario Spec 119 register remains frozen: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN. No new acceptance IDs.
+- The 45-scenario Spec 119 register remains frozen: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN. Poll parser-failure, safe-ack conflict evidence and dual-cursor gap resolution are implementation-rehearsal cases only; they are not new acceptance IDs. No new acceptance IDs.
 - No real Bale call, credential read, webhook change, n8n workflow creation/edit/activation, live DB write, Sheet/Qdrant write, or customer message was performed by this design.
 - Local Windows Docker execution remains separate from the GitHub Actions PostgreSQL/PowerShell CI evidence.
