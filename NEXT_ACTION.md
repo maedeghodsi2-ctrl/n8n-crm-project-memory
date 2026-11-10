@@ -38,6 +38,8 @@ Migration 003 `last_contiguous_update_id` is a processing-completion cursor, **n
 
 **Latest design artifacts:** `PHASE1_BALE_POLL_ADAPTER_N8N_WORKFLOW_DESIGN_2026-11-10.md` (separate inactive receive adapter only), `PHASE1_BALE_POLL_ACK_CURSOR_006_SOURCE_REVIEW_2026-11-10.md` (safe-ack/failure/gap/permission review), and `PHASE1_M005_RETENTION_OWNER_DECISION_MATRIX_2026-11-10.md` (owner decision required; no retention duration prefilled). No M006 SQL or n8n workflow has been created.
 
+`PHASE1_BALE_TOKEN_PATH_PROXY_DESIGN_2026-11-10.md` records the installed n8n HTTP Request v4.5 response settings and the recommended private Docker sidecar; no proxy/compose/secret is implemented.
+
 ## Safety
 
 No n8n workflow or credential changed; `bale_crm 2` remains inactive/unpublished. No owner/local database object or row, Docker volume, Sheets cell or Qdrant point changed. No Bale webhook registration or real send/receive occurred. CI touched only its disposable synthetic PostgreSQL services. The owner's `crm_state` remains untouched.
