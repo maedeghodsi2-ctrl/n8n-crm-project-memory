@@ -3141,6 +3141,6 @@ The release function requires a verified/enabled account, the cursor in `review_
 
 The provider smoke fixture exercises attempt-limit dead-letter, conflicting replay while dead-lettered, release refusal until conflict adjudication, audited release, attempt/lease reset, same-batch reclaim under a newer fence and completion through update 107. It now contains 67 `RAISE EXCEPTION` assertions and remains NOT RUN.
 
-Current normalized Migration 003 SHA-256: `4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`.
+Current normalized Migration 003 SHA-256: `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`.
 
 No PostgreSQL parser/apply/runtime/rollback/concurrency execution has occurred. No container, real database, n8n workflow/credential, Bale webhook, Sheet, Qdrant or real message state changed. `crm_state` and `bale_crm 2` remain untouched; the latter stays inactive/unpublished.
