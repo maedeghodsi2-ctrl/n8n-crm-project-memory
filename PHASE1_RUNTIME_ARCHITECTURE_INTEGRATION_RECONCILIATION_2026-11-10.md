@@ -51,6 +51,8 @@ Do not create a separate answer engine for each channel. Keep provider-specific 
 
 An LLM-generated answer is not a confirmed response. The durable Outbox already records provider acceptance evidence. A read API should derive recent turns from inbound messages + response batches/results + accepted outbound intents. This avoids prematurely placing unsent content into Recent_Turns and avoids a second independently maintained conversation-history copy.
 
+`Last_Response_At` should be exposed as a derived `last_response_accepted_at` value from the latest eligible `outbound_outbox.provider_accepted_at`, not written into `customer_state.state_document` by a separate post-send update. A separate state-document mutation after the state-event transaction would create a second non-atomic state path and could increment or bypass the customer `state_version`. If a UI/export needs a materialized display field, expose it through a read view/projection whose source remains the accepted Outbox record.
+
 ## 3. Target end-to-end topology
 
 ```text
@@ -113,6 +115,19 @@ The reviewed Migration 002 functions enforce this sequence:
 11. The provider adapter sends once for that claimed intent; `record_provider_outcome` records accepted/rejected/unknown. `record_delivery_receipt` handles delivery/read separately.
 
 Do not reorder steps 4–8. In particular, the Outbox intent is created before batch completion, but sender claim is allowed only after batch completion.
+
+## 4.1 Message bursts, batching and customer-level concurrency
+
+The existing coordinator tables/functions are designed to handle the "hi" followed immediately by a product/price question without losing either message:
+
+- Every provider Update is durably journaled by M003 and accepted into the canonical inbox under an account-scoped idempotency key.
+- The conversation coordinator assigns each inbound a monotonically increasing `received_sequence`. Debounce uses the trusted channel-account's `debounce_quiet_ms` and `debounce_max_wait_ms`; it is bounded, not an infinite wait.
+- If both messages arrive before a batch is claimed, `claim_due_conversation_batch` freezes the contiguous sequence range containing both. The worker passes the ordered `customer_messages[]` into one shared Answer Core invocation and produces one Guard result/Outbox intent for that batch.
+- If the second message arrives after the first batch has been claimed, it remains pending for the next batch. The active batch is immutable; after completion the next due batch processes the later message. The earlier greeting response may therefore be sent before the question, but the question is not merged into or lost from the already claimed batch.
+- The worker commits a customer-state event/delta for every inbound in the frozen batch. The one response result and outbound intent correspond to the batch as a whole. Completion is blocked until the expected inbound count and every terminal state event are present.
+- Separate conversations for the same canonical customer may be claimed independently. The shared `customer_state.state_version` CAS/row-lock boundary prevents the second conversation from overwriting the first: on a version conflict, preserve the original event/delta, reread the current state, and replay the same stored delta. The conversation lease alone is not a customer-wide lock.
+
+This is the intended answer to concurrent messages; do not add a separate queue per channel or serialize every customer globally unless the registered transaction tests reveal that the database boundary is insufficient. D01/D06/D07 remain the acceptance evidence for lost-update, uncertain-ack and read-back behavior.
 
 ## 5. Required accepted-turn read model — identified integration gap
 
