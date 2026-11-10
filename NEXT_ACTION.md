@@ -1,3 +1,45 @@
+# CURRENT PHASE 1 CHECKPOINT — 2026-11-10 (aggregate PostgreSQL/concurrency/Windows CI PASS; Bale integration still unreleased)
+
+This checkpoint supersedes older Phase 1 resume notes below where they conflict. Phase 1 only; Response Builder T-500 frozen; no Phase 2/4 work. Spec 119 remains exactly **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No registered status or test ID changed.
+
+## Latest aggregate validation — PASS
+
+GitHub Actions run [42887460253](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/42887460253), head commit `f60ccc7a629f22cc22d89e2649dd6503ee19b073`, completed with all three jobs successful:
+
+- `postgres-17-sandbox` — PostgreSQL 17.11 verified all four normalized UTF-8 migration checksums; applied 001→004; ran smoke fixtures 002/003/004; rolled back 004→001; confirmed the Phase 1 schemas were absent afterward.
+- `postgres-17-identity-concurrency` — Migration 004 two-session scenarios A/B/C/D1/D2 passed; Migration 003 provider-ordering scenarios A–E also passed.
+- `windows-powershell-preflight` — all seven sandbox scripts parsed in Windows PowerShell 5.1; the checksum verifier passed under Windows PowerShell 5.1 and PowerShell 7.
+
+At that run SHA, Migration 004, its rollback and its 38-assertion identity smoke fixture were byte-identical to the current default-branch files. Migration 004 normalized SHA-256: `db7d87d53c93724dc2314b9c6bb29c8d45ef9d7af5ff4236ebb43573c5be37d7`. Run evidence: `PHASE1_POSTGRES_17_CI_VALIDATION_2026-11-10.md`, `PHASE1_MIGRATION_004_SOURCE_REVIEW_2026-11-10.md`.
+
+**Important local/CI distinction:** this run used isolated ephemeral GitHub Actions PostgreSQL services and did not connect to `crm_state`. The Windows job tested PowerShell parsing and file checksums only; it did not start Docker Compose or run the owner's local SQL scripts. Local Verify → Start → Apply → Smoke → Rollback → Stop remains open.
+
+## Current read-only Bale CRM2 audit
+
+Audit report: `PHASE1_BALE_CRM2_INGRESS_READONLY_AUDIT_2026-11-10.md`. Main workflow `bale_crm 2` (`5JoiNHqrA5YFLnYS`) remains inactive/unpublished. It has 79 nodes, 2 Sheets nodes, 6 Execute Workflow calls, 1 webhook, 1 direct HTTP sender and zero database nodes. Ingress only accepts private text. `channel_account_id=bale-primary` and Business_ID=`A001` are workflow constants, not verified `channel_accounts` mappings. Webhook `onReceived` acknowledges before durable journal/inbox commit. The bot token is embedded in the direct sender URL; treat it as exposed to workflow readers and rotate it before release. Do not activate or patch this draft.
+
+## Official Bale receive-mode evidence
+
+`PHASE1_BALE_PROVIDER_RECEIVE_MODE_DECISION_2026-11-10.md` recommends a single database-fenced `getUpdates` poller for the first POC. Bale documents the polling offset acknowledgement rule; it does not document webhook failure retry semantics, retry schedule or a secret/signature header. Polling and webhook must not run concurrently for one bot. No Bale API request/token read/webhook change was performed.
+
+Migration 003 `last_contiguous_update_id` is a processing-completion cursor, **not** the provider polling acknowledgement offset. A separate durable poll-ack cursor and singleton poller lease are required. Migration 005 remains reserved for retention policy and is blocked on owner-approved durations/legal holds/conflict disposition. The polling extension is therefore design-only as a later additive migration; do not edit frozen Migration 003 or silently repurpose 005.
+
+## Next work, in order
+
+1. Finalize the separate Bale poll-ack cursor/lease architecture and its migration sequence without changing Migration 003, 004, the n8n workflow or the fixed acceptance register.
+2. Owner-controlled read-only verification of the real Bale bot/account ID and trusted mapping `A001 / bale-primary` to the canonical `channel_accounts` row. Do not infer it from workflow constants/token URL.
+3. Owner decides/approves receive mode and secret rotation/managed-secret replacement. No provider call or credential read before that.
+4. Only after those gates, build a separate inactive polling adapter that journals the complete fetched page before advancing its own ack cursor; then hand off to the existing ordered Migration 003 worker and CRM inbox.
+5. Keep unknown participants review-only. Provisioning requires explicit canonical Customer_ID/evidence/approval; no auto-customer creation or legacy Sheet User_ID inference.
+6. Obtain owner-approved Migration 005 retention durations, legal holds, conflict dispositions, audit retention and identifier-erasure rules before writing DDL.
+7. After provider/account/sandbox prerequisites pass, run only registered dependent D01/D06/D07, E06, F02 and G01–G03 scenarios. Do not add IDs or reopen green suites.
+
+## Safety
+
+No n8n workflow or credential changed; `bale_crm 2` remains inactive/unpublished. No owner/local database object or row, Docker volume, Sheets cell or Qdrant point changed. No Bale webhook registration or real send/receive occurred. CI touched only its disposable synthetic PostgreSQL services. The owner's `crm_state` remains untouched.
+
+---
+
 # CURRENT PHASE 1 CHECKPOINT — 2026-11-10 (CI gates PASS; Bale CRM2 ingress audit complete; integration not released)
 
 This checkpoint supersedes older Phase 1 resume notes below where they conflict. Phase 1 only; Response Builder T-500 frozen; no Phase 2/4 work. Spec 119 remains exactly **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No registered status or test ID changed.
