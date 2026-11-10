@@ -1,0 +1,253 @@
+# Phase 1 — Identity Lifecycle and Data Retention Contract
+Date: 2026-11-09  
+Status: **Design addendum only. No SQL, role, database row, workflow, webhook or provider state was changed by this document.**
+
+## 1. Purpose and baseline
+
+This addendum closes two structural gaps found by a static review of the existing Phase 1 SQL drafts:
+
+1. A provider participant identity can be looked up, but the current package does not define a complete, audited lifecycle for creating, verifying, revoking and rebinding that identity.
+2. Several tables carry a retention timestamp, but there is no approved retention policy, no complete set of content-retention fields and no bounded purge API/job. A timestamp by itself does not delete data.
+
+The canonical runtime remains one shared CRM core with channel adapters. The existing SQL model already separates the account registry, participant identity mapping, one durable inbound inbox, one conversation coordinator row, customer-state projection, state-event journal, response result, outbound outbox, and Bale account-level provider-update journal.
+
+The current SQL files remain frozen draft inputs:
+- Migration 001: 17 tables.
+- Migration 002: 16 atomic functions.
+- Migration 003: 5 provider-ordering tables and 10 functions.
+- No migration has been applied to the live database or a disposable test database.
+- Preserve the existing normalized checksums for migrations 001–003. Add any new DDL as a separately versioned migration 004; do not silently rewrite an already-referenced migration.
+
+The owner-approved legacy-column contract is incorporated:
+- Customer_State and CRM_Final remain read-only legacy sources.
+- PostgreSQL is the single operational writer after approval.
+- Conflicting duplicate summary/status fields are quarantined; no first/last-column-wins rule.
+- BD is not consent; BE is not Opt_Out; AD is not Memory_Version.
+- CRM_Final is not the canonical event ledger.
+See PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md.
+
+## 2. Static review findings against migrations 001–003
+
+### 2.1 Customer identity table
+
+The current customer_channel_identities table has a UUID primary key and a verified/unverified/rejected/review_required status. It does not have a uniqueness constraint limiting a provider participant to one currently verified mapping. Its composite UNIQUE constraint includes identity_id, which is already the primary key and therefore does not enforce uniqueness of the provider participant scope.
+
+The current accept_inbound_message function performs a SELECT INTO over verified mappings for the provider participant. Without an enforced one-current-mapping invariant, multiple verified rows could make resolution depend on whichever row PostgreSQL returns first.
+
+The current status set has no revoked or superseded state, no validity-end metadata, and no append-only identity-operation audit. The current resolve_inbound_identity function only attaches an already-existing verified mapping to an unresolved inbound row. It does not create, approve, revoke or rebind mappings.
+
+### 2.2 Retention
+
+Migration 001 gives inbound_messages a retention_until field. Migration 003 gives provider_update_journal a retention_until field. These are metadata only.
+
+Static inspection found:
+- Neither migration defines an approved retention-policy registry or an expiry-enforcement function.
+- Migration 002 defines no purge/retention function.
+- provider_update_journal still requires canonical_payload to be non-null.
+- inbound_conflicts, provider_update_conflicts, customer_state_events, customer_state_event_conflicts and outbound_outbox do not yet have a complete content-retention/purge contract.
+- No bounded purge worker or purge audit record exists.
+
+Therefore the current package cannot claim that provider payloads, conflict details, state deltas or outbound content are automatically deleted on expiry.
+
+### 2.3 Correct boundaries to preserve
+
+The existing canonical model has the right high-level separation:
+- conversation_state.row_version is coordinator metadata;
+- conversation_state.lease_generation is a stale-worker fence;
+- received_sequence is message ordering within a conversation;
+- customer_state.state_version is the customer business-state version.
+
+customer_state is keyed by business_id + customer_id. customer_state_events has one unique logical event per inbound_message_id. The provider-update journal is account-level transport ordering and is not a second CRM inbox. Preserve these boundaries.
+
+## 3. Canonical identity scope
+
+### 3.1 Trusted account boundary
+
+A customer identity may only be resolved after the receiving channel account is itself trusted:
+- business_id is server/deployment configuration, never an authoritative field from the request body.
+- channel is a normalized adapter constant.
+- channel_account_id is an internal stable account key.
+- provider_account_id is the actual provider bot/account/page/phone identity verified by an owner-controlled provider identity call.
+- The channel account must be verified and enabled before a tenant-scoped inbound event is accepted.
+
+For Bale, verify the exact bot identity with the provider's read-only account identity operation before treating the provisional bale-primary label as a verified account binding. Keep the bot token out of SQL rows, GitHub, logs and execution payloads. The existing main workflow remains inactive/unpublished; no webhook registration or live send is implied.
+
+### 3.2 Trusted participant key
+
+The provider participant key is exactly:
+
+business_id + channel + channel_account_id + platform_user_id
+
+Keep conversation_id separate. For a dispatchable private Bale text message, platform_user_id must come from message.from.id. Never substitute chat.id when the sender ID is absent. The chat/conversation endpoint is a distinct identifier and is the trusted reply destination.
+
+A bare User_ID from the legacy Sheet, a display name, username, phone-text match or numeric equality across platforms is not a canonical identity source.
+
+### 3.3 Canonical Customer_ID
+
+The canonical customer identity is tenant-scoped by business_id + customer_id. Several verified channel identities may link to one customer_id, but only after an explicit, evidence-backed linking operation. Never infer a cross-channel link from similar names or provider IDs.
+
+For a first-seen participant, support two explicit account policies:
+- review: persist the trusted inbound event with identity_review and do not load customer state; an operator must establish the mapping.
+- create_channel_scoped_customer: create a new tenant-scoped customer_id and verified identity mapping for this channel participant only. This does not claim that the participant is the same person as any legacy Sheet row or another channel identity.
+
+Default unknown_identity_policy to review. Enabling automatic channel-scoped customer creation is an explicit per-account configuration choice. Cross-channel linking and reassignment to an existing customer always require a separate verified/manual operation.
+
+## 4. Identity lifecycle
+
+### 4.1 Historical mapping model
+
+Treat identity rows as versioned bindings, not mutable aliases:
+- A verified row is the one current binding for that scoped provider participant.
+- Revoke or supersede an old row; do not delete it or rewrite historical inbound records.
+- A rebind inserts a new identity_id row after the previous current row is closed.
+- Old inbound rows retain the identity_id and customer_id captured at acceptance. Completed history remains historical evidence; current-state reads and commits must still check that the mapping is currently verified.
+
+### 4.2 State transitions
+
+Allowed lifecycle:
+- unverified → verified, rejected or review_required;
+- review_required → verified or rejected;
+- verified → revoked or superseded;
+- revoked/superseded are terminal historical states. A new binding creates a new identity_id; do not reactivate the old row in place.
+
+Each verification/revocation/rebind must record a non-empty reason, actor/account context, evidence/source reference and approval reference where required. Do not put raw provider payloads or unnecessary PII in the audit record.
+
+### 4.3 Required constraints
+
+Add in migration 004:
+1. A partial unique index on (business_id, channel, channel_account_id, platform_user_id) WHERE verification_status = 'verified'. This makes the one-current-verified-mapping rule a database invariant.
+2. Validity metadata such as verified_at, revoked_at, valid_from and valid_until, with checks that match each lifecycle status.
+3. An identity_operations audit table recording operation type, identity_id, previous/new customer_id references, actor, reason, evidence reference, approval reference and timestamp.
+4. A unique operation/idempotency reference so replaying an operator action cannot apply a second rebind.
+5. Optional per-account unknown_identity_policy with a constrained default of review.
+
+Do not add a second identity map table. Keep customer_channel_identities as the one authoritative mapping history.
+
+### 4.4 Required atomic identity APIs
+
+Implement exact, SECURITY DEFINER, fixed-search-path functions in a separate migration:
+- provision_customer_identity: create an unverified binding or, only when the channel-account policy explicitly allows it, atomically create a new channel-scoped customer and verified binding.
+- verify_customer_identity: promote an unverified/review binding using a controlled evidence reference; reject if another current verified mapping already exists.
+- revoke_customer_identity: close the current binding with reason/evidence/approval; never delete history.
+- rebind_customer_identity: atomically close the prior binding and create the replacement mapping to an explicitly supplied customer_id; never infer the destination.
+- resolve_inbound_identity remains the runtime attachment operation. It must only attach one exact currently verified mapping and safely requeue the affected inbound event.
+
+Normal crm_runtime execution must not be able to call operator verification, revocation or rebind APIs. Grant those exact functions to a controlled identity-operator/migrator role only. If automatic channel-scoped customer creation is enabled, expose only the narrow policy-gated provisioning function to crm_runtime.
+
+### 4.5 Revocation race and pending messages
+
+A revocation cannot strand a claimed event or silently allow a stale worker to commit against a revoked identity.
+
+The revocation function must:
+- acquire locks in a documented global order (channel account → identity → affected conversation rows → affected inbound rows);
+- reject with a structured pending_work outcome while any affected inbound event is accepted/queued/claimed/processing/retry or an active conversation batch still owns it;
+- require the operator to drain, cancel or move pending work to identity_review before retrying the revocation;
+- update only the identity lifecycle record and audit record after the preconditions pass.
+
+State read and state commit continue to verify the current identity row under a shared lock. Thus a concurrent worker either commits while the identity is still verified, or the revocation wins and the stale worker fails closed. No historical inbound payload or committed customer-state event is rewritten.
+
+## 5. Retention and content minimization contract
+
+### 5.1 Separate content from idempotency evidence
+
+Keep the smallest metadata needed to recognize a replay after content has expired:
+- scoped idempotency key;
+- provider event/update/message identifiers;
+- canonical payload hash;
+- received/handled timestamps and terminal lifecycle status;
+- customer/conversation reference only while the approved identity-retention policy permits it.
+
+Do not keep full canonical provider payloads indefinitely merely because an idempotency row must remain available.
+
+### 5.2 Policy registry — no invented duration
+
+Add crm_control.retention_policies in migration 004, keyed by business and record_class, with:
+- positive retention_days;
+- policy_version;
+- active flag and effective timestamps;
+- approved_by, approved_at and non-empty approval_reference;
+- optional legal_hold support on individual records.
+
+Required record classes:
+- provider_update_payload;
+- inbound_canonical_payload;
+- inbound_conflict_detail;
+- customer_state_delta_detail;
+- customer_state_event_conflict_detail;
+- outbound_message_content;
+- provider_receipt_detail where raw detail is retained;
+- identity_history;
+- customer_state_snapshot where an archive/deletion policy is approved.
+
+Do not invent or hard-code retention durations. A production account must have an active, owner-approved policy for every content class it persists. A missing policy blocks durable acceptance of that content class; it must never silently mean unlimited retention. Synthetic policy values may be used only inside an explicitly approved disposable test database.
+
+### 5.3 Expiry and purge behavior
+
+Add row-level retention_until, content_purged_at and policy_version metadata to the relevant content-bearing records. At write time, resolve the active approved policy and calculate retention_until in PostgreSQL. Do not trust an LLM, n8n expression or caller to set an arbitrary expiry.
+
+Add a bounded purge API/job with these properties:
+- small fixed maximum batch size per call;
+- uses FOR UPDATE SKIP LOCKED so parallel purge workers do not process the same row;
+- is idempotent and records one audit row per purge run/class;
+- clears content-bearing JSON/text/payload references while preserving only the minimum approved idempotency/status/hash metadata;
+- never deletes unresolved identity_review, review_required, retryable, processing, claimed, dead-letter or unknown-send cases until an explicit disposition permits it;
+- never purges a current verified identity mapping or active customer_state snapshot through the generic payload purge;
+- respects legal_hold;
+- returns per-table/per-class counts and the policy version applied.
+
+The generic purge operation should redact expired content, not cascade-delete the logical inbox, customer identity, state version or send-idempotency records. Customer erasure/archive is a separate audited operation with its own referential-integrity and legal-hold checks.
+
+### 5.4 Record-specific rules
+
+| Record | Expiry behavior |
+|---|---|
+| provider_update_journal | After its event is terminal (dispatched/ignored or explicitly resolved), redact canonical_payload after retention_until; keep update ID, payload hash, handling status and inbound link. |
+| provider_update_conflicts / inbound_conflicts | After conflict disposition and retention expiry, redact conflicting payload/identity/diagnostic detail; keep conflict type, hashes, counts and timestamps. |
+| inbound_messages | After completed processing and expiry, redact canonical_payload and payload_reference; keep scoped key, hash, sequence, provider IDs and terminal status needed for idempotency/audit. |
+| customer_state_events | After committed/no_change and expiry, redact extraction_delta, field_provenance and warnings; preserve inbound link and expected/committed state versions. Do not purge pending/conflict/review events. |
+| customer_state_event_conflicts | Redact changed extraction evidence only after explicit conflict disposition and expiry. |
+| outbound_outbox | After accepted/rejected/cancelled and expiry, redact message_payload; preserve send key, provider message ID, outcome and acceptance timestamp. Unknown is not purge-eligible until reconciled. |
+| identity history | Keep current verified mapping while operationally active. Revoke/supersede records are eligible only under an approved identity-history policy and after no pending inbound reference requires them. |
+| customer_state | Do not apply a generic TTL. Use a separate approved archive/erasure process so an active customer is not silently reset. |
+
+External raw-object storage, n8n execution logs, Docker backups and off-host backups are separate retention surfaces. The PostgreSQL purge job does not erase those copies; each needs its own documented retention/deletion control before production use.
+
+## 6. Migration and API plan
+
+Do not change migrations 001–003 in place; their normalized checksums are already referenced by the sandbox preflight and checkpoint records.
+
+Create a new additive migration 004 with:
+1. identity lifecycle columns/statuses, the partial unique current-mapping index and identity_operations;
+2. the per-account unknown identity policy;
+3. retention_policies and the row-level retention/purge metadata;
+4. exact operator and runtime identity functions;
+5. bounded content-redaction/purge functions and audit rows;
+6. exact EXECUTE grants for runtime, identity operator and migrator roles.
+
+Add a matching reverse-order rollback 004 file. Update migration README, checksum preflight and API contracts only after the migration text and static checks are internally consistent. Never rewrite the frozen checksum of migrations 001–003 to hide a schema change.
+
+The current crm_app credential is a bootstrap superuser. Do not use it in customer workflows. Provision a separate schema owner/migrator and a least-privilege crm_runtime credential only after the schema and approval gates are frozen.
+
+## 7. Dependency-ordered remaining gates
+
+1. Verify the actual Bale bot account ID with a read-only provider identity call; confirm trusted business_id A001 and register the verified provider account ID against the internal channel_account_id.
+2. Confirm the per-account unknown identity policy. Default remains review; automatic channel-scoped new-customer creation stays disabled until explicitly enabled. Existing legacy User_ID values are not auto-linked.
+3. Approve retention durations and legal-hold/disposition policy for the listed record classes. No default durations are assumed.
+4. Freeze migration 004 and the final combined 001→004 DDL/rollback plan. Perform static syntax, signature, constraint, checksum and privilege review before any apply.
+5. Obtain explicit approval for the disposable synthetic database target/write rehearsal. The live crm_state database and Docker volume are not a test sandbox.
+6. Create the separate migration/runtime roles and n8n runtime credential. Do not assign CRM PostgreSQL - Local to normal customer workflows.
+7. Apply and test only against the approved disposable PostgreSQL target. The registered acceptance register remains the fixed 45 scenarios; run only D01/D06/D07 and G01–G03 after their prerequisites pass.
+8. After durable ingress is proven, wire commit-before-ack, account-level ordered dispatch and the transactional outbound outbox. Keep the main workflow inactive/unpublished until explicit release approval.
+
+## 8. Test-scope protection and stop point
+
+This design adds no new test IDs and changes no existing scenario status. Do not repeat the 33 PASS_CANDIDATE suites or run speculative credential/model permutations. The finite test register in Spec 119 remains authoritative.
+
+Stop architecture work when:
+- exactly one current verified identity binding is database-enforced;
+- identity provision/verify/revoke/rebind are audited and race-safe;
+- every content-bearing class has an approved retention policy and bounded purge behavior;
+- the one-inbox/one-conversation-lease/customer-state/event/outbox boundaries are reconciled into migration 001–004;
+- the public-provider route and commit-before-ack semantics are specified.
+
+Only then proceed to the registered persistence acceptance and controlled release gates. A design pass is not a database transaction PASS and does not authorize real message traffic.
