@@ -1,5 +1,10 @@
 $script:Phase1Project = "phase1-pg17-sandbox"
 $script:Phase1Compose = Join-Path $PSScriptRoot "compose.yaml"
+$script:Phase1ExpectedChecksums = @{
+    "001_phase1_canonical_runtime_schema" = "612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941"
+    "002_phase1_atomic_runtime_functions" = "f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350"
+    "003_phase1_provider_update_ordering" = "8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518"
+}
 
 function Invoke-Phase1Compose {
     param([Parameter(Mandatory = $true)][string[]]$Arguments)
@@ -30,6 +35,64 @@ function Invoke-Phase1SandboxFile {
     }
 }
 
+function Get-Phase1NormalizedMigrationChecksum {
+    param(
+        [Parameter(Mandatory = $true)][string]$MigrationId,
+        [Parameter(Mandatory = $true)][string]$RepositoryPath
+    )
+
+    $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+    $filePath = Join-Path $repositoryRoot $RepositoryPath
+    if (-not (Test-Path -LiteralPath $filePath -PathType Leaf)) {
+        throw "Migration source file not found: $filePath"
+    }
+
+    # Normalize Windows checkout line endings to the canonical LF bytes used by GitHub.
+    $content = [System.IO.File]::ReadAllText($filePath)
+    $content = $content.Replace("`r`n", "`n").Replace("`r", "`n")
+    $escapedId = [regex]::Escape($MigrationId)
+    $pattern = "(?s)INSERT\s+INTO\s+crm_control\.schema_migrations\s*\(migration_id,\s*description,\s*checksum_sha256\)\s*VALUES\s*\(\s*'$escapedId'\s*,\s*'[^']*'\s*,\s*'(?<digest>[0-9a-f]{64})'\s*\)"
+    $matches = [regex]::Matches($content, $pattern)
+    if ($matches.Count -ne 1) {
+        throw "Expected exactly one schema_migrations checksum record for $MigrationId; found $($matches.Count)."
+    }
+
+    $digestGroup = $matches[0].Groups['digest']
+    $embedded = $digestGroup.Value
+    $normalized = $content.Substring(0, $digestGroup.Index) + ('0' * 64) + $content.Substring($digestGroup.Index + $digestGroup.Length)
+    $encoding = New-Object System.Text.UTF8Encoding($false)
+    $algorithm = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $actual = [BitConverter]::ToString($algorithm.ComputeHash($encoding.GetBytes($normalized))).Replace('-', '').ToLowerInvariant()
+    }
+    finally {
+        $algorithm.Dispose()
+    }
+
+    if ($embedded -ne $actual) {
+        throw "Embedded checksum mismatch in $RepositoryPath. Embedded=$embedded; recomputed=$actual."
+    }
+    return $actual
+}
+
+function Assert-Phase1MigrationChecksums {
+    $paths = @{
+        "001_phase1_canonical_runtime_schema" = "database/migrations/001_phase1_canonical_runtime_schema.sql"
+        "002_phase1_atomic_runtime_functions" = "database/migrations/002_phase1_atomic_runtime_functions.sql"
+        "003_phase1_provider_update_ordering" = "database/migrations/003_phase1_provider_update_ordering.sql"
+    }
+    foreach ($migrationId in @(
+        "001_phase1_canonical_runtime_schema",
+        "002_phase1_atomic_runtime_functions",
+        "003_phase1_provider_update_ordering"
+    )) {
+        $actual = Get-Phase1NormalizedMigrationChecksum -MigrationId $migrationId -RepositoryPath $paths[$migrationId]
+        if ($actual -ne $script:Phase1ExpectedChecksums[$migrationId]) {
+            throw "Migration $migrationId does not match the approved rehearsal checksum. Expected=$($script:Phase1ExpectedChecksums[$migrationId]); actual=$actual."
+        }
+        Write-Host "Checksum verified: $migrationId"
+    }
+}
 function Assert-Phase1SandboxRunning {
     $status = Get-Phase1SandboxQuery -Sql "SELECT current_database() || '|' || split_part(current_setting('server_version'), '.', 1)"
     if ($status -ne "phase1_sandbox|17") {
@@ -39,8 +102,14 @@ function Assert-Phase1SandboxRunning {
 
 function Assert-Phase1MigrationsInstalled {
     Assert-Phase1SandboxRunning
-    $count = Get-Phase1SandboxQuery -Sql "SELECT count(*) FROM crm_control.schema_migrations WHERE migration_id IN ('001_phase1_canonical_runtime_schema','002_phase1_atomic_runtime_functions','003_phase1_provider_update_ordering')"
-    if ($count -ne "3") {
-        throw "Expected all three Phase 1 migrations in the disposable sandbox; found '$count'."
+    Assert-Phase1MigrationChecksums
+    $actual = Get-Phase1SandboxQuery -Sql "SELECT migration_id || '|' || checksum_sha256 FROM crm_control.schema_migrations WHERE migration_id IN ('001_phase1_canonical_runtime_schema','002_phase1_atomic_runtime_functions','003_phase1_provider_update_ordering') ORDER BY migration_id"
+    $expected = @(
+        "001_phase1_canonical_runtime_schema|$($script:Phase1ExpectedChecksums['001_phase1_canonical_runtime_schema'])",
+        "002_phase1_atomic_runtime_functions|$($script:Phase1ExpectedChecksums['002_phase1_atomic_runtime_functions'])",
+        "003_phase1_provider_update_ordering|$($script:Phase1ExpectedChecksums['003_phase1_provider_update_ordering'])"
+    ) -join "`n"
+    if ($actual -ne $expected) {
+        throw "Installed migration ledger checksums do not match the approved files. Actual: $actual"
     }
 }
