@@ -93,3 +93,8 @@ These are implementation-rehearsal cases, not new acceptance IDs. The 45-scenari
 - Retention durations, legal holds, audit retention, conflict disposition and identifier-erasure rules remain owner-approved prerequisites for Migration 005.
 
 No database, n8n, credential, Sheets, Qdrant, webhook or live provider state was changed during this review. Main `bale_crm 2` remains inactive/unpublished.
+
+
+## Migration 003 classification path cross-check — 2026-11-10
+
+A targeted read of Migration 003 confirmed that the existing finalize_provider_update API already accepts terminal outcomes dispatched, ignored and review_required. Therefore the future ordered worker can explicitly finalize known unsupported event types as ignored and unknown-but-well-formed event shapes as review_required without direct table DML or a new classification API. claim_provider_update_batch returns review_hold once this occurs, while record_provider_update continues to accept/journal new account-scoped Update IDs unless the cursor is disabled. The poll safe-ack validator must distinguish review_required caused by provider_update_id_payload_conflict (requires a matching provider_update_conflicts row) from review_required caused by worker classification (the canonical journal payload itself is durable). Both keep M003 processing held; neither is silently dispatched.
