@@ -26,6 +26,7 @@ Detailed contracts:
 - `database/functions/004_identity_lifecycle_api_contract.md`
 - `database/tests/004_phase1_identity_lifecycle_concurrency_runbook.md`
 - `database/tests/004_phase1_identity_lifecycle_concurrency_ci.py` (executed by the ephemeral two-session CI job)
+- `PHASE1_BALE_POLL_ACK_CURSOR_006_DESIGN_2026-11-10.md` (design only; Migration 006 number provisional, no DDL)
 - `PHASE1_BALE_N8N_DURABLE_INGRESS_ADAPTER_CONTRACT_2026-11-09.md`
 
 ## Canonical data model
@@ -304,6 +305,10 @@ The dead-letter release response field is `cursor_fence_generation`: it reports 
 ## Automated validation
 
 `.github/workflows/phase1-postgres-validation.yml` runs the four migrations, the 002/003/004 rollback-only smoke fixtures and reverse rollback against an ephemeral PostgreSQL 17.11 service on relevant pushes/PRs. It also validates normalized UTF-8 migration checksums. Run `42832849433` on commit `ff4347a1196e782da8b0e2588e2b7d6702c05dc9` passed checksum validation, apply 001–004, smoke 002/003/004 and reverse rollback 004→001. A separate ephemeral two-session job in run `42845176747` on commit `e2a81db1023c31e2199ccc7da96d508de8` also passed scenarios A/B/C/D1/D2 for identity/ingress/outbox ordering. Detailed concurrency report: `PHASE1_IDENTITY_CONCURRENCY_CI_VALIDATION_2026-11-10.md`. Migration 003 provider-ordering concurrency and local Windows PowerShell scripts remain NOT RUN.
+
+## Provisional Bale polling extension
+
+`PHASE1_BALE_POLL_ACK_CURSOR_006_DESIGN_2026-11-10.md` defines a separate provider polling acknowledgement cursor and singleton poller lease. It explicitly does not change Migration 003's processing cursor. Migration 005 remains reserved for retention; Migration 006 is a provisional future slot and no SQL file exists yet. The migration sequence must be approved before any DDL.
 
 ## Latest aggregate validation — 2026-11-10
 
