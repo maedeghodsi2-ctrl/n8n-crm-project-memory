@@ -650,3 +650,61 @@ Groq references:
 - Current model list and model IDs: https://console.groq.com/docs/models
 
 Next Groq action: the account owner must resolve the organization restriction with Groq support/console. Re-run the smallest chat smoke test only after the organization restriction is lifted; separately verify an embedding model that the organization is allowed to use. Until then, treat Groq model execution as blocked and do not mark any Phase 4 LLM step as tested.
+
+
+## 14. In-workflow Groq retest from the Phase 4 parent (2026-11-10)
+
+The Groq checks were repeated through the actual Groq nodes and manual test branches embedded in the canonical Phase 4 parent workflow, rather than relying only on standalone HTTP diagnostics.
+
+Canonical parent:
+- Workflow: n8n crm phase 4
+- ID: 4WbjLyw6AWo229Ym
+- Version: 36f3b964-282b-424f-a1e2-839831f43066
+- Active: false (unchanged)
+
+### 14.1 Native Groq credential probe branch
+
+- Trigger: Manual Test Trigger — Phase 4 Groq Credential Probe
+- Model node: Groq — Phase 4 Credential Probe (GPT-OSS-20B)
+- Model: openai/gpt-oss-20b
+- Credential reference: Groq account (no secret read or changed)
+- Execution 4890: **HTTP 403**
+- Exact provider message: Access denied. Please check your network settings.
+
+A second run through the same in-workflow trigger:
+- Execution 4894: **HTTP 403**
+- Exact provider message: Access denied. Please check your network settings.
+
+### 14.2 Real single-draft path inside the parent
+
+- Trigger: Manual Test Trigger — Groq Single-Draft Smoke
+- Execution: 4891
+- Synthetic event: TEST-PHASE4-GROQ-SMOKE-001
+- Event contract gate: passed.
+- Synthetic inline business-config fallback: passed.
+- Synthetic inline contact-permission fallback: passed.
+- Follow-up eligibility and candidate planning: passed.
+- The actual node Groq — Phase 4 Follow-up Drafter (GPT-OSS-20B) was reached, then failed with HTTP 403 and the same network/access-denied message.
+- Fail-closed behavior: phase4_drafts.status=provider_error_blocked; queue persistence status=blocked_draft_validation; delivery_status=not_sent; real_send_performed=false.
+- Exact synthetic queue-row readback for business TEST-BUSINESS-GROQ-SMOKE and event TEST-PHASE4-GROQ-SMOKE-001: 0 rows.
+
+This proves the business workflow reaches its actual drafting node, but it does not prove successful model inference. No message was generated, persisted, scheduled or sent.
+
+### 14.3 In-workflow embedding probe repeat
+
+- Workflow: Phase 4 — Groq Embedding Probe (No Qdrant Write)
+- ID: 16PRR3t7M6o7PIyf
+- Execution 4895: HTTP 403, Access denied. Please check your network settings.
+- This workflow performs no Qdrant write. No vector or embedding payload was persisted.
+
+Note: a prior run 4855 had returned HTTP 404 model_not_found for nomic-embed-text-v1_5 after a different VPN route. The latest repeated run 4895 returned 403 at the access/network layer. Do not treat the embedding model as verified or available; the observed result varies by run/network route and remains blocked.
+
+### 14.4 Final state after these runs
+
+- Phase 4 parent is inactive and its workflow version was not changed.
+- Groq Embedding Probe is inactive and its workflow version was not changed.
+- Temporary Groq credential/model diagnostic workflows remain inactive.
+- Synthetic follow-up queue rows for this test: 0.
+- No production inbound/outbound SMS call, no SMS send, and no Qdrant write occurred.
+- Current Phase 4 Groq result: **NOT WORKING / NOT VERIFIED**. The native in-workflow GPT-OSS-20B credential probe and the production-shaped synthetic drafting path both returned 403. The previous separate smoke branches had returned organization_restricted for their own credential nodes; these results are recorded separately because the current parent workflow's Groq Account path now returns the network/access-denied 403.
+- Do not mark Phase 4 drafting or semantic review as passed. Re-test only after the Groq access issue is resolved or the VPN/egress route changes.
