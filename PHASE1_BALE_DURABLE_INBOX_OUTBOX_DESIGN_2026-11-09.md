@@ -40,10 +40,10 @@ Required attributes:
 - `channel`
 - `channel_account_id` (stable internal account key)
 - `provider_account_id` (verified provider bot/account ID, for example from a read-only bot identity call)
-- `credential_ref` (n8n credential/secret reference only; never the token value)
+- `credential_reference` (n8n credential/secret reference only; never the token value; exact column name in Migration 001)
 - `enabled`, `created_at`, `updated_at`
 
-Uniqueness: (`business_id`, `channel`, `channel_account_id`) and a separately reviewed uniqueness rule for active provider account ownership.
+Uniqueness: primary key (`business_id`, `channel`, `channel_account_id`) plus the schema-enforced unique constraint (`channel`, `provider_account_id`) in Migration 001. This prevents the same provider bot/account ID being assigned to two Business_IDs on the same channel.
 The provisional value `bale-primary` must not be treated as the provider's actual bot ID until verified.
 
 ### B. `crm_identity.customer_channel_identities`
