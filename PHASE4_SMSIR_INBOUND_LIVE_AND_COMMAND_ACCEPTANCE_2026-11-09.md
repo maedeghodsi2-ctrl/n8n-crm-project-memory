@@ -708,3 +708,56 @@ Note: a prior run 4855 had returned HTTP 404 model_not_found for nomic-embed-tex
 - No production inbound/outbound SMS call, no SMS send, and no Qdrant write occurred.
 - Current Phase 4 Groq result: **NOT WORKING / NOT VERIFIED**. The native in-workflow GPT-OSS-20B credential probe and the production-shaped synthetic drafting path both returned 403. The previous separate smoke branches had returned organization_restricted for their own credential nodes; these results are recorded separately because the current parent workflow's Groq Account path now returns the network/access-denied 403.
 - Do not mark Phase 4 drafting or semantic review as passed. Re-test only after the Groq access issue is resolved or the VPN/egress route changes.
+
+## 15. Remaining inbound recovery and expiry acceptance (2026-11-10)
+
+### 15.1 PostgreSQL idempotency and lease recovery evidence reconfirmed
+
+Persistent idempotency evidence:
+- Workflow: `Phase 4 — PostgreSQL Inbound Atomic Idempotency Acceptance` (`4zrqHBbUTuewsQiA`).
+- Evidence table: `Phase4_PostgreSQL_Inbound_Idempotency_Acceptance` (`QnHeKfroGRhM8F3O`).
+- Nine recorded outcomes cover first insert vs sequential replay, concurrent race, synchronized race, cross-endpoint replay and single-winner claim.
+- For the concurrent and synchronized races, the database recorded one `inserted` winner and one `duplicate` result. The conditional claim recorded one `claimed` and one `not_claimed`.
+- All these records use synthetic receive IDs. They are existing workflow-run evidence, not credential/API-key tests.
+
+Lease recovery evidence:
+- Workflow: `Phase 4 — Inbound Claim Lease Recovery Acceptance` (`bgolR60J8Y8nZJER`).
+- Evidence table: `Phase4_PostgreSQL_Claim_Lease_Acceptance` (`Nf3Y6XI92aTJkvCj`).
+- Three scenarios passed: first claim (attempt count 1), repeat before expiry (`not_claimed`), and reclaim after expiry (`claimed`, attempt count 2 with a new lease).
+- Raw PII stored: false.
+
+### 15.2 Expired STOP challenge rotation acceptance
+
+The synthetic processor acceptance harness was extended to include an expired confirmation challenge and a fresh STOP receipt:
+- Harness: `Phase 4 — Inbound Processor Acceptance (Synthetic Only)` (`aU3vPUFBROQ6hmuY`).
+- Processor: `Phase 4 — Inbound Receipt Processor (Synthetic Acceptance Only — Not Live)` (`FBj2RpyGHzu9bnmT`).
+- Atomic claim child: `Phase 4 — Atomic Inbound Receipt Claim (Lease)` (`uTt310wBfXonVoVc`).
+- Evidence table: `Phase4_Inbound_Processor_Acceptance` (`Ughzijx2op7v8DII`).
+- Run ID: `PH4-INBOUND-PROCESSOR-2026-11-10-05`.
+- Result: **8/8 passed, 0 failed**.
+
+Assertions:
+1. START with valid verified prior invitation grants CRM consent.
+2. First STOP does not mutate the customer's existing consent state.
+3. First STOP creates one pending confirmation challenge.
+4. Second STOP confirms the matching challenge and applies revoked/opt-out/suppressed state.
+5. Provider/carrier 11 applies immediate opt-out.
+6. The stale STOP challenge transitions to `expired`.
+7. The stale challenge does not revoke the customer; a new pending challenge is created and the contact remains `granted`, with exactly one active pending challenge.
+8. All five synthetic inbox receipts finalize as processed and their claim tokens/leases are cleared.
+
+For the expiry-specific assertion, the old challenge (`900000001206`) was observed as `expired`; the new challenge (`900000001205`) was `pending`; the customer's consent status remained `granted`. Raw PII stored: false. Real SMS send: false.
+
+### 15.3 Cleanup and final safe state
+
+After acceptance:
+- Synthetic contact fixtures: 0 remaining.
+- Synthetic invitation fixtures: 0 remaining.
+- Synthetic inbox receipt rows: 0 remaining.
+- Synthetic confirmation rows: 0 remaining.
+- Read-only diagnostic: 0 received, 0 claimed, 0 processed, 0 blocked, 0 active leases.
+- Final PostgreSQL audit: ledger rows 0; synthetic fixture rows 0; primary key and pending index present; raw message and raw phone columns absent; **PASS**.
+
+The worker and atomic-claim child were temporarily published with caller restrictions so the inactive synthetic harness could invoke the real internal worker path. Both were unpublished immediately after the successful run. The acceptance harness remained inactive; all three workflows have execution-data retention restored to disabled/none. The main Phase 4 parent remains inactive and unchanged.
+
+No credential/API-key tests were performed. No production receive endpoint was called, no provider POST/Verify/Bulk/LikeToLike request was made, no Qdrant write occurred, and no real SMS was sent or received.
