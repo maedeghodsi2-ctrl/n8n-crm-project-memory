@@ -13,7 +13,7 @@
 | `003_phase1_provider_update_ordering.sql` | Account-level provider update journal, numeric cursor, leases and conflict/operator APIs (design draft) |
 | `003_phase1_provider_update_ordering.rollback.sql` | Reverse-order rollback for migration 003 |
 | `004_phase1_identity_lifecycle.sql` | Audited identity provision/verify/reject/revoke/rebind, one-current-binding constraint and ingress lock-order correction |
-| `004_phase1_identity_lifecycle.rollback.sql` | Restores the baseline inbound API and removes migration 004 additions |
+| `004_phase1_identity_lifecycle.rollback.sql` | Restores the baseline inbound API and removes migration 004 additions; refuses rollback while identity audit rows or revoked/superseded mappings remain |
 | `../tests/003_phase1_provider_update_ordering_smoke.sql` | Rollback-only provider-ordering fixture; not executed |
 
 Detailed contracts:
