@@ -20,6 +20,9 @@ if (-not [string]::IsNullOrWhiteSpace(($runningContainers | Out-String).Trim()))
     $securePassword = Read-Host "Choose a temporary password for the local sandbox postgres user" -AsSecureString
     $pointer = [IntPtr]::Zero
     try {
+        if ($null -eq $securePassword -or $securePassword.Length -lt 1) {
+            throw "A non-empty temporary sandbox password is required."
+        }
         $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
         $env:POSTGRES_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
         Invoke-Phase1Compose -Arguments @("up", "-d")
