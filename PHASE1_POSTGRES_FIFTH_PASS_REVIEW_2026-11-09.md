@@ -55,7 +55,7 @@ Static source count: **67 `RAISE EXCEPTION` assertions**. This is not a pass cou
 
 Current normalized Migration 003 SHA-256 (replace the ledger checksum with 64 zeroes before hashing the full UTF-8 file):
 
-`4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f`
+`2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`
 
 ## Prepared PostgreSQL 17 sandbox
 
@@ -73,3 +73,8 @@ No Docker container, PowerShell script, PostgreSQL parser, migration, smoke fixt
 - Keep `crm_state` and `bale_crm 2` unchanged; the latter stays inactive/unpublished.
 
 No existing acceptance-test ID or status was changed.
+
+
+## Return-value naming correction
+
+The dead-letter release JSON result now calls the returned generation `cursor_fence_generation`, accurately describing the cursor generation immediately after release. The next worker claim increments that value again to create the actual lease generation. The migration checksum was refreshed and reverified.
