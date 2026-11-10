@@ -67,11 +67,11 @@ PROVIDER UPDATE WORKER
 M003 claim ordered provider-update batch
   -> classify each durable Update
   -> supported private text + verified account/identity:
-       M002 accept_inbound_message
+       M002 accept_inbound_message -> finalize M003 as dispatched
      known unsupported event:
-       finalize as ignored
+       finalize M003 as ignored
      unknown / ambiguous identity or shape:
-       durable review_required; no customer lookup or LLM
+       durable review_required; finalize M003 as review_required; no customer lookup or LLM
   -> hand accepted inbox events to conversation coordinator
 
 CONVERSATION / ANSWER WORKER
@@ -106,11 +106,11 @@ The reviewed Migration 002 functions enforce this sequence:
 2. `claim_due_conversation_batch` and `read_claimed_batch_messages` provide a fenced, ordered work range.
 3. `read_customer_state_for_inbound` returns the canonical state document and `state_version` for the currently verified identity.
 4. After Guard, `commit_customer_state_delta` persists each inbound's extraction delta, provenance and warnings. It checks the expected customer `state_version`; a conflict preserves the event and does not overwrite the current projection.
-5. `commit_response_result` stores one immutable Guard outcome for the batch.
-6. For a Guard-approved response, `create_outbound_intent` must run while the response batch is still `claimed/processing`.
-7. `complete_conversation_batch` checks that all accepted inbound messages have terminal customer-state events and that an approved response has its outbound intent; it then completes the batch and advances the conversation processing watermark.
-8. `claim_outbound_intent` only selects a pending intent whose response batch is completed.
-9. The provider adapter sends once for that claimed intent; `record_provider_outcome` records accepted/rejected/unknown. `record_delivery_receipt` handles delivery/read separately.
+7. `commit_response_result` stores one immutable Guard outcome for the batch.
+8. For a Guard-approved response, `create_outbound_intent` must run while the response batch is still `claimed/processing`.
+9. `complete_conversation_batch` checks that all accepted inbound messages have terminal customer-state events and that an approved response has its outbound intent; it then completes the batch and advances the conversation processing watermark.
+10. `claim_outbound_intent` only selects a pending intent whose response batch is completed.
+11. The provider adapter sends once for that claimed intent; `record_provider_outcome` records accepted/rejected/unknown. `record_delivery_receipt` handles delivery/read separately.
 
 Do not reorder steps 4–8. In particular, the Outbox intent is created before batch completion, but sender claim is allowed only after batch completion.
 
@@ -207,9 +207,9 @@ Preferred proposal: a private internal Docker proxy that reads a newly rotated t
 ## 10. Next bounded implementation/test order
 
 1. Close the owner gates above and freeze migration/identity/retention/secret boundaries.
-2. Rehearse migrations and rollback in a fresh disposable PostgreSQL 17 target; run the owner's bounded Verify → Start → Apply → Smoke → Rollback → Stop script on that disposable target only.
-3. Create and verify the least-privilege runtime role/credential.
-4. Implement M005, then the approved M006 sequence, with source review, checksum, rollback and synthetic tests.
+2. Rehearse the currently reviewed migrations 001–004 and their rollback/smoke sequence in a fresh disposable PostgreSQL 17 target; run the owner's bounded Verify → Start → Apply → Smoke → Rollback → Stop script on that disposable target only.
+3. Create and verify the least-privilege runtime role/credential for the approved test target.
+4. Implement the owner-approved M005/M006 order, with source review, checksum, rollback and synthetic CI/rehearsal before applying either new migration to any local target.
 5. Build the separate Bale poll adapter and ordered provider worker.
 6. Integrate the conversation worker with the shared Answer Core, PostgreSQL identity/state/context APIs and post-Guard extractor.
 7. Build the Outbox dispatcher and accepted-turn read model, then run only the already-registered dependent scenarios: C01/C02/C04 implementation evidence, D01/D06/D07, E06, F02 and G01–G03, plus F01/F03 only after their acceptance criteria are re-scoped.
