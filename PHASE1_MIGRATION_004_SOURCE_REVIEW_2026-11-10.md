@@ -132,6 +132,10 @@ Run 19 `42853261202`, commit `b4e171adb7f5f47349987e5a7aeddf0051c6e155`, complet
 This does not execute Docker Compose or the SQL operator scripts on the owner's Windows host. Local Docker Start/Apply/Smoke/Rollback/Stop remains unverified; actual Bale ingress/account mapping and retention policy also remain open.
 
 
+## Aggregate CI confirmation — 2026-11-10
+
+The current Migration 004 source, rollback and 38-assertion smoke fixture were revalidated at the exact source revision used by GitHub Actions run [42887460253](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/42887460253), commit `f60ccc7a629f22cc22d89e2649dd6503ee19b073`. All three jobs passed: PostgreSQL 17.11 apply/smoke/rollback; two-session M004 A/B/C/D1/D2 and M003 A–E; Windows PowerShell 5.1 parse and 5.1/7 checksum. The migration, rollback and smoke file at the run SHA are byte-identical to the current default-branch files. Owner-local Docker remains NOT RUN.
+
 ## Non-current identity side-effect guard — 2026-11-10
 
 Revoke/rebind now re-read and lock the target identity after the pending-work helper has completed its conversation → inbound → identity → outbox lock sequence, and confirm status remains `verified` before cancelling any pending outbox intent. A stale/revoked/rejected/superseded identity therefore returns `not_currently_verified` without changing outbox state. The migration checksum has been updated accordingly.
