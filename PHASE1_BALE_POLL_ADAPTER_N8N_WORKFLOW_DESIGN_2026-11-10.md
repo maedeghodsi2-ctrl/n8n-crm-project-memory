@@ -112,7 +112,7 @@ A malformed/lossily parsed response is not converted to a made-up provider Updat
 - allowlisted failure stage/code;
 - optional SHA-256 of the malformed numeric token.
 
-No raw response body, Update JSON, message text, URL, header or token is stored. Exact retries increment the failure occurrence counter. The poll cursor enters `review_hold`; safe_ack remains unchanged. A migrator-only resolve_provider_poll_failure operation with action retry_same_offset only clears the hold for replay at the same offset after the parser/adapter correction is deployed; it records the actor, reason, approval/evidence reference and exact failure row. It does not advance or skip an ID. A numeric skip, where exact provider evidence establishes a missing range, uses only the combined M003+006 resolve_provider_ingress_gap resolver.
+No raw response body, Update JSON, message text, URL, header or token is stored. Exact retries increment the failure occurrence counter. The poll cursor enters `review_hold`; safe_ack remains unchanged. The failure API clears the current lease and increments lease_generation atomically, so the failing execution is immediately fenced; it must not issue another provider request, attempt safe-ack or expect a successful lease release. Any later release call with the old generation is stale/no-op. A migrator-only resolve_provider_poll_failure operation with action retry_same_offset requires no active lease and only clears the hold for replay at the same offset after the parser/adapter correction is deployed; it records the actor, reason, approval/evidence reference and exact failure row. It does not advance or skip an ID. A numeric skip, where exact provider evidence establishes a missing range, uses only the combined M003+006 resolve_provider_ingress_gap resolver.
 
 ### D. Safe-ack and release
 
@@ -139,7 +139,8 @@ Unknown participant identity must remain review-only. Do not auto-create a Custo
 
 | Failure | Required action | Offset behavior |
 |---|---|---|
-| Bale HTTP/API error or timeout | Record compact failure; release/expire exact lease | Keep safe_ack_update_id unchanged |
+| Bale HTTP/API error or timeout before a response body exists | Record compact telemetry; release/expire exact lease | Keep safe_ack_update_id unchanged; retry same offset |
+| Malformed response body / unrepresentable Update ID | Record protected failure; failure API sets review_hold and fences current generation | Keep safe_ack_update_id unchanged; operator authorizes retry_same_offset after parser correction |
 | Empty result array | Update telemetry; release lease | No change |
 | Some journal calls committed, later call fails | Stop page; let next run replay exact page | No change; prior rows become duplicate_noop |
 | review_required due immutable payload conflict, fully committed | Keep M003 processing held; continue page | May advance safe-ack through the durable conflict |
@@ -147,7 +148,7 @@ Unknown participant identity must remain review-only. Do not auto-create a Custo
 | Missing numeric Update ID between known IDs | Set poll gap_hold; allow M003 to detect its matching processing gap | Stop before the missing ID |
 | Uncertain DB commit | Re-read DB after a fresh lease; never infer commit from n8n timeout | Keep/advance only from verified durable state |
 | Poll lease expires during long poll | Stale owner performs no further provider request and cannot advance; new owner reuses same offset | Stale generation fenced |
-| Malformed/lossy Update ID | Protected page-failure record; human/adapter review; never round | Keep unchanged |
+| Malformed/lossy Update ID | Protected page-failure record; failure API invalidates lease/generation; human/adapter review; never round | Keep unchanged until migrator authorizes retry_same_offset |
 | Poller crashes after safe-ack DB commit but before next getUpdates request | Next owner sends same computed next_offset | That request confirms the durable page; no re-journaling loss |
 
 A numeric gap may be skipped only by the coordinated migrator-only Migration 006 operation that advances both the M003 processing cursor and poll safe-ack watermark in one transaction with evidence, reason and approval. Never use a poll-only skip.
