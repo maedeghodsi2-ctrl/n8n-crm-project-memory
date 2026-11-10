@@ -4,7 +4,7 @@
 **Migration:** `database/migrations/004_phase1_identity_lifecycle.sql`  
 **Rollback:** `database/migrations/004_phase1_identity_lifecycle.rollback.sql`  
 **Smoke fixture:** `database/tests/004_phase1_identity_lifecycle_smoke.sql`  
-**Normalized checksum:** `acb64aecf012eb63ab8b0c2578bfaee8d2e77c563970249c8cca1b737d504469`
+**Normalized checksum:** `946f02e6736daf616677ad5c2ae3f386926a11fdceeb749ada7ba318aa4f627e`
 
 ## Design invariants
 
