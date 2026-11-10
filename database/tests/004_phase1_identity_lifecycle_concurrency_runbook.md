@@ -1,8 +1,8 @@
 # Migration 004 — Identity/Ingress Concurrency Runbook
 
-**Status:** Draft. NOT EXECUTED.  
+**Status:** Manual two-terminal steps below remain unexecuted by an operator; equivalent A/B/C/D1/D2 scenarios have been executed automatically and passed in GitHub Actions run `42845176747`.  
 **Target:** Only the disposable `phase1_sandbox` PostgreSQL 17 database after migrations 001–004 are installed and checksummed. Never use `crm_state`.  
-**Purpose:** Rehearse participant-level serialization between inbound acceptance and identity provision/verify/revoke/rebind, including two-session order races. This is a technical runbook, not a new acceptance-test ID.
+**Purpose:** Rehearse participant-level serialization between inbound acceptance and identity provision/verify/revoke/rebind, including two-session order races. Automated CI harness: `database/tests/004_phase1_identity_lifecycle_concurrency_ci.py`. This is a technical runbook, not a new acceptance-test ID.
 
 ## Lock protocol under test
 
@@ -151,7 +151,7 @@ Inspect only the isolated synthetic tenant as `crm_owner` or `postgres`:
 
 ## Cleanup and reporting
 
-Do not delete individual journal/audit rows manually to make a test pass. These scenarios intentionally commit identity-operation audit rows and, in Scenario B/D2, revoked/superseded identity history. Therefore Migration 004's guarded SQL rollback is expected to refuse this concurrency database. Retain synthetic evidence until read-only assertions are captured, then destroy only this disposable tmpfs cluster with `Stop-Phase1Sandbox.ps1`; do not bypass the rollback guard. A separate fresh sandbox run must already have verified 004→001 SQL rollback after rollback-only smoke fixtures. Report the exact migration checksum, session outputs, wait/outcome, read-only assertions, and distinguish SQL rollback verification from tmpfs container disposal. The runbook remains NOT EXECUTED until those results are captured.
+Do not delete individual journal/audit rows manually to make a test pass. These scenarios intentionally commit identity-operation audit rows and, in Scenario B/D2, revoked/superseded identity history. Therefore Migration 004's guarded SQL rollback is expected to refuse this concurrency database. Retain synthetic evidence until read-only assertions are captured, then destroy only this disposable tmpfs cluster with `Stop-Phase1Sandbox.ps1`; do not bypass the rollback guard. A separate fresh sandbox run must already have verified 004→001 SQL rollback after rollback-only smoke fixtures. Report the exact migration checksum, session outputs, wait/outcome, read-only assertions, and distinguish SQL rollback verification from tmpfs container disposal. The manual PowerShell execution of this runbook remains NOT EXECUTED. The equivalent scripted PostgreSQL A/B/C/D1/D2 race cases have PASS evidence in run `42845176747`; report: `PHASE1_IDENTITY_CONCURRENCY_CI_VALIDATION_2026-11-10.md`.
 
 
 ## Scenario D — outbound claim vs revoke/rebind
