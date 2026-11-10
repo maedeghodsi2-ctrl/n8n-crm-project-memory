@@ -761,3 +761,36 @@ After acceptance:
 The worker and atomic-claim child were temporarily published with caller restrictions so the inactive synthetic harness could invoke the real internal worker path. Both were unpublished immediately after the successful run. The acceptance harness remained inactive; all three workflows have execution-data retention restored to disabled/none. The main Phase 4 parent remains inactive and unchanged.
 
 No credential/API-key tests were performed. No production receive endpoint was called, no provider POST/Verify/Bulk/LikeToLike request was made, no Qdrant write occurred, and no real SMS was sent or received.
+
+## 16. Message template resolver synthetic acceptance (2026-11-10)
+
+### 16.1 Resolver behavior tested in its actual n8n child workflow
+
+- Resolver: `Phase 4 — Message Template Resolver` (`4l2JbTOmHPWlC0hV`).
+- Acceptance harness: `Phase 4 — Message Template Resolver Acceptance` (`GR6TR0BxiKxVJDL4`).
+- Registry: `Phase4_Message_Template_Registry` (`0zoXTkcnglyQoQNK`).
+- Evidence table: `Phase4_Message_Template_Resolver_Acceptance` (`AmX0xKAwqzvo9hoV`).
+- Latest valid run: `PH4-MESSAGE-TEMPLATE-RESOLVER-2026-11-10-02`.
+- Result: **5/5 passed, 0 failed**.
+
+The harness created five synthetic request cases backed by six registry rows (the duplicate case intentionally has two exact matches):
+1. One eligible, unique approved template: `verified`, selected key `TEMPLATE-VALID-001`.
+2. Provider approval pending: blocked as `blocked_template_not_eligible`.
+3. Two exact matches for the same business/event/channel/locale/provider key: blocked as `blocked_template_ambiguous`, match count 2, no selected template.
+4. Expired template: blocked as `blocked_template_not_eligible`.
+5. No registry row: blocked as `blocked_template_not_found`.
+
+Every case returned `real_send_performed=false` and `delivery_status=not_sent`. The initial run exposed a mismatch between the original assertion output and the new evidence-writer field names; no pass was claimed for that first evidence row. The harness summary was corrected and the full test was rerun under a new run ID; the second run passed all five cases.
+
+### 16.2 Fail-closed missing-template correction
+
+The resolver's Data Table lookup now has `alwaysOutputData=true`. A business with no matching template therefore reaches the resolver Code node with an empty row set and produces the explicit `blocked_template_not_found` result, instead of silently terminating before a classification is returned.
+
+### 16.3 Cleanup and final state
+
+- The harness deletes only rows with `Source_System=synthetic-test` and `Source_Record_ID LIKE TEST-TEMPLATE-%`.
+- Post-run readback: 0 matching synthetic template rows.
+- Existing non-test registry rows are outside the deletion filter.
+- The resolver was temporarily published with a caller allow-list containing only the acceptance harness, then unpublished after the run.
+- Resolver and acceptance harness are inactive; manual/success/error execution-data retention and execution progress are disabled.
+- No real provider template, sender line, recipient, SMS.ir endpoint, or outbound message was used.
