@@ -57,9 +57,9 @@ Proposed fields:
 - `sanitized_error_code text`, `sanitized_detail varchar(240)` (allowlisted code and bounded detail; no raw response, message text, URL, headers, token or customer identifiers)
 - `first_seen_at`, `last_seen_at`, `occurrence_count`
 - `resolved_at`, `resolution_action`, `resolution_operation_id` (NULL until a separate audited operator disposition; the only initial action is `retry_same_offset`)
-- unique replay key on `business_id + channel + channel_account_id + request_offset + page_sha256 + item_ordinal + failure_stage`
+- unique replay key on `business_id + channel + channel_account_id + lease_generation + request_offset + page_sha256 + item_ordinal + failure_stage`
 
-Runtime may append/increment an exact replay failure record through a SECURITY DEFINER API; it has no direct table DML. The API requires the exact current lease owner/generation and an unexpired lease, verifies request_offset=safe_ack_update_id+1, inserts/increments the failure row, changes poll_status to review_hold, and leaves safe_ack_update_id unchanged. It also invalidates the active lease by clearing lease fields and incrementing lease_generation, so a late poller cannot subsequently advance the cursor. The ledger is retained under the separately approved M005 policy; it must not become an unbounded raw-error store.
+Runtime may append/increment an exact replay failure record through a SECURITY DEFINER API; it has no direct table DML. For a new key, the API requires the exact current lease owner/generation and an unexpired lease, verifies request_offset=safe_ack_update_id+1, inserts the failure row, changes poll_status to review_hold, and leaves safe_ack_update_id unchanged. It invalidates the active lease by clearing lease fields and incrementing lease_generation, so a late poller cannot subsequently advance the cursor. For a duplicate of an already committed failure key (the same generation, offset, page hash, item ordinal and stage), the API returns duplicate_noop and updates only the occurrence telemetry even though that generation is now stale. A retry in a later lease generation has a different idempotency key and creates a distinct failure attempt. The ledger is retained under the separately approved M005 policy; it must not become an unbounded raw-error store.
 
 ### 2.3 `crm_runtime.provider_poll_operations` (proposed audit)
 
@@ -107,6 +107,21 @@ The page cannot be journaled through M003 if its Update ID is absent, malformed,
 4. An operator must inspect the failure using a separately controlled, non-logged provider evidence path and explicitly disposition it through the migrator-only `resolve_provider_poll_failure` API with action `retry_same_offset`, a reason and approval/evidence reference. This API requires no active poll lease, marks only the exact failure row resolved, returns poll_status to ready, and leaves safe_ack_update_id unchanged. This action only clears the hold so a corrected adapter can re-fetch the same offset; it must not alter `safe_ack_update_id` or mark the item ignored. The failure ledger itself does not contain raw Update JSON or message text. If the event truly cannot be recovered and the exact missing numeric range is established, use only the combined `resolve_provider_ingress_gap` operation; an unparseable ID with no verified numeric boundary cannot be skipped.
 
 Transient HTTP/network errors before a response body exists do not need a page-failure row; record compact telemetry and retry the same offset under a fresh lease. A syntactically valid page with an unknown event shape is not a parse failure: journal it through M003 and let the ordered worker mark it `review_required`.
+
+
+
+### 4.2 Failure-record transaction idempotency and resolution
+
+`record_provider_poll_failure` must perform the exact-key replay lookup before requiring an active lease. This handles an uncertain commit: if the first call committed but the n8n node timed out, a retry with the same generation/offset/page hash/item ordinal/stage returns `duplicate_noop` and does not require the now-invalidated lease. A new failure key requires the current unexpired poll lease and the exact expected request offset.
+
+`resolve_provider_poll_failure` is migrator-only and supports only `retry_same_offset` in the first version. It must:
+- require the exact failure ID, non-empty reason and approval/evidence reference;
+- require poll cursor status `review_hold`, no active lease, and failure request_offset equal to `safe_ack_update_id+1`;
+- mark only that failure row resolved and append a `poll_failure_resolved` operation audit record;
+- leave `safe_ack_update_id` unchanged;
+- return poll_status to `ready` only after no unresolved failure remains for that account/request offset; otherwise keep `review_hold` and report remaining count.
+
+A resolved failure never means the malformed event was accepted or ignored. It only authorizes a corrected adapter to fetch the same offset again. Any actual numeric range skip uses the separate coordinated M003+poll gap resolver and its own evidence/approval checks.
 
 ## 5. Crash and replay guarantees
 
@@ -159,7 +174,7 @@ Implementation rehearsal cases, mapped to existing Phase 1 persistence/ingress g
 - partial page journal failure followed by exact replay;
 - crash after full journaling but before ack;
 - ack transaction timeout and read-after-timeout recovery;
-- response-level JSON parse failure, missing/malformed Update ID, unsafe Number precision loss, exact failure replay counter, poll review_hold, migrator retry_same_offset resolution and unchanged safe-ack;
+- response-level JSON parse failure, missing/malformed Update ID, unsafe Number precision loss, exact failure replay counter after uncertain commit, poll review_hold, retry_same_offset resolution only after all failures at that offset are resolved, and unchanged safe-ack;
 - duplicate Update ID exact replay and changed payload conflict;
 - numeric gaps and audited poll gap resolution;
 - unsupported known Update type journal-before-ack and unknown event review;
