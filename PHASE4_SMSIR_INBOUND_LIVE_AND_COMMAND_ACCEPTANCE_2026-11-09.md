@@ -794,3 +794,91 @@ The resolver's Data Table lookup now has `alwaysOutputData=true`. A business wit
 - The resolver was temporarily published with a caller allow-list containing only the acceptance harness, then unpublished after the run.
 - Resolver and acceptance harness are inactive; manual/success/error execution-data retention and execution progress are disabled.
 - No real provider template, sender line, recipient, SMS.ir endpoint, or outbound message was used.
+
+## 17. Additional Phase 4 internal workflow acceptance (2026-11-10)
+
+The following acceptance paths were executed inside the inactive Phase 4 parent workflow (`4WbjLyw6AWo229Ym`) using manual synthetic test triggers. No credential/API-key probes were performed.
+
+### 17.1 Contact permission and PII-isolated resolver
+
+- Parent execution: `4932`.
+- Child: `Phase 4 — Contact Permission Resolver` (`UHA5Hf6qOV9zJMOO`).
+- Result: **PASS**.
+- A single uniquely matching synthetic permission row resolved as `verified`, with granted consent and no opt-out/suppression.
+- The minimized output included channel, destination-valid flag, opaque recipient reference, consent status and consent record reference; the raw destination was not returned.
+- Exact synthetic contact row cleanup completed with `verified_clean` and 0 leftovers.
+- The child was temporarily published with the parent as its only caller, then unpublished; caller policy and no-execution-data retention were restored.
+
+### 17.2 Retry and dead-letter classification
+
+- Parent execution: `4934`.
+- Result: **8/8 PASS**.
+- Timeout on attempt 1: retry after 5 minutes.
+- Provider 429 on attempt 2: retry after 10 minutes.
+- Provider 503 at the maximum attempt count: dead-letter as retry-exhausted.
+- Invalid recipient: permanent dead-letter.
+- Revoked consent: block and cancel.
+- Successful provider outcome: mark delivered.
+- `organization_restricted`: block provider configuration and require manual recovery.
+- Unclassified error: fail closed to manual recovery.
+- Policy defaults observed: maximum 3 attempts, 5-minute base delay, exponential backoff, 240-minute maximum delay.
+- No queue mutation and no real send occurred.
+
+### 17.3 Attempt and delivery receipt storage
+
+- Parent execution: `4935`.
+- Result: **PASS**.
+- One synthetic Attempt inserted and read back with all expected identifiers.
+- One synthetic Delivery Receipt inserted and read back with expected identifiers and synthetic-only verification status.
+- Raw recipient destination was absent from both storage records.
+- Cleanup verified 0 Attempt rows and 0 Receipt rows; simulated delivery only, no real send.
+
+### 17.4 Delivery receipt reconciliation
+
+- Parent execution: `4936`.
+- Result: **PASS**.
+- Synthetic callback validation and deduplication passed; the callback matched exactly one Queue action and one Attempt.
+- The Receipt-specific claim was acquired, the Receipt was persisted and read back, then Queue and Attempt delivery states were updated to `delivered` and read back.
+- Cleanup verified 0 Receipt, Queue Action, Attempt and Manual Recovery fixtures.
+- `signature_verification_method=synthetic_fixture`: this demonstrates the test-mode path only. It does not establish a real provider webhook signature verifier or trusted callback authentication.
+- No real send occurred; delivery was simulated.
+
+### 17.5 Manual recovery review authorization
+
+- Parent execution: `4937`.
+- Result: **PASS** for the synthetic review contract.
+- A synthetic `approve_retry` decision updated only the isolated Manual Recovery fixture to `retry_approved_waiting_provider`; it did not mutate the Queue action, automatically retry, or send.
+- Cleanup verified 0 fixture rows.
+- Parent execution `4938` tested an untrusted reviewer request that falsely claimed `verified=true`. It was rejected with `trusted_reviewer_authorization_integration_not_connected`; no recovery row was read or updated, and no retry or send occurred.
+- Real reviewer identity/authentication remains an open integration requirement. The synthetic authorizer is not a production identity provider.
+
+### 17.6 Due-worker safety and future-only scan
+
+- Parent execution: `4939`.
+- Result: **PASS**.
+- Nineteen synthetic inputs were classified: 17 due candidates were fail-closed, 1 future queued action was retained outside the due set, and 1 already-delivered/non-queued row was ignored.
+- All 17 due candidates passed read-back verification with no mismatches. Invalid time/provenance, human review, missing draft/consent reference, revoked/stale consent, channel/recipient mismatch, unverified lookup, opt-out and missing dispatch dependencies were blocked.
+- The current adapter remains unconfigured, so even the synthetic candidate with otherwise valid current contact context was not eligible to send.
+- No queue mutation and no real send occurred.
+
+- Parent execution: `4940`.
+- Result: **PASS** for a future-only scan.
+- Two rows scanned: 0 due, 1 future queued action retained, 1 non-queued delivered action ignored. The workflow returned `no_due_actions` before claim/dispatch; no queue mutation or send occurred.
+
+### 17.7 Phase 1 completion receipt gate
+
+- Parent execution: `4941`.
+- Result: **PASS** for fail-closed rejection.
+- An interaction event with `response_status=completed` and `response_delivered=true`, but `essentials_committed=false` and no `essentials_commit_id`, was rejected by the Lifecycle Event Contract Gate.
+- Final result: `rejected_invalid_event`, `processing_status=rejected`, `delivery_status=not_sent`.
+- The event did not enter knowledge retrieval, drafting, queue persistence or delivery.
+
+### 17.8 Retention and operational state
+
+- Contact Permission Resolver was unpublished after its synthetic acceptance run, and its caller policy was restored to `workflowsFromSameOwner`.
+- Phase 4 parent execution retention was restored to its pre-test settings: manual execution list retained, but success/error payloads and per-node execution progress not persisted.
+- The template resolver and its acceptance harness remain unpublished/inactive with execution payload retention disabled.
+- Inbound worker, atomic claim child, inbound processor acceptance harness and all production-facing Phase 4 paths remain inactive. No Schedule/Webhook was activated and no real SMS was sent or received.
+- The final n8n read-only state check was attempted twice after these settings were restored, but the n8n management connection failed both times. The successful unpublish and settings-update responses were received; a fresh post-reconnect readback is still outstanding.
+
+No credential/API-key tests were performed.
