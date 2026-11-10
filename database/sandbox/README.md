@@ -11,7 +11,7 @@ This package prepares a separate PostgreSQL cluster for Phase 1 migration rehear
 - Database data directory: container-local tmpfs; no named or bind-mounted database volume.
 - Compose creates a separate network. The existing CRM database is not a service in this project.
 - Only the required `database/migrations` and `database/tests` folders are bind-mounted read-only inside `/workspace`; the rest of the repository is not exposed to the database container.
-- The postgres password is entered at startup and is not stored in this repository or an `.env` file.
+- The postgres password is entered only when the disposable container is first created; it is not stored in this repository or an `.env` file. Compose uses an empty interpolation fallback for later `exec`/`down` commands, so separate Apply/Smoke/Rollback PowerShell sessions do not need the password again. Only the Start script passes a non-empty value to `docker compose up`, and it rejects an empty password.
 - Bootstrap roles are NOLOGIN and exist only inside this temporary PostgreSQL cluster.
 
 The database is disposable. Removing the container removes the tmpfs data. Do not put real customer data or provider secrets in this sandbox.
