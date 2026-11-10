@@ -129,3 +129,16 @@ Only then wire n8n `responseMode=responseNode` (Respond to Webhook) downstream o
 ## 8. Safety state
 
 No provider API request, webhook registration/deletion, bot credential read, n8n workflow edit/activation, live PostgreSQL write, Sheet/Qdrant operation or customer message occurred during this evidence review. `bale_crm 2` remains inactive/unpublished. The embedded bot token must be rotated before any release.
+
+
+## Canonical account registry cross-check — 2026-11-10
+
+Migration 001 already has the required trusted account columns:
+- `business_id`, `channel`, `channel_account_id` (internal stable account key);
+- `provider_account_id text NOT NULL` (actual provider bot/account ID);
+- `credential_reference` (secret/credential reference only, never a token value);
+- `enabled`, `verification_status`, `verified_at` and bounded processing settings.
+
+The table primary key is `(business_id, channel, channel_account_id)` and a database unique constraint enforces `(channel, provider_account_id)`; the same provider account cannot be assigned to two Business_ID values on one channel. Thus `bale-primary` belongs in `channel_account_id`; the actual numeric/string Bale Bot `getMe().id` belongs in `provider_account_id`. The current `A001 / bale / bale-primary` workflow constants are not a substitute for that verified row.
+
+Owner-controlled verification procedure (not performed by this review): call the read-only `getMe` method using the newly rotated managed credential, capture only the non-secret returned bot `id` and `username`, compare the exact ID string with the intended `channel_accounts.provider_account_id`, and separately inspect `getWebhookInfo` before choosing polling/webhook mode. No token value or API response was read during this work.
