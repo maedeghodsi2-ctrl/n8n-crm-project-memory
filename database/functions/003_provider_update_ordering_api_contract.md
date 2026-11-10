@@ -131,7 +131,7 @@ Migration 003, its rollback and a rollback-only smoke fixture now exist as desig
 - `database/migrations/003_phase1_provider_update_ordering.rollback.sql`
 - `database/tests/003_phase1_provider_update_ordering_smoke.sql`
 
-Static review found balanced lexical delimiters, five table definitions with five matching drops, nine function definitions with nine matching rollback signatures and nine exact grants (seven runtime, two migrator). All ten functions use SECURITY DEFINER and the fixed search path. These are static checks only: no PostgreSQL 17 parser, migration apply, function invocation, rollback or concurrency test has been run.
+Static review at that checkpoint had nine provider functions. The current fifth-pass migration now has ten functions, ten exact rollback signatures and ten exact grants (seven runtime, three migrator); all ten use SECURITY DEFINER and the fixed search path. These are static checks only: no PostgreSQL 17 parser, migration apply, function invocation, rollback or concurrency test has been run.
 
 
 ## Third-pass implementation reconciliation — 2026-11-09
@@ -142,13 +142,13 @@ The executable draft in migration 003 has now received a third static review. Th
 - Finalizing an update as `review_required` now fences that worker immediately and preserves the same frozen batch for audited resolution/reclaim.
 - Read, heartbeat, finalize and complete operations require the provider cursor to remain `ready`; a held account cannot continue through an already claimed worker.
 - A provider update can be finalized as `dispatched` only for a fully routed `private_text_message`, and its CRM inbox row must match the exact account, provider update ID, conversation, platform user, provider message ID and provider event timestamp.
-- An operator decision about one update no longer releases an active dead-lettered/inconsistent batch. It returns `resolved_batch_still_held`; a separate audited dead-letter release process remains necessary.
+- An operator decision about one update does not itself release an active dead-lettered/inconsistent batch. It returns `resolved_batch_still_held`. The current fifth-pass migration closes this gap with `release_provider_update_dead_letter`, which only requeues the exact frozen batch after all review-required events are adjudicated and records the explicit operator approval.
 
 Current migration 003 normalized-file SHA-256 (the ledger value is excluded by replacing it with 64 zeroes before hashing):
 
 `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`.
 
-Current static counts: five table definitions/five reverse-order drops; nine functions/nine rollback signatures/nine exact grants (seven `crm_runtime`, two `crm_migrator`); nine SECURITY DEFINER functions with the fixed search path. The updated smoke fixture is rollback-only and has **not** been executed. PostgreSQL 17 parser/application, rollback and concurrency behavior remain unverified.
+Current static counts: five table definitions/five reverse-order drops; ten functions/ten rollback signatures/ten exact grants (seven `crm_runtime`, three `crm_migrator`); ten SECURITY DEFINER functions with the fixed search path. The updated smoke fixture is rollback-only and has **not** been executed. PostgreSQL 17 parser/application, rollback and concurrency behavior remain unverified.
 
 
 ## Final reclaim-state correction — 2026-11-09
