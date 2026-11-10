@@ -168,3 +168,8 @@ Migration 003 finalize_provider_update already supports review_required. The pla
 ## Retention and adapter documents — 2026-11-10
 
 Migration 005's owner decision requirements are captured in `PHASE1_M005_RETENTION_OWNER_DECISION_MATRIX_2026-11-10.md`. It includes M006 poll-failure and poll-operation audit classes; no retention durations are assumed. The separate receive-only workflow topology is in `PHASE1_BALE_POLL_ADAPTER_N8N_WORKFLOW_DESIGN_2026-11-10.md`. These are design documents only; no provider method or n8n workflow was called/created.
+
+
+## Token-path isolation and installed n8n node review — 2026-11-10
+
+The linked n8n instance reports HTTP Request node v4.5 with `responseFormat=text`, `fullResponse` and `neverError`; Code node v2 is sandboxed without `require`/network. There is no dedicated URL-path secret credential field in the returned HTTP Request schema. The recommended token boundary is therefore a private internal Docker proxy that reads a read-only secret file and injects the token into the Bale upstream path; see `PHASE1_BALE_TOKEN_PATH_PROXY_DESIGN_2026-11-10.md`. No workflow, proxy, Docker network, secret or API call has been made.
