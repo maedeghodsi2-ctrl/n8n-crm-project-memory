@@ -1,7 +1,7 @@
 # Migration 003 — Provider Update Ordering API contract
 
 Date: 2026-11-09  
-Status: **Design/API contract. Migration 003, rollback and smoke fixture exist as SQL drafts; none has been applied or executed.**
+Status: **Frozen source/API contract. Migration 003, rollback and smoke fixture passed PostgreSQL 17.11 sequential CI; provider-ordering concurrency A–E also passed in isolated GitHub Actions CI. Nothing was applied to live `crm_state`.**
 
 ## 1. Purpose
 
@@ -205,3 +205,10 @@ Latest normalized migration 003 SHA-256: `2f1274866f61b02a90362bf83fe3a21d9300f8
 The `release_provider_update_dead_letter` result field `cursor_fence_generation` is the cursor's fencing generation immediately after release. The subsequent `claim_provider_update_batch` creates the new worker lease using a still higher generation. This avoids confusing the operator-release fence with the next worker lease generation.
 
 Latest normalized Migration 003 SHA-256: `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`.
+
+
+## Receive-mode integration note — 2026-11-10
+
+Bale's official `getUpdates` offset acknowledgement is separate from this migration's processing cursor. `last_contiguous_update_id` advances only after `complete_provider_update_batch` confirms all updates in a frozen batch are terminally dispatched/ignored. It must not be treated as the provider's poll offset, which may advance after the full provider page is safely committed to the journal even while CRM processing continues.
+
+A polling adapter needs a separate durable poll-ack watermark and per-account poller lease/generation. It must advance only after every Update ID represented in the fetched page has a durable journal row/conflict record and the numeric range is safe; a gap or uncertain commit holds the offset. Do not modify Migration 003 after its CI PASS. Add the polling cursor/lease in a distinct additive migration after migration-sequence approval. Full evidence: `PHASE1_BALE_PROVIDER_RECEIVE_MODE_DECISION_2026-11-10.md`.
