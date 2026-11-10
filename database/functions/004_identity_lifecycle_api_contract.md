@@ -29,21 +29,31 @@ All five state-changing operations require non-empty reason, evidence reference,
 | `provision_customer_identity(text,text,text,text,text,text,text,text,text,text)` | Business_ID, channel, channel_account_id, platform_user_id, existing canonical customer_id, source_reference, reason, evidence_reference, approval_reference, idempotency_key | `provisioned` + new identity_id; status is `unverified` | `channel_account_unverified`, `already_verified`, `candidate_already_exists`, `review_required`, `duplicate_noop`, `idempotency_conflict` |
 | `verify_customer_identity(uuid,text,text,text,text)` | identity_id, reason, evidence_reference, approval_reference, idempotency_key | `verified` | `identity_not_found`, `channel_account_unverified`, `already_verified`, `not_verifiable`, `review_required`, `duplicate_noop`, `idempotency_conflict` |
 | `reject_customer_identity(uuid,text,text,text,text)` | identity_id, reason, evidence_reference, approval_reference, idempotency_key | `rejected` | `identity_not_found`, `channel_account_unverified`, `not_rejectable`, `duplicate_noop`, `idempotency_conflict` |
-| `revoke_customer_identity(uuid,text,text,text,text)` | identity_id, reason, evidence_reference, approval_reference, idempotency_key | `revoked`; history remains | `identity_not_found`, `channel_account_unverified`, `pending_work`, `not_currently_verified`, `duplicate_noop`, `idempotency_conflict` |
-| `rebind_customer_identity(uuid,text,text,text,text,text)` | identity_id, new_customer_id, reason, evidence_reference, approval_reference, idempotency_key | `rebound` + new identity_id; old row becomes `superseded` | `identity_not_found`, `channel_account_unverified`, `pending_work`, `same_customer_noop`, `not_currently_verified`, `duplicate_noop`, `idempotency_conflict` |
+| `revoke_customer_identity(uuid,text,text,text,text)` | identity_id, reason, evidence_reference, approval_reference, idempotency_key | `revoked`; history remains; matching pending outbound is cancelled and counted in `cancelled_outbound_intents` | `identity_not_found`, `channel_account_unverified`, `pending_work`, `not_currently_verified`, `duplicate_noop`, `idempotency_conflict` |
+| `rebind_customer_identity(uuid,text,text,text,text,text)` | identity_id, new_customer_id, reason, evidence_reference, approval_reference, idempotency_key | `rebound` + new identity_id; old row becomes `superseded`; matching pending outbound is cancelled and counted in `cancelled_outbound_intents` | `identity_not_found`, `channel_account_unverified`, `pending_work`, `same_customer_noop`, `not_currently_verified`, `duplicate_noop`, `idempotency_conflict` |
 
 `pending_work` includes:
 - inbound messages linked to the identity in accepted/queued/claimed/processing/retry/dead_letter/review_required status;
 - pre-verification `identity_review` events whose `identity_id` is still NULL for the same platform participant;
 - frozen sequence ranges belonging to the conversation's active response batch, even when those message rows are already marked completed;
-- a missing/mismatched active-batch row when that conversation contains messages for this identity (fail-closed integrity behavior).
+- a missing/mismatched active-batch row when that conversation contains messages for this identity (fail-closed integrity behavior);
+- outbound intents in `attempting` or `unknown` status linked to any response batch whose frozen sequence range contains this identity.
 
 The lock protocol has two layers:
 
 - **Participant serialization:** both ingress and operator APIs acquire the same transaction-scoped advisory lock for `business_id + channel + channel_account_id + platform_user_id`, seed 41, before their row-lock work. Ingress takes it before its delivery-idempotency advisory lock; operator APIs take it before their operation-idempotency advisory lock. This closes the race where a first message in a new conversation could arrive after a rebind's conversation scan but before its identity-row update.
-- **Row-lock ordering:** new-event ingress locks the verified account, then the conversation row, then the current identity row, then inserts the new inbound row. Revoke/rebind lock relevant conversation rows, then relevant inbound rows (including frozen active-batch messages), then the identity row. Worker paths start with the conversation row and then lock batch/inbound/identity as required. The existing duplicate-inbound fast path locks the delivery-idempotency key and an existing inbound row, returns without requesting a conversation row lock, and remains behind the participant advisory lock.
+- **Row-lock ordering:** new-event ingress locks the verified account, then the conversation row, then the current identity row, then inserts the new inbound row. Revoke/rebind lock relevant conversation rows, then relevant inbound rows (including frozen active-batch messages), then the identity row, then matching outbox rows. `claim_outbound_intent` takes a SHARE lock on the same identity row before updating outbox, so claim and revoke/rebind serialize in identity→outbox order. Worker paths start with the conversation row and then lock batch/inbound/identity as required. The existing duplicate-inbound fast path locks the delivery-idempotency key and an existing inbound row, returns without requesting a conversation row lock, and remains behind the participant advisory lock.
 
 The two-session race cases are specified in `database/tests/004_phase1_identity_lifecycle_concurrency_runbook.md`; that runbook is NOT EXECUTED.
+
+
+### Outbound intent disposition on revoke/rebind
+
+A Guard-approved `pending` outbound intent is not sent using a superseded identity. Once the helper has taken the identity row lock and locked the matching outbox rows, revoke/rebind atomically change matching `pending` intents to `cancelled` with a specific error code and include the count in the audited result payload. This prevents the sender from later claiming an intent addressed under the old identity.
+
+An `attempting` or `unknown` intent is **not** cancelled: the provider call may already have happened. Those statuses return `pending_work` with `ambiguous_outbound_intents` and must be reconciled through the provider outcome API before revocation/rebind can proceed. `accepted`, `rejected` and already `cancelled` are terminal for sending and do not block identity lifecycle changes.
+
+The outbound-claim path takes a SHARE lock on the same identity row before updating the outbox. This serializes claim against the operator's identity FOR UPDATE → outbox FOR UPDATE order. If claim wins, operator sees `attempting` and blocks; if revoke/rebind wins, the pending intent is cancelled and a later claim cannot pass the old identity verification check.
 
 ### Bounded review listing
 
