@@ -15,6 +15,10 @@ DECLARE
     v_active_batch_id uuid:=pg_catalog.gen_random_uuid();
     v_response_result_id uuid:=pg_catalog.gen_random_uuid();
     v_outbound_intent_id uuid:=pg_catalog.gen_random_uuid();
+    v_rebind_batch_id uuid:=pg_catalog.gen_random_uuid();
+    v_rebind_result_id uuid:=pg_catalog.gen_random_uuid();
+    v_rebind_outbound_id uuid:=pg_catalog.gen_random_uuid();
+    v_rebind_inbound_id uuid;
     v_identity_id uuid;
     v_second_identity_id uuid;
     v_final_identity_id uuid;
@@ -287,12 +291,63 @@ BEGIN
         RAISE EXCEPTION 'Second mapping should verify; got %',v_out;
     END IF;
 
+    -- A fresh inbound under the replacement mapping is processed and completed.
+    v_out:=crm_runtime.accept_inbound_message(
+        'SYNTHETIC_IDENTITY_004','test_channel','test_account_004',
+        'identity-inbound-003','provider-event-003','provider-update-003',
+        'provider-message-003',NULL,pg_catalog.clock_timestamp(),
+        'conversation-001','platform-user-001',repeat('c',64),
+        '{"text":"post-revoke message before second rebind"}'::jsonb,NULL
+    );
+    IF v_out->>'outcome'<>'accepted_new' THEN
+        RAISE EXCEPTION 'New verified identity should accept a fresh inbound; got %',v_out;
+    END IF;
+    v_rebind_inbound_id:=(v_out->>'inbound_message_id')::uuid;
+    UPDATE crm_runtime.inbound_messages
+    SET processing_status='completed'
+    WHERE inbound_message_id=v_rebind_inbound_id;
+    UPDATE crm_runtime.conversation_state
+    SET processed_sequence=received_sequence,pending_count=0,
+        first_pending_at=NULL,last_pending_at=NULL,next_attempt_at=NULL,
+        updated_at=pg_catalog.clock_timestamp()
+    WHERE business_id='SYNTHETIC_IDENTITY_004' AND channel='test_channel'
+      AND channel_account_id='test_account_004' AND conversation_id='conversation-001';
+
+    INSERT INTO crm_runtime.response_batches(
+        response_batch_id,business_id,channel,channel_account_id,conversation_id,
+        first_sequence,last_sequence,batch_status,completed_at
+    ) VALUES (
+        v_rebind_batch_id,'SYNTHETIC_IDENTITY_004','test_channel','test_account_004',
+        'conversation-001',3,3,'completed',pg_catalog.clock_timestamp()
+    );
+    INSERT INTO crm_runtime.response_results(
+        response_result_id,response_batch_id,business_id,channel,channel_account_id,
+        conversation_id,result_status,response_text
+    ) VALUES (
+        v_rebind_result_id,v_rebind_batch_id,'SYNTHETIC_IDENTITY_004','test_channel',
+        'test_account_004','conversation-001','guard_approved','synthetic rebind response'
+    );
+    INSERT INTO crm_runtime.outbound_outbox(
+        outbound_intent_id,business_id,channel,channel_account_id,conversation_id,
+        response_result_id,send_idempotency_key,recipient_endpoint_id,message_payload
+    ) VALUES (
+        v_rebind_outbound_id,'SYNTHETIC_IDENTITY_004','test_channel','test_account_004',
+        'conversation-001',v_rebind_result_id,'identity-send-rebind-001','conversation-001',
+        '{"text":"synthetic response before identity rebind"}'::jsonb
+    );
+
     v_out:=crm_runtime.rebind_customer_identity(
         v_second_identity_id,'customer-003','synthetic explicit customer rebind',
         'synthetic:evidence-rebind-001','synthetic:approval-rebind-001','identity-rebind-001'
     );
-    IF v_out->>'outcome'<>'rebound' THEN
-        RAISE EXCEPTION 'Explicit rebind should produce a new current identity; got %',v_out;
+    IF v_out->>'outcome'<>'rebound'
+       OR (v_out->>'cancelled_outbound_intents')::bigint<>1 THEN
+        RAISE EXCEPTION 'Explicit rebind should cancel pending outbound and produce a new current identity; got %',v_out;
+    END IF;
+    SELECT send_status INTO v_outbox_status
+    FROM crm_runtime.outbound_outbox WHERE outbound_intent_id=v_rebind_outbound_id;
+    IF v_outbox_status<>'cancelled' THEN
+        RAISE EXCEPTION 'Pending outbound must be cancelled before identity rebind; got %',v_outbox_status;
     END IF;
     v_final_identity_id:=(v_out->>'identity_id')::uuid;
 
