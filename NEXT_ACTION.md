@@ -1,3 +1,47 @@
+# CURRENT PHASE 1 CHECKPOINT — 2026-11-10 (Migration 004 + two-session CI PASS)
+
+This checkpoint supersedes earlier Phase 1 notes where they conflict. Continue Phase 1 only. Response Builder T-500 remains frozen; Phase 2/4 are out of scope. The finite acceptance register remains exactly **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. Do not add acceptance IDs or rerun green candidate suites.
+
+## Verified result in this continuation
+
+<badge>PostgreSQL 17.11 sequential + concurrency CI: PASS</badge>
+
+1. **Sequential migration/apply/smoke/rollback PASS:** run `42832849433`, commit `ff4347a1196e782da8b0e2588e2b7d6702c05dc9`. Checksums for 001–004 matched; migrations applied; smoke 002/003/004 passed; rollback 004→001 passed; all Phase 1 schemas were absent at the end.
+2. **Two-session identity/ingress/outbox concurrency PASS:** run `42845176747` (run 14), commit `e2a81db1023c31e219b29543eb0e4d8050964921`, job `postgres-17-identity-concurrency` / `129930613898`. PostgreSQL 17.11 used a separate ephemeral `phase1_sandbox`; all five scenarios completed:
+   - A inbound-first: inbound accepted; rebind waited on participant advisory lock; after commit it returned `pending_work`; historical and current binding remained the old Customer_ID.
+   - B rebind-first: rebind completed; ingress waited on participant advisory lock; new inbound was accepted against the replacement Customer_ID.
+   - C concurrent provision: one `provisioned`, one `duplicate_noop`; exactly one unverified candidate and one audit row; changed request under the same idempotency key returned `idempotency_conflict`.
+   - D1 claim-first: sender entered `attempting`; rebind waited on the identity row and returned `pending_work`; attempt_count remained 1 and identity stayed verified.
+   - D2 operator-first: rebind superseded old mapping and cancelled pending outbox; waiting sender could not claim; outcome was fail-closed and attempt_count remained 0.
+   The log explicitly recorded Lock|advisory waits for A/B/C and Lock|transactionid waits for D1/D2. Final line: `PASS: Migration 004 two-session concurrency scenarios A, B, C, D1 and D2`.
+3. The first two attempts for the new concurrency job failed only in the harness setup: unavailable pinned `psycopg-binary==3.2.3`, then `fetchone()` after a plain channel-account INSERT. The dependency was pinned to the available `3.2.13` release and setup INSERT now executes without fetching a result. Run 14 above is the final successful execution.
+4. Detailed reports: `PHASE1_POSTGRES_17_CI_VALIDATION_2026-11-10.md` (sequential gate) and `PHASE1_IDENTITY_CONCURRENCY_CI_VALIDATION_2026-11-10.md` (five two-session scenarios). Harness: `database/tests/004_phase1_identity_lifecycle_concurrency_ci.py`.
+
+## Migration 004 current technical boundary
+
+- Normalized UTF-8 SHA-256: `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`.
+- Reuses Migration 001's one-current-verified partial unique index; adds the one-open-candidate index.
+- Ingress and identity operator APIs share a participant-scoped advisory lock before their row-lock work.
+- Revoke/rebind block on pending/NULL-identity review work, unclosed active-batch sequence ranges and ambiguous `attempting/unknown` provider sends. Pending unsent outbox intents are cancelled atomically.
+- Migration 004 rollback restores the exact Migration 002 inbound function and refuses to erase identity audit/lifecycle history.
+- Smoke 004 contains 38 source-level guards; CI executed the complete rollback-only fixture successfully. These guards are not acceptance-test IDs.
+
+## Remaining gates, in order
+
+1. Execute/automate the separate Migration 003 provider-update ordering two-session concurrency runbook. It remains **NOT RUN**.
+2. Validate local Windows PowerShell Start/Apply/Smoke/Rollback/Stop scripts against the owner's Docker environment. The CI job exercises SQL/Python directly; it is not evidence that those Windows scripts ran.
+3. Verify the real Bale bot/account ID and trusted Business_ID/channel-account mapping through an owner-controlled read-only check. No live provider contract or genuine Bale payload is yet validated.
+4. Keep unknown participants review-only; explicit canonical Customer_ID, evidence and approval are required. No auto-customer creation or legacy Sheet User_ID inference.
+5. Migration 005 retention/purge remains design-only. Obtain owner-approved per-class durations/clock basis, legal-hold scope, conflict disposition, audit retention, identifier erasure/pseudonymization and external-copy policy. Do not invent durations or freeze Migration 005 before these approvals.
+6. Only after the above gates should D01/D06/D07, E06, F02 and G01–G03 registered acceptance scenarios be considered for their remaining dependencies.
+7. Keep main `bale_crm 2` inactive/unpublished. Do not write/apply to live `crm_state`; no Sheets/Qdrant changes, webhook registration, production send/receive or credential changes were made.
+
+## Current decision
+
+Migration 004 now has PASS evidence for static source review, PostgreSQL 17.11 apply/smoke/reverse rollback, and two-session identity/ingress/outbox concurrency. It is **not production deployed**. Migration 003 concurrency, local Windows script execution, real Bale ingress, and approved retention policy remain open.
+
+---
+
 # CURRENT PHASE 1 CHECKPOINT — 2026-11-10
 
 This checkpoint supersedes older next-action notes where they conflict. Continue **Phase 1 only**. Response Builder T-500 remains frozen; Phase 2/4 are out of scope. The finite test register remains exactly **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No registered status or test ID changed; do not reopen green suites.
