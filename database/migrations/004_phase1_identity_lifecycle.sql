@@ -60,9 +60,7 @@ ALTER TABLE crm_identity.customer_channel_identities
        AND closed_at IS NULL AND closure_reason IS NULL)
     );
 
-CREATE UNIQUE INDEX customer_channel_identities_one_verified_per_participant
- ON crm_identity.customer_channel_identities(business_id,channel,channel_account_id,platform_user_id)
- WHERE verification_status='verified';
+-- The base migration 001 current-verified unique index remains the canonical guard.
 CREATE UNIQUE INDEX customer_channel_identities_one_open_candidate_per_participant
  ON crm_identity.customer_channel_identities(business_id,channel,channel_account_id,platform_user_id)
  WHERE verification_status IN ('unverified','review_required');
@@ -1035,6 +1033,6 @@ GRANT EXECUTE ON FUNCTION crm_runtime.list_identity_review_inbounds(uuid,integer
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('004_phase1_identity_lifecycle',
  'Audited versioned customer-channel identity lifecycle and one-current-binding invariant',
- '83a58cebe7205ac691da98c8520396426517fdfbf2ef34e881b8ec652d9d8059');
+ 'cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a');
 
 COMMIT;
