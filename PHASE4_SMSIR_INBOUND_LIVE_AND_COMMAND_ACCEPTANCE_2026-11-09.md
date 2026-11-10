@@ -975,3 +975,108 @@ Historic T16 evidence was also rechecked through Execution History (2026-11-06):
 - Trusted production Reviewer identity/authorization for manual recovery decisions.
 
 T15 and T16 internal synthetic recovery/concurrency paths are re-validated on the current workflow version. Production release remains blocked until the external gates above are verified.
+
+## 19. SMS.ir inbound destination-line business routing — PASS (2026-11-10)
+
+### 19.1 Design correction
+
+The prior inbound sender resolver located a contact only by the sender mobile number. That was insufficient for a multi-business account where the same sender could exist under more than one business. SMS.ir's received-message response includes both the sender `Mobile` and destination `Number` (receiving line). The inbound path now resolves the destination line first and scopes the subsequent sender lookup to the single business established by that line.
+
+Implementation:
+- New registry: `Phase4_Inbound_Line_Registry` (`tFedTnXKUm4c8Gok`).
+- Resolver: `Phase 4 — SMS.ir Inbound Sender and Consent Resolver` (`KVcYjDlzmSp90ebx`), now 9 nodes.
+- The registry match must be unique, enabled, verified, effective, unexpired, provider/environment/channel matched, and explicitly marked `inbound_sms`.
+- Sender contact matching is then constrained by both normalized sender destination and the resolved Business_ID.
+- Missing, unmapped, duplicate, expired, disabled, unverified, or otherwise ineligible destination lines fail closed before customer-level command mutation.
+- Only the opaque `Provider_Line_Reference` proceeds downstream. The actual destination line number is not exposed or persisted.
+- Locked inbound intake parser now carries SMS.ir's `Number` field across the resolver boundary; raw number and message text remain discarded before inbox persistence. The existing destructive `/receive/latest` HTTP node remains disabled.
+
+### 19.2 New targeted acceptance
+
+- Harness: `Phase 4 — Inbound Destination Line Routing Acceptance (Synthetic Only)` (`ISWeJFRH6QF63oHG`), inactive.
+- Evidence: `Phase4_Inbound_Line_Routing_Acceptance` (`M55D3fKkD5zUbfsz`).
+- Test run: `PH4-INBOUND-LINE-ROUTING-2026-11-10-01`.
+- Result: **5/5 passed**.
+  1. A sender present in two businesses was correctly resolved to the business selected by the verified destination line.
+  2. Unmapped destination line blocked.
+  3. Duplicate destination-line registration blocked as ambiguous.
+  4. Expired line blocked.
+  5. Missing line blocked.
+- Every case reported no raw line exposure, no raw phone persistence, no customer-state mutation, and no real send.
+- The three synthetic registry groups (line, contact, business config) were deleted and read back; remaining rows = 0 for all three.
+- Existing resolver's prior 15-case acceptance suite was not rerun.
+
+### 19.3 Related parser evidence
+
+- Existing evidence row `PH4-INBOUND-INT64-PARSER-2026-11-10-01`: **4/4 passed** for exact preservation of `ReceiveReturnId`, destination `Number`, sender `Mobile`, and parsing one synthetic inbound message.
+- This is parser-fixture evidence only. The previous production live-receive probe returned an accessible endpoint with zero records; no real response containing an actual receiving line was inspected in this turn.
+
+## 20. SMS.ir per-message delivery report contract — PASS (synthetic only, 2026-11-10)
+
+### 20.1 Provider API shape and trust model
+
+The inspected SMS.ir v1 API references describe the per-message report endpoint:
+- `GET https://api.sms.ir/v1/send/{messageId}`.
+- The report object includes `messageId`, `deliveryState`, `deliveryDateTime`, `sendDateTime`, and PII fields such as `mobile` and `messageText`.
+- The report is a lookup/snapshot retrieved using the account API credential; it is not a signed callback event. The adapter therefore must not set `Signature_Verified=true`, invent a provider callback event ID, or send this result through the existing signed-callback validation contract unchanged.
+
+Observed documentation references:
+- SMS.ir endpoint/field documentation mirror: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+- Current v1 SDK report usage: https://github.com/farsidev/laravel-smsir
+- Independent Go SDK DeliveryState enum: https://pkg.go.dev/github.com/darinehgroup/sms-ir-sdk-go
+- Additional Go SDK status-code package: https://pkg.go.dev/github.com/1tzArad/sms_ir/statuscode
+
+The state labels below are cross-checked against current community SDK references, not an independently confirmed SMS.ir vendor status-code support response. Preserve the raw numeric state and keep the mapping configurable/subject to provider confirmation before production.
+
+### 20.2 Normalization policy
+
+The synthetic report normalizer enforces exact `Attempt.Provider_Name=SMS.ir`, exact requested ID = Attempt.Provider_Message_ID, API envelope success, non-empty report data, exact returned `messageId`, and a recognized integer `deliveryState`.
+
+| DeliveryState | Normalized classification | May assert device delivery? |
+|---:|---|---|
+| 1 | `delivered` / reached handset | Yes |
+| 2 | `not_delivered_to_handset` | No |
+| 3 | `carrier_received_pending_handset` | No |
+| 4 | `not_received_by_carrier` | No |
+| 5 | `operator_received_pending_handset` | No |
+| 6 | `failed` | No |
+| 7 | `blacklisted` | No |
+| 8 | `unknown` | No |
+| Null / missing / unknown code | blocked or unmapped | No |
+
+Only code 1 sets `delivery_confirmed=true`. States 3 and 5 mean a telecom/operator hand-off, not handset delivery. The normalizer drops `mobile` and `messageText`, keeps signature verification false/not-applicable, and performs no queue/attempt mutation.
+
+### 20.3 Synthetic acceptance result
+
+- Harness: `Phase 4 — SMS.ir Delivery Report Contract Acceptance (Synthetic Only)` (`Ck6RX5Os7v9DNNYE`), inactive, 3 nodes, no HTTP node and no provider credential.
+- Evidence table: `Phase4_SMSir_Delivery_Report_Contract_Acceptance` (`8zOrwb4WyfWsMlKa`).
+- Final run: `PH4-SMSIR-DELIVERY-REPORT-CONTRACT-2026-11-10-02`.
+- Result: **18/18 passed**.
+- Covered all 8 codes, missing state, response ID mismatch, provider envelope failure, missing data, missing message ID, Attempt ID mismatch, provider mismatch, unmapped state, PascalCase aliases, and malformed optional delivery timestamp.
+- `Delivered_Only_Code_1=true`; all eight states covered; PII excluded; signature_verified=false; automatic mutation=false; provider calls=false; real send=false.
+- Run `...-01` is retained as a failed test-harness assertion run (10/18) caused by comparing the normalized status field for fail-closed responses. The assertion was corrected to compare `result_status` for blocked cases, and the final `...-02` run passed all 18. No claim of PASS is made for run `...-01`.
+
+### 20.4 What this does not close
+
+- No live `GET /v1/send/{messageId}` was executed and no production credential was tested.
+- No schedule/poll cadence, provider rate limit, retention window, or account-plan permission has been established.
+- This normalizer is not yet connected to a trusted poll-and-reconcile worker. A separate authenticated-report trust path is required; it must not impersonate a signed webhook.
+- Provider confirmation of the numeric state mapping is still required before production queue transitions.
+
+## 21. Post-T17/T18 operational state and remaining release gates — 2026-11-10
+
+Fresh readback after the new work:
+- Parent `n8n crm phase 4` (`4WbjLyw6AWo229Ym`) remains inactive, 494 nodes, with `saveExecutionProgress=false`, manual execution list enabled, and success/error execution payload retention disabled.
+- Phase 4 workflow search returned 89 workflows and **0 active Phase 4 workflows**.
+- No Production SMS send, inbound destructive read, API credential probe, webhook/callback, Qdrant write, or customer data mutation occurred.
+- Destination-line acceptance and report-contract acceptance harnesses are inactive; the exact new line-routing fixture readbacks are zero.
+- Previously passing suites T15, T16, receipt collision, contact permission, retry/dead-letter, and template resolver were not repeated.
+
+Remaining production release gates (not failures of the synthetic suites):
+1. Production-authoritative business/customer/contact/consent and purchase-event data adapters.
+2. SMS.ir approved sender line, appropriate account/service plan, and the real outbound adapter with controlled first-send authorization.
+3. Provider-confirmed delivery-state semantics, approved report lookup credential/permissions, polling cadence/rate-limit handling, and a separate authenticated report-poll reconciliation worker with exact Attempt correlation.
+4. Trusted production Reviewer identity and authorization for manual recovery.
+5. Final operator authorization for any first real send and a supervised end-to-end acceptance in the provider-approved environment.
+
+Internal synthetic scope completed in this turn: **23 new acceptance checks passed (5 line-routing + 18 report-contract)**, with zero real provider calls and zero sends.
