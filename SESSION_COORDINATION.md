@@ -1,3 +1,13 @@
+> **CURRENT RESUME CHECKPOINT — 2026-11-10 (Bale receive-mode evidence reviewed):** Phase 1 only; Response Builder T-500 frozen; no Phase 2/4 work. CI evidence remains: PostgreSQL 17.11 sequential migrations/smoke/rollback run `42832849433` PASS; M004 identity/ingress/outbox concurrency run `42845176747` PASS; M003 provider-ordering concurrency run `42846452845` PASS; Windows PowerShell 5.1 syntax + 5.1/7 checksum preflight `42853261202` PASS. Spec 119 remains **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**.
+>
+> **Official Bale API evidence:** `https://docs.bale.ai/` documents `getUpdates` and webhook as separate receive modes. `getUpdates(offset)` explicitly confirms earlier updates when a later offset exceeds their `update_id`; offset is advanced only after the received page is durably journaled. The docs describe unique/increasing `update_id`, `message_id` unique within chat, `chat.id` as conversation and optional `message.from.id` as sender. They do not document webhook non-2xx retry behavior, retry schedule or a secret-token/signature header. See `PHASE1_BALE_PROVIDER_RECEIVE_MODE_DECISION_2026-11-10.md`.
+>
+> **Recommended receive mode:** a dedicated, database-fenced `getUpdates` poller for the first Bale POC. It must have a separate durable poll-ack watermark and singleton account poller lease. Migration 003 `last_contiguous_update_id` is a processing-completion cursor and must NOT be reused as the provider polling offset. Keep Migration 003 unchanged after CI PASS. Webhook remains conditional on owner-controlled retry/authentication verification.
+>
+> **Not performed:** no Bale API call (`getMe`, `getWebhookInfo`, `getUpdates`, `deleteWebhook`, `setWebhook`), no token read, no bot/webhook change, no n8n workflow/credential edit, no live DB/Sheet/Qdrant write. Main `bale_crm 2` remains inactive/unpublished; actual bot ID and trusted `A001 / bale-primary` mapping remain owner-verified gates.
+>
+> ---
+
 > **CURRENT RESUME CHECKPOINT — 2026-11-10 (Migrations 001–004 CI PASS; Windows preflight PASS; Bale CRM2 ingress audit complete):** Phase 1 only; Response Builder T-500 frozen; no Phase 2/4 work. Spec119 remains **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No registered test IDs or statuses changed.
 >
 > **Verified CI:** sequential PostgreSQL 17.11 migrations/smoke/rollback run `42832849433` PASS; M004 A/B/C/D1/D2 identity concurrency run `42845176747` PASS; M003 A–E provider ordering concurrency run `42846452845` PASS; Windows PowerShell 5.1 parse + 5.1/7 checksum preflight run `42853261202` PASS. Windows job did not start Docker.
