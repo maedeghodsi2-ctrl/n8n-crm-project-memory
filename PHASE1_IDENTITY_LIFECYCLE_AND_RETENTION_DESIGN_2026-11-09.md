@@ -253,3 +253,8 @@ Stop architecture work when:
 - the public-provider route and commit-before-ack semantics are specified.
 
 Only then proceed to the registered persistence acceptance and controlled release gates. A design pass is not a database transaction PASS and does not authorize real message traffic.
+
+
+## Outbox lifecycle addendum — 2026-11-10
+
+Migration 004 now coordinates identity lifecycle with the durable outbound outbox. After locking conversation/inbound rows and the identity row, the helper locks all matching pending/attempting/unknown outbox rows in identity→outbox order. `pending` intents are atomically cancelled and counted in the audited revoke/rebind result; `attempting` and `unknown` remain `pending_work` until the provider outcome is reconciled. The identity row SHARE lock in `claim_outbound_intent` serializes sender claims against this operator path. Smoke fixture: 35 source-level assertions, NOT EXECUTED. Normalized migration checksum: `83a58cebe7205ac691da98c8520396426517fdfbf2ef34e881b8ec652d9d8059`.
