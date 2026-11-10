@@ -206,3 +206,16 @@ The saved `Bale Send Message` node still has the bot token embedded in its URL f
 - The next implementation unit is the isolated durable receiver plus explicit response branch, followed by a separate account-ordered provider-journal worker. Do not attach the existing bootstrap `crm_app` credential to a workflow.
 
 References: official Bale API schema at https://docs.bale.ai/ (Update, User, Chat, Message, getMe, sendMessage, setWebhook, getWebhookInfo); n8n Webhook and Respond to Webhook behavior at https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/ and https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.respondtowebhook/.
+
+
+## Bale receive-mode evidence addendum — 2026-11-10
+
+See `PHASE1_BALE_PROVIDER_RECEIVE_MODE_DECISION_2026-11-10.md` for the official-doc evidence and recommended POC mode.
+
+The official Bale docs describe both `getUpdates` and webhook. Polling has a documented acknowledgement rule: an update is confirmed when a later `getUpdates` call uses an offset greater than its `update_id`. The webhook docs specify HTTPS POST and a URL, but the public reference does not document failed-POST retry semantics, retry limits, or a secret-token/signature header. The absence of a documented parameter is not proof it is unsupported; do not assume it exists.
+
+**POC recommendation:** use one dedicated `getUpdates` poller until webhook retry/authentication behavior is empirically verified. Its equivalent of commit-before-ack is: journal every Update ID first, then advance the durable polling offset. Do not advance offset on any uncertain write. Polling and webhook are mutually exclusive per bot account.
+
+Migration 003's `last_contiguous_update_id` is a processing-completion watermark advanced only after the entire frozen batch is terminal; it is not the provider polling acknowledgement watermark. A polling adapter therefore requires a separate durable poll-ack cursor and account-scoped poller lease. Do not alter Migration 003 or reuse its processing cursor to emulate provider acknowledgement. A new additive migration/API and its position in the migration sequence must be decided before implementation.
+
+The current `bale_crm 2` remains unchanged and inactive. No `getUpdates`, `deleteWebhook`, `getWebhookInfo`, `getMe` or send API was called during this documentation review.
