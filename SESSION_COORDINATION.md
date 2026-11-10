@@ -1,3 +1,21 @@
+> **CURRENT RESUME CHECKPOINT — 2026-11-10 (Migration 004 sequential + concurrency PASS):** Phase 1 only; Response Builder T-500 frozen; no Phase 2/4 work. Spec 119 remains exactly **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No test IDs or registered statuses changed.
+>
+> **PostgreSQL 17.11 CI: PASS**
+> - Sequential run `42832849433`, commit `ff4347a1196e782da8b0e2588e2b7d6702c05dc9`: migrations 001–004 checksum/apply/smoke 002/003/004/reverse rollback 004→001/catalog cleanup all passed.
+> - Two-session run `42845176747`, commit `e2a81db1023c31e2199ccc7da96d508de8`, job `postgres-17-identity-concurrency` / `129930613898`: scenarios A inbound-first, B rebind-first, C exact concurrent provision replay, D1 claim-first, D2 operator-first all passed on an isolated PostgreSQL 17.11 service. Observed advisory waits A/B/C and transactionid waits D1/D2. The full job log ends with PASS for all five cases.
+> - The first two attempts of the new CI job failed in harness setup only (missing psycopg-binary 3.2.3, then fetchone after INSERT); corrected to 3.2.13 and a no-fetch setup INSERT. Run 14 is the authoritative pass.
+> - Reports: `PHASE1_POSTGRES_17_CI_VALIDATION_2026-11-10.md` and `PHASE1_IDENTITY_CONCURRENCY_CI_VALIDATION_2026-11-10.md`; harness `database/tests/004_phase1_identity_lifecycle_concurrency_ci.py`.
+>
+> **Migration 004:** SHA-256 `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`; source review and CI gates passed. Current-verified uniqueness reuses Migration 001 index; one-open-candidate index is new. Participant advisory lock shared by ingress/operators. Revoke/rebind handle NULL-identity review, active frozen batches and outbox state: pending outbound cancelled; attempting/unknown block. Rollback exact-restores Migration 002 accept API and protects audit/closed-identity history.
+>
+> **Still open:** Migration 003 provider-update concurrency runbook NOT RUN; Windows Docker PowerShell scripts not executed on owner's machine; actual Bale bot/account mapping and real provider envelope unverified; retention Migration 005 awaits owner policy. No real DB/workflow/Sheet/Qdrant/provider changes; main `bale_crm 2` remains inactive/unpublished.
+>
+> **Next action:** automate/run Migration 003 provider ordering two-session concurrency in a fresh ephemeral PostgreSQL 17 service; then validate Windows PowerShell runbook. Do not alter the fixed acceptance register.
+>
+> **Safety:** concurrency job intentionally commits synthetic audit/lifecycle rows in its own ephemeral DB and destroys the entire service; it is distinct from sequential SQL rollback rehearsal. Never delete audit rows or bypass Migration 004's rollback guard to make a concurrency cleanup pass.
+>
+> ---
+>
 > **CURRENT RESUME CHECKPOINT — 2026-11-10 (Phase 1 persistence architecture):** Continue Phase 1 only. Response Builder T-500 remains frozen; no Phase 2/4 work. The fixed Spec 119 register is unchanged at **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. Do not rerun green candidate suites or add acceptance IDs.
 >
 > **Groq diagnostic:** The one promised manual-only smoke retest was execution **4856** of inactive `TEMP - Groq Credential Smoke Test`. All eight branches returned HTTP 400 `organization_restricted`; credentials are not confirmed healthy by this execution. Do not repeat provider smoke tests unless the restriction changes or the owner asks.
