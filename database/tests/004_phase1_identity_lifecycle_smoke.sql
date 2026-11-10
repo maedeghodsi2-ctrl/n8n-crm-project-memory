@@ -119,6 +119,15 @@ BEGIN
         RAISE EXCEPTION 'Verified mapping should resolve the first pending inbound; got %',v_out;
     END IF;
 
+    -- Revocation must also see the second pre-verification event, whose identity_id is still NULL.
+    v_out:=crm_runtime.revoke_customer_identity(
+        v_identity_id,'synthetic revocation','synthetic:evidence-revoke-001',
+        'synthetic:approval-revoke-001','identity-revoke-unresolved-001'
+    );
+    IF v_out->>'outcome'<>'pending_work' OR (v_out->>'pending_messages')::bigint<>2 THEN
+        RAISE EXCEPTION 'Revoke must include the NULL-identity review event as pending; got %',v_out;
+    END IF;
+
     v_out:=crm_runtime.resolve_inbound_identity(v_second_inbound_id);
     IF v_out->>'outcome'<>'resolved' THEN
         RAISE EXCEPTION 'Verified mapping should resolve the second pending inbound; got %',v_out;
