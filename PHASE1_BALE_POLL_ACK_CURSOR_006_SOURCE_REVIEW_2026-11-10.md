@@ -119,3 +119,8 @@ These are design amendments only. Migration 006 is not authored, no grants were 
 The companion `PHASE1_M005_RETENTION_OWNER_DECISION_MATRIX_2026-11-10.md` now enumerates the content and audit classes that Migration 005 must govern, including the proposed M006 `provider_poll_failures` and `provider_poll_operations`. It deliberately supplies no duration values. M005 remains blocked until the owner approves duration, clock-start, post-expiry action, legal hold and external-copy controls for every class.
 
 The separate receive-only workflow topology is documented in `PHASE1_BALE_POLL_ADAPTER_N8N_WORKFLOW_DESIGN_2026-11-10.md`; no n8n workflow has been created.
+
+
+## Installed n8n HTTP node and token path boundary — 2026-11-10
+
+A read-only node schema check on the linked n8n instance shows HTTP Request v4.5 supports text response format, full response status/headers and neverError routing. Code v2 is an import-free sandbox with no network. The HTTP Request credential schema has header/query/body custom auth but no dedicated URL-path secret field. A separate design now specifies the preferred private Docker token-injecting proxy: `PHASE1_BALE_TOKEN_PATH_PROXY_DESIGN_2026-11-10.md`. No Docker service/network, token file, proxy or workflow was created. The existing Docker Compose project must be inspected read-only before any separately approved change.
