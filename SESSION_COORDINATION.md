@@ -1,3 +1,22 @@
+> **CURRENT RESUME CHECKPOINT — 2026-11-10 (Phase 1 persistence architecture):** Continue Phase 1 only. Response Builder T-500 remains frozen; no Phase 2/4 work. The fixed Spec 119 register is unchanged at **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. Do not rerun green candidate suites or add acceptance IDs.
+>
+> **Groq diagnostic:** The one promised manual-only smoke retest was execution **4856** of inactive `TEMP - Groq Credential Smoke Test`. All eight branches returned HTTP 400 `organization_restricted`; credentials are not confirmed healthy by this execution. Do not repeat provider smoke tests unless the restriction changes or the owner asks.
+>
+> **Migration 004 drafted (not applied):** `database/migrations/004_phase1_identity_lifecycle.sql` adds a one-current-verified-binding partial unique index and a one-open-candidate index, append-preserving identity-operation audit, migrator-only provision/verify/reject/revoke/rebind APIs, bounded read-only identity-review ID listing, and replaces the inbound accept function without changing its signature/result. The replacement locks conversation before identity. Revocation/rebind include unresolved pre-verification `identity_review` rows with NULL `identity_id`; if pending work exists they return `pending_work`. Rollback restores the exact baseline migration-002 inbound API.
+>
+> - Normalized Migration 004 SHA-256: `9a017564957925e605e461944d73e1514f41c15314f91edc11f83e4f8a4c32af`.
+> - Static source verification: checksum recomputed and matched; 10 SECURITY DEFINER function definitions and 10 fixed search_path clauses; SQL lexical delimiter checks balanced across migration, rollback and fixture. This is not PostgreSQL parser/runtime proof.
+> - New rollback-only fixture: `database/tests/004_phase1_identity_lifecycle_smoke.sql`, 30 `RAISE EXCEPTION` assertions. It includes two pre-verification inbound messages, late resolution, revocation blocked while one NULL-identity review message remains, audit/idempotency, rebind/history and least-privilege checks. NOT EXECUTED; no new acceptance ID.
+> - Sandbox scripts now verify four checksums, apply 001→004, run smoke fixtures 002/003/004 and roll back 004→001 with an installed-checksum guard. No local sandbox was started and no SQL was run.
+>
+> **Retention is deliberately separate:** Migration 004 is identity-only. Migration 005 is reserved for a retention-policy registry, row expiry metadata and bounded redaction/purge. Exact durations, legal holds and conflict dispositions are not approved; none are invented. Current v1 unknown-user policy remains review-only; no automatic customer creation or legacy Sheet ID inference.
+>
+> **Still blocked:** actual Bale bot account ID/provider contract and trusted Business_ID/Customer_ID source; approved retention periods; explicit approval to write/apply against the isolated disposable PostgreSQL 17 sandbox; then registered D01/D06/D07, E06, F02 and G01–G03 according to their prerequisites. Existing `crm_state` is not the sandbox. Keep bootstrap `crm_app` out of runtime workflows.
+>
+> **Safety/read-back:** No migration was applied, no live `crm_state` object/row was changed, no n8n workflow/credential changed, no Sheets/Qdrant write occurred, no Bale webhook registered, no real send/receive, and main `bale_crm 2` remains inactive/unpublished. GitHub changes in this continuation are documentation/SQL draft/test/sandbox tooling only.
+
+---
+
 > **CURRENT RESUME CHECKPOINT — 2026-11-09 late session:** Owner said the environment was tested and to continue. The previously promised Groq retest was run once on the manual-only workflow TEMP - Groq Credential Smoke Test (inactive), execution **4856**. Workflow execution completed, but all 8 model/credential branches returned HTTP 400 `organization_restricted`; do not mark those eight tested credentials healthy and do not repeat credential smoke tests unless the owner requests it or the provider-side restriction changes. This provider result does not block independent Phase 1 schema design.
 >
 > **Architecture continuation:** Phase 1 only. No new test IDs; Spec 119 remains the finite 45-scenario authority. No green suites were rerun. The owner-approved legacy-column resolution is incorporated; Customer_State and CRM_Final remain read-only, PostgreSQL is the intended operational writer after approval, and C01/C02/C04 no longer require another Gemini/owner ambiguity audit.
