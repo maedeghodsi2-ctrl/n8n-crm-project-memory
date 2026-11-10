@@ -590,6 +590,12 @@ BEGIN
  v_pending:=crm_runtime.identity_pending_work_state(p_identity_id);
  IF v_pending->>'outcome'<>'clear' THEN RETURN v_pending; END IF;
 
+ SELECT ci.* INTO v_identity FROM crm_identity.customer_channel_identities ci
+ WHERE ci.identity_id=p_identity_id FOR UPDATE;
+ IF NOT FOUND OR v_identity.verification_status<>'verified' THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','not_currently_verified');
+ END IF;
+
  -- Pending Guard-approved outbound is cancelled atomically before revocation.
  -- Attempting/unknown provider outcomes remain blockers until reconciled.
  UPDATE crm_runtime.outbound_outbox oo
@@ -611,11 +617,7 @@ BEGIN
   );
  GET DIAGNOSTICS v_cancelled_outbound=ROW_COUNT;
 
- SELECT ci.* INTO v_identity FROM crm_identity.customer_channel_identities ci
- WHERE ci.identity_id=p_identity_id FOR UPDATE;
- IF NOT FOUND OR v_identity.verification_status<>'verified' THEN
-  RETURN pg_catalog.jsonb_build_object('outcome','not_currently_verified');
- END IF;
+
  UPDATE crm_identity.customer_channel_identities
  SET verification_status='revoked',valid_until=v_now,closed_at=v_now,
   closure_reason=p_reason,updated_at=v_now
@@ -667,6 +669,12 @@ BEGIN
  v_pending:=crm_runtime.identity_pending_work_state(p_identity_id);
  IF v_pending->>'outcome'<>'clear' THEN RETURN v_pending; END IF;
 
+ SELECT ci.* INTO v_identity FROM crm_identity.customer_channel_identities ci
+ WHERE ci.identity_id=p_identity_id FOR UPDATE;
+ IF NOT FOUND OR v_identity.verification_status<>'verified' THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','not_currently_verified');
+ END IF;
+
  -- Pending outbound addressed under the old identity is cancelled before rebind.
  -- An attempting/unknown provider call blocks and must be reconciled first.
  UPDATE crm_runtime.outbound_outbox oo
@@ -688,11 +696,7 @@ BEGIN
   );
  GET DIAGNOSTICS v_cancelled_outbound=ROW_COUNT;
 
- SELECT ci.* INTO v_identity FROM crm_identity.customer_channel_identities ci
- WHERE ci.identity_id=p_identity_id FOR UPDATE;
- IF NOT FOUND OR v_identity.verification_status<>'verified' THEN
-  RETURN pg_catalog.jsonb_build_object('outcome','not_currently_verified');
- END IF;
+
 
  UPDATE crm_identity.customer_channel_identities
  SET verification_status='superseded',valid_until=v_now,closed_at=v_now,
@@ -1033,6 +1037,6 @@ GRANT EXECUTE ON FUNCTION crm_runtime.list_identity_review_inbounds(uuid,integer
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('004_phase1_identity_lifecycle',
  'Audited versioned customer-channel identity lifecycle and one-current-binding invariant',
- 'cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a');
+ 'db7d87d53c93724dc2314b9c6bb29c8d45ef9d7af5ff4236ebb43573c5be37d7');
 
 COMMIT;
