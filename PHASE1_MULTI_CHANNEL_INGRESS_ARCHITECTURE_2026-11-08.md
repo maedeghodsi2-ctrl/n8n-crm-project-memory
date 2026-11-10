@@ -102,7 +102,7 @@ Never label a response as accepted merely because an HTTP node ran. Never infer 
 
 ## 6. First test channel: existing Bale bot and main Phase 1 workflow
 
-The owner explicitly confirmed that the existing Bale bot/token should be reused. Do not regenerate it solely for this work. The prior inactive legacy `bale_crm` workflow (ID `AmF6qbmcUcx46BqE`) remains unchanged and read-only; the current main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) is the authorized integration target.
+The existing Bale bot account remains the first test target, subject to owner-controlled identity verification. The old token is embedded in the current saved workflow URL and must be rotated before release; retain the bot account only with a newly rotated token stored through an approved managed-secret mechanism. The prior inactive legacy `bale_crm` workflow (ID `AmF6qbmcUcx46BqE`) remains unchanged and read-only; the current main workflow `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) is the authorized integration target.
 
 ### Draft wiring now present
 - Main workflow current draft: 79 nodes, versionId `29891f5a-6702-43e5-a485-e6567da7a465`; it remains inactive/unpublished.
@@ -173,3 +173,12 @@ The test register remains the frozen 45 Phase 1 scenarios. Channel adapter accep
 - Telegram Bot API official documentation: https://core.telegram.org/bots/api
 - Meta's official Instagram API collection (Instagram Login / messaging permissions): https://www.postman.com/meta/instagram/documentation/6yqw8pt/instagram-api
 - Legacy Bale graph was inspected directly in the user's n8n instance; the public material found describes a Telegram-style Bot API shape, but Bale-specific production behavior must be validated against the actual bot and provider response before relying on it.
+
+
+## 10. Bale receive-mode evidence addendum — 2026-11-10
+
+The official Bale API documentation describes webhook and `getUpdates` as separate receive modes. `getUpdates` has a documented offset-confirmation rule; the webhook page does not specify non-2xx retry count/schedule or a secret-token/signature header. See `PHASE1_BALE_PROVIDER_RECEIVE_MODE_DECISION_2026-11-10.md`.
+
+For the first controlled Bale POC, prefer one database-fenced `getUpdates` poller unless an owner-controlled webhook probe establishes reliable non-2xx retry and an approved request-authentication control. Polling and webhook must not run concurrently for one bot account. The poller must durably journal every Update ID before advancing its separate provider offset. Migration 003's `last_contiguous_update_id` is the ordered-processing completion cursor, not a poll acknowledgement cursor; a separate durable poll-ack cursor and single-poller lease are required. Do not repurpose or modify Migration 003 after its CI PASS.
+
+This is a receive-mode recommendation only. No bot API request, webhook change, n8n workflow edit or activation is authorized by this document. The main `bale_crm 2` remains inactive/unpublished.
