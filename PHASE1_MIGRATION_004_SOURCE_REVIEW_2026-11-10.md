@@ -108,3 +108,10 @@ The query helper now normalizes native `psql` output line endings to LF before c
 ## Concurrency-vs-rollback boundary — 2026-11-10
 
 The identity concurrency runbook intentionally commits audit operations and closed identity states. Migration 004 rollback correctly refuses to erase those rows. The disposable rehearsal is therefore split: (1) a fresh sandbox applies 001–004, runs only rollback-only smoke fixtures, then verifies SQL rollback 004→001; (2) a second fresh tmpfs sandbox reapplies migrations, reruns smoke prerequisites, executes the two-session concurrency runbooks, and is disposed by removing its tmpfs container. Do not manually delete audit rows or treat container disposal as SQL rollback.
+
+
+## Executable outbound concurrency fixture — 2026-11-10
+
+Scenario D in the identity concurrency runbook now includes a complete D0 setup for two fresh participants. It provisions/verifies both mappings through the operator API, accepts one inbound per participant through `accept_inbound_message`, creates synthetic processing batches and Guard-approved responses, and calls the existing `create_outbound_intent` API to create both pending intents. It then finalizes the synthetic batches and clears conversation leases before testing claim-vs-rebind both ways. The exact preflight and post-race read-only join verifies batch, response, inbound, identity and outbox states. This runbook remains NOT EXECUTED.
+
+The sandbox README and runbook now split validation into two fresh tmpfs clusters: a clean apply + rollback-only smoke + verified SQL rollback run, followed by a separate apply/smoke/concurrency run. The second cluster is disposed by tmpfs container removal because successful concurrency tests intentionally commit audit rows and revoked/superseded identities that Migration 004 rollback must not erase.
