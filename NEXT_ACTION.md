@@ -31,10 +31,12 @@ Migration 003 `last_contiguous_update_id` is a processing-completion cursor, **n
 3. Owner decides/approves receive mode and secret rotation/managed-secret replacement. No provider call or credential read before that.
 4. Only after those gates, implement the separate polling adapter according to `PHASE1_BALE_POLL_ADAPTER_N8N_WORKFLOW_DESIGN_2026-11-10.md`; preserve raw response text/Update ID lexemes losslessly, journal the full contiguous page before advancing safe-ack, and hand off to the existing ordered Migration 003 worker. Verify the installed n8n HTTP node does not leak the token in the URL path into workflow JSON, execution data or logs.
 5. Keep unknown participants review-only. Provisioning requires explicit canonical Customer_ID/evidence/approval; no auto-customer creation or legacy Sheet User_ID inference.
-6. Obtain owner-approved Migration 005 retention durations, legal holds, conflict dispositions, audit retention and identifier-erasure rules before writing DDL.
+6. Use `PHASE1_M005_RETENTION_OWNER_DECISION_MATRIX_2026-11-10.md` to approve retention duration, clock start, post-expiry disposition and legal-hold behavior for every listed class. All values remain blank/unapproved; M005 stays blocked until owner approval. The matrix includes M006 poll-failure and poll-operation records.
 7. After provider/account/sandbox prerequisites pass, run only registered dependent D01/D06/D07, E06, F02 and G01–G03 scenarios. Do not add IDs or reopen green suites.
 
 **Additional design-only work:** Migration 006 safe-ack/failure-ledger and `resolve_provider_poll_failure` semantics are specified; M003 `advance_gap` must be reachable only through the combined M003+poll gap wrapper. The separate n8n poll adapter topology is documented. No Migration 006 SQL or workflow exists. Local owner Docker and all provider/account/retention/baseline approvals remain open.
+
+**Latest design artifacts:** `PHASE1_BALE_POLL_ADAPTER_N8N_WORKFLOW_DESIGN_2026-11-10.md` (separate inactive receive adapter only), `PHASE1_BALE_POLL_ACK_CURSOR_006_SOURCE_REVIEW_2026-11-10.md` (safe-ack/failure/gap/permission review), and `PHASE1_M005_RETENTION_OWNER_DECISION_MATRIX_2026-11-10.md` (owner decision required; no retention duration prefilled). No M006 SQL or n8n workflow has been created.
 
 ## Safety
 
