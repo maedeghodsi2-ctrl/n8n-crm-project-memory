@@ -1110,3 +1110,91 @@ The 2026-11-10 T17/T18 work itself did not call SMS.ir, use a provider credentia
 - Historical Sandbox and synthetic test activity does not establish Production sender/template approval.
 - No Production POST, real send, or live inbound destructive read was performed in the 2026-11-10 T17/T18 work.
 - The current report remains a synthetic normalizer contract only; it is not a production poller and does not authorize queue mutation.
+
+
+## 23. Outbound sender and authenticated report-poller build — 2026-11-10
+
+### 23.1 Synthetic business-source census
+
+The read-only Google Sheets source-readiness workflow (cgGWU0eF0EGAxGMz) was extended to list tab metadata and read only headers/counts/status distributions. Customer values, phone numbers, message text and purchase values were not emitted; the spreadsheet was not modified and Qdrant was not written.
+
+The workbook has 29 tabs. The test-pack tabs contain a descriptive title row, a descriptive note row, and a blank spacer row before the actual headers. The final header-aware census returned:
+
+| Source tab | Data records | Columns | Key status facts |
+|---|---:|---:|---|
+| Business_Config | 2 | 24 | Test-only business configuration |
+| Customers | 32 | 26 | Test-only synthetic customers |
+| Purchases | 71 | 22 | 67 completed, 1 returned, 1 cancelled, 1 pending, 1 partially refunded |
+| Purchase_Items | 142 | 16 | Synthetic purchase-line history |
+| Customer_Events | 48 | 14 | Lifecycle/support/service scenarios |
+| Contact_Permissions | 42 | 14 | 30 granted, 7 revoked, 2 unknown, 2 expired, 1 pending |
+| Business_Profile | 0 | 29 | Empty |
+| Pilot_Business_Config | 0 | 20 | Empty |
+| Pilot_Contacts | 0 | 14 | Empty |
+| Pilot_Contact_Permissions | 0 | 18 | Empty |
+| Pilot_Event_Inbox | 0 | 24 | Empty |
+| Pilot_Customer_State | 0 | 22 | Empty |
+| Pilot_Channel_Identity_Map | 0 | 15 | Empty |
+| Pilot_Contact_Endpoints | 0 | 14 | Empty |
+| Pilot_Purchases | 0 | 16 | Empty |
+| Pilot_Purchase_Items | 0 | 13 | Empty |
+| Pilot_Service_History | 0 | 17 | Empty |
+
+The README and Business_Config tab explicitly describe the workbook data as simulation-only. This proves the test-pack source is populated and useful for contract testing; it does not make those rows production-authoritative. The production source-data release gate remains open.
+
+### 23.2 Separate locked outbound sender adapter
+
+Created in the Phase 4 n8n project:
+
+- Workflow: Phase 4 — SMS.ir Outbound Sender Adapter (Locked) — zYwfMU6WC4HgqDc2.
+- Sender registry: Phase4_Outbound_Line_Registry — uByqzTGQxja9NmVl.
+- Sender acceptance evidence table: Phase4_Outbound_Sender_Acceptance — nMcaAaHK0ISCnwA1.
+- Existing Sandbox credential sms.ir api sandbox and Production credential SMS.ir API Production were attached only to their respective disabled POST nodes.
+
+The adapter contract accepts one recipient per Attempt and supports SMS.ir bulk (one mobile in the mobiles array) or a pre-approved Verify template. It requires exact parent Attempt identity, durable Attempt persistence, a verified claim, current consent, non-opted-out contact, verified source event, exact business/environment/channel sender-line registration, approved service plan, method eligibility, opt-out policy reference, message-policy approval reference, and the matching n8n credential reference.
+
+The raw destination is obtained only by the restricted ephemeral resolver immediately before dispatch. It is not written to the Queue or Attempt. That resolver (tMvw55ND8RGM1Uh2) is caller-restricted to the sender adapter, has execution payload retention disabled, and its missing-contact synthetic test passed 1/1 (execution 4983): no destination was returned or persisted.
+
+The sender adapter's static authorization field is forced to false; both Sandbox and Production POST nodes remain disabled. A live parent handoff that reaches this child is designed to mark the exact pre-persisted Attempt blocked_before_send, verify the Attempt read-back, and return the result to the parent for exact Queue claim release and Queue read-back. The synthetic contract test after adding this live handoff branch passed 9/9 (execution 4990); it used only synthetic fixtures and did not execute the live parent-handoff branch.
+
+### 23.3 Independent locked report poller
+
+Created separately:
+
+- Workflow: Phase 4 — SMS.ir Delivery Report Poller and Attempt Correlator (Locked) — 2rlMlzo1YZHG0Swq.
+- Acceptance table: Phase4_Delivery_Report_Poll_Acceptance — zk3V3XrCxzHmiTXk.
+
+The poller accepts an Attempt_ID, reads the exact persisted Attempt, requires Attempt_Status=sent_pending_receipt, a numeric provider message ID, SMS.ir provider, SMS channel, account reference, environment and method, then requires one exact outbound-account/sender-registry row for the same business and environment. The registry schema now includes explicit fields for report-lookup approval, report approval reference, delivery-state mapping approval/reference, poll interval and per-minute rate limit.
+
+The report poller remains restricted to the sender adapter as its only caller. The Sandbox and Production GET /v1/send/{messageId} nodes are both disabled and the independent report-lookup authorization field is statically false. Its missing-Attempt acceptance passed 1/1 (execution 4989): no provider call, no Queue/Attempt mutation, no send, no PII exposure and no signature assertion.
+
+The poller treats the result as an authenticated report lookup, not a signed callback: signature_verified=false, signature_verification_method=not_applicable_authenticated_report_lookup. It strips mobile and messageText, verifies the returned messageId against the persisted Attempt, and does not mutate Queue/Attempt. Poll cadence, rate limit, report permission, and delivery-state mapping still need SMS.ir confirmation.
+
+Additional non-vendor-hosted API references inspected on 2026-11-10:
+- https://github.com/ali-toghiani/sms-ir-mcp/blob/main/docs/API.md
+- https://github.com/Goldis-Team/SmsProvidersSdk
+- https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+
+These references document the v1 bulk/verify/report endpoints and the X-API-KEY header, but are not a substitute for provider confirmation. The numeric deliveryState mapping is still not vendor-authoritatively confirmed.
+
+### 23.4 Parent dispatch integration and current safety state
+
+The parent workflow (4WbjLyw6AWo229Ym) was extended so the live due worker reads the outbound sender registry together with business configuration and current contact-permission results. Its due-action resolver requires a unique eligible SMS.ir outbound line and exact environment/method match before marking sender runtime ready. The pre-send gate now distinguishes provider-send readiness from the explicit no-sender finalization path.
+
+After a successful pre-send Attempt insert and exact read-back, the parent has a provider-runtime branch that calls the restricted SMS.ir sender child. The child hard-lock path feeds a parent Queue-finalization/read-back branch. The durable Attempt schema now includes Provider_Environment and Provider_Method, in addition to the existing Provider_Account_Reference and Provider_Message_ID fields.
+
+The parent workflow was not manually executed or activated during this work. No SMS.ir request was made, no real SMS was sent, no real contact or purchase row was imported from the test pack, and no production sender/report gate was marked approved.
+
+A temporary n8n connector outage occurred while applying the last defensive transport-error and Queue-readback refinements. Those final settings and the latest parent/sender definitions require a fresh read-back after connector recovery before this section can be considered final deployment verification. Do not infer that those last refinements were applied from the attempted call alone.
+
+### 23.5 Five real-use release gates — unchanged count
+
+The build work improves the internal implementation of gates 2 and 3 but does not close any external release gate:
+
+1. Authoritative production source data: real business profile/config, customer/contact identity, consent and purchase/event adapters; the current workbook is synthetic-only.
+2. Approved SMS.ir sender setup: production sender line, service plan, sender/pattern approvals, message/opt-out policy approval, credential/line registry and controlled first-send authorization.
+3. Provider-confirmed delivery reporting: report-lookup permission, deliveryState semantics, rate limits, polling cadence/retention, and authorization to run the distinct authenticated report-poll reconciliation path.
+4. Trusted production Reviewer: real identity and authorization model for manual recovery.
+5. Operator release and supervised acceptance: explicit authorization for the first real send and provider-approved end-to-end production acceptance.
+
+No new production release gate was closed by synthetic test success. All live outbound and report nodes remain intended to stay disabled until the applicable gates are independently evidenced.
