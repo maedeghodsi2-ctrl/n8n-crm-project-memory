@@ -1198,3 +1198,20 @@ The build work improves the internal implementation of gates 2 and 3 but does no
 5. Operator release and supervised acceptance: explicit authorization for the first real send and provider-approved end-to-end production acceptance.
 
 No new production release gate was closed by synthetic test success. All live outbound and report nodes remain intended to stay disabled until the applicable gates are independently evidenced.
+
+
+### 23.6 SMS.ir Verify versus Bulk sender-identity correction — 2026-11-10
+
+A further API-contract review found that the two send methods must not share one identical sender-line requirement:
+
+- `POST /v1/send/bulk` includes `lineNumber`, `messageText`, `mobiles[]`, and `sendDateTime`. A unique enabled/verified outbound line and matching line number must be supplied.
+- `POST /v1/send/verify` includes `mobile`, numeric `templateId`, and named `parameters[{name,value}]`; its documented request has no `lineNumber` field. The Verify template is preconfigured in the SMS.ir panel and determines the service-line identity/template context. The implementation should bind the selected approved template and its sender identity/reference instead of requiring or injecting a Bulk `lineNumber` into Verify.
+
+Cross-check references (non-vendor-hosted):
+- SMS.ir v1 documentation mirror describes the Verify request body and service-line/template workflow: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+- SMS.ir Go SDK reference demonstrates `SendVerify(Mobile, TemplateID, Parameters)` separately from `SendBulk(LineNumber, MessageText, Mobiles)`: https://pkg.go.dev/github.com/darinehgroup/sms-ir-sdk-go
+- Goldis Team SDK explicitly notes that Verify has no line parameter and that the template owns the line: https://github.com/Goldis-Team/SmsProvidersSdk
+
+This is a contract-level correction, not a live-provider confirmation. The current locked sender implementation must be re-read and corrected before it is eligible for final deployment verification: keep line-number validation/payload only on Bulk; for Verify require an exact verified template registry record, numeric Template_ID, named parameter schema/value checks, template approval/version, and the template-bound sender identity. Do not invent a line number for Verify. Both POST nodes remain disabled and no live send was attempted.
+
+The n8n connector was unavailable during this final correction attempt. Therefore this code correction is recorded as **pending n8n application/read-back**, not as an applied change or PASS. This does not close release gate 2.
