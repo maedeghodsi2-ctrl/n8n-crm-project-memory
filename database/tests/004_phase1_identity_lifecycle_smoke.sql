@@ -12,6 +12,7 @@ DECLARE
     v_out jsonb;
     v_inbound_id uuid;
     v_second_inbound_id uuid;
+    v_active_batch_id uuid:=pg_catalog.gen_random_uuid();
     v_identity_id uuid;
     v_second_identity_id uuid;
     v_final_identity_id uuid;
@@ -149,6 +150,45 @@ BEGIN
     UPDATE crm_runtime.conversation_state
     SET processed_sequence=received_sequence,pending_count=0,
         first_pending_at=NULL,last_pending_at=NULL,next_attempt_at=NULL,
+        updated_at=pg_catalog.clock_timestamp()
+    WHERE business_id='SYNTHETIC_IDENTITY_004' AND channel='test_channel'
+      AND channel_account_id='test_account_004' AND conversation_id='conversation-001';
+
+    -- A message can be marked completed while complete_conversation_batch has not yet
+    -- cleared active_batch_id. Revoke/rebind must wait for the frozen range to close.
+    INSERT INTO crm_runtime.response_batches(
+        response_batch_id,business_id,channel,channel_account_id,conversation_id,
+        first_sequence,last_sequence,batch_status,worker_id,lease_generation,claimed_at
+    ) VALUES (
+        v_active_batch_id,'SYNTHETIC_IDENTITY_004','test_channel','test_account_004',
+        'conversation-001',1,2,'processing','identity-smoke-worker',1,pg_catalog.clock_timestamp()
+    );
+    UPDATE crm_runtime.conversation_state
+    SET active_batch_id=v_active_batch_id,
+        lease_owner='identity-smoke-worker',
+        lease_expires_at=pg_catalog.clock_timestamp()+interval '60 seconds',
+        lease_heartbeat_at=pg_catalog.clock_timestamp(),
+        lease_generation=1,
+        updated_at=pg_catalog.clock_timestamp()
+    WHERE business_id='SYNTHETIC_IDENTITY_004' AND channel='test_channel'
+      AND channel_account_id='test_account_004' AND conversation_id='conversation-001';
+
+    v_out:=crm_runtime.revoke_customer_identity(
+        v_identity_id,'synthetic revoke during active batch','synthetic:evidence-revoke-active',
+        'synthetic:approval-revoke-active','identity-revoke-active-001'
+    );
+    IF v_out->>'outcome'<>'pending_work'
+       OR (v_out->>'active_conversations')::bigint<>1
+       OR (v_out->>'pending_messages')::bigint<>0 THEN
+        RAISE EXCEPTION 'Revoke must block on a completed message inside an open batch; got %',v_out;
+    END IF;
+
+    UPDATE crm_runtime.response_batches
+    SET batch_status='completed',completed_at=pg_catalog.clock_timestamp()
+    WHERE response_batch_id=v_active_batch_id;
+    UPDATE crm_runtime.conversation_state
+    SET active_batch_id=NULL,lease_owner=NULL,lease_expires_at=NULL,
+        lease_heartbeat_at=NULL,processed_sequence=received_sequence,
         updated_at=pg_catalog.clock_timestamp()
     WHERE business_id='SYNTHETIC_IDENTITY_004' AND channel='test_channel'
       AND channel_account_id='test_account_004' AND conversation_id='conversation-001';
