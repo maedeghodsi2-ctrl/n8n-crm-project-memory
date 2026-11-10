@@ -95,7 +95,7 @@ These are not the same as the provider's polling acknowledgement watermark. Do *
 
 A safe poller therefore needs a separate durable `poll_ack_update_id` / `next_offset` and an account-scoped polling lease/generation so two poller executions cannot advance the same offset concurrently. The lease must be separate from Migration 003's processing-worker lease. The advance API should verify that every Update ID in the requested contiguous range has a journal row (including intentionally ignored and conflict-held events) before changing the acknowledgement watermark.
 
-**Migration decision remains open:** do not edit Migration 003 after its CI PASS. The poll-ack cursor/lease must be a new additive migration/API. Migration 005 is currently reserved for retention policy design; do not silently repurpose or renumber it. Decide the migration sequence explicitly before writing DDL (e.g. keep retention as 005 and place the polling extension after it, or formally reschedule retention).
+**Migration decision remains open:** do not edit Migration 003 after its CI PASS. The poll-ack cursor/lease must be a new additive migration/API. Migration 005 is currently reserved for retention policy design; do not silently repurpose or renumber it. Decide the migration sequence explicitly before writing DDL (e.g. keep retention as 005 and place the polling extension after it, or formally reschedule retention). See `PHASE1_BALE_POLL_ACK_CURSOR_006_DESIGN_2026-11-10.md` for the proposed cursor, lease, APIs, page state machine, crash/replay and gap/conflict behavior. Migration 006 is a provisional slot only; it is not authored or applied.
 
 ## 5. Normalization rules for the current Phase 1 scope
 
