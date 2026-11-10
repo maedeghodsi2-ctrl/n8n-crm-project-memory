@@ -83,4 +83,4 @@ Direct SELECT/INSERT/UPDATE/DELETE on the identity and audit tables is revoked f
 
 ## Validation gate
 
-The rollback-only identity smoke fixture currently contains 35 source-level `RAISE EXCEPTION` checks, including unresolved NULL-identity review, completed-message/open-batch, outbound-attempt/unknown blocking and pending-intent cancellation. It is NOT EXECUTED. A PostgreSQL 17 parser/apply/smoke/concurrency/rollback rehearsal on the separately approved disposable sandbox is still required. The production `crm_state` database is not a test target.
+The rollback-only identity smoke fixture currently contains 37 source-level `RAISE EXCEPTION` checks, including unresolved NULL-identity review, completed-message/open-batch, outbound-attempt/unknown blocking, and pending-intent cancellation on both revoke and rebind. It is NOT EXECUTED. A PostgreSQL 17 parser/apply/smoke/concurrency/rollback rehearsal on the separately approved disposable sandbox is still required. The production `crm_state` database is not a test target.
