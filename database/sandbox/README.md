@@ -18,7 +18,7 @@ The database is disposable. Removing the container removes the tmpfs data. Do no
 
 ## PowerShell sequence
 
-Run these commands from a local clone of this repository. The file-only verification step checks the normalized SHA-256 of all three exact migration files and does not require Docker:
+Run these commands from a local clone of this repository. The file-only verification step checks the normalized SHA-256 of all four exact migration files and does not require Docker:
 
 ```powershell
 .\database\sandbox\Verify-Phase1MigrationFiles.ps1
@@ -27,7 +27,7 @@ Run these commands from a local clone of this repository. The file-only verifica
 .\database\sandbox\Run-Phase1SmokeTests.ps1
 ```
 
-The apply and rollback scripts require exact typed confirmations. Before applying, the script checks all three GitHub-frozen migration checksums, and after applying or before smoke/rollback it compares the database migration ledger against the approved checksums. Apply order is 001 → 002 → 003. Smoke tests run with `psql -v ON_ERROR_STOP=1` and the fixtures roll back their synthetic data.
+The apply and rollback scripts require exact typed confirmations. Before applying, the script checks all four GitHub-frozen migration checksums, and after applying or before smoke/rollback it compares the database migration ledger against the approved checksums. Apply order is 001 → 002 → 003 → 004. The identity lifecycle fixture runs after migrations 001–004. Smoke tests run with `psql -v ON_ERROR_STOP=1` and the fixtures roll back their synthetic data.
 
 Then follow the two-session procedure in [the provider-ordering concurrency runbook](../tests/003_phase1_provider_update_ordering_concurrency_runbook.md).
 
