@@ -11,6 +11,7 @@ DO $identity_smoke$
 DECLARE
     v_out jsonb;
     v_inbound_id uuid;
+    v_second_inbound_id uuid;
     v_identity_id uuid;
     v_second_identity_id uuid;
     v_final_identity_id uuid;
@@ -43,6 +44,19 @@ BEGIN
         RAISE EXCEPTION 'Unknown provider participant must enter identity_review; got %',v_out;
     END IF;
     v_inbound_id:=(v_out->>'inbound_message_id')::uuid;
+
+    -- A second inbound from the same participant also arrives before identity verification.
+    v_out:=crm_runtime.accept_inbound_message(
+        'SYNTHETIC_IDENTITY_004','test_channel','test_account_004',
+        'identity-inbound-002','provider-event-002','provider-update-002',
+        'provider-message-002',NULL,pg_catalog.clock_timestamp(),
+        'conversation-001','platform-user-001',repeat('b',64),
+        '{"text":"second synthetic identity-review message"}'::jsonb,NULL
+    );
+    IF v_out->>'outcome'<>'identity_review' THEN
+        RAISE EXCEPTION 'Second unknown message must also enter identity_review; got %',v_out;
+    END IF;
+    v_second_inbound_id:=(v_out->>'inbound_message_id')::uuid;
 
     -- Provision does not verify or auto-link the identity.
     v_out:=crm_runtime.provision_customer_identity(
@@ -93,18 +107,24 @@ BEGIN
 
     v_out:=crm_runtime.list_identity_review_inbounds(v_identity_id,10);
     v_ids:=v_out->'inbound_message_ids';
-    IF v_out->>'outcome'<>'listed' OR pg_catalog.jsonb_array_length(v_ids)<>1
-       OR (v_ids->>0)::uuid<>v_inbound_id THEN
-        RAISE EXCEPTION 'Review listing must return the one exact unresolved inbound; got %',v_out;
+    IF v_out->>'outcome'<>'listed' OR pg_catalog.jsonb_array_length(v_ids)<>2
+       OR NOT (v_ids ? v_inbound_id::text)
+       OR NOT (v_ids ? v_second_inbound_id::text) THEN
+        RAISE EXCEPTION 'Review listing must return both exact unresolved inbounds; got %',v_out;
     END IF;
 
     -- Attachment still uses the pre-existing resolver with its own conversation/inbound locks.
     v_out:=crm_runtime.resolve_inbound_identity(v_inbound_id);
     IF v_out->>'outcome'<>'resolved' THEN
-        RAISE EXCEPTION 'Verified mapping should resolve the pending inbound; got %',v_out;
+        RAISE EXCEPTION 'Verified mapping should resolve the first pending inbound; got %',v_out;
     END IF;
 
-    -- A mapping cannot be revoked while the related inbound event is queued.
+    v_out:=crm_runtime.resolve_inbound_identity(v_second_inbound_id);
+    IF v_out->>'outcome'<>'resolved' THEN
+        RAISE EXCEPTION 'Verified mapping should resolve the second pending inbound; got %',v_out;
+    END IF;
+
+    -- A mapping cannot be revoked while pre-verification messages are now queued.
     v_out:=crm_runtime.revoke_customer_identity(
         v_identity_id,'synthetic revocation','synthetic:evidence-revoke-001',
         'synthetic:approval-revoke-001','identity-revoke-pending-001'
@@ -116,7 +136,7 @@ BEGIN
     -- Controlled fixture-only terminal disposition; proves the gate opens only after queue/lease drain.
     UPDATE crm_runtime.inbound_messages
     SET processing_status='completed'
-    WHERE inbound_message_id=v_inbound_id;
+    WHERE inbound_message_id IN (v_inbound_id,v_second_inbound_id);
     UPDATE crm_runtime.conversation_state
     SET processed_sequence=received_sequence,pending_count=0,
         first_pending_at=NULL,last_pending_at=NULL,next_attempt_at=NULL,
