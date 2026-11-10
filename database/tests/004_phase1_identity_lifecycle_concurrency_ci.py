@@ -193,17 +193,20 @@ def accept(
 
 
 def setup_account() -> None:
-    one(
-        """
-        INSERT INTO crm_control.channel_accounts(
-            business_id,channel,channel_account_id,provider_account_id,
-            credential_reference,enabled,verification_status,verified_at,
-            debounce_quiet_ms,debounce_max_wait_ms,max_processing_attempts,max_lease_reclaims
-        ) VALUES (%s,%s,%s,%s,%s,true,'verified',clock_timestamp(),0,0,3,3)
-        """,
-        (BUSINESS, CHANNEL, ACCOUNT, "phase1-identity-ci-provider", "synthetic:no-secret"),
-        "crm_owner",
-    )
+    with connect("phase1-ci-setup-account") as conn:
+        with conn.transaction():
+            conn.execute(f"SET LOCAL statement_timeout = '{STATEMENT_TIMEOUT}'")
+            conn.execute("SET LOCAL ROLE crm_owner")
+            conn.execute(
+                """
+                INSERT INTO crm_control.channel_accounts(
+                    business_id,channel,channel_account_id,provider_account_id,
+                    credential_reference,enabled,verification_status,verified_at,
+                    debounce_quiet_ms,debounce_max_wait_ms,max_processing_attempts,max_lease_reclaims
+                ) VALUES (%s,%s,%s,%s,%s,true,'verified',clock_timestamp(),0,0,3,3)
+                """,
+                (BUSINESS, CHANNEL, ACCOUNT, "phase1-identity-ci-provider", "synthetic:no-secret"),
+            )
 
 
 def read_inbound_binding(idem: str) -> tuple[str, str, str]:
