@@ -1,3 +1,33 @@
+# CURRENT PHASE 1 CHECKPOINT — 2026-11-10
+
+This checkpoint supersedes older next-action notes where they conflict. Continue **Phase 1 only**. Response Builder T-500 remains frozen; Phase 2/4 are out of scope. The finite test register remains exactly **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No registered status or test ID changed; do not reopen green suites.
+
+## Completed in this continuation (source/package work only)
+
+1. Ran the one promised Groq smoke retest on inactive manual-only workflow `TEMP - Groq Credential Smoke Test`, execution **4856**. All eight credential/model branches returned HTTP 400 `organization_restricted`; this run does not certify those credentials healthy. Do not rerun until provider restriction changes or owner requests.
+2. Drafted Migration 004 `database/migrations/004_phase1_identity_lifecycle.sql` and matching rollback. It adds partial unique indexes for one current verified mapping and one open candidate per scoped provider participant; identity-operation audit; migrator-only provision/verify/reject/revoke/rebind; bounded read-only identity-review ID listing; and replaces `accept_inbound_message` using conversation-before-identity lock order. The rollback restores the baseline migration-002 accept function.
+3. Revoke/rebind lock and count pending events both for the current identity and for earlier pre-verification `identity_review` messages whose `identity_id` is NULL. They return `pending_work` instead of stranding those messages.
+4. Added rollback-only smoke fixture `database/tests/004_phase1_identity_lifecycle_smoke.sql` with 30 source-level `RAISE EXCEPTION` checks, including a still-unresolved NULL-identity review event blocking revocation. NOT EXECUTED; not a new acceptance ID.
+5. Updated sandbox tooling for four checksummed migrations, 002/003/004 smoke fixtures and guarded reverse rollback 004→001. Existing migration hashes 001–003 remain unchanged.
+
+Migration 004 normalized SHA-256: `9a017564957925e605e461944d73e1514f41c15314f91edc11f83e4f8a4c32af`. Static checksum and lexical delimiter checks passed; ten SECURITY DEFINER definitions have ten fixed search_path clauses. This does **not** prove PostgreSQL 17 parsing or execution.
+
+## Next work, in order
+
+1. Finish independent source-level review of Migration 004, its rollback, smoke fixture and PowerShell sandbox scripts. Resolve every static issue before applying.
+2. Verify the actual Bale bot/account identity through an owner-controlled read-only provider check. Confirm the trusted server-side Business_ID/channel-account binding. No genuine provider payload/account binding has been verified in this continuation.
+3. Keep unknown participants in review-only mode. Provisioning requires an explicitly supplied canonical Customer_ID with evidence/approval; no auto-customer creation and no legacy Sheet User_ID inference.
+4. Obtain owner-approved retention durations, legal-hold and conflict-disposition rules. Migration 005 is reserved for retention policy registry and bounded content redaction/purge. No duration is invented; `retention_until` alone is not enforcement.
+5. Obtain explicit authorization for the isolated disposable PostgreSQL 17 sandbox apply/smoke/concurrency/rollback rehearsal. The existing `crm_state` database and volume are not a test sandbox. Do not apply to it.
+6. Once sandbox and identity prerequisites pass, run only the already-registered dependent D01/D06/D07, E06, F02 and G01–G03 scenarios. Do not add test IDs or rerun green suites.
+7. Only after persistence/ingress acceptance should commit-before-ack, ordered provider dispatch and the outbound outbox be connected. Keep main `bale_crm 2` inactive/unpublished until release approval.
+
+## Current safety state
+
+No SQL migration was applied; no database object/row or Docker volume changed; no n8n workflow or credential changed; no Sheets/Qdrant write occurred; no Bale webhook registration or real send/receive occurred. Main `bale_crm 2` remains inactive/unpublished. Bootstrap `crm_app` must not be used as the normal runtime credential.
+
+---
+
 > **NEXT MULTI-CHANNEL STEP — 2026-11-08:** Start with an isolated Bale POC using the old bot/account as the test target, but do not copy or reactivate the old four-node workflow and do not reuse its hard-coded token. Rotate/regenerate the bot token, keep it in n8n-managed secret storage, then build a separate inactive Bale adapter that emits the generic `crm-ingress/1.0` envelope. First inspect one redacted real update; preserve provider update/message/chat/sender IDs and bind Business_ID from trusted account configuration. No main workflow, customer Sheets, Qdrant or CRM writes. Architecture: [multi-channel ingress/egress](PHASE1_MULTI_CHANNEL_INGRESS_ARCHITECTURE_2026-11-08.md).
 >
 > Future adapters: Telegram after Bale contract passes; SMS after a provider is selected; Instagram after Meta professional-account/app/permission setup. All connect to the same core; no separate answer engine per platform.
