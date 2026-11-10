@@ -77,9 +77,7 @@ BEGIN
        OR coalesce(btrim(p_platform_user_id), '') = '' THEN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'required inbound scope/key fields are missing';
     END IF;
-    IF p_payload_sha256 IS NULL OR p_payload_sha256 !~ '^[0-9a-f]{64}
-COMMIT;
-
+    IF p_payload_sha256 IS NULL OR p_payload_sha256 !~ '^[0-9a-f]{64}$'
        OR p_canonical_payload IS NULL OR jsonb_typeof(p_canonical_payload) <> 'object' THEN
         RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid payload fingerprint or canonical payload';
     END IF;
