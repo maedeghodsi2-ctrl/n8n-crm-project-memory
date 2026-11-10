@@ -379,6 +379,22 @@ BEGIN
     IF v_out->>'outcome'<>'provisioned' THEN
         RAISE EXCEPTION 'Reject fixture candidate did not provision; got %',v_out;
     END IF;
+
+    -- The new open-candidate partial unique index is enforced independently of the API.
+    BEGIN
+        INSERT INTO crm_identity.customer_channel_identities(
+            business_id,channel,channel_account_id,platform_user_id,customer_id,
+            verification_status,source_reference
+        ) VALUES (
+            'SYNTHETIC_IDENTITY_004','test_channel','test_account_004',
+            'platform-user-002','customer-duplicate-open','unverified',
+            'synthetic:duplicate-open-candidate'
+        );
+        RAISE EXCEPTION 'Expected unique-index rejection for a second open identity candidate';
+    EXCEPTION WHEN unique_violation THEN
+        NULL;
+    END;
+
     v_out:=crm_runtime.reject_customer_identity(
         (v_out->>'identity_id')::uuid,'synthetic rejection','synthetic:evidence-reject-004',
         'synthetic:approval-reject-004','identity-reject-004'
