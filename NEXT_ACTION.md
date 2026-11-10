@@ -14,7 +14,7 @@ Migration 004 normalized SHA-256: `83a58cebe7205ac691da98c8520396426517fdfbf2ef3
 
 ## Next work, in order
 
-1. Finish independent source-level review of Migration 004, its rollback, smoke fixture and PowerShell sandbox scripts. Resolve every static issue before applying.
+1. **SOURCE REVIEW COMPLETE (2026-11-10):** independently reviewed Migration 004, rollback, smoke fixture, concurrency runbook, role grants and sandbox scripts. Corrected participant-advisory serialization, completed-active-batch handling, outbox pending/ambiguous handling, rollback function restoration and checksum alignment. Report: `PHASE1_MIGRATION_004_SOURCE_REVIEW_2026-11-10.md`. PostgreSQL parser/apply/smoke/concurrency/rollback is still NOT RUN.
 2. Verify the actual Bale bot/account identity through an owner-controlled read-only provider check. Confirm the trusted server-side Business_ID/channel-account binding. No genuine provider payload/account binding has been verified in this continuation.
 3. Keep unknown participants in review-only mode. Provisioning requires an explicitly supplied canonical Customer_ID with evidence/approval; no auto-customer creation and no legacy Sheet User_ID inference.
 4. Obtain owner-approved retention durations, legal-hold and conflict-disposition rules. Migration 005 is reserved for retention policy registry and bounded content redaction/purge. No duration is invented; `retention_until` alone is not enforcement.
