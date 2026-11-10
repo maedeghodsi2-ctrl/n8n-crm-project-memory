@@ -34,7 +34,7 @@ See PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md.
 
 The current customer_channel_identities table has a UUID primary key and a verified/unverified/rejected/review_required status. Its composite UNIQUE constraint includes identity_id, which by itself does not enforce uniqueness of the provider participant scope. However, Migration 001 also creates the partial unique index `customer_channel_identities_one_verified_uq` on (business_id, channel, channel_account_id, platform_user_id) WHERE verification_status='verified'. That existing index already enforces one current verified mapping per participant. Migration 004 must reuse it, not create a duplicate. Its new uniqueness gap is limited to one open unverified/review_required candidate per participant.
 
-The current status set has no revoked or superseded state, no validity-end metadata, and no append-only identity-operation audit. The current resolve_inbound_identity function only attaches an already-existing verified mapping to an unresolved inbound row. Migration 004 now drafts the missing audited lifecycle functions and single-current-mapping constraint.
+The current status set has no revoked or superseded state, no validity-end metadata, and no append-only identity-operation audit. The current resolve_inbound_identity function only attaches an already-existing verified mapping to an unresolved inbound row. Migration 004 adds lifecycle history, the missing open-candidate uniqueness guard, audited operator APIs and ingress serialization; the one-current-verified constraint already exists in Migration 001.
 
 ### 2.2 Retention
 
@@ -230,7 +230,7 @@ The current crm_app credential is a bootstrap superuser. Do not use it in custom
 ## 7. Dependency-ordered remaining gates
 
 1. Verify the actual Bale bot account ID with a read-only provider identity call; confirm trusted business_id A001 and register the verified provider account ID against the internal channel_account_id.
-2. Confirm the per-account unknown identity policy. Default remains review; automatic channel-scoped new-customer creation stays disabled until explicitly enabled. Existing legacy User_ID values are not auto-linked.
+2. Keep the Phase 1 v1 unknown-participant policy review-only. Any future move to automatic channel-scoped customer creation requires a separate design, owner approval and a new migration; legacy User_ID values are never auto-linked.
 3. Approve retention durations and legal-hold/disposition policy for the listed record classes. No default durations are assumed.
 4. Complete static and PostgreSQL 17 review of identity migration 004, then separately approve retention periods and freeze migration 005. The combined 001→005 package cannot be called production-ready before both are parser/apply/rollback validated.
 5. Obtain explicit approval for the disposable synthetic database target/write rehearsal. The live crm_state database and Docker volume are not a test sandbox.
