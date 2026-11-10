@@ -20,7 +20,7 @@ These are **source-review findings**, not runtime test passes. No migration was 
 
 Normalized SHA-256, calculated over the complete UTF-8 source with the embedded checksum replaced by 64 zeroes:
 
-83a58cebe7205ac691da98c8520396426517fdfbf2ef34e881b8ec652d9d8059
+cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a
 
 The sandbox preflight expected hash, migration README, API contract, finite test register, session checkpoint and NEXT_ACTION checkpoint were synchronized to this exact value.
 
@@ -31,19 +31,19 @@ The sandbox preflight expected hash, migration README, API contract, finite test
 | Migration 001 normalized checksum | Match — 612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941 |
 | Migration 002 normalized checksum | Match — f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350 |
 | Migration 003 normalized checksum | Match — 2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295 |
-| Migration 004 normalized checksum | Match — 83a58cebe7205ac691da98c8520396426517fdfbf2ef34e881b8ec652d9d8059 |
+| Migration 004 normalized checksum | Match — cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a |
 | Migration 004 function definitions | 10 total: 9 new identity helper/operator/list functions + 1 replacement inbound function |
 | SECURITY DEFINER / fixed search_path | 10 / 10 |
 | Explicit role grant statements in Migration 004 | 2 runtime grant statements (inbound acceptance and bounded review-ID listing); 5 operator-function grants to crm_migrator |
 | Private identity helpers | No direct EXECUTE grants to runtime or migrator |
 | Rollback function drops | 9 new function signatures |
 | Rollback inbound function | Exact byte-for-byte match to Migration 002 |
-| Identity smoke fixture | 37 source-level RAISE EXCEPTION assertions; NOT EXECUTED |
+| Identity smoke fixture | 38 source-level RAISE EXCEPTION assertions; NOT EXECUTED |
 | Identity concurrency runbook | Four scenarios (accept/rebind both orders, concurrent provision replay, outbound claim/rebind both orders); NOT EXECUTED |
 | SQL lexical delimiter scan | Migration, rollback and smoke fixture all balanced |
 | Sandbox checksum / apply / smoke / rollback references | All include Migration 004 and the final checksum |
 
-The 37 fixture assertion strings are **not 37 passing tests**. They are source-level assertions that still require PostgreSQL execution.
+The 38 fixture assertion strings are **not 38 passing tests**. They are source-level assertions that still require PostgreSQL execution.
 
 ## Lock protocol reviewed
 
@@ -82,3 +82,12 @@ The helper includes active frozen batch ranges even after inbound rows become co
 ## Next bounded step
 
 After the owner confirms a genuine provider account identity and authorizes the disposable sandbox rehearsal, run the four migrations plus rollback-only fixtures and the documented two-session concurrency runbook. Record actual PostgreSQL output and only then update registered acceptance statuses. Until that point, Migration 004 remains a reviewed draft, not an applied or accepted runtime change.
+
+
+## Final index/smoke correction — 2026-11-10
+
+A post-review comparison found that Migration 001 already creates the canonical partial unique index for one current verified mapping. Migration 004 initially attempted to add a second index with the same key/predicate. That redundant index and its rollback drop were removed. Migration 004 now adds only the new one-open-candidate partial unique index; its preflight blocks with an explicit error if existing data contains multiple open candidates for the same scoped participant.
+
+The smoke fixture was then extended to test this new open-candidate index directly: after provisioning one unverified candidate, a second direct row insert for the same participant must raise `unique_violation`. This brings the fixture to 38 source-level assertions. The existing direct second-verified-mapping rejection remains and is enforced by Migration 001's index.
+
+Final Migration 004 normalized SHA-256: `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`. All four migration checksums were recomputed over UTF-8 source and matched; rollback still restores the baseline Migration 002 inbound acceptance function byte-for-byte. PostgreSQL execution remains NOT RUN.
