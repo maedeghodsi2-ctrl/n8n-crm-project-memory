@@ -144,6 +144,14 @@ For the first Bale POC, history should remain scoped to the approved Business_ID
 
 This read model is preferable to having the LLM write Recent_Turns before sending or maintaining a second independent mutable history. The existing E06 scenario should verify that a replay after provider acceptance returns the stored result/duplicate outcome and never invokes the sender a second time. This is clarification of an existing registered scenario, not a new test ID.
 
+The existing synthetic recent-turn work should be reused rather than rebuilt:
+
+- T-440 execution 3520: five paired customer/assistant turns were selected in correct order from a seven-turn synthetic fixture.
+- T-446 execution 3960: **18/18 cases and 65/65 assertions PASS_CANDIDATE** for a provider-accepted recent-pair adapter. It tests explicit accepted status, provider message ID and accepted timestamp, same Business_ID/Customer_ID scope, duplicate/replay behavior, conflicts, a default five-turn window, authorized expanded windows, token budget and long-message source references. `recipient_delivery_status=failed` was not misclassified as a provider-send failure; receipt state remains distinct.
+- These are in-memory/synthetic contracts. They do not query the actual PostgreSQL Outbox or establish that a real post-acceptance row can be read back through the next inbound worker.
+
+Do not rerun T-440/T-446 unless the adapter contract changes. The unresolved implementation item is the PostgreSQL accepted-turn read API and its integration into the claimed-batch context path, not another prompt or memory-window experiment.
+
 ## 6. Required rework around the current main workflow
 
 The current live `bale_crm 2` draft (ID `5JoiNHqrA5YFLnYS`) was read-only inspected on 2026-11-10:
@@ -165,6 +173,51 @@ Required eventual boundary changes (not performed here):
 5. Keep the original Customer_State and CRM_Final sheets read-only. Do not route new CRM writes back into the duplicate legacy columns.
 
 The existing 79-node workflow must remain inactive/unpublished until these boundaries and all required acceptance gates pass.
+
+## 6.1 Product, Service and CRM lookup tenant boundary — unresolved integration evidence
+
+### Current caller-side facts from live n8n drafts
+
+The read-only inspection of the actual child workflows found:
+
+- `Product Lookup` sends only `mode=search`, `query`, LLM-produced `filters`, bare `user_id` and `lookup_type` to the internal `/webhook/product-search` route.
+- `Service Lookup` sends only `mode=search`, `domain=service`, `query`, LLM-produced `filters`, bare `user_id` and `lookup_type` to `/webhook/service-search`.
+- Neither caller passes a trusted `business_id`, `channel`, `channel_account_id`, canonical `customer_id` or verified account reference.
+- `CRM Lookup` still reads the legacy `CRM_Final` sheet by `User_ID` alone. The main `Load Customer State` node likewise reads the legacy `Customer_State` sheet by `User_ID` and first-match behavior.
+- The exact receiving implementation for the two internal product/service webhooks was not identified in the targeted current n8n workflow-name searches. It may be an external service, a differently named workflow, or part of the uninspected remainder of the workflow inventory. Therefore the receiver's tenant-binding behavior is **unknown**, not presumed absent or safe.
+
+### Existing route-test evidence and its limits
+
+Several earlier candidates are useful contracts, but none proves the live gateway tenant boundary:
+
+- T-415 execution 3426: 22/22 route-policy cases and 44/44 assertions passed; it validates search-only mode, fixed product/service route and collection, query/filter shape and Persian/Arabic digit normalization. It is a Code-only no-I/O contract.
+- T-416 execution 3428: 18/18 cases and 36/36 assertions passed against a copied Active Loader plus server-side route guard. It does not execute the actual Product Indexer or HTTP/Gateway service.
+- T-417 execution 3429: a candidate graph passed a synthetic path from an unauthenticated webhook node (`authentication=none`) through a route guard and in-memory sentinel. It made no external request and is not the production `product-search` / `service-search` receiver.
+- T-420 is titled authenticated search candidate and its two webhook nodes declare `headerAuth`, but they are separate candidate paths, remain inactive, and the recorded runs are manual in-memory route tests. No credential binding or real HTTP authentication challenge was evidenced. Their route projection still contains no server-resolved tenant identity.
+- T-416N and T-395 are caller/multi-business simulations only. They do not exercise the active search gateway or live Sheet lookup.
+
+### Required design rule
+
+The search gateway must derive tenant scope from a trusted server-side channel/account binding or an authenticated internal caller identity. It must not trust:
+
+- `Business_ID` or `Customer_ID` supplied by message body or LLM;
+- `filters` generated by an LLM;
+- a bare `user_id`, username, conversation ID or provider chat ID as a global customer key.
+
+Before returning product/service rows, the actual retrieval source must apply a mandatory exact tenant scope. If the source is Qdrant, the exact `metadata.Business_ID` filter must be attached server-side and verified after retrieval; caller-supplied filters can only narrow an already tenant-scoped query, never remove or replace the tenant predicate. If the receiver uses another store, its equivalent tenant predicate and read boundary must be demonstrated.
+
+CRM history must resolve through the verified canonical identity and PostgreSQL state/event APIs, not the legacy `CRM_Final` first-match `User_ID` lookup.
+
+### Acceptance mapping — no new test IDs
+
+Do not expand the frozen 45-scenario register. During the approved integration re-scope of F01/F02 and the dependent B/G evidence, require the existing end-to-end path to show:
+
+1. Same platform-user value in two businesses/accounts returns only the selected tenant's Product, Service and CRM context.
+2. Missing or forged tenant/account/customer identity fails closed before retrieval or customer-state access.
+3. LLM filters cannot replace the server-bound tenant restriction.
+4. Unknown/unverified identity produces no customer-specific lookup and no state mutation.
+
+The T-415/T-416 route cases remain frozen; do not rerun them just to reconfirm their no-I/O contracts. The missing evidence is receiver/source integration and actual tenant binding, not another isolated route-parser suite.
 
 ## 7. Migrations, secret boundary and deployment prerequisites
 
