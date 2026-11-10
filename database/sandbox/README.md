@@ -61,3 +61,7 @@ Removing the second container destroys its tmpfs data. Record that SQL rollback 
 ## Safety boundary
 
 These scripts are not executed by authoring them. Running them is a local owner action. They never point to `crm_state`; do not edit the project name, database name, image, port or mounts to target another database. The real `bale_crm 2` workflow remains inactive/unpublished and is not changed by this package.
+
+## Automated PostgreSQL 17 validation
+
+The repository now includes `.github/workflows/phase1-postgres-validation.yml`. On relevant pushes and pull requests it provisions a disposable PostgreSQL 17.11 service, verifies normalized UTF-8 checksums for migrations 001–004, applies all four migrations, runs rollback-only smoke fixtures 002/003/004, then rolls back 004→001 and asserts the schemas are gone. It uses only synthetic CI data and a temporary service password. `workflow_dispatch` is also enabled. The workflow file has been committed, but a completed Actions run has not yet been observed in the connected GitHub status response; treat runtime validation as pending until the Actions run reports success.
