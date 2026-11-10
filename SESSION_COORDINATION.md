@@ -635,3 +635,7 @@ Prepared local execution package:
 Current task status: architecture and local rehearsal package are prepared, but no container, SQL parser, migration, smoke, concurrency or rollback was run here. `crm_state`, existing `crm-postgres`, n8n workflows/credentials, Bale webhook, Google Sheets and Qdrant are unchanged. `bale_crm 2` remains inactive/unpublished. The next execution path is the local sandbox sequence in `database/sandbox/README.md`, then the two-session runbook, then reverse rollback and container removal. Record actual outputs before changing any acceptance-register status.
 
 No existing acceptance ID was added or changed.
+
+## 2026-11-09 — Sandbox preflight hardening
+
+The disposable rehearsal now includes an offline migration-file checksum command (`database/sandbox/Verify-Phase1MigrationFiles.ps1`). It checks the normalized file SHA-256 and embedded ledger checksum for all three migrations. `Apply-Phase1Migrations.ps1` repeats this before prompting, and `Assert-Phase1MigrationsInstalled` checks the database migration ledger against the exact expected checksum set before smoke or rollback flows. The sandbox README lists the offline verification step first. This is a static/source-only addition; the PowerShell scripts, Docker container and SQL remain unexecuted.
