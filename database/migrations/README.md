@@ -13,8 +13,8 @@
 | `003_phase1_provider_update_ordering.sql` | Account-level provider update journal, numeric cursor, leases and conflict/operator APIs (design draft) |
 | `003_phase1_provider_update_ordering.rollback.sql` | Reverse-order rollback for migration 003 |
 | `004_phase1_identity_lifecycle.sql` | Audited identity provision/verify/reject/revoke/rebind, one-current-binding constraint and ingress lock-order correction |
-| `004_phase1_identity_lifecycle.rollback.sql` | Restores the baseline inbound API and removes migration 004 additions; refuses rollback while identity audit rows or revoked/superseded mappings remain |
-| `../tests/003_phase1_provider_update_ordering_smoke.sql` | Rollback-only provider-ordering fixture; PASS in PostgreSQL 17.11 CI run `42832849433` |
+| `004_phase1_identity_lifecycle.rollback.sql` | Restores the baseline inbound API and removes migration 004 additions; refuses rollback while identity audit rows or rejected/revoked/superseded mappings remain |
+| `../tests/003_phase1_provider_update_ordering_smoke.sql` | Rollback-only provider-ordering fixture; PASS in aggregate PostgreSQL 17.11 CI run `42887460253` |
 
 Detailed contracts:
 - `database/functions/002_phase1_atomic_runtime_api_contract.md`
@@ -304,3 +304,12 @@ The dead-letter release response field is `cursor_fence_generation`: it reports 
 ## Automated validation
 
 `.github/workflows/phase1-postgres-validation.yml` runs the four migrations, the 002/003/004 rollback-only smoke fixtures and reverse rollback against an ephemeral PostgreSQL 17.11 service on relevant pushes/PRs. It also validates normalized UTF-8 migration checksums. Run `42832849433` on commit `ff4347a1196e782da8b0e2588e2b7d6702c05dc9` passed checksum validation, apply 001–004, smoke 002/003/004 and reverse rollback 004→001. A separate ephemeral two-session job in run `42845176747` on commit `e2a81db1023c31e2199ccc7da96d508de8` also passed scenarios A/B/C/D1/D2 for identity/ingress/outbox ordering. Detailed concurrency report: `PHASE1_IDENTITY_CONCURRENCY_CI_VALIDATION_2026-11-10.md`. Migration 003 provider-ordering concurrency and local Windows PowerShell scripts remain NOT RUN.
+
+## Latest aggregate validation — 2026-11-10
+
+The current source package (Migration 004 checksum `db7d87d53c93724dc2314b9c6bb29c8d45ef9d7af5ff4236ebb43573c5be37d7`) passed aggregate GitHub Actions run [42887460253](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/42887460253), commit `f60ccc7a629f22cc22d89e2649dd6503ee19b073`:
+- PostgreSQL 17.11 apply 001→004, smoke 002/003/004 and reverse rollback 004→001: PASS.
+- Two-session M004 identity/ingress/outbox A/B/C/D1/D2 and M003 provider-ordering A–E: PASS.
+- Windows PowerShell 5.1 syntax plus PowerShell 5.1/7 checksum preflight: PASS.
+
+The Windows job did not start Docker Compose. Owner-local Windows Docker rehearsal remains open; nothing was applied to live `crm_state`. See `PHASE1_POSTGRES_17_CI_VALIDATION_2026-11-10.md` for the full run/job IDs.
