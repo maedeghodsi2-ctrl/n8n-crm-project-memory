@@ -63,7 +63,7 @@ This checkpoint supersedes older next-action notes where they conflict. Continue
 6. Live execution exposed and corrected three old-fixture mismatches: D07 replay now reuses the exact provider event timestamp; legacy smoke 002 now preserves one-verified/one-open-candidate constraints when it simulates an invalid mapping; smoke 003's identity map now uses the sender IDs 3001/3002 present in its provider payloads.
 7. Updated sandbox tooling for four checksummed migrations, all rollback-only smoke fixtures and guarded reverse rollback. Local Windows PowerShell scripts and two-session concurrency runbooks have not been executed.
 
-Migration 004 normalized SHA-256: `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`. PostgreSQL 17.11 sequential integration validation is **PASS** in the isolated GitHub Actions service. This does not prove concurrent race safety or local PowerShell behavior.
+Migration 004 normalized SHA-256: `db7d87d53c93724dc2314b9c6bb29c8d45ef9d7af5ff4236ebb43573c5be37d7`. PostgreSQL 17.11 sequential integration validation is **PASS** in the isolated GitHub Actions service. This does not prove concurrent race safety or local PowerShell behavior.
 
 The identity concurrency runbook's Scenario D has SQL setup for two fresh verified participants, inbound rows, processing batches, Guard-approved results and pending outbox intents created through `create_outbound_intent`. Because A/B/C/D tests intentionally commit audit/closed-identity rows, run them on a fresh disposable PostgreSQL 17 database and dispose its tmpfs/container afterward; do not bypass Migration 004's rollback audit guard.
 
