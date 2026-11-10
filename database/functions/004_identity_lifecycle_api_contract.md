@@ -84,3 +84,7 @@ Direct SELECT/INSERT/UPDATE/DELETE on the identity and audit tables is revoked f
 ## Validation gate
 
 The rollback-only identity smoke fixture currently contains 38 source-level `RAISE EXCEPTION` checks, including unresolved NULL-identity review, completed-message/open-batch, both database uniqueness constraints, outbound-attempt/unknown blocking, and pending-intent cancellation on both revoke and rebind. It is NOT EXECUTED. A PostgreSQL 17 parser/apply/smoke/concurrency/rollback rehearsal on the separately approved disposable sandbox is still required. The production `crm_state` database is not a test target.
+
+## Rollback guard
+
+The rollback starts a transaction and checks that `crm_identity.identity_operations` is empty and no identity row remains in `revoked` or `superseded` status. If either condition is false, it raises an exception before any DROP/ALTER statement; it will not silently discard audit history or lifecycle rows. Before a production rollback, export/archive the audit ledger and follow an explicitly reviewed reconciliation procedure. The disposable sandbox smoke fixtures roll back their synthetic DML, so the guard should pass there.
