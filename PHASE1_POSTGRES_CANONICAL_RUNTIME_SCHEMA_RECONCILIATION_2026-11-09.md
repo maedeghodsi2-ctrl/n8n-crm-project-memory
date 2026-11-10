@@ -340,3 +340,17 @@ The synthetic smoke script contains assertions for these invariants; it remains 
 Both stored migration hashes were independently verified after refetching the GitHub files, using a SHA-256 implementation checked against the standard test vector. Structural crosswalk now confirms exactly 17 schema tables with 17 rollback drops and 16 functions with 16 rollback signatures and 16 explicit runtime grants. Lexical scans found balanced SQL string/dollar/comment delimiters and parentheses.
 
 No PostgreSQL 17 parser or server was available. These checks do not prove that the SQL parses or executes. Neither migrations nor rollback/smoke scripts have run. All artifacts remain design-only.
+
+
+## Addendum — identity lifecycle and retention contract (2026-11-09)
+
+The static review of migrations 001–003 found two additional implementation gaps. Their design is now recorded in [PHASE1_IDENTITY_LIFECYCLE_AND_RETENTION_DESIGN_2026-11-09.md](PHASE1_IDENTITY_LIFECYCLE_AND_RETENTION_DESIGN_2026-11-09.md).
+
+- The current identity map does not enforce a single current verified mapping for each scoped provider participant. Its existing composite UNIQUE includes the identity UUID and does not enforce the participant key.
+- The current package has only lookup/attachment behavior for unresolved identities. Audited provision, verify, revoke and rebind lifecycle operations are still missing.
+- Retention timestamps exist on inbound/provider journal records, but there is no approved retention policy registry or bounded purge/redaction API. Several conflict, state-delta and outbound-content records have no complete retention path.
+- Preserve migrations 001–003 and their existing normalized checksums. Implement these corrections in a new additive migration 004 after policy/source gates are approved.
+- Default unknown participant handling remains identity_review. Automatic channel-scoped customer creation is an optional per-account policy and remains disabled until explicitly enabled. Cross-channel linking or mapping to a legacy customer always requires verified evidence.
+- No retention duration is invented. Every persisted content class needs an owner-approved duration and a purge disposition before production use.
+
+No test status or test ID changed. No migration was applied, no database row was written, and no n8n workflow or provider state was changed.
