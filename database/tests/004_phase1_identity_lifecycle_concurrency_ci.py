@@ -302,7 +302,7 @@ def scenario_c() -> None:
     first, replay = run_pair(
         "C provision replay",
         "phase1-ci-c-provision-a", "crm_migrator",
-        provision_sql + "\nSELECT pg_sleep(4);",
+        provision_sql,
         params,
         "phase1-ci-c-provision-b", "crm_migrator",
         provision_sql,
@@ -473,7 +473,7 @@ def scenario_d(identity_d1: str, identity_d2: str) -> None:
     claim, rebind = run_pair(
         "D1 claim-first",
         "phase1-ci-d1-claim", "crm_runtime",
-        claim_sql + "\nSELECT pg_sleep(4);",
+        claim_sql,
         (BUSINESS, CHANNEL, ACCOUNT, "ci-sender-d1"),
         "phase1-ci-d1-rebind", "crm_migrator",
         rebind_sql,
@@ -492,7 +492,7 @@ def scenario_d(identity_d1: str, identity_d2: str) -> None:
     rebind, claim = run_pair(
         "D2 operator-first",
         "phase1-ci-d2-rebind", "crm_migrator",
-        rebind_sql + "\nSELECT pg_sleep(4);",
+        rebind_sql,
         (
             identity_d2, "ci-customer-d2-rebound", "CI D2 operator-first rebind",
             "synthetic:evidence:d2-rebind", "synthetic:approval:d2-rebind",
