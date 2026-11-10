@@ -1,3 +1,21 @@
+> **CURRENT RESUME CHECKPOINT — 2026-11-10 (Migrations 001–004 PostgreSQL + concurrency CI PASS; Windows preflight queued):** Phase 1 only; Response Builder T-500 frozen; no Phase 2/4 work. Spec 119 remains exactly **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No registered test status or ID changed.
+>
+> **PostgreSQL 17.11 CI results — verified from GitHub Actions job steps/logs:**
+> - Sequential apply/smoke/reverse rollback PASS: run `42832849433`, commit `ff4347a1196e782da8b0e2588e2b7d6702c05dc9`. Migrations 001–004, smoke 002/003/004, rollback 004→001 and final schemas-absent assertion passed.
+> - Migration 004 identity/ingress/outbox concurrency PASS: run `42845176747`, commit `e2a81db1023c31e219b29543eb0e4d8050964921`, job `129930613898`. A/B/C/D1/D2 all passed; expected advisory and transactionid lock waits observed.
+> - Migration 003 provider-update ordering concurrency PASS: run `42846452845` (run 18), commit `a4419922c13b4619574f8e6df1835cebcc5b4d1e`, job `129935093746`. A duplicate delivery, B two-worker claim, C conflict/stale-worker fencing, D audited same-batch reclaim/new generation, E numeric order across two chats all passed. Log terminal: `PASS: Migration 003 provider-ordering two-session scenarios A/B/C/D/E`.
+> - Detailed M003 report: `PHASE1_PROVIDER_ORDERING_CONCURRENCY_CI_VALIDATION_2026-11-10.md`; harness `database/tests/003_phase1_provider_update_ordering_concurrency_ci.py`.
+>
+> These are isolated GitHub Actions tests using ephemeral `phase1_sandbox`, not the owner's local Docker. The concurrent jobs intentionally commit synthetic provider/audit/lifecycle rows, then GitHub destroys the ephemeral service. They are not SQL rollback tests and do not establish real Bale ingress or delivery semantics.
+>
+> **Migration 004:** normalized UTF-8 SHA-256 `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`. Its source and sequential/concurrency CI are PASS. It reuses Migration 001 verified uniqueness, adds one-open-candidate uniqueness, shares participant advisory serialization between ingress/operator, guards open batches and outbox, cancels pending unsent sends and blocks attempting/unknown provider states. Rollback restores Migration 002 inbound API byte-exact and protects audit/closed-identity history.
+>
+> **Windows preflight:** added job `windows-powershell-preflight` in workflow run 19, commit `b4e171adb7f5f47349987e5a7aeddf0051c6e155`. It parses all sandbox `.ps1` scripts on Windows PowerShell 5.1 and runs checksum verification in 5.1 and PowerShell 7. Run is queued at this checkpoint; not PASS yet. It does not start Docker.
+>
+> **Still open:** local Windows Docker Start/Apply/Smoke/Rollback/Stop; actual Bale bot/account and trusted Business_ID/channel mapping/provider envelope/ack behavior; retention Migration 005 owner policy. No live DB, n8n workflow/credential, Sheet, Qdrant, webhook or production message was changed; `crm_state` untouched and `bale_crm 2` inactive/unpublished.
+>
+> ---
+>
 > **CURRENT RESUME CHECKPOINT — 2026-11-10 (Migration 004 sequential + concurrency PASS):** Phase 1 only; Response Builder T-500 frozen; no Phase 2/4 work. Spec 119 remains exactly **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No test IDs or registered statuses changed.
 >
 > **PostgreSQL 17.11 CI: PASS**
