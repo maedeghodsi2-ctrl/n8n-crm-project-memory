@@ -56,7 +56,7 @@ Proposed fields:
 - `update_id_token_sha256 text` (optional hash only; never store a malformed/raw token)
 - `sanitized_error_code text`, `sanitized_detail text` (allowlisted code and bounded detail; no raw response, message text, URL, headers, token or customer identifiers)
 - `first_seen_at`, `last_seen_at`, `occurrence_count`
-- `resolved_at`, `resolution_operation_id` (NULL until a separate audited operator disposition)
+- `resolved_at`, `resolution_action`, `resolution_operation_id` (NULL until a separate audited operator disposition; the only initial action is `retry_same_offset`)
 - unique replay key on `business_id + channel + channel_account_id + request_offset + page_sha256 + item_ordinal + failure_stage`
 
 Runtime may append/increment an exact replay failure record through a SECURITY DEFINER API; it has no direct table DML. The ledger is retained for diagnosis under the separately approved retention policy; the table must not become an unbounded raw-error store.
@@ -76,6 +76,7 @@ Names/signatures below are design placeholders, not SQL promises.
 | `heartbeat_provider_poll_lease` | `crm_runtime` | Extend only the exact owner + generation lease |
 | `advance_provider_poll_safe_ack` | `crm_runtime` | Verify exact owner + generation and every numeric ID in the contiguous prefix has a durable journal row; if `last_error_code='provider_update_id_payload_conflict'`, require the matching immutable conflict row. Worker-created `review_required` for another reason is eligible because the canonical payload is already durable. Then atomically advance the local safe-to-ack watermark |
 | `record_provider_poll_failure` | `crm_runtime` | Append/increment a sanitized failure keyed by account, request offset, page hash, item ordinal and failure stage; move poll cursor to `review_hold` for malformed/unrepresentable input; never advance safe-ack |
+| `resolve_provider_poll_failure` | `crm_migrator` | After inspecting protected evidence and confirming an adapter/parser correction, mark the exact failure `retry_same_offset`, return poll cursor to `ready`, and keep safe_ack unchanged. It cannot skip or advance an Update ID |
 | `release_provider_poll_lease` | `crm_runtime` | Release only the exact owner + generation lease |
 | `resolve_provider_ingress_gap` | `crm_migrator` | Explicit audited adjudication of a missing range, only after provider evidence and coordinated Migration 003 cursor disposition |
 
@@ -102,7 +103,7 @@ The page cannot be journaled through M003 if its Update ID is absent, malformed,
 1. Do not guess/repair an Update ID from array position, neighboring IDs, timestamps or JavaScript Number output.
 2. Hash the exact response bytes, identify the 1-based item position (or response-level stage), and call `record_provider_poll_failure` with only the page hash, request offset, allowlisted stage/error code and optional hash of the malformed numeric token.
 3. Put the poll cursor in `review_hold`, retain the unchanged `safe_ack_update_id`, and release the exact poll lease generation. No second provider request is made by the stale execution.
-4. An operator must inspect the failure using a separately controlled, non-logged provider evidence path and explicitly disposition it through a migrator-only audit API. The failure ledger itself does not contain raw Update JSON or message text. Until that disposition is implemented and approved, the cursor remains held; no automatic skip is allowed.
+4. An operator must inspect the failure using a separately controlled, non-logged provider evidence path and explicitly disposition it through the migrator-only `resolve_provider_poll_failure` API with action `retry_same_offset`, a reason and approval/evidence reference. This action only clears the hold so a corrected adapter can re-fetch the same offset; it must not alter `safe_ack_update_id` or mark the item ignored. The failure ledger itself does not contain raw Update JSON or message text. If the event truly cannot be recovered and the exact missing numeric range is established, use only the combined `resolve_provider_ingress_gap` operation; an unparseable ID with no verified numeric boundary cannot be skipped.
 
 Transient HTTP/network errors before a response body exists do not need a page-failure row; record compact telemetry and retry the same offset under a fresh lease. A syntactically valid page with an unknown event shape is not a parse failure: journal it through M003 and let the ordered worker mark it `review_required`.
 
@@ -157,7 +158,7 @@ Implementation rehearsal cases, mapped to existing Phase 1 persistence/ingress g
 - partial page journal failure followed by exact replay;
 - crash after full journaling but before ack;
 - ack transaction timeout and read-after-timeout recovery;
-- response-level JSON parse failure, missing/malformed Update ID, unsafe Number precision loss, exact failure replay counter and poll review_hold with unchanged safe-ack;
+- response-level JSON parse failure, missing/malformed Update ID, unsafe Number precision loss, exact failure replay counter, poll review_hold, migrator retry_same_offset resolution and unchanged safe-ack;
 - duplicate Update ID exact replay and changed payload conflict;
 - numeric gaps and audited poll gap resolution;
 - unsupported known Update type journal-before-ack and unknown event review;
@@ -227,4 +228,4 @@ The public Bale reference describes update_id as an Integer but does not publish
 
 ### 11.9 Protected poll failure ledger and hold behavior
 
-The earlier references to a protected page-failure record are now represented by the proposed `provider_poll_failures` table in §2.2. It stores only account scope, request offset, lease generation, page hash, item ordinal, allowlisted failure stage/code and an optional hash of the malformed ID token. It never stores raw page JSON, message text, full request URL, headers or token. Exact retries increment an occurrence counter on the same scoped replay key. A malformed/unrepresentable page sets poll_status=review_hold and leaves safe_ack_update_id unchanged. No automatic repair or offset skip is defined; an explicit migrator-only resolution and owner-approved retention policy remain prerequisites.
+The earlier references to a protected page-failure record are represented by the proposed `provider_poll_failures` table in §2.2. It stores only account scope, request offset, lease generation, page hash, item ordinal, allowlisted failure stage/code and an optional hash of the malformed ID token. It never stores raw page JSON, message text, full request URL, headers or token. Exact retries increment an occurrence counter on the same scoped replay key. A malformed/unrepresentable page sets poll_status=review_hold and leaves safe_ack_update_id unchanged. The initial resolution action is retry_same_offset only: an operator verifies the parser correction and authorizes a retry at the same offset, never an ID skip. Any true numeric-range skip must use the combined M003+poll ingress-gap operation. The API, its audit semantics and the failure ledger's retention remain design prerequisites, not implemented SQL.
