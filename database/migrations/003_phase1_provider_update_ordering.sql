@@ -155,7 +155,7 @@ CREATE TABLE crm_runtime.provider_update_operations (
     channel_account_id           text NOT NULL,
     operation_type               text NOT NULL
         CHECK (operation_type IN ('cursor_initialized','review_event_ignored',
-                                  'original_payload_accepted','gap_advanced')),
+                                  'original_payload_accepted','gap_advanced','dead_letter_released')),
     provider_update_id_numeric   numeric(20,0),
     from_update_id               numeric(20,0),
     to_update_id                 numeric(20,0),
@@ -1505,6 +1505,140 @@ BEGIN
 END;
 $function$;
 
+
+CREATE OR REPLACE FUNCTION crm_runtime.release_provider_update_dead_letter(
+    p_business_id text, p_channel text, p_channel_account_id text,
+    p_provider_update_batch_id uuid, p_reason text, p_approval_reference text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, crm_control, crm_runtime
+AS $function$
+DECLARE
+    v_cursor crm_runtime.provider_update_cursors%ROWTYPE;
+    v_batch crm_runtime.provider_update_batches%ROWTYPE;
+    v_total bigint;
+    v_review_required bigint;
+    v_account_enabled boolean;
+    v_now timestamptz := clock_timestamp();
+BEGIN
+    IF coalesce(btrim(p_business_id), '') = ''
+       OR coalesce(btrim(p_channel), '') = ''
+       OR coalesce(btrim(p_channel_account_id), '') = ''
+       OR p_provider_update_batch_id IS NULL
+       OR coalesce(btrim(p_reason), '') = ''
+       OR coalesce(btrim(p_approval_reference), '') = '' THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'invalid dead-letter release parameters';
+    END IF;
+
+    -- Preserve account -> cursor -> batch lock order used by provider runtime APIs.
+    SELECT ca.enabled INTO v_account_enabled
+    FROM crm_control.channel_accounts AS ca
+    WHERE ca.business_id = p_business_id
+      AND ca.channel = p_channel
+      AND ca.channel_account_id = p_channel_account_id
+      AND ca.verification_status = 'verified'
+    FOR SHARE;
+    IF NOT FOUND OR NOT v_account_enabled THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'account_unverified_or_disabled');
+    END IF;
+
+    SELECT c.* INTO v_cursor
+    FROM crm_runtime.provider_update_cursors AS c
+    WHERE c.business_id = p_business_id
+      AND c.channel = p_channel
+      AND c.channel_account_id = p_channel_account_id
+    FOR UPDATE;
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'cursor_not_found');
+    END IF;
+    IF v_cursor.cursor_status <> 'review_hold'
+       OR v_cursor.active_batch_id IS DISTINCT FROM p_provider_update_batch_id
+       OR v_cursor.lease_owner IS NOT NULL
+       OR v_cursor.lease_expires_at IS NOT NULL
+       OR v_cursor.lease_heartbeat_at IS NOT NULL THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'not_releasable', 'reason', 'cursor_not_held_for_this_batch');
+    END IF;
+
+    SELECT b.* INTO v_batch
+    FROM crm_runtime.provider_update_batches AS b
+    WHERE b.provider_update_batch_id = p_provider_update_batch_id
+      AND b.business_id = p_business_id
+      AND b.channel = p_channel
+      AND b.channel_account_id = p_channel_account_id
+    FOR UPDATE;
+    IF NOT FOUND THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'batch_not_found');
+    END IF;
+    IF v_batch.batch_status <> 'dead_letter'
+       OR v_batch.worker_id IS NOT NULL
+       OR v_batch.lease_expires_at IS NOT NULL
+       OR v_batch.lease_heartbeat_at IS NOT NULL THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'not_releasable', 'reason', 'batch_is_not_dead_lettered');
+    END IF;
+
+    SELECT count(*), count(*) FILTER (WHERE j.handling_status = 'review_required')
+    INTO v_total, v_review_required
+    FROM crm_runtime.provider_update_journal AS j
+    WHERE j.active_batch_id = p_provider_update_batch_id
+      AND j.business_id = p_business_id
+      AND j.channel = p_channel
+      AND j.channel_account_id = p_channel_account_id;
+
+    IF v_total <> (v_batch.last_update_id - v_batch.first_update_id + 1)::bigint THEN
+        RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = 'dead-letter batch journal range is incomplete';
+    END IF;
+    IF v_review_required > 0 THEN
+        RETURN pg_catalog.jsonb_build_object('outcome', 'review_required', 'unresolved_updates', v_review_required);
+    END IF;
+
+    -- Explicit operator approval resets a fresh bounded attempt/reclaim window.
+    -- It preserves the frozen range and every original provider journal payload.
+    UPDATE crm_runtime.provider_update_batches
+    SET batch_status = 'retry_scheduled', worker_id = NULL,
+        lease_expires_at = NULL, lease_heartbeat_at = NULL,
+        processing_attempt_count = 0, lease_reclaim_count = 0,
+        next_attempt_at = v_now, last_error_code = 'operator_released_dead_letter'
+    WHERE provider_update_batch_id = p_provider_update_batch_id;
+
+    UPDATE crm_runtime.provider_update_cursors
+    SET cursor_status = 'ready', lease_owner = NULL,
+        lease_expires_at = NULL, lease_heartbeat_at = NULL,
+        lease_generation = lease_generation + 1, row_version = row_version + 1,
+        updated_at = v_now
+    WHERE business_id = p_business_id
+      AND channel = p_channel
+      AND channel_account_id = p_channel_account_id;
+
+    INSERT INTO crm_runtime.provider_update_operations (
+        provider_update_operation_id, business_id, channel, channel_account_id,
+        operation_type, from_update_id, to_update_id, actor, reason,
+        approval_reference, operation_metadata
+    )
+    VALUES (
+        pg_catalog.gen_random_uuid(), p_business_id, p_channel, p_channel_account_id,
+        'dead_letter_released', v_batch.first_update_id, v_batch.last_update_id,
+        session_user, p_reason, p_approval_reference,
+        pg_catalog.jsonb_build_object(
+            'provider_update_batch_id', p_provider_update_batch_id,
+            'previous_error_code', v_batch.last_error_code,
+            'previous_processing_attempt_count', v_batch.processing_attempt_count,
+            'previous_lease_reclaim_count', v_batch.lease_reclaim_count,
+            'attempt_budgets_reset', true
+        )
+    );
+
+    RETURN pg_catalog.jsonb_build_object(
+        'outcome', 'released',
+        'provider_update_batch_id', p_provider_update_batch_id,
+        'first_update_id', v_batch.first_update_id,
+        'last_update_id', v_batch.last_update_id,
+        'next_lease_generation', v_cursor.lease_generation + 1
+    );
+END;
+$function$;
+
 REVOKE ALL ON TABLE
     crm_runtime.provider_update_cursors,
     crm_runtime.provider_update_batches,
@@ -1522,6 +1656,7 @@ REVOKE ALL ON FUNCTION crm_runtime.finalize_provider_update(text,text,text,uuid,
 REVOKE ALL ON FUNCTION crm_runtime.complete_provider_update_batch(text,text,text,uuid,text,bigint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION crm_runtime.retry_provider_update_batch(text,text,text,uuid,text,bigint,timestamptz,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION crm_runtime.resolve_provider_update_hold(text,text,text,text,numeric,numeric,text,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION crm_runtime.release_provider_update_dead_letter(text,text,text,uuid,text,text) FROM PUBLIC;
 
 GRANT USAGE ON SCHEMA crm_runtime TO crm_runtime, crm_migrator;
 GRANT EXECUTE ON FUNCTION crm_runtime.record_provider_update(text,text,text,text,text,text,jsonb,text,text,text,timestamptz) TO crm_runtime;
@@ -1533,12 +1668,13 @@ GRANT EXECUTE ON FUNCTION crm_runtime.complete_provider_update_batch(text,text,t
 GRANT EXECUTE ON FUNCTION crm_runtime.retry_provider_update_batch(text,text,text,uuid,text,bigint,timestamptz,text) TO crm_runtime;
 GRANT EXECUTE ON FUNCTION crm_runtime.initialize_provider_update_cursor(text,text,text,numeric,text) TO crm_migrator;
 GRANT EXECUTE ON FUNCTION crm_runtime.resolve_provider_update_hold(text,text,text,text,numeric,numeric,text,text) TO crm_migrator;
+GRANT EXECUTE ON FUNCTION crm_runtime.release_provider_update_dead_letter(text,text,text,uuid,text,text) TO crm_migrator;
 
 INSERT INTO crm_control.schema_migrations (migration_id, description, checksum_sha256)
 VALUES (
     '003_phase1_provider_update_ordering',
     'Account-level provider update journal, ordered batches, cursor and audited hold resolution',
-    '8ae51fe45c9d9b6dc353888f106cc8e5797567cfd1a573b8576e3afe83095518'
+    '4fded913db1edb1650c6fd93a97556e4974a013652562414f1bb9714332d165f'
 );
 
 COMMIT;
