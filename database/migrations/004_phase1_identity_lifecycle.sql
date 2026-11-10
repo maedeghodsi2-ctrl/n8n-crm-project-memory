@@ -724,6 +724,16 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'channel account is not trusted, verified and enabled';
     END IF;
 
+    -- Serialize ingress with identity verify/revoke/rebind for this scoped participant.
+    -- Same-participant paths take this advisory lock before conversation/inbox/identity row locks.
+    PERFORM pg_catalog.pg_advisory_xact_lock(
+        pg_catalog.hashtextextended(
+            p_business_id || chr(31) || p_channel || chr(31) ||
+            p_channel_account_id || chr(31) || p_platform_user_id, 41
+        )
+    );
+
+    -- Then serialize provider delivery idempotency (which may differ on a conflicting replay).
     PERFORM pg_catalog.pg_advisory_xact_lock(
         pg_catalog.hashtextextended(
             p_business_id || chr(31) || p_channel || chr(31) ||
@@ -818,7 +828,7 @@ BEGIN
     VALUES (p_business_id, p_channel, p_channel_account_id, p_conversation_id)
     ON CONFLICT (business_id, channel, channel_account_id, conversation_id) DO NOTHING;
 
-    -- Global lock order: account -> conversation -> identity -> inbound insert.
+    -- After participant advisory lock, ingress row locks follow account -> conversation -> identity -> new inbound insert.
     PERFORM 1 FROM crm_runtime.conversation_state cs
     WHERE cs.business_id=p_business_id AND cs.channel=p_channel
       AND cs.channel_account_id=p_channel_account_id AND cs.conversation_id=p_conversation_id
@@ -921,6 +931,6 @@ GRANT EXECUTE ON FUNCTION crm_runtime.list_identity_review_inbounds(uuid,integer
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('004_phase1_identity_lifecycle',
  'Audited versioned customer-channel identity lifecycle and one-current-binding invariant',
- 'acb64aecf012eb63ab8b0c2578bfaee8d2e77c563970249c8cca1b737d504469');
+ '946f02e6736daf616677ad5c2ae3f386926a11fdceeb749ada7ba318aa4f627e');
 
 COMMIT;
