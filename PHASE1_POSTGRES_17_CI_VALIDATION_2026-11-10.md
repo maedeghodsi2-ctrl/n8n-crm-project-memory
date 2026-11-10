@@ -53,18 +53,17 @@ These corrections were confined to smoke fixtures. They did not relax database c
 
 - It is not a production migration or a write to the live CRM database.
 - It does not validate real Bale ingress, webhook HTTP 2xx/5xx mapping, n8n execution, or any real outbound message.
-- The two-session concurrency runbooks for provider ordering and identity/ingress/outbox locking remain NOT EXECUTED.
+- Migration 004 identity/ingress/outbox two-session concurrency is PASS in run `42845176747`; the scripted A/B/C/D1/D2 cases are documented in `PHASE1_IDENTITY_CONCURRENCY_CI_VALIDATION_2026-11-10.md`. Migration 003 provider-update concurrency remains NOT EXECUTED.
 - The Windows PowerShell sandbox scripts were not executed on the owner's machine; the CI job exercises the SQL sequence directly.
 - Retention, legal holds, redaction and purge policy remain a separate owner-approved migration gate.
 
 ## Next gates
 
-1. Execute `database/tests/004_phase1_identity_lifecycle_concurrency_runbook.md` on the disposable PostgreSQL 17 sandbox, especially accept-vs-rebind and outbound-claim-vs-rebind in both lock orderings.
-2. Execute `database/tests/003_phase1_provider_update_ordering_concurrency_runbook.md` on the same isolated target.
-3. Validate the PowerShell Start/Apply/Smoke/Rollback/Stop scripts in the owner's Windows Docker environment.
+1. Execute `database/tests/003_phase1_provider_update_ordering_concurrency_runbook.md` on a fresh disposable PostgreSQL 17 target.
+2. Validate the PowerShell Start/Apply/Smoke/Rollback/Stop scripts in the owner's Windows Docker environment.
 4. Only after these gates and separate explicit authorization should any deployment discussion include a non-disposable database.
 
-**Current decision:** Source and sequential PostgreSQL 17 smoke validation for migrations 001–004 is PASS. Concurrency and Windows operator-script validation remain open. Production deployment remains out of scope.
+**Current decision:** Source review, sequential PostgreSQL 17 validation and Migration 004 identity/ingress/outbox concurrency are PASS. Migration 003 provider-ordering concurrency and Windows operator-script validation remain open. Production deployment remains out of scope.
 
 ## Source-level smoke guard counts
 
