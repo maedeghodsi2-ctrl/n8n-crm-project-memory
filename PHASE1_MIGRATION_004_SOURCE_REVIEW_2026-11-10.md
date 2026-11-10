@@ -96,3 +96,10 @@ Final Migration 004 normalized SHA-256: `cc3281da06b9c7e856025e974d99b88132e4f36
 ## Rollback safety addendum — 2026-11-10
 
 The rollback file now checks `identity_operations` row count and revoked/superseded identity count immediately after starting its transaction. Either non-zero count raises an exception before any function/table/index/column drop. The sandbox smoke fixtures run in rollback-only transactions, so the guard sees zero synthetic operation rows when the migration rollback is rehearsed. This guard changes no Migration 004 checksum.
+
+
+## PowerShell/Compose runtime-invocation correction — 2026-11-10
+
+The Compose file originally used a required `${POSTGRES_PASSWORD:?...}` interpolation. That made every later `docker compose exec`/`down` command require the startup secret again, even though the credential had intentionally not been persisted between PowerShell sessions. It is now `${POSTGRES_PASSWORD:-}`; `Start-Phase1Sandbox.ps1` explicitly rejects a missing/empty SecureString before `up`, and the password is still provided only for first container creation. Apply/Smoke/Rollback/Stop can now invoke Compose from later sessions without storing the password. This is a source correction only; Docker Compose behavior has not been executed in the owner's Windows environment.
+
+The query helper now normalizes native `psql` output line endings to LF before comparing the multi-row migration ledger, preventing Windows CRLF output from mismatching the LF expected string.
