@@ -148,7 +148,7 @@ BEGIN
     SET processing_status='completed'
     WHERE inbound_message_id IN (v_inbound_id,v_second_inbound_id);
     UPDATE crm_runtime.conversation_state
-    SET processed_sequence=received_sequence,pending_count=0,
+    SET pending_count=0,
         first_pending_at=NULL,last_pending_at=NULL,next_attempt_at=NULL,
         updated_at=pg_catalog.clock_timestamp()
     WHERE business_id='SYNTHETIC_IDENTITY_004' AND channel='test_channel'
