@@ -298,3 +298,7 @@ Latest normalized Migration 003 SHA-256: `2f1274866f61b02a90362bf83fe3a21d9300f8
 
 
 The dead-letter release response field is `cursor_fence_generation`: it reports the cursor generation immediately after the operator release. The next provider worker claim increments it again for its new lease. Latest normalized Migration 003 checksum: `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`.
+
+## Automated validation
+
+`.github/workflows/phase1-postgres-validation.yml` runs the four migrations, the 002/003/004 rollback-only smoke fixtures and reverse rollback against an ephemeral PostgreSQL 17.11 service on relevant pushes/PRs. It also validates normalized UTF-8 migration checksums. The workflow is committed; no successful Actions run has yet been confirmed, so the SQL package remains unexecuted pending that result.
