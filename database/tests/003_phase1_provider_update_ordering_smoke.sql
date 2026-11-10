@@ -582,13 +582,159 @@ BEGIN
         RAISE EXCEPTION 'Completed update replay must remain duplicate_noop: %', v_outcome;
     END IF;
 
+    -- Trigger a bounded dead-letter, prove conflict review blocks release, then
+    -- requeue the exact same range under an audited new generation.
+    UPDATE crm_control.channel_accounts
+    SET max_processing_attempts = 1
+    WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
+      AND channel = 'bale' AND channel_account_id = 'bale-test-001';
+
+    v_outcome := crm_runtime.record_provider_update(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        '107', 'group_message', repeat('7',64),
+        '{"message":{"chat":{"id":7007,"type":"group"},"text":"dead-letter synthetic"}}'::jsonb,
+        '7007', NULL, '77', transaction_timestamp()
+    );
+    IF v_outcome->>'outcome' <> 'accepted_new' THEN
+        RAISE EXCEPTION 'Dead-letter update 107 should be durably accepted: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.claim_provider_update_batch(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        'provider-deadletter-worker', 60, 10, 1
+    );
+    IF v_outcome->>'outcome' <> 'claimed'
+       OR (v_outcome->>'first_update_id')::numeric <> 107
+       OR (v_outcome->>'last_update_id')::numeric <> 107 THEN
+        RAISE EXCEPTION 'Expected a one-update 107 batch before dead-letter: %', v_outcome;
+    END IF;
+    v_batch_id := (v_outcome->>'provider_update_batch_id')::uuid;
+    v_generation := (v_outcome->>'lease_generation')::bigint;
+
+    v_outcome := crm_runtime.retry_provider_update_batch(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        v_batch_id, 'provider-deadletter-worker', v_generation,
+        clock_timestamp() + interval '5 seconds', 'synthetic_attempt_limit'
+    );
+    IF v_outcome->>'outcome' <> 'dead_letter' THEN
+        RAISE EXCEPTION 'One-attempt synthetic batch should enter dead_letter: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.record_provider_update(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        '107', 'group_message', repeat('8',64),
+        '{"message":{"chat":{"id":7007,"type":"group"},"text":"changed dead-letter payload"}}'::jsonb,
+        '7007', NULL, '77', transaction_timestamp()
+    );
+    IF v_outcome->>'outcome' <> 'review_required' THEN
+        RAISE EXCEPTION 'Changed payload while dead-lettered must be held for review: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.release_provider_update_dead_letter(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        v_batch_id, 'Attempt release before conflict adjudication; must be blocked',
+        'synthetic-dead-letter-release-blocked-001'
+    );
+    IF v_outcome->>'outcome' <> 'review_required' THEN
+        RAISE EXCEPTION 'Dead-letter release must refuse an unresolved review_required event: %', v_outcome;
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM crm_runtime.provider_update_batches
+        WHERE provider_update_batch_id = v_batch_id AND batch_status = 'dead_letter'
+    ) OR NOT EXISTS (
+        SELECT 1 FROM crm_runtime.provider_update_cursors
+        WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
+          AND channel = 'bale' AND channel_account_id = 'bale-test-001'
+          AND cursor_status = 'review_hold' AND active_batch_id = v_batch_id
+    ) THEN
+        RAISE EXCEPTION 'Blocked release must leave the dead-letter batch and account hold unchanged';
+    END IF;
+
+    v_outcome := crm_runtime.resolve_provider_update_hold(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        'accept_original_conflict', 107, NULL,
+        'Synthetic operator confirms the immutable original provider update is authoritative',
+        'synthetic-dead-letter-conflict-review-001'
+    );
+    IF v_outcome->>'outcome' <> 'resolved_batch_still_held' THEN
+        RAISE EXCEPTION 'Conflict adjudication must not itself release the dead-letter batch: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.release_provider_update_dead_letter(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        v_batch_id,
+        'Synthetic operator confirms the cause was corrected and approves a fresh bounded attempt window',
+        'synthetic-dead-letter-release-001'
+    );
+    IF v_outcome->>'outcome' <> 'released'
+       OR (v_outcome->>'provider_update_batch_id')::uuid <> v_batch_id
+       OR (v_outcome->>'first_update_id')::numeric <> 107
+       OR (v_outcome->>'last_update_id')::numeric <> 107 THEN
+        RAISE EXCEPTION 'Audited dead-letter release must preserve batch ID and range: %', v_outcome;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM crm_runtime.provider_update_batches
+        WHERE provider_update_batch_id = v_batch_id
+          AND batch_status = 'retry_scheduled'
+          AND processing_attempt_count = 0
+          AND lease_reclaim_count = 0
+          AND worker_id IS NULL
+          AND lease_expires_at IS NULL
+          AND lease_heartbeat_at IS NULL
+    ) THEN
+        RAISE EXCEPTION 'Operator dead-letter release must reset the new bounded attempt window and clear old lease fields';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM crm_runtime.provider_update_operations AS op
+        WHERE op.business_id = 'SYNTHETIC_PROVIDER_ORDER'
+          AND op.channel = 'bale' AND op.channel_account_id = 'bale-test-001'
+          AND op.operation_type = 'dead_letter_released'
+          AND op.approval_reference = 'synthetic-dead-letter-release-001'
+          AND op.from_update_id = 107 AND op.to_update_id = 107
+    ) THEN
+        RAISE EXCEPTION 'Dead-letter release must append an audited operator operation';
+    END IF;
+
+    v_outcome := crm_runtime.claim_provider_update_batch(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        'provider-released-worker', 60, 10, 1
+    );
+    IF v_outcome->>'outcome' <> 'reclaimed'
+       OR (v_outcome->>'provider_update_batch_id')::uuid <> v_batch_id
+       OR (v_outcome->>'first_update_id')::numeric <> 107
+       OR (v_outcome->>'last_update_id')::numeric <> 107
+       OR (v_outcome->>'lease_generation')::bigint <= v_generation THEN
+        RAISE EXCEPTION 'Released dead-letter must reclaim same batch under a newer fence: %', v_outcome;
+    END IF;
+    v_generation := (v_outcome->>'lease_generation')::bigint;
+
+    v_outcome := crm_runtime.finalize_provider_update(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        v_batch_id, 107, 'provider-released-worker', v_generation,
+        'ignored', NULL, 'synthetic_known_non_crm_event'
+    );
+    IF v_outcome->>'outcome' <> 'ignored' THEN
+        RAISE EXCEPTION 'Released update 107 finalization failed: %', v_outcome;
+    END IF;
+
+    v_outcome := crm_runtime.complete_provider_update_batch(
+        'SYNTHETIC_PROVIDER_ORDER', 'bale', 'bale-test-001',
+        v_batch_id, 'provider-released-worker', v_generation
+    );
+    IF v_outcome->>'outcome' <> 'completed'
+       OR (v_outcome->>'last_contiguous_update_id')::numeric <> 107 THEN
+        RAISE EXCEPTION 'Cursor did not complete through released update 107: %', v_outcome;
+    END IF;
+
     SELECT last_contiguous_update_id INTO v_last
     FROM crm_runtime.provider_update_cursors
     WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
       AND channel = 'bale'
       AND channel_account_id = 'bale-test-001';
-    IF v_last <> 106 THEN
-        RAISE EXCEPTION 'Final contiguous provider cursor expected 106, got %', v_last;
+    IF v_last <> 107 THEN
+        RAISE EXCEPTION 'Final contiguous provider cursor expected 107, got %', v_last;
     END IF;
 
     SELECT count(*) INTO v_count
@@ -596,8 +742,8 @@ BEGIN
     WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
       AND channel = 'bale'
       AND channel_account_id = 'bale-test-001';
-    IF v_count <> 5 THEN
-        RAISE EXCEPTION 'Expected five unique journal IDs (101,102,103,104,106), got %', v_count;
+    IF v_count <> 6 THEN
+        RAISE EXCEPTION 'Expected six unique journal IDs (101,102,103,104,106,107), got %', v_count;
     END IF;
 END;
 $smoke$;
