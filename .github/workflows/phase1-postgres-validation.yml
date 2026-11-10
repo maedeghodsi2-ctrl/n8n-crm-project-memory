@@ -269,3 +269,43 @@ jobs:
         run: |
           test "$(psql -Atqc "SELECT current_database()")" = "phase1_sandbox"
           echo "PASS: concurrency tests completed on the disposable PostgreSQL 17 service"
+
+  windows-powershell-preflight:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse sandbox scripts with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $files = Get-ChildItem -LiteralPath "database/sandbox" -Filter "*.ps1" -File
+          if ($files.Count -lt 6) {
+              throw "Expected the shared helper and all Phase 1 sandbox scripts; found $($files.Count)."
+          }
+          foreach ($file in $files) {
+              $tokens = $null
+              $parseErrors = $null
+              [void][System.Management.Automation.Language.Parser]::ParseFile(
+                  $file.FullName,
+                  [ref]$tokens,
+                  [ref]$parseErrors
+              )
+              if ($parseErrors.Count -gt 0) {
+                  $parseErrors | ForEach-Object {
+                      Write-Error ("{0}:{1}: {2}" -f $file.Name, $_.Extent.StartLineNumber, $_.Message)
+                  }
+                  throw "PowerShell parser rejected $($file.Name)."
+              }
+              Write-Host ("POWERSHELL 5.1 PARSE PASS {0}" -f $file.Name)
+          }
+
+      - name: Verify frozen migration checksums with Windows PowerShell 5.1
+        shell: powershell
+        run: .\database\sandbox\Verify-Phase1MigrationFiles.ps1
+
+      - name: Verify frozen migration checksums with PowerShell 7
+        shell: pwsh
+        run: .\database\sandbox\Verify-Phase1MigrationFiles.ps1
