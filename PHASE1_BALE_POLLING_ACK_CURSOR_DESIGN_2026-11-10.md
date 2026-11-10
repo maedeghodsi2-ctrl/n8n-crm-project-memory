@@ -48,8 +48,8 @@ These are API names and responsibilities, not frozen signatures or SQL.
 2. **`claim_provider_poll_lease(scope, worker_id, lease_seconds)` — runtime.** Locks the poll cursor, returns `busy` if another live poller owns it, otherwise increments generation and returns the fenced lease plus `next_offset`.
 3. **`heartbeat_provider_poll_lease(scope, worker_id, generation, lease_seconds)` — runtime.** Extends only the matching current generation.
 4. **`release_provider_poll_lease(scope, worker_id, generation)` — runtime.** Releases only the matching lease; stale releases are no-ops.
-5. **Internal contiguous-receive advancement helper.** Called from the revised `record_provider_update` transaction after a new journal insert, exact replay, or a durably stored payload conflict. It advances `last_durably_received_update_id` only while the next expected journal ID exists. It never reads or advances `last_contiguous_update_id`.
-6. **`resolve_provider_poll_gap(scope, approved_through_id, reason, approval_reference)` — migrator-only.** Reconciles a missing ID range, requires no active polling lease, verifies all retained journal evidence and the corresponding Migration 003 hold, writes an append-only operator record, then advances the receive cursor only by the explicitly approved range.
+5. **`advance_provider_poll_cursor(scope, worker_id, lease_generation)` — runtime, separate transaction.** Call only after `record_provider_update` has returned `accepted_new`, `duplicate_noop`, or durable-conflict `review_required`. It validates the current poll lease/generation, then advances only across a contiguous prefix already present in the committed Migration 003 journal. It never updates or locks Migration 003 processing cursors/batches and never changes Migration 003 source.
+6. **`resolve_provider_poll_gap(scope, from_update_id, to_update_id, reason, approval_reference)` — migrator-only.** Pair the receive-offset decision with an already-committed Migration 003 `gap_advanced` operation for the exact same range and approval reference. Require no active poll lease. The poll API records its own append-only operation and advances the receive watermark only after the processing-gap decision is evidenced.
 
 The poller lease is deliberately independent from Migration 003's provider-processing batch lease. Ingress capture and CRM dispatch are separate responsibilities and may run concurrently.
 
@@ -60,19 +60,20 @@ For each account, run only one poller lease holder.
 1. Claim `claim_provider_poll_lease`; if `busy`, exit without a provider request. If `gap_hold` or `disabled`, stop and alert.
 2. Call Bale `getUpdates` with `offset = last_durably_received_update_id + 1`, `limit <= 100`, and a bounded long-poll timeout shorter than the DB lease with a safety margin.
 3. Normalize every returned Update; preserve exact `update_id` text, event type, canonical payload/hash and any supported routing metadata. Sort by numeric `update_id` for journal insertion. Do not drop unsupported update types.
-4. Call `record_provider_update` for every item. Its transaction must durably commit one of:
+4. Call the **unchanged** `record_provider_update` function once for every item. Each call is its own durable transaction and must return one of:
    - `accepted_new`;
    - `duplicate_noop`;
-   - `review_required` after inserting the conflict evidence.
-   A malformed envelope, SQL error, connection error or uncertain commit stops the page; do not send a higher offset.
-5. After each successful record transaction, the internal helper advances `last_durably_received_update_id` only across the contiguous journal prefix. The next API call naturally uses that durable watermark.
-6. Release the poll lease. The independent Migration 003 worker claims and processes the journal in numeric provider order, then calls `accept_inbound_message`, `finalize_provider_update` and `complete_provider_update_batch`.
-7. If the poller crashes after some records commit, the next poll uses the last contiguous durable ID plus one. Already-recorded IDs reappear as exact duplicates and return `duplicate_noop`; unrecorded IDs are retried.
-8. If a gap is observed, the receive watermark remains before it. A repeated page may contain later IDs, which can be journaled, but the poller must not acknowledge beyond the missing ID. Pause and route to audited gap resolution; never use a negative offset.
+   - `review_required` after inserting durable conflict evidence.
+   A malformed envelope, SQL error, connection error or uncertain commit stops processing the remaining page; do not advance the offset.
+5. Only after the record call has returned, call `advance_provider_poll_cursor` in a **separate transaction** using the current worker ID and lease generation. It verifies the live generation and scans the committed journal from `last_durably_received_update_id + 1`. It advances only through the contiguous prefix. It does not lock/update the Migration 003 processing cursor or batch.
+6. Keep the singleton poll lease while continuing the bounded polling loop; heartbeat it before/through long-poll waits. Stop issuing new provider requests if heartbeat/lease verification fails. An already in-flight HTTP response may still be journaled idempotently, but a stale generation cannot advance the poll offset.
+7. The independent Migration 003 worker claims and processes the journal in numeric provider order, then calls `accept_inbound_message`, `finalize_provider_update` and `complete_provider_update_batch`. Poll acknowledgement may progress while CRM processing remains pending or held.
+8. If the poller crashes after some records commit but before offset advancement, the next lease holder requests from the old offset. Already-recorded IDs return `duplicate_noop`; unrecorded IDs are retried; then the current holder calls `advance_provider_poll_cursor`. This also recovers an ambiguous database commit: never infer success from a dropped response.
+9. If a gap is observed, the receive watermark remains before it. A repeated page may journal later IDs, but no later provider offset is requested. Resolve the processing gap through Migration 003's audited `advance_gap` operation, then call the poll-specific gap resolver for the **same from/to range and approval reference**. Never use a negative offset.
 
 ### Why partial-page failure is safe
 
-Example: the provider returns IDs 100, 101, 102. Rows 100 and 101 commit, but 102 fails. The receive cursor advances only to 101. The next poll uses offset 102; the provider confirms 100–101 and returns 102 onward. The missing 102 is retried. No in-memory n8n offset is trusted.
+Example: the provider returns IDs 100, 101, 102. Rows 100 and 101 commit; the call for 102 fails. The separate advance call can move the receive cursor only to 101. The next poll uses offset 102; the provider confirms 100–101 and returns 102 onward. If 102 actually committed but its response was lost, replay returns `duplicate_noop`, after which the current poller advances. No in-memory n8n offset or assumed commit is trusted.
 
 ### Why out-of-order/gap is fail-closed
 
@@ -80,21 +81,51 @@ Example: baseline is 100 and the provider returns IDs 101 and 103 with no 102. B
 
 ### Conflict behavior
 
-A changed payload under an existing Update ID is stored in `provider_update_conflicts` and moves the Migration 003 processing cursor into `review_hold`. Because the conflicting bytes/metadata are now durable, the polling receive watermark may advance across that ID; processing remains held. This prevents a permanent repeated transport delivery while preserving the original row and conflict evidence. Unknown event shapes are likewise journaled before the receive watermark crosses them; the ordered worker decides `ignored` vs `review_required` under the versioned adapter policy.
+A changed payload under an existing Update ID is stored in `provider_update_conflicts` and moves the Migration 003 processing cursor into `review_hold`. Because the conflicting bytes/metadata are now durably committed when `record_provider_update` returns `review_required`, the separate poll cursor may advance across that ID; processing remains held. This avoids a permanent repeated transport delivery while preserving the original row and conflict evidence. Unknown event shapes are likewise journaled before the receive watermark crosses them; the ordered worker decides `ignored` vs `review_required` under the versioned adapter policy.
+
+
+
+## 4.1 Transaction boundary and recovery invariant (required correction)
+
+Migration 003 is frozen. The polling design must **not** revise `record_provider_update` or add a call from inside that function to a new poll-cursor helper.
+
+The transaction sequence is deliberately:
+
+1. n8n calls existing `record_provider_update`; PostgreSQL commits the journal row or conflict evidence.
+2. Only after that call returns a durable outcome does n8n call the new `advance_provider_poll_cursor(scope, worker_id, lease_generation)` in a second transaction.
+3. If the second transaction fails, offset does not move. A later current lease holder may replay the provider page: exact events become `duplicate_noop`, then the separate advance API discovers the already-committed contiguous journal prefix.
+
+The separate advance API takes the current poll-cursor row lock and reads the journal without row locks. It must not lock or update Migration 003's processing cursor/batch. It validates the account is verified/enabled, the poll lease owner/generation matches, and the lease has not expired. A stale poller may finish an in-flight request and add an idempotent journal record, but only the current lease generation can advance the provider offset.
+
+### Bounded contiguous-prefix calculation
+
+Do not advance to `max_seen_update_id` directly. Given current receive watermark `R`, order all journal IDs greater than `R` and compare each ID to `R + row_number()`. Advance to the ID immediately before the first mismatch; if there is no mismatch, advance to the highest journal ID. This uses the unique ordered index and stops at the first gap without enumerating an arbitrarily large missing numeric range.
+
+Examples:
+- `R=100`, journal IDs `101,102,104,105` → advance only to `102`.
+- `R=100`, journal IDs `103,104` → stay at `100`.
+- `R=100`, journal IDs `101,102,103` → advance to `103`.
+
+A durable `review_required` conflict is transport-acknowledgeable because both the original journal row and conflict evidence have committed. The processing cursor may remain in `review_hold`; this does not change the receive-cursor rule.
+
+### Coordinated explicit gap resolution
+
+An absent Update ID is different from a conflict: there is no journal row for it. The poll receive cursor must remain before the gap until a human-approved skip is recorded in both ordering domains. First the operator resolves Migration 003's `gap_hold` using its existing `resolve_provider_update_hold(...,'advance_gap',...)` operation. Then `resolve_provider_poll_gap(scope, from_id, to_id, reason, approval_reference)` verifies the exact committed `gap_advanced` operation/range and same approval reference, requires no active poll lease, appends its own poll-operation audit and advances the receive cursor to the same `to_id`. It must reject a range mismatch, an absent provider-operation audit, a current poll lease, or an unverified/disabled account. It must never silently fill a hole.
+
+The poll and processing baselines must be initialized to the **same owner-approved last-consumed Update ID**. Poll initialization must verify an existing Migration 003 provider cursor and its exact baseline; it must not invent an independent baseline.
 
 ## 5. Locking and fencing
 
 Proposed row-lock order for polling operations:
 
-`verified channel_accounts row (FOR SHARE) → provider_poll_cursors row (FOR UPDATE) → provider_update_cursors/journal rows`.
+- `record_provider_update` stays entirely inside the frozen Migration 003 lock graph: verified `channel_accounts` (FOR SHARE) → `provider_update_cursors` (FOR UPDATE) → active processing batch (if any) → existing journal row (if replay/conflict).
+- Poll lease claim/heartbeat/release and `advance_provider_poll_cursor`: verified/enabled `channel_accounts` (FOR SHARE) → `provider_poll_cursors` (FOR UPDATE) → **read-only, non-locking** ordered scan of `provider_update_journal`. The poll API must not SELECT ... FOR UPDATE on Migration 003 cursors, batches or journal rows.
+- This allows Migration 003 record/worker operations to keep their existing locks while poll-ack advancement reads already-committed journal evidence; no lock is acquired in the reverse order.
+- A stale poller may still commit a legitimate journal row through the unchanged idempotent Migration 003 API after its HTTP call returns late. That is safe durable evidence. Its expired lease generation cannot advance the receive cursor; the current holder later observes the committed row and advances it.
+- For contiguous-prefix calculation, use the journal's ordered unique IDs (e.g. row-number/gap detection from the current receive watermark), not `max_seen_update_id` alone and not `last_contiguous_update_id`. A large missing range must not cause an unbounded `generate_series` scan.
+- The poller lease generation fences offset advancement, not the immutable fact that a valid provider update was received. An in-flight stale request may contribute a journal row, but never provider acknowledgement.
 
-- Poll lease claim/release/heartbeat touch only `provider_poll_cursors` after validating account scope.
-- `record_provider_update` keeps Migration 003's account → provider-processing-cursor → journal ordering, then updates the poll receive watermark as the final same-transaction step.
-- No function may lock `provider_poll_cursors` and then wait for a provider-processing cursor if another function can lock those rows in the opposite order.
-- The poller generation fences stale workers even if an HTTP long-poll returns after its DB lease expires.
-- A stale poller may have durably journaled duplicate content before it discovers a stale lease; this remains idempotent. It must never move the receive watermark without the current generation.
-
-The exact SQL lock graph must be reviewed before implementation and covered by a two-session concurrency harness. Do not edit Migration 003 itself after its current PostgreSQL CI PASS.
+The exact SQL lock graph must be reviewed before implementation and covered by two-session concurrency tests. Do not edit Migration 003 itself after its PostgreSQL CI PASS.
 
 ## 6. Account initialization and cutover
 
