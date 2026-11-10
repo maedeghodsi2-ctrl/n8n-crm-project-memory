@@ -7,10 +7,10 @@ This checkpoint supersedes older next-action notes where they conflict. Continue
 1. Ran the one promised Groq smoke retest on inactive manual-only workflow `TEMP - Groq Credential Smoke Test`, execution **4856**. All eight credential/model branches returned HTTP 400 `organization_restricted`; this run does not certify those credentials healthy. Do not rerun until provider restriction changes or owner requests.
 2. Drafted Migration 004 `database/migrations/004_phase1_identity_lifecycle.sql` and matching rollback. It adds partial unique indexes for one current verified mapping and one open candidate per scoped provider participant; identity-operation audit; migrator-only provision/verify/reject/revoke/rebind; bounded read-only identity-review ID listing; and replaces `accept_inbound_message` using conversation-before-identity lock order. The rollback restores the baseline migration-002 accept function.
 3. Revoke/rebind lock and count pending events both for the current identity and for earlier pre-verification `identity_review` messages whose `identity_id` is NULL. They return `pending_work` instead of stranding those messages.
-4. Added rollback-only smoke fixture `database/tests/004_phase1_identity_lifecycle_smoke.sql` with 30 source-level `RAISE EXCEPTION` checks, including a still-unresolved NULL-identity review event blocking revocation. NOT EXECUTED; not a new acceptance ID.
+4. Added rollback-only smoke fixture `database/tests/004_phase1_identity_lifecycle_smoke.sql` with 32 source-level `RAISE EXCEPTION` checks, including a still-unresolved NULL-identity review event and completed messages in an open response batch blocking revocation. NOT EXECUTED; not a new acceptance ID.
 5. Updated sandbox tooling for four checksummed migrations, 002/003/004 smoke fixtures and guarded reverse rollback 004→001. Existing migration hashes 001–003 remain unchanged.
 
-Migration 004 normalized SHA-256: `59fb25370b1ae6f315ed0b287bb45f5a691a7966eb6d1bf89d780bc7db2dd51f`. Static checksum and lexical delimiter checks passed; ten SECURITY DEFINER definitions have ten fixed search_path clauses. This does **not** prove PostgreSQL 17 parsing or execution.
+Migration 004 normalized SHA-256: `498e82f6ddd923743edf7fcf55b21f401202a803373e5cba0f3b3d175edbe24e`. Static checksum and lexical delimiter checks passed; ten SECURITY DEFINER definitions have ten fixed search_path clauses. This does **not** prove PostgreSQL 17 parsing or execution.
 
 ## Next work, in order
 
