@@ -90,15 +90,15 @@ Inbound received sequence / batch watermark are a fourth ordering dimension and 
 
 ## Approval and implementation gates
 
-Before SQL migrations are authored/applied:
+Original design-time gates (current status updated 2026-11-10):
 
-1. Identify the real Bale inbound caller and obtain the exact provider event, account, conversation, participant, message and ordering fields.
-2. Approve the trusted Business_ID/Customer_ID map and tenant/account uniqueness scope.
-3. Resolve the nine duplicate Customer_State column pairs and BD/BE consent semantics.
-4. Approve the canonical event append shape and retention/content-minimization rules.
-5. Reconcile all logical tables and functions into one versioned migration/rollback plan.
-6. Create a schema/migration owner and a separate least-privilege workflow runtime role. The currently connected `crm_app` is confirmed superuser/bootstrap-level and must not be used as the normal workflow runtime role.
-7. Obtain explicit approval for the isolated synthetic persistence target before the registered D01/D06/D07 and G01–G03 tests.
+1. **Still blocked:** identify/verify the real Bale CRM caller, actual provider bot/account ID and exact trusted provider envelope/order semantics.
+2. **Still blocked for live mapping:** canonical Customer_ID must come from an owner-approved source/evidence. Migration 004 provides a controlled migrator-only manual provision/verify/revoke/rebind lifecycle; it does not infer Sheet IDs or auto-create customer records.
+3. **Resolved as a logical contract:** the nine duplicate Customer_State pairs and AD/BD/BE semantics are fixed by `PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md`. Original Customer_State and CRM_Final remain read-only. No further Gemini ambiguity audit is required.
+4. **Logical event shape resolved; retention policy blocked:** the canonical PostgreSQL inbox/state-event/outbox model is fixed. Retention durations, legal holds and conflict dispositions remain owner approval gates; Migration 005 is reserved for the policy/purge implementation.
+5. **Draft package frozen for review:** migrations 001–003 remain unchanged; additive Migration 004 covers identity lifecycle. Run PostgreSQL parser/apply/rollback only on the approved disposable target; Migration 005 follows once retention policy is approved.
+6. **Still blocked in live DB:** create/provision the separate schema owner/migrator and least-privilege runtime role/credential. Existing `crm_app` is bootstrap superuser and must not be used as the normal workflow runtime role.
+7. **Still blocked:** obtain explicit authorization for the isolated synthetic persistence target/write rehearsal before D01/D06/D07 and G01–G03.
 
 ## Current verified infrastructure (connection only)
 
@@ -111,4 +111,13 @@ Before SQL migrations are authored/applied:
 
 ## Test status
 
-The frozen register remains 45 scenarios: **33 PASS_CANDIDATE / 9 BLOCKED / 3 NOT RUN**. PostgreSQL provisioning and SELECT connectivity remove only the infrastructure availability blocker; they do not turn D01/D06/D07 or G01–G03 green.
+The frozen register remains 45 scenarios: **32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN** (latest Spec 119 snapshot, 2026-11-09). PostgreSQL provisioning and SELECT connectivity remove only the infrastructure availability blocker; they do not turn D01/D06/D07 or G01–G03 green.
+
+
+## Current package checkpoint — 2026-11-10
+
+- Migration 004 identity lifecycle and its rollback are drafted; checksum `9a017564957925e605e461944d73e1514f41c15314f91edc11f83e4f8a4c32af` is verified. It adds one-current-verified/one-open-candidate uniqueness, audited migrator-only identity APIs and a corrected inbound conversation-before-identity lock order.
+- Identity review messages with NULL identity_id are included in revoke/rebind pending-work checks. Rollback restores the original migration-002 inbound API.
+- Identity smoke fixture and sandbox apply/smoke/rollback scripts are updated for migration 004, but no parser/apply/smoke/concurrency/rollback has been run.
+- Retention is now separated as Migration 005 and remains blocked pending owner-approved durations/legal-hold/disposition. No retention duration is invented.
+- No live database, workflow, credential, Sheet, Qdrant or provider state changed. Main `bale_crm 2` remains inactive/unpublished.
