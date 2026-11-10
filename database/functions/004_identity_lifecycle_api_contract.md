@@ -38,7 +38,12 @@ All five state-changing operations require non-empty reason, evidence reference,
 - frozen sequence ranges belonging to the conversation's active response batch, even when those message rows are already marked completed;
 - a missing/mismatched active-batch row when that conversation contains messages for this identity (fail-closed integrity behavior).
 
-The helper locks conversation rows, then relevant inbound rows, then the identity row. Worker paths also start with the conversation row. Ingress creates a new inbound record only after it has locked the conversation and verified identity; its special order is account → idempotency key → conversation → identity mapping → new inbox insert. Existing idempotent inbound-replay requests take the inbound fast path and return without later requesting a conversation lock.
+The lock protocol has two layers:
+
+- **Participant serialization:** both ingress and operator APIs acquire the same transaction-scoped advisory lock for `business_id + channel + channel_account_id + platform_user_id`, seed 41, before their row-lock work. Ingress takes it before its delivery-idempotency advisory lock; operator APIs take it before their operation-idempotency advisory lock. This closes the race where a first message in a new conversation could arrive after a rebind's conversation scan but before its identity-row update.
+- **Row-lock ordering:** new-event ingress locks the verified account, then the conversation row, then the current identity row, then inserts the new inbound row. Revoke/rebind lock relevant conversation rows, then relevant inbound rows (including frozen active-batch messages), then the identity row. Worker paths start with the conversation row and then lock batch/inbound/identity as required. The existing duplicate-inbound fast path locks the delivery-idempotency key and an existing inbound row, returns without requesting a conversation row lock, and remains behind the participant advisory lock.
+
+The two-session race cases are specified in `database/tests/004_phase1_identity_lifecycle_concurrency_runbook.md`; that runbook is NOT EXECUTED.
 
 ### Bounded review listing
 
