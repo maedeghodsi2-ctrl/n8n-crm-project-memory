@@ -21,6 +21,7 @@ The database is disposable. Removing the container removes the tmpfs data. Do no
 Run these commands from a local clone of this repository. The file-only verification step checks the normalized SHA-256 of all three exact migration files and does not require Docker:
 
 ```powershell
+.\database\sandbox\Verify-Phase1MigrationFiles.ps1
 .\database\sandbox\Start-Phase1Sandbox.ps1
 .\database\sandbox\Apply-Phase1Migrations.ps1
 .\database\sandbox\Run-Phase1SmokeTests.ps1
