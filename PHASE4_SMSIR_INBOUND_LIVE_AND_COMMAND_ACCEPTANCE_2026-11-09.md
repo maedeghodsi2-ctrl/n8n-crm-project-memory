@@ -891,3 +891,87 @@ After the last synthetic tests:
 - Phase 4 workflow search returned **0 active workflows**.
 - Final PostgreSQL audit execution: `4942`; evidence status `passed`, Ledger rows 0, synthetic fixture count 0, primary key and pending index present, raw message/phone columns absent.
 - Final exact fixture readback counts: Contact Permission 0; inbound invitation 0; message template 0; manual recovery 0; delivery receipt 0; message attempt 0; follow-up action 0.
+
+## 18. Fresh T15/T16 re-validation and final state — 2026-11-10
+
+### 18.1 Receipt deduplication collision regression — PASS
+
+- Parent execution: `4943`.
+- Evidence table: `Phase4_Receipt_Dedup_Conflict_Acceptance` (`njbnkZLS1qopLG4K`).
+- Evidence run ID: `PH4-RECEIPT-DEDUP-CONFLICT-2026-11-10-01`.
+- One synthetic existing receipt was seeded under the exact same provider/event deduplication key as an incoming callback, while `Action_Candidate_ID`, `Attempt_ID`, and `Provider_Message_ID` were deliberately different.
+- The actual classifier returned `blocked_receipt_deduplication_collision`, `conflict=true`, `existing_count=1`, `conflict_type=deduplication_key_collision`; the conflict-response branch executed.
+- Queue mutation=false; real send=false; exact synthetic receipt cleanup/read-back=0 leftovers. Evidence row status: **passed**.
+
+### 18.2 T15 synchronized conditional claim — fresh PASS with explicit loser read-back
+
+The T15 harness was tightened after examining historic execution 4249: the earlier loser update returned zero rows but ended before ownership read-back, so it did not prove the losing branch.
+
+Implementation adjustments:
+- Added a T15-only dedup-lookup barrier after both contenders perform the same empty lookup, before classification/claim.
+- Set `alwaysOutputData=true` on the conditional Attempt claim update so a zero-row update continues into ownership read-back instead of silently ending.
+
+Fresh executions:
+- Seed: `4953` — exactly one Queue row and one Attempt row.
+- Concurrent contenders: A `4954`, B `4955`.
+- A (4954): `Verify Receipt Claim Ownership` returned `acquired=true`; the Receipt was inserted once; Queue and Attempt read-back both verified delivered.
+- B (4955): reached the same conditional claim; update returned zero rows; read-back found the winner's finalized Attempt and `Verify Receipt Claim Ownership` returned `acquired=false`, `status=not_acquired`; explicit `Return Receipt Claim Not Acquired` branch executed. The loser inserted no Receipt and made no Queue/Attempt mutation.
+- Exact replay: `4956` — `already_reconciled=true`; `exact_receipt_replay_already_reconciled`; no receipt insert, no Queue mutation and no Attempt mutation.
+- Cleanup: `4957` — `verified_clean`; exact read-back confirmed 0 Queue, 0 Attempt, 0 Receipt fixtures.
+- Only one physical Receipt existed. Queue and Attempt each existed as one row with final delivered state; Attempt_Count remained 1.
+
+This is verified one-winner/one-read-back-confirmed-loser behavior for the tested two-execution T15 envelope on this n8n instance. It does not claim arbitrary high-load or cross-backend guarantees.
+
+### 18.3 T16 authorized receipt-resume — fresh A/B PASS
+
+Before re-running T16, the conditional Queue update node `Update Queue From Verified Receipt` was given `alwaysOutputData=true`. This lets the already-delivered Queue scenario proceed to read-back when the conditional update correctly matches zero rows.
+
+The two independent trigger paths now self-seed only their own exact synthetic fixtures:
+- Queue A/B, Attempt A/B, and persisted Receipt A/B, all tagged `TEST-P4-T16-*`.
+- Both Attempts start at `sent_pending_receipt` with `Receipt_Claim_Status=recovery_eligible`, an exact synthetic original owner execution ID, and recovery decision `authorize_resume`.
+- A starts with Queue `sent_pending_receipt/sent`; B starts with Queue already `delivered/delivered`.
+- No provider API, sender, live recipient, or message is involved.
+
+A:
+- Parent execution `4958`.
+- Replay classifier: `safe_to_resume`, Queue pending, Attempt pending.
+- Exact persisted receipt was recognized; Queue updated and read back as delivered; Attempt updated and read back as delivered.
+- Final result: `receipt_reconciliation_status=verified`, Queue verification=verified, Attempt verification=verified, real send=false.
+
+B:
+- Parent execution `4959`.
+- Replay classifier: `safe_to_resume`, `queue_final=true`, `attempt_pending=true`.
+- Conditional Queue update matched zero rows because Queue was already delivered. Thanks to `alwaysOutputData=true`, read-back verified the existing final Queue and allowed the Attempt to be reconciled and verified delivered.
+- Final result: `receipt_reconciliation_status=verified`, Queue verification=verified, Attempt verification=verified, real send=false.
+
+T16 cleanup:
+- Execution `4960` — `verified_clean`.
+- Remaining fixtures: Receipt 0; Queue 0; Attempt 0; Recovery Queue 0; Recovery Attempt 0; Recovery Record 0.
+- Exact table reads confirmed 0 T16 Queue, Attempt and Receipt rows.
+
+Historic T16 evidence was also rechecked through Execution History (2026-11-06):
+- Wrong original claim-owner ID and non-expired claim requests were blocked.
+- Authorized expired-claim recovery for A and B was verified; both exact receipt replay scenarios completed.
+- Expired dispatch claim with no Attempt was released to `queued_pending_scheduler/not_sent` only in synthetic-test mode.
+- Expired dispatch claim with ambiguous Attempt/provider evidence remained `manual_reconciliation_required/unknown`, with one verified open Manual Recovery record, no automatic retry and no send.
+- Historic cleanup execution `4242` verified zero receipts, queue actions, attempts, recovery queue rows, recovery attempts and recovery records.
+
+### 18.4 Final operational safety and audit
+
+- Final Inbox Ledger audit: Parent-independent audit execution `4961`; evidence row `Audit_Run_ID=PH4-POSTGRES-INBOX-FINAL-AUDIT-2026-11-09-01`, latest audit time `2026-11-10T07:00:09.504Z`.
+- Audit result: **passed**; Ledger rows 0; synthetic fixture count 0; Primary Key present; Pending Index present; raw message-text column absent; raw-phone column absent.
+- Phase 4 workflow search returned 86 workflows with **0 active**.
+- Parent active executions with status new/running/waiting: **0**.
+- Parent remains inactive, 494 nodes, and execution-data retention remains at the original safe settings: progress=false, manual execution list retained, successful/error payload retention=none.
+- Contact Permission Resolver, inbound worker, atomic claim child, template resolver and acceptance harnesses remain inactive.
+- No real SMS was sent or received; no Production API request, provider callback, Qdrant write, or credential/API-key probe was performed.
+
+### 18.5 Remaining real-use gates (not synthetic acceptance failures)
+
+- Trusted, provider-specific SMS.ir production delivery-report retrieval and cryptographic callback verification.
+- Approved Production sender/service plan and outbound sender adapter.
+- Authoritative production business/customer/contact/consent data adapters.
+- Production provider status/error mapping and explicit operator authorization for the first real send.
+- Trusted production Reviewer identity/authorization for manual recovery decisions.
+
+T15 and T16 internal synthetic recovery/concurrency paths are re-validated on the current workflow version. Production release remains blocked until the external gates above are verified.
