@@ -1215,3 +1215,94 @@ Cross-check references (non-vendor-hosted):
 This is a contract-level correction, not a live-provider confirmation. The current locked sender implementation must be re-read and corrected before it is eligible for final deployment verification: keep line-number validation/payload only on Bulk; for Verify require an exact verified template registry record, numeric Template_ID, named parameter schema/value checks, template approval/version, and the template-bound sender identity. Do not invent a line number for Verify. Both POST nodes remain disabled and no live send was attempted.
 
 The n8n connector was unavailable during this final correction attempt. Therefore this code correction is recorded as **pending n8n application/read-back**, not as an applied change or PASS. This does not close release gate 2.
+
+
+## 24. Outbound build, ephemeral recipient resolution, report poller and source-pack census — 2026-11-10
+
+This section records the additional work completed in the current continuation. The evidence below is separate from sections 23.1–23.6; do not rerun its completed synthetic suites unless the relevant implementation changes.
+
+### 24.1 Exact source-pack census — PASS (read-only; synthetic-only source)
+
+The read-only source-readiness workflow `Phase 4 — Business Source Readiness Batch Read (Read Only)` (`cgGWU0eF0EGAxGMz`) was expanded to:
+- enumerate spreadsheet tab names using metadata-only Sheets API fields;
+- read the known business, customer, purchase, event, permission and Pilot_* ranges in one read-only batch;
+- detect the actual title row, descriptive subtitle row and blank spacer row before the header row;
+- return only header names, counts, selected status distributions and synthetic classification metadata; it does not emit raw row values.
+
+Latest successful census execution: `4988` (2026-11-10). Accurate record counts after skipping the two descriptive rows and blank spacer row:
+
+| Tab | Records | Columns |
+|---|---:|---:|
+| Business_Config | 2 | 24 |
+| Customers | 32 | 26 |
+| Purchases | 71 | 22 |
+| Purchase_Items | 142 | 16 |
+| Customer_Events | 48 | 14 |
+| Contact_Permissions | 42 | 14 |
+| Business_Profile | 0 | 29 |
+| Pilot_Business_Config | 0 | 20 |
+| Pilot_Contacts | 0 | 14 |
+| Pilot_Contact_Permissions | 0 | 18 |
+| Pilot_Event_Inbox | 0 | 24 |
+| Pilot_Customer_State | 0 | 22 |
+| Pilot_Channel_Identity_Map | 0 | 15 |
+| Pilot_Contact_Endpoints | 0 | 14 |
+| Pilot_Purchases | 0 | 16 |
+| Pilot_Purchase_Items | 0 | 13 |
+| Pilot_Service_History | 0 | 17 |
+
+Permission-state distribution in the 42 synthetic Contact_Permissions rows: 30 granted, 7 revoked, 2 unknown, 2 expired, 1 pending. Purchase-state distribution: 67 completed, 1 returned, 1 cancelled, 1 pending, 1 partially refunded.
+
+The workbook README and Business_Config description explicitly classify these data as simulation/test-only. This source is useful for testing mapping, status and consent handling; it is not a production-authoritative customer, purchase or consent source. No spreadsheet rows were changed, no raw names/mobile/message values were emitted, and no Qdrant writes occurred. The earlier rough row counts that counted the title/description rows are superseded by the corrected counts above.
+
+### 24.2 Locked outbound sender adapter — synthetic contract acceptance
+
+The existing independent sender adapter is `Phase 4 — SMS.ir Outbound Sender Adapter (Locked)` (`zYwfMU6WC4HgqDc2`). Its initial 9-case synthetic acceptance was run as execution `4982`: 9/9 PASS. The cases include valid Bulk and Verify input contracts and blocks for missing consent, opt-out, stale consent, invalid destination, unverified line, unpersisted Attempt and unapproved template. The harness asserts the static lock outcome, no Provider call, no real send, and no raw PII/request-payload exposure.
+
+New registry/evidence objects created in this continuation:
+- `Phase4_Outbound_Line_Registry` (`uByqzTGQxja9NmVl`).
+- `Phase4_Outbound_Sender_Acceptance` (`nMcaAaHK0ISCnwA1`); evidence run `PH4-SMSIR-OUTBOUND-SENDER-LOCKED-2026-11-10-01` inserted with 9/9 PASS.
+
+The registry is initially empty. It is intended to require a unique exact business/provider/environment/channel registration, verified sender line, approved plan, provider approval references, explicit Bulk/Verify eligibility, opt-out policy evidence and effective dates. The Sandbox and Production POST nodes were disabled and the corresponding existing credentials were attached to the correct disabled nodes. The adapter was read back inactive with execution-progress and success/error-payload retention disabled; its static manual-send authorization is forced false.
+
+**Important correction still required before deployment verification:** SMS.ir Bulk and Verify have different sender-identity contracts. Bulk includes `lineNumber`; Verify does not. Verify requires a numeric pre-approved template ID, named parameters and a verified template-bound sender identity. The sender adapter created earlier in this continuation still applies a line-number requirement in a shared validation/resolution path. Do not treat the 9/9 synthetic result as proof that the Verify path is release-ready. Section 23.6 remains authoritative for this required correction. In addition, the first-authored line-resolver code in this continuation referenced a generic trigger node name instead of the actual `Execute Workflow Trigger — Parent Handoff` name; the live sender handoff must be re-read and this reference verified/corrected before it can be considered deployable. No real parent handoff or send was executed.
+
+### 24.3 Ephemeral recipient resolver — PASS (missing-contact privacy case)
+
+Created `Phase 4 — Ephemeral SMS Recipient Resolver (Locked)` (`tMvw55ND8RGM1Uh2`), an internal sub-workflow callable only by the sender adapter (`zYwfMU6WC4HgqDc2`). Execution payload retention is disabled. Its dispatch path re-reads the current exact Business_ID + Customer_ID + SMS permission and checks a single verified, provenance-backed, current, effective and unexpired consent row with no opt-out/suppression. Only on a valid match does it release the destination transiently to its immediate sender caller. The destination must not be written to Queue or Attempt.
+
+Synthetic missing-contact test execution `4983`: 1/1 PASS. No destination was returned or persisted; no Provider call and no real send occurred. This is only the missing-match privacy case, not a complete matrix of positive, duplicate, stale, revoked, expired and cross-business resolver behavior.
+
+### 24.4 Attempt schema extension
+
+The `Phase4_Message_Attempts` table (`GGkGEg92l0bmNjRI`) received two columns:
+- `Provider_Environment` (string)
+- `Provider_Method` (string)
+
+The parent nodes `Build Operational Message Attempt Before Send` and `Insert Operational Message Attempt Before Send` were patched to carry/map these values into the persisted Attempt. The update operation returned success and left the parent at 494 nodes. A fresh parent definition/read-back could not be completed from this continuation because the n8n connector subsequently timed out; therefore verify the latest code and field mappings before treating the parent schema patch as final deployment-verified. Missing provider environment/method must remain a fail-closed condition for report polling.
+
+### 24.5 Independent locked authenticated report poller — missing-Attempt PASS
+
+Created `Phase 4 — SMS.ir Delivery Report Poller and Attempt Correlator (Locked)` (`2rlMlzo1YZHG0Swq`), plus evidence table `Phase4_Delivery_Report_Poll_Acceptance` (`zk3V3XrCxzHmiTXk`). It is a distinct authenticated report lookup path, not a signed callback path.
+
+The intended flow accepts an Attempt_ID, reads exactly one persisted Attempt, requires `Attempt_Status=sent_pending_receipt`, SMS.ir, SMS channel, a numeric persisted Provider_Message_ID, Provider_Account_Reference, Provider_Environment and Provider_Method, then resolves one matching outbound account/line registration for the same business and environment. The report result must match the same persisted message ID. The normalizer drops returned mobile/messageText, preserves deliveryState, and marks signature verification as false/not-applicable. The report normalizer does not mutate Queue or Attempt and must not permit an automatic resend.
+
+Missing-Attempt test execution `4989`: 1/1 PASS. It returned blocked/no-provider-call; no Queue/Attempt mutation, send, PII exposure or signature assertion occurred. The poller was read back inactive; its Sandbox and Production GET nodes were disabled, existing corresponding SMS.ir credentials attached, caller allow-list restricted to the sender adapter, and the report-lookup authorization flag hard-coded false. No actual GET report request or scheduled polling occurred.
+
+### 24.6 Current n8n read-back limitation and stop conditions
+
+After the successful changes/tests above, calls to read the latest full parent/sender/poller definitions from the n8n connector timed out. Do not infer that attempted later reads or unconfirmed refinements succeeded. Re-read these objects before any further mutation:
+- parent `4WbjLyw6AWo229Ym`;
+- sender adapter `zYwfMU6WC4HgqDc2`;
+- ephemeral recipient resolver `tMvw55ND8RGM1Uh2`;
+- report poller `2rlMlzo1YZHG0Swq`;
+- source-readiness workflow `cgGWU0eF0EGAxGMz`.
+
+Required verification after connector recovery:
+1. Confirm sender's exact Execute Workflow Trigger reference and its live parent handoff/Attempt read-back/Queue read-back branch.
+2. Correctly separate Bulk and Verify: Bulk-only lineNumber; Verify exact approved template and template-bound sender identity, no lineNumber.
+3. Confirm per-attempt Provider_Environment and Provider_Method really persist and are passed unchanged to both sender and report poller.
+4. Confirm report-poll account registry has the report-lookup approval, polling cadence/rate limit and delivery-state mapping approval fields described in the current design; do not infer these fields exist from a failed update.
+5. Keep all workflows inactive, both POST nodes disabled, both GET nodes disabled, sender/report locks false, and do not call provider APIs.
+
+The five external real-use release gates remain open as in section 23.5. No real SMS was sent/received, no real customer/purchase row was imported, no live SMS.ir delivery report was fetched, and no Production send was attempted in this work.
