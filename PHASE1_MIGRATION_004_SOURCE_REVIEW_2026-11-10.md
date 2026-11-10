@@ -69,7 +69,7 @@ The helper includes active frozen batch ranges even after inbound rows become co
 - Migration 002 already grants USAGE on crm_runtime to crm_runtime; Migration 003 already grants it to crm_migrator. Migration 004's repeated schema grant is therefore idempotent with respect to the prior state.
 - Migration 002 had already revoked direct table privileges in crm_identity from PUBLIC and crm_runtime; Migration 003 adds no direct identity-table grant to crm_migrator. Migration 004 closes direct table privileges for all three roles.
 - New operator/list functions are dropped by rollback. The restored inbound function is byte-identical to the baseline. No new schema privilege from Migration 004 needs a rollback revoke.
-- Rollback remains conditional on reconciling any rows already marked revoked or superseded; the old status constraint cannot represent those lifecycle values.
+- Rollback now has a pre-DDL guard: it refuses to proceed if identity_operations contains any audit rows or if mappings remain revoked/superseded. Archive the audit ledger and reconcile those lifecycle rows before any rollback; the old status constraint cannot represent them.
 
 ## Explicit remaining gates
 
@@ -91,3 +91,8 @@ A post-review comparison found that Migration 001 already creates the canonical 
 The smoke fixture was then extended to test this new open-candidate index directly: after provisioning one unverified candidate, a second direct row insert for the same participant must raise `unique_violation`. This brings the fixture to 38 source-level assertions. The existing direct second-verified-mapping rejection remains and is enforced by Migration 001's index.
 
 Final Migration 004 normalized SHA-256: `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`. All four migration checksums were recomputed over UTF-8 source and matched; rollback still restores the baseline Migration 002 inbound acceptance function byte-for-byte. PostgreSQL execution remains NOT RUN.
+
+
+## Rollback safety addendum — 2026-11-10
+
+The rollback file now checks `identity_operations` row count and revoked/superseded identity count immediately after starting its transaction. Either non-zero count raises an exception before any function/table/index/column drop. The sandbox smoke fixtures run in rollback-only transactions, so the guard sees zero synthetic operation rows when the migration rollback is rehearsed. This guard changes no Migration 004 checksum.
