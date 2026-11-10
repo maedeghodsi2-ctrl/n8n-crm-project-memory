@@ -20,7 +20,6 @@ DROP INDEX IF EXISTS crm_identity.identity_operations_scope_history;
 DROP TABLE IF EXISTS crm_identity.identity_operations;
 DROP INDEX IF EXISTS crm_identity.customer_channel_identities_customer_history;
 DROP INDEX IF EXISTS crm_identity.customer_channel_identities_one_open_candidate_per_participant;
-DROP INDEX IF EXISTS crm_identity.customer_channel_identities_one_verified_per_participant;
 
 ALTER TABLE crm_identity.customer_channel_identities
  DROP CONSTRAINT IF EXISTS customer_channel_identities_lifecycle_check,
