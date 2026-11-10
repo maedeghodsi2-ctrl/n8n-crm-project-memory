@@ -882,3 +882,12 @@ The following acceptance paths were executed inside the inactive Phase 4 parent 
 - The final n8n read-only state check was attempted twice after these settings were restored, but the n8n management connection failed both times. The successful unpublish and settings-update responses were received; a fresh post-reconnect readback is still outstanding.
 
 No credential/API-key tests were performed.
+
+### 17.9 Final read-only state confirmation
+
+After the last synthetic tests:
+- A fresh n8n readback confirmed the Phase 4 parent is inactive with its original retention settings restored (`saveExecutionProgress=false`, manual execution list only, success/error payload retention none).
+- Contact Permission Resolver is inactive; caller policy is restored to `workflowsFromSameOwner`, with all execution-data retention disabled.
+- Phase 4 workflow search returned **0 active workflows**.
+- Final PostgreSQL audit execution: `4942`; evidence status `passed`, Ledger rows 0, synthetic fixture count 0, primary key and pending index present, raw message/phone columns absent.
+- Final exact fixture readback counts: Contact Permission 0; inbound invitation 0; message template 0; manual recovery 0; delivery receipt 0; message attempt 0; follow-up action 0.
