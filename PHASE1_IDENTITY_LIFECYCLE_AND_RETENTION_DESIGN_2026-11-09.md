@@ -32,9 +32,7 @@ See PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md.
 
 ### 2.1 Customer identity table
 
-The current customer_channel_identities table has a UUID primary key and a verified/unverified/rejected/review_required status. It does not have a uniqueness constraint limiting a provider participant to one currently verified mapping. Its composite UNIQUE constraint includes identity_id, which is already the primary key and therefore does not enforce uniqueness of the provider participant scope.
-
-The current accept_inbound_message function performs a SELECT INTO over verified mappings for the provider participant. Without an enforced one-current-mapping invariant, multiple verified rows could make resolution depend on whichever row PostgreSQL returns first.
+The current customer_channel_identities table has a UUID primary key and a verified/unverified/rejected/review_required status. Its composite UNIQUE constraint includes identity_id, which by itself does not enforce uniqueness of the provider participant scope. However, Migration 001 also creates the partial unique index `customer_channel_identities_one_verified_uq` on (business_id, channel, channel_account_id, platform_user_id) WHERE verification_status='verified'. That existing index already enforces one current verified mapping per participant. Migration 004 must reuse it, not create a duplicate. Its new uniqueness gap is limited to one open unverified/review_required candidate per participant.
 
 The current status set has no revoked or superseded state, no validity-end metadata, and no append-only identity-operation audit. The current resolve_inbound_identity function only attaches an already-existing verified mapping to an unresolved inbound row. Migration 004 now drafts the missing audited lifecycle functions and single-current-mapping constraint.
 
@@ -116,35 +114,34 @@ Each verification/revocation/rebind must record a non-empty reason, actor/accoun
 
 ### 4.3 Required constraints
 
-Add in migration 004:
-1. A partial unique index on (business_id, channel, channel_account_id, platform_user_id) WHERE verification_status = 'verified'. This makes the one-current-verified-mapping rule a database invariant.
+Migration 004 must preserve the existing one-current-verified partial unique index from Migration 001. Add only the new open-candidate partial unique index on (business_id, channel, channel_account_id, platform_user_id) WHERE verification_status IN ('unverified','review_required'); a preflight must stop if existing data violates it.
 2. Validity metadata such as verified_at, revoked_at, valid_from and valid_until, with checks that match each lifecycle status.
 3. An identity_operations audit table recording operation type, identity_id, previous/new customer_id references, actor, reason, evidence reference, approval reference and timestamp.
 4. A unique operation/idempotency reference so replaying an operator action cannot apply a second rebind.
-5. Optional per-account unknown_identity_policy with a constrained default of review.
+5. No per-account auto-create policy is implemented in Phase 1 v1. Unknown participants remain code-fixed review-only; policy configurability is deferred.
 
 Do not add a second identity map table. Keep customer_channel_identities as the one authoritative mapping history.
 
 ### 4.4 Required atomic identity APIs
 
 Implement exact, SECURITY DEFINER, fixed-search-path functions in a separate migration:
-- provision_customer_identity: create an unverified binding or, only when the channel-account policy explicitly allows it, atomically create a new channel-scoped customer and verified binding.
+- provision_customer_identity: create an unverified candidate for an explicitly supplied existing canonical Customer_ID with source/evidence/approval references. It must not create a customer record or auto-verify a binding.
 - verify_customer_identity: promote an unverified/review binding using a controlled evidence reference; reject if another current verified mapping already exists.
 - revoke_customer_identity: close the current binding with reason/evidence/approval; never delete history.
 - rebind_customer_identity: atomically close the prior binding and create the replacement mapping to an explicitly supplied customer_id; never infer the destination.
 - resolve_inbound_identity remains the runtime attachment operation. It must only attach one exact currently verified mapping and safely requeue the affected inbound event.
 
-Normal crm_runtime execution must not be able to call operator verification, revocation or rebind APIs. Grant those exact functions to a controlled identity-operator/migrator role only. If automatic channel-scoped customer creation is enabled, expose only the narrow policy-gated provisioning function to crm_runtime.
+Normal crm_runtime execution must not be able to call provision/verify/reject/revoke/rebind operator APIs. Migration 004 grants those exact functions to the controlled crm_migrator role only. Automatic channel-scoped customer creation and a configurable unknown-identity policy are deferred; do not expose a runtime customer-creation function in Phase 1 v1.
 
 ### 4.5 Revocation race and pending messages
 
 A revocation cannot strand a claimed event or silently allow a stale worker to commit against a revoked identity.
 
 The revocation function must:
-- acquire locks in a documented global order (channel account → identity → affected conversation rows → affected inbound rows);
-- reject with a structured pending_work outcome while any affected inbound event is accepted/queued/claimed/processing/retry or an active conversation batch still owns it;
+- acquire locks in the implemented global order: verified channel-account SHARE → participant-scoped transaction advisory lock → operation-idempotency advisory lock → affected conversation rows → affected inbound rows → identity row → related outbox rows;
+- reject with a structured pending_work outcome while any affected inbound event is accepted/queued/claimed/processing/retry/dead_letter/review_required, an unresolved NULL-identity review event exists for that participant, an active frozen response-batch range still owns it, or an outbound provider attempt is attempting/unknown;
 - require the operator to drain, cancel or move pending work to identity_review before retrying the revocation;
-- update only the identity lifecycle record and audit record after the preconditions pass.
+- after the preconditions pass, atomically cancel only still-pending unsent outbox intents; preserve attempting/unknown sends as blockers; then update the identity lifecycle record and append the audit record. The identity lock is acquired before matching outbox locks, matching `claim_outbound_intent` order.
 
 State read and state commit continue to verify the current identity row under a shared lock. Thus a concurrent worker either commits while the identity is still verified, or the revocation wins and the stale worker fails closed. No historical inbound payload or committed customer-state event is rewritten.
 
@@ -218,15 +215,15 @@ External raw-object storage, n8n execution logs, Docker backups and off-host bac
 
 Do not change migrations 001–003 in place; their normalized checksums are already referenced by the sandbox preflight and checkpoint records.
 
-Create a new additive migration 004 with:
-1. identity lifecycle columns/statuses, the partial unique current-mapping index and identity_operations;
-2. the per-account unknown identity policy;
-3. retention_policies and the row-level retention/purge metadata;
-4. exact operator and runtime identity functions;
-5. bounded content-redaction/purge functions and audit rows;
-6. exact EXECUTE grants for runtime, identity operator and migrator roles.
+Migration 004 is identity-only and has a matching rollback:
+1. add validity/closure metadata and lifecycle statuses to the existing identity table;
+2. reuse Migration 001's current-verified unique index and add one-open-candidate uniqueness with a duplicate-data preflight;
+3. add the identity_operations audit ledger;
+4. add migrator-only provision/verify/reject/revoke/rebind APIs and a bounded review-ID listing API;
+5. replace accept_inbound_message with the same signature/result while adding the participant advisory lock needed to serialize ingress against identity changes;
+6. guard revoke/rebind against pending inbox work, open batch ranges, ambiguous outbound sends and pending outbox cancellation.
 
-Add a matching reverse-order rollback 004 file. Update migration README, checksum preflight and API contracts only after the migration text and static checks are internally consistent. Never rewrite the frozen checksum of migrations 001–003 to hide a schema change.
+Migration 005 is reserved for the retention policy registry, per-class row expiry/content-redaction metadata, legal holds, bounded purge APIs and purge audit. It is not part of Migration 004 and cannot be frozen until retention durations and legal-hold/conflict-disposition rules are owner-approved. Add a matching reverse-order rollback for each migration. Update migration README, checksum preflight and API contracts only after the migration text and static checks are internally consistent. Never rewrite the frozen checksum of migrations 001–003 to hide a schema change.
 
 The current crm_app credential is a bootstrap superuser. Do not use it in customer workflows. Provision a separate schema owner/migrator and a least-privilege crm_runtime credential only after the schema and approval gates are frozen.
 
@@ -257,4 +254,4 @@ Only then proceed to the registered persistence acceptance and controlled releas
 
 ## Outbox lifecycle addendum — 2026-11-10
 
-Migration 004 now coordinates identity lifecycle with the durable outbound outbox. After locking conversation/inbound rows and the identity row, the helper locks all matching pending/attempting/unknown outbox rows in identity→outbox order. `pending` intents are atomically cancelled and counted in the audited revoke/rebind result; `attempting` and `unknown` remain `pending_work` until the provider outcome is reconciled. The identity row SHARE lock in `claim_outbound_intent` serializes sender claims against this operator path. Smoke fixture: 37 source-level assertions, NOT EXECUTED. Normalized migration checksum: `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`.
+Migration 004 now coordinates identity lifecycle with the durable outbound outbox. After locking conversation/inbound rows and the identity row, the helper locks all matching pending/attempting/unknown outbox rows in identity→outbox order. `pending` intents are atomically cancelled and counted in the audited revoke/rebind result; `attempting` and `unknown` remain `pending_work` until the provider outcome is reconciled. The identity row SHARE lock in `claim_outbound_intent` serializes sender claims against this operator path. Smoke fixture: 38 source-level assertions, NOT EXECUTED. Normalized migration checksum: `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`.
