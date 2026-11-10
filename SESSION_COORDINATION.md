@@ -683,3 +683,7 @@ The provider smoke fixture exercises attempt-limit dead-letter, conflicting repl
 Current normalized Migration 003 SHA-256: `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`.
 
 No PostgreSQL parser/apply/runtime/rollback/concurrency execution has occurred. No container, real database, n8n workflow/credential, Bale webhook, Sheet, Qdrant or real message state changed. `crm_state` and `bale_crm 2` remain untouched; the latter stays inactive/unpublished.
+
+## 2026-11-10 — PostgreSQL 17 CI checkpoint
+
+Added `.github/workflows/phase1-postgres-validation.yml` on the canonical repository. It uses an ephemeral PostgreSQL 17.11 service, recomputes UTF-8 checksums for migrations 001–004, applies them in order, runs rollback-only 002/003/004 smoke fixtures, then rolls back 004→001 and verifies the schemas are removed. Trigger: relevant push/PR or `workflow_dispatch`. Commit: `4a1ddf112bfc9e9c3744ea1505773f82718395c7`. The connected commit-status query currently returns no status contexts; no workflow success is claimed. Next validation gate is to inspect the Actions run and diagnose any failing SQL/assertion before calling the package runtime-validated.
