@@ -4,6 +4,7 @@ $script:Phase1ExpectedChecksums = @{
     "001_phase1_canonical_runtime_schema" = "612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941"
     "002_phase1_atomic_runtime_functions" = "f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350"
     "003_phase1_provider_update_ordering" = "2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295"
+    "004_phase1_identity_lifecycle" = "9a017564957925e605e461944d73e1514f41c15314f91edc11f83e4f8a4c32af"
 }
 
 function Invoke-Phase1Compose {
@@ -80,11 +81,13 @@ function Assert-Phase1MigrationChecksums {
         "001_phase1_canonical_runtime_schema" = "database/migrations/001_phase1_canonical_runtime_schema.sql"
         "002_phase1_atomic_runtime_functions" = "database/migrations/002_phase1_atomic_runtime_functions.sql"
         "003_phase1_provider_update_ordering" = "database/migrations/003_phase1_provider_update_ordering.sql"
+        "004_phase1_identity_lifecycle" = "database/migrations/004_phase1_identity_lifecycle.sql"
     }
     foreach ($migrationId in @(
         "001_phase1_canonical_runtime_schema",
         "002_phase1_atomic_runtime_functions",
-        "003_phase1_provider_update_ordering"
+        "003_phase1_provider_update_ordering",
+        "004_phase1_identity_lifecycle"
     )) {
         $actual = Get-Phase1NormalizedMigrationChecksum -MigrationId $migrationId -RepositoryPath $paths[$migrationId]
         if ($actual -ne $script:Phase1ExpectedChecksums[$migrationId]) {
@@ -104,11 +107,12 @@ function Assert-Phase1SandboxRunning {
 function Assert-Phase1MigrationsInstalled {
     Assert-Phase1SandboxRunning
     Assert-Phase1MigrationChecksums
-    $actual = Get-Phase1SandboxQuery -Sql "SELECT migration_id || '|' || checksum_sha256 FROM crm_control.schema_migrations WHERE migration_id IN ('001_phase1_canonical_runtime_schema','002_phase1_atomic_runtime_functions','003_phase1_provider_update_ordering') ORDER BY migration_id"
+    $actual = Get-Phase1SandboxQuery -Sql "SELECT migration_id || '|' || checksum_sha256 FROM crm_control.schema_migrations WHERE migration_id IN ('001_phase1_canonical_runtime_schema','002_phase1_atomic_runtime_functions','003_phase1_provider_update_ordering','004_phase1_identity_lifecycle') ORDER BY migration_id"
     $expectedRows = @(
         '001_phase1_canonical_runtime_schema',
         '002_phase1_atomic_runtime_functions',
-        '003_phase1_provider_update_ordering'
+        '003_phase1_provider_update_ordering',
+        '004_phase1_identity_lifecycle'
     )
     $expected = ($expectedRows | ForEach-Object { $_ + '|' + $script:Phase1ExpectedChecksums[$_] }) -join "`n"
     if ($actual -ne $expected) {
