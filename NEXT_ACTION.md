@@ -1,35 +1,33 @@
-# CURRENT PHASE 1 CHECKPOINT — 2026-11-10 (Migration 001–004 PostgreSQL + concurrency CI PASS; Windows preflight queued)
+# CURRENT PHASE 1 CHECKPOINT — 2026-11-10 (PostgreSQL 17 + provider/identity concurrency + Windows PowerShell preflight PASS)
 
 This checkpoint supersedes all older Phase 1 resume notes below where they conflict. Continue **Phase 1 only**. Response Builder T-500 remains frozen; Phase 2/4 are out of scope. Spec 119 remains exactly **45 scenarios: 32 PASS_CANDIDATE, 11 BLOCKED, 2 NOT RUN**. No acceptance ID or registered status changed.
 
-## Verified disposable PostgreSQL 17.11 CI
+## Verified CI results
 
-1. **Sequential apply/smoke/rollback PASS:** run `42832849433`, commit `ff4347a1196e782da8b0e2588e2b7d6702c05dc9`. Checksums 001–004 matched; migrations applied; smoke fixtures 002/003/004 passed; rollback 004→001 passed; all Phase 1 schemas were absent afterward.
-2. **Identity/ingress/outbox two-session CI PASS:** run `42845176747`, commit `e2a81db1023c31e219b29543eb0e4d8050964921`, job `129930613898`. PostgreSQL observed the expected advisory/transaction lock waits. Scenarios A inbound-first, B rebind-first, C concurrent exact provision replay, D1 sender-claim-first and D2 rebind-first all passed.
-3. **Provider update ordering two-session CI PASS:** run `42846452845` (run 18), commit `a4419922c13b4619574f8e6df1835cebcc5b4d1e`, job `129935093746`. Scenarios A–E passed: duplicate provider Update ID, one-winner worker claim, immutable payload conflict/stale-worker fencing, audited same-batch reclaim under a new generation, and account-wide numeric ordering across two chats. Full log ended with `PASS: Migration 003 provider-ordering two-session scenarios A/B/C/D/E`.
-4. Reports: `PHASE1_POSTGRES_17_CI_VALIDATION_2026-11-10.md`, `PHASE1_IDENTITY_CONCURRENCY_CI_VALIDATION_2026-11-10.md`, and `PHASE1_PROVIDER_ORDERING_CONCURRENCY_CI_VALIDATION_2026-11-10.md`. The two CI harness files are `database/tests/004_phase1_identity_lifecycle_concurrency_ci.py` and `database/tests/003_phase1_provider_update_ordering_concurrency_ci.py`.
+1. **Sequential PostgreSQL 17.11 apply/smoke/rollback PASS:** run `42832849433`, commit `ff4347a1196e782da8b0e2588e2b7d6702c05dc9`. Checksums 001–004 matched; migrations applied; smoke 002/003/004 passed; rollback 004→001 passed; Phase 1 schemas were absent afterward.
+2. **Migration 004 identity/ingress/outbox two-session CI PASS:** run `42845176747`, commit `e2a81db1023c31e219b29543eb0e4d8050964921`, job `129930613898`. A inbound-first, B rebind-first, C concurrent exact provision replay, D1 sender-claim-first and D2 rebind-first all passed with expected advisory/transaction lock waits.
+3. **Migration 003 provider update ordering two-session CI PASS:** run `42846452845` (run 18), commit `a4419922c13b4619574f8e6df1835cebcc5b4d1e`, job `129935093746`. Five scenarios A–E passed: duplicate Update ID, worker claim race, immutable conflict/stale-worker fencing, audited same-batch reclaim with newer generation, and numeric ordering across two chats. Detailed report: `PHASE1_PROVIDER_ORDERING_CONCURRENCY_CI_VALIDATION_2026-11-10.md`.
+4. **Windows PowerShell preflight PASS:** run `42853261202` (run 19), commit `b4e171adb7f5f47349987e5a7aeddf0051c6e155`, job `129959370732`. Windows PowerShell 5.1 parsed all seven sandbox `.ps1` files; the frozen checksum verifier passed in both Windows PowerShell 5.1 and PowerShell 7. Report: `PHASE1_WINDOWS_POWERSHELL_PREFLIGHT_CI_VALIDATION_2026-11-10.md`.
+5. Run 19's three jobs all concluded `success`: `postgres-17-sandbox`, `postgres-17-identity-concurrency` (which also executes the M003 provider concurrency harness), and `windows-powershell-preflight`.
 
-These are automated CI rehearsals in ephemeral PostgreSQL, not manual execution of the two-terminal PowerShell runbooks. The two concurrency jobs intentionally commit synthetic journal/audit/lifecycle rows and let GitHub Actions destroy the ephemeral database; they are not SQL rollback tests.
+## Migration/package boundary
 
-## Migration and test boundaries
+- Normalized UTF-8 SHA-256 values for migrations 001–004 all matched in CI; Migration 004 is `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`.
+- Migration 004 reuses Migration 001's one-current-verified index, adds one-open-candidate uniqueness, shares participant advisory serialization between ingress/operators, guards active batch ranges and outbox, cancels pending unsent intents, and blocks on attempting/unknown provider outcomes.
+- Migration 004 rollback restores the baseline Migration 002 inbound API byte-exact and refuses to discard identity audit rows or revoked/superseded mappings.
+- Smoke 004 contains 38 source-level guards and passed in sequential PostgreSQL CI. These are not new acceptance IDs.
+- CI concurrency harnesses use ephemeral PostgreSQL 17.11 databases and commit synthetic audit/journal/lifecycle rows; GitHub destroys the service afterward. They are distinct from SQL rollback and from manual two-terminal runbook execution.
 
-- Migration 004 normalized UTF-8 SHA-256: `cc3281da06b9c7e856025e974d99b88132e4f36f08784aa328dc0936f9b84b1a`.
-- Migration 004 reuses Migration 001's one-current-verified index, adds the open-candidate index, shares the participant advisory lock between ingress and identity operators, guards active batch ranges and outbox, cancels pending unsent intents, and blocks on attempting/unknown provider outcomes.
-- Rollback 004 restores the baseline Migration 002 inbound API byte-for-byte and refuses to discard identity audit rows or revoked/superseded mappings.
-- Smoke fixture 004 contains 38 source-level guards and passed inside both sequential and concurrency CI prerequisite phases. These are not new acceptance IDs.
-- Migration 001–004 and the live CRM database have not been deployed/changed. Main `bale_crm 2` remains inactive/unpublished.
+## Remaining gates, in order
 
-## Current next gates
-
-1. **Windows PowerShell validation:** workflow run 19 (`b4e171adb7f5f47349987e5a7aeddf0051c6e155`) now has a `windows-powershell-preflight` job. It parses all sandbox scripts in Windows PowerShell 5.1 and verifies frozen migration checksums in both 5.1 and PowerShell 7. The run is currently queued; do not call it PASS until the job completes. This preflight does not start Docker.
-2. **Local Windows Docker rehearsal:** still requires an owner-side run of Verify → Start → Apply → Smoke → Rollback → Stop. CI's Windows syntax/checksum job is not evidence that Docker ran on the owner's host.
-3. **Real Bale ingress/account mapping:** actual bot/account ID, trusted Business_ID/channel-account mapping, provider payload envelope and HTTP acknowledgement/retry semantics remain unverified. No production webhook or message has been used.
-4. **Retention Migration 005:** remains blocked pending owner-approved per-class durations/clock basis, legal-hold scope, conflict disposition, audit retention, identifier erasure/pseudonymization and external-copy policy. Do not invent durations.
-5. Only after the relevant provider/retention gates should registered D01/D06/D07, E06, F02 and G01–G03 be considered for their outstanding prerequisites.
+1. **Local Windows Docker runtime rehearsal:** still requires owner-side Verify → Start → Apply → Smoke → Rollback → Stop against a fresh disposable local sandbox. The Windows CI job checked PowerShell syntax and source checksums only; it did not start Docker or run Compose/psql on the owner's host.
+2. **Real Bale ingress/account mapping:** actual bot/account ID, trusted Business_ID/channel-account mapping, provider payload envelope and HTTP acknowledgement/retry semantics remain unverified. No production webhook or message has been used.
+3. **Retention Migration 005:** remains blocked pending owner-approved per-class durations/clock basis, legal-hold scope, conflict disposition, audit retention, identifier erasure/pseudonymization and external-copy policy. Do not invent durations.
+4. Only after the relevant provider/retention gates should registered D01/D06/D07, E06, F02 and G01–G03 be considered for their outstanding prerequisites.
 
 ## Safety
 
-No migration was applied to live `crm_state`; no n8n workflow/credential, Google Sheet, Qdrant collection, Bale webhook, or production send/receive was changed. Keep `crm_state` and `bale_crm 2` untouched and inactive/unpublished. Do not reopen green candidate suites or alter the fixed 45-scenario register.
+No migration was applied to live `crm_state`; no n8n workflow/credential, Google Sheet, Qdrant collection, Bale webhook, or production send/receive was changed. Keep `crm_state` and `bale_crm 2` untouched; the main workflow remains inactive/unpublished. Do not reopen green candidate suites or alter the fixed 45-scenario register.
 
 
 ---
