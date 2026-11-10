@@ -29,7 +29,7 @@ Run these commands from a local clone of this repository. The file-only verifica
 
 The apply and rollback scripts require exact typed confirmations. Before applying, the script checks all four GitHub-frozen migration checksums, and after applying or before smoke/rollback it compares the database migration ledger against the approved checksums. Apply order is 001 → 002 → 003 → 004. The identity lifecycle fixture runs after migrations 001–004. Smoke tests run with `psql -v ON_ERROR_STOP=1` and the fixtures roll back their synthetic data.
 
-Then follow the two-session procedure in [the provider-ordering concurrency runbook](../tests/003_phase1_provider_update_ordering_concurrency_runbook.md).
+Then run both bounded two-session rehearsals in the disposable database: [provider update ordering](../tests/003_phase1_provider_update_ordering_concurrency_runbook.md) and [identity/ingress/outbox ordering](../tests/004_phase1_identity_lifecycle_concurrency_runbook.md). The latter covers accept-vs-rebind, concurrent provision idempotency, and outbox claim-vs-rebind; neither runbook is executed by the scripts above.
 
 After recording the test output, roll back in reverse order:
 
@@ -38,7 +38,7 @@ After recording the test output, roll back in reverse order:
 .\database\sandbox\Stop-Phase1Sandbox.ps1
 ```
 
-The first script drops only the Phase 1 objects in `phase1_sandbox` and verifies the schemas are gone. The second removes the disposable container and its tmpfs data. If you skip the SQL rollback, stopping the container still destroys the entire temporary cluster, but the rehearsal record should say rollback was not verified.
+The first script unwinds only the Phase 1 migrations in reverse order and verifies the schemas are gone. Migration 004's rollback separately refuses to discard identity audit history or revoked/superseded mappings; if that guard fires, preserve/archive the audit data and inspect the synthetic state instead of bypassing it. The second removes the disposable container and its tmpfs data. If you skip the SQL rollback, stopping the container still destroys the entire temporary cluster, but the rehearsal record should say rollback was not verified.
 
 ## Safety boundary
 
