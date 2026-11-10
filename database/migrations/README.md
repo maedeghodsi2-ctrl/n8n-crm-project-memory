@@ -12,6 +12,8 @@
 | `002_phase1_atomic_runtime_functions.rollback.sql` | Removes only the 16 functions and migration ledger row |
 | `003_phase1_provider_update_ordering.sql` | Account-level provider update journal, numeric cursor, leases and conflict/operator APIs (design draft) |
 | `003_phase1_provider_update_ordering.rollback.sql` | Reverse-order rollback for migration 003 |
+| `004_phase1_identity_lifecycle.sql` | Audited identity provision/verify/reject/revoke/rebind, one-current-binding constraint and ingress lock-order correction |
+| `004_phase1_identity_lifecycle.rollback.sql` | Restores the baseline inbound API and removes migration 004 additions |
 | `../tests/003_phase1_provider_update_ordering_smoke.sql` | Rollback-only provider-ordering fixture; not executed |
 
 Detailed contracts:
@@ -19,6 +21,7 @@ Detailed contracts:
 - `PHASE1_POSTGRES_CANONICAL_RUNTIME_SCHEMA_RECONCILIATION_2026-11-09.md`
 - `PHASE1_CUSTOMER_STATE_LEGACY_COLUMN_RESOLUTION_2026-11-09.md`
 - `database/functions/003_provider_update_ordering_api_contract.md`
+- `PHASE1_IDENTITY_LIFECYCLE_AND_RETENTION_DESIGN_2026-11-09.md`
 - `PHASE1_BALE_N8N_DURABLE_INGRESS_ADAPTER_CONTRACT_2026-11-09.md`
 
 ## Canonical data model
@@ -85,11 +88,26 @@ Migration 003 adds ten functions beyond the 16 CRM runtime functions listed abov
 
 Seven functions receive exact EXECUTE grants to `crm_runtime`; two operator/provisioning functions receive exact grants to `crm_migrator`. No direct table DML is granted to the workflow role. Migration 003 is a design draft until PostgreSQL 17 apply, rollback and concurrency rehearsal pass on an approved disposable target.
 
+## Migration 004 — identity lifecycle API
+
+Migration 004 extends the one canonical identity map:
+- A partial unique index permits only one current verified binding per business/channel/account/platform participant.
+- Another partial unique index limits each participant to one open unverified/review candidate.
+- Identity operations are audited with actor role, reason, evidence, approval and idempotency.
+- Controlled provision/verify/reject/revoke/rebind APIs are granted to `crm_migrator`, not the workflow runtime.
+- A bounded read-only API lists unresolved identity-review inbound IDs.
+- Inbound acceptance is replaced with the same signature and result contract but takes the conversation row lock before the verified identity lookup.
+- Revoke/rebind block while pending or pre-verification identity-review messages remain for that provider participant.
+
+Migration 004 does not set retention durations or implement purge. Retention is a separate release gate; no duration is invented. Migration 004 remains a draft until static review and PostgreSQL 17 execution pass.
+
 ## Synthetic smoke scripts
 
 `database/tests/002_phase1_atomic_runtime_api_smoke.sql` is a transaction-wrapped, rollback-only fixture. It maps to existing acceptance scenarios and is **not executed**. It covers inbound deduplication/conflicts, lease/state commit and replay, immutable Guard-result recovery, one outbound intent, pending-queue claim, abandoned-attempt-to-unknown recovery, early read receipt followed by acceptance, independent delivery receipt, and late identity resolution. It rolls back all fixture writes, then opens a second read-only transaction to assert that no synthetic tenant rows remain. Its SQL assertions cannot prove the webhook's actual HTTP 2xx/5xx behavior; that remains an n8n integration requirement.
 
 `database/tests/003_phase1_provider_update_ordering_smoke.sql` is a separate rollback-only fixture with 67 assertions for baseline, out-of-order gaps, duplicates, changed-payload conflicts, hold/reclaim fencing and exact CRM dispatch linkage. It is **not executed**.
+
+`database/tests/004_phase1_identity_lifecycle_smoke.sql` is a rollback-only fixture for unknown identity review, provisioning, verification/rejection, idempotency, late resolution, revoke/rebind blocking, historical binding preservation, uniqueness and role-grant checks. It is **not executed**.
 
 ## Explicitly excluded
 
@@ -103,8 +121,8 @@ Seven functions receive exact EXECUTE grants to `crm_runtime`; two operator/prov
 
 1. The normalized-file SHA-256 values were re-fetched and verified against the standard SHA256("test") vector: 001 = `612c6dd617aca0fc2f63825557e2b49854d0cd50eccffa688c23611f51fdf941`; 002 = `f037aaeb75b667ce7956e7a903512f59af529ce7d270991b47ad97ef7307e350`; 003 = `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`. Recompute after any byte-level edit.
 2. Verify roles exist and `crm_migrator` may `SET ROLE crm_owner`; confirm `crm_runtime` has no table, schema-owner, role-management or DDL privileges.
-3. Run migrations 001→002→003 on a separately approved disposable PostgreSQL 17 database and validate all constraints/functions. A static delimiter scan is not a PostgreSQL parser check.
-4. Run rollbacks 003→002→001 against the same disposable database and verify all introduced objects and migration ledger rows are gone.
+3. Run migrations 001→002→003→004 on a separately approved disposable PostgreSQL 17 database and validate all constraints/functions. A static delimiter scan is not a PostgreSQL parser check.
+4. Run rollbacks 004→003→002→001 against the same disposable database and verify all introduced objects and migration ledger rows are gone.
 5. Exercise registered D01/D06/D07, E06, F02 and G01–G03 only when their prerequisites are met; do not add IDs or rerun green candidate suites.
 6. Review retention and deletion for canonical inbound payload, response payload, message payload, receipt payload and conflict evidence.
 7. Verify Bale bot/account identity and actual provider webhook/auth/acceptance/receipt semantics before live registration.
