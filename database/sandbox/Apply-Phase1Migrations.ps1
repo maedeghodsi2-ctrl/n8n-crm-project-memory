@@ -1,6 +1,7 @@
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "Sandbox.Common.ps1")
 Assert-Phase1SandboxRunning
+Assert-Phase1MigrationChecksums
 
 $state = Get-Phase1SandboxQuery -Sql "SELECT CASE WHEN to_regnamespace('crm_control') IS NULL AND to_regnamespace('crm_identity') IS NULL AND to_regnamespace('crm_runtime') IS NULL THEN 'clean' ELSE 'not_clean' END"
 if ($state -ne "clean") {
