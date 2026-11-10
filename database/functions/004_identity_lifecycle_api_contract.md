@@ -4,7 +4,7 @@
 **Migration:** `database/migrations/004_phase1_identity_lifecycle.sql`  
 **Rollback:** `database/migrations/004_phase1_identity_lifecycle.rollback.sql`  
 **Smoke fixture:** `database/tests/004_phase1_identity_lifecycle_smoke.sql`  
-**Normalized checksum:** `946f02e6736daf616677ad5c2ae3f386926a11fdceeb749ada7ba318aa4f627e`
+**Normalized checksum:** `83a58cebe7205ac691da98c8520396426517fdfbf2ef34e881b8ec652d9d8059`
 
 ## Design invariants
 
@@ -73,4 +73,4 @@ Direct SELECT/INSERT/UPDATE/DELETE on the identity and audit tables is revoked f
 
 ## Validation gate
 
-The rollback-only identity smoke fixture currently contains 32 source-level `RAISE EXCEPTION` checks, including unresolved NULL-identity review and completed-message/open-batch blockers. It is NOT EXECUTED. A PostgreSQL 17 parser/apply/smoke/concurrency/rollback rehearsal on the separately approved disposable sandbox is still required. The production `crm_state` database is not a test target.
+The rollback-only identity smoke fixture currently contains 35 source-level `RAISE EXCEPTION` checks, including unresolved NULL-identity review, completed-message/open-batch, outbound-attempt/unknown blocking and pending-intent cancellation. It is NOT EXECUTED. A PostgreSQL 17 parser/apply/smoke/concurrency/rollback rehearsal on the separately approved disposable sandbox is still required. The production `crm_state` database is not a test target.
