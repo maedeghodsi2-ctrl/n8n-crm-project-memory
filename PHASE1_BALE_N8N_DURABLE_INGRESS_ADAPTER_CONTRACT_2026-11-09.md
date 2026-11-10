@@ -38,7 +38,7 @@ Reference: https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.we
 
 - Webhook receives POST from Bale.
 - The adapter obtains `business_id`, `channel='bale'` and `channel_account_id` from a server-side route/configuration binding, not from arbitrary JSON body fields.
-- The channel account must already be owner-verified and bound to the actual Bale bot User.id obtained through an owner-controlled `getMe` check. `bale-primary` is not a verified identity.
+- The channel account must already be owner-verified and bound to the actual Bale bot User.id obtained through an owner-controlled `getMe` check. Store that value in `crm_control.channel_accounts.provider_account_id`; the exact credential-reference field is `credential_reference`. `bale-primary` is only the internal `channel_account_id`, not the provider ID.
 - The current Bale `setWebhook` contract documents a URL parameter but does not document a Telegram-compatible secret-token header. Do not imply that an opaque URL path is a cryptographic signature. Any path capability token is only a compensating control and must have a documented exposure/rotation policy before live customer use.
 - Keep polling and webhook reception mutually exclusive for the same bot account. Read `getWebhookInfo` before any cutover; never overwrite an existing webhook automatically.
 
