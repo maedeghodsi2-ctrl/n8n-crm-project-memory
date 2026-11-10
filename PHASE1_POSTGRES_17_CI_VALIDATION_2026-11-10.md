@@ -1,6 +1,6 @@
 # Phase 1 PostgreSQL 17 CI Validation — 2026-11-10
 
-<badge>PASS — isolated CI execution</badge>
+**PASS — isolated CI execution**
 
 ## Result
 
@@ -65,3 +65,13 @@ These corrections were confined to smoke fixtures. They did not relax database c
 4. Only after these gates and separate explicit authorization should any deployment discussion include a non-disposable database.
 
 **Current decision:** Source and sequential PostgreSQL 17 smoke validation for migrations 001–004 is PASS. Concurrency and Windows operator-script validation remain open. Production deployment remains out of scope.
+
+## Source-level smoke guard counts
+
+| Fixture | Source-level `RAISE EXCEPTION` guards | Execution |
+|---|---:|---|
+| 002 atomic runtime API | 74 | PASS |
+| 003 provider update ordering | 67 | PASS |
+| 004 identity lifecycle | 38 | PASS |
+
+These figures count fail-fast assertions written in each fixture. They are not new acceptance-test IDs and are not interpreted as separate test runs; each fixture's complete PostgreSQL `DO` block executed without an exception, and its cleanup transaction completed.
