@@ -1,0 +1,155 @@
+name: Phase 1 PostgreSQL 17 validation
+
+on:
+  push:
+    paths:
+      - "database/migrations/**"
+      - "database/functions/**"
+      - "database/tests/**"
+      - "database/sandbox/**"
+      - ".github/workflows/phase1-postgres-validation.yml"
+  pull_request:
+    paths:
+      - "database/migrations/**"
+      - "database/functions/**"
+      - "database/tests/**"
+      - "database/sandbox/**"
+      - ".github/workflows/phase1-postgres-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-17-sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.11
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: phase1-ci-temporary-only
+          POSTGRES_DB: phase1_sandbox
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d phase1_sandbox"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: phase1-ci-temporary-only
+      PGDATABASE: phase1_sandbox
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Wait for the isolated PostgreSQL service
+        run: |
+          for attempt in $(seq 1 30); do
+            if pg_isready -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "PostgreSQL 17 service did not become ready" >&2
+          exit 1
+
+      - name: Create sandbox-only roles
+        run: psql -v ON_ERROR_STOP=1 -f database/sandbox/init/00-sandbox-roles.sql
+
+      - name: Verify normalized UTF-8 migration checksums
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import re
+          from pathlib import Path
+
+          migrations = [
+              ("001_phase1_canonical_runtime_schema.sql", "001_phase1_canonical_runtime_schema"),
+              ("002_phase1_atomic_runtime_functions.sql", "002_phase1_atomic_runtime_functions"),
+              ("003_phase1_provider_update_ordering.sql", "003_phase1_provider_update_ordering"),
+              ("004_phase1_identity_lifecycle.sql", "004_phase1_identity_lifecycle"),
+          ]
+          for filename, migration_id in migrations:
+              path = Path("database/migrations") / filename
+              raw = path.read_bytes()
+              pattern = re.compile(
+                  rb"VALUES\s*\(\s*'" + re.escape(migration_id.encode("ascii"))
+                  + rb"'[\s\S]*?'([0-9a-f]{64})'"
+              )
+              match = pattern.search(raw)
+              if not match:
+                  raise SystemExit(f"Missing checksum sentinel/ledger row: {path}")
+              embedded = match.group(1).decode("ascii")
+              normalized = raw[:match.start(1)] + (b"0" * 64) + raw[match.end(1):]
+              computed = hashlib.sha256(normalized).hexdigest()
+              if computed != embedded:
+                  raise SystemExit(
+                      f"Checksum mismatch for {filename}: embedded={embedded}, computed={computed}"
+                  )
+              print(f"CHECKSUM PASS {migration_id} {computed}")
+          PY
+
+      - name: Apply migrations 001 to 004
+        run: |
+          set -euo pipefail
+          for migration in \
+            001_phase1_canonical_runtime_schema.sql \
+            002_phase1_atomic_runtime_functions.sql \
+            003_phase1_provider_update_ordering.sql \
+            004_phase1_identity_lifecycle.sql; do
+            echo "::group::Apply $migration"
+            psql -v ON_ERROR_STOP=1 -f "database/migrations/$migration"
+            echo "::endgroup::"
+          done
+          test "$(psql -Atqc "SELECT count(*) FROM crm_control.schema_migrations")" = "4"
+
+      - name: Run rollback-only smoke fixtures
+        run: |
+          set -euo pipefail
+          for fixture in \
+            002_phase1_atomic_runtime_api_smoke.sql \
+            003_phase1_provider_update_ordering_smoke.sql \
+            004_phase1_identity_lifecycle_smoke.sql; do
+            echo "::group::Smoke $fixture"
+            psql -v ON_ERROR_STOP=1 -f "database/tests/$fixture"
+            echo "::endgroup::"
+          done
+
+      - name: Roll back migrations 004 to 001
+        run: |
+          set -euo pipefail
+          for migration in \
+            004_phase1_identity_lifecycle.rollback.sql \
+            003_phase1_provider_update_ordering.rollback.sql \
+            002_phase1_atomic_runtime_functions.rollback.sql \
+            001_phase1_canonical_runtime_schema.rollback.sql; do
+            echo "::group::Rollback $migration"
+            psql -v ON_ERROR_STOP=1 -f "database/migrations/$migration"
+            echo "::endgroup::"
+          done
+          remaining="$(psql -Atqc "SELECT count(*) FROM pg_namespace WHERE nspname IN ('crm_control','crm_identity','crm_runtime')")"
+          test "$remaining" = "0"
+          echo "PASS: reverse rollback removed the four-migration sandbox schemas"
+
+      - name: Confirm sandbox has no Phase 1 objects
+        run: |
+          psql -v ON_ERROR_STOP=1 -Atqc "
+            SELECT CASE
+              WHEN to_regnamespace('crm_control') IS NULL
+               AND to_regnamespace('crm_identity') IS NULL
+               AND to_regnamespace('crm_runtime') IS NULL
+              THEN 'PASS: clean disposable database'
+              ELSE 'FAIL: Phase 1 schema remains'
+            END
+          " | grep -Fx "PASS: clean disposable database"
