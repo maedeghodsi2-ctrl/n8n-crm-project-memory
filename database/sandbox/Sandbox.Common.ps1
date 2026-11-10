@@ -60,7 +60,7 @@ function Get-Phase1NormalizedMigrationChecksum {
     $digestGroup = $matches[0].Groups['digest']
     $embedded = $digestGroup.Value
     $normalized = $content.Substring(0, $digestGroup.Index) + ('0' * 64) + $content.Substring($digestGroup.Index + $digestGroup.Length)
-    $encoding = New-Object System.Text.UTF8Encoding($false)
+    $encoding = [System.Text.UTF8Encoding]::new($false)
     $algorithm = [System.Security.Cryptography.SHA256]::Create()
     try {
         $actual = [BitConverter]::ToString($algorithm.ComputeHash($encoding.GetBytes($normalized))).Replace('-', '').ToLowerInvariant()
@@ -93,6 +93,7 @@ function Assert-Phase1MigrationChecksums {
         Write-Host "Checksum verified: $migrationId"
     }
 }
+
 function Assert-Phase1SandboxRunning {
     $status = Get-Phase1SandboxQuery -Sql "SELECT current_database() || '|' || split_part(current_setting('server_version'), '.', 1)"
     if ($status -ne "phase1_sandbox|17") {
@@ -104,11 +105,12 @@ function Assert-Phase1MigrationsInstalled {
     Assert-Phase1SandboxRunning
     Assert-Phase1MigrationChecksums
     $actual = Get-Phase1SandboxQuery -Sql "SELECT migration_id || '|' || checksum_sha256 FROM crm_control.schema_migrations WHERE migration_id IN ('001_phase1_canonical_runtime_schema','002_phase1_atomic_runtime_functions','003_phase1_provider_update_ordering') ORDER BY migration_id"
-    $expected = @(
-        "001_phase1_canonical_runtime_schema|$($script:Phase1ExpectedChecksums['001_phase1_canonical_runtime_schema'])",
-        "002_phase1_atomic_runtime_functions|$($script:Phase1ExpectedChecksums['002_phase1_atomic_runtime_functions'])",
-        "003_phase1_provider_update_ordering|$($script:Phase1ExpectedChecksums['003_phase1_provider_update_ordering'])"
-    ) -join "`n"
+    $expectedRows = @(
+        '001_phase1_canonical_runtime_schema',
+        '002_phase1_atomic_runtime_functions',
+        '003_phase1_provider_update_ordering'
+    )
+    $expected = ($expectedRows | ForEach-Object { $_ + '|' + $script:Phase1ExpectedChecksums[$_] }) -join "`n"
     if ($actual -ne $expected) {
         throw "Installed migration ledger checksums do not match the approved files. Actual: $actual"
     }
