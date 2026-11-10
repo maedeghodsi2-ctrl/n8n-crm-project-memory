@@ -22,11 +22,11 @@ Audit report: `PHASE1_BALE_CRM2_INGRESS_READONLY_AUDIT_2026-11-10.md`. Main work
 
 `PHASE1_BALE_PROVIDER_RECEIVE_MODE_DECISION_2026-11-10.md` recommends a single database-fenced `getUpdates` poller for the first POC. Bale documents the polling offset acknowledgement rule; it does not document webhook failure retry semantics, retry schedule or a secret/signature header. Polling and webhook must not run concurrently for one bot. No Bale API request/token read/webhook change was performed.
 
-Migration 003 `last_contiguous_update_id` is a processing-completion cursor, **not** the provider polling acknowledgement offset. A separate durable poll-ack cursor and singleton poller lease are required. Migration 005 remains reserved for retention policy and is blocked on owner-approved durations/legal holds/conflict disposition. The polling extension is therefore design-only as a later additive migration; do not edit frozen Migration 003 or silently repurpose 005.
+Migration 003 `last_contiguous_update_id` is a processing-completion cursor, **not** the provider polling acknowledgement offset. A separate durable poll-ack cursor and singleton poller lease are required. Migration 005 remains reserved for retention policy and is blocked on owner-approved durations/legal holds/conflict disposition. The polling extension is therefore design-only as provisional Migration 006; see `PHASE1_BALE_POLL_ACK_CURSOR_006_DESIGN_2026-11-10.md`. Do not edit frozen Migration 003 or silently repurpose 005.
 
 ## Next work, in order
 
-1. Finalize the separate Bale poll-ack cursor/lease architecture and its migration sequence without changing Migration 003, 004, the n8n workflow or the fixed acceptance register.
+1. Review `PHASE1_BALE_POLL_ACK_CURSOR_006_DESIGN_2026-11-10.md`: separate `acknowledged_update_id`, singleton poller lease/generation, contiguous-page journal-before-ack and replay recovery. Migration 006 is provisional; record the owner-approved 005/006 sequence before DDL. Keep M003/004 and the finite register unchanged.
 2. Owner-controlled read-only verification of the real Bale bot/account ID and trusted mapping `A001 / bale-primary` to the canonical `channel_accounts` row. Do not infer it from workflow constants/token URL.
 3. Owner decides/approves receive mode and secret rotation/managed-secret replacement. No provider call or credential read before that.
 4. Only after those gates, build a separate inactive polling adapter that journals the complete fetched page before advancing its own ack cursor; then hand off to the existing ordered Migration 003 worker and CRM inbox.
