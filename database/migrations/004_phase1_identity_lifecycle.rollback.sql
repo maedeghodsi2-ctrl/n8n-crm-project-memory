@@ -11,6 +11,7 @@ DO $rollback_guard$
 DECLARE
     v_audit_rows bigint;
     v_closed_identities bigint;
+    v_incompatible_statuses bigint;
 BEGIN
     SELECT count(*) INTO v_audit_rows
     FROM crm_identity.identity_operations;
@@ -19,12 +20,17 @@ BEGIN
     FROM crm_identity.customer_channel_identities
     WHERE verification_status IN ('revoked','superseded');
 
-    IF v_audit_rows>0 OR v_closed_identities>0 THEN
+    SELECT count(*) INTO v_incompatible_statuses
+    FROM crm_identity.customer_channel_identities
+    WHERE verification_status NOT IN ('unverified','verified','review_required');
+
+    IF v_audit_rows>0 OR v_closed_identities>0 OR v_incompatible_statuses>0 THEN
         RAISE EXCEPTION USING ERRCODE='55000',
-            MESSAGE='migration 004 rollback blocked: archive identity_operations and explicitly reconcile revoked/superseded identity rows before rollback',
+            MESSAGE='migration 004 rollback blocked: archive identity_operations and explicitly reconcile rejected/revoked/superseded identity rows before rollback',
             DETAIL=pg_catalog.jsonb_build_object(
                 'identity_operation_rows',v_audit_rows,
-                'revoked_or_superseded_rows',v_closed_identities
+                'revoked_or_superseded_rows',v_closed_identities,
+                'incompatible_status_rows',v_incompatible_statuses
             )::text;
     END IF;
 END;
