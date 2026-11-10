@@ -151,7 +151,7 @@ Inspect only the isolated synthetic tenant as `crm_owner` or `postgres`:
 
 ## Cleanup and reporting
 
-Do not delete individual journal/audit rows manually to make a test pass. Retain synthetic evidence until the read-only assertions are captured, then use the approved sandbox rollback/recreate procedure. Report the exact migration checksum, session outputs, wait/outcome, and read-only assertions. The runbook remains NOT EXECUTED until those results are captured.
+Do not delete individual journal/audit rows manually to make a test pass. These scenarios intentionally commit identity-operation audit rows and, in Scenario B/D2, revoked/superseded identity history. Therefore Migration 004's guarded SQL rollback is expected to refuse this concurrency database. Retain synthetic evidence until read-only assertions are captured, then destroy only this disposable tmpfs cluster with `Stop-Phase1Sandbox.ps1`; do not bypass the rollback guard. A separate fresh sandbox run must already have verified 004→001 SQL rollback after rollback-only smoke fixtures. Report the exact migration checksum, session outputs, wait/outcome, read-only assertions, and distinguish SQL rollback verification from tmpfs container disposal. The runbook remains NOT EXECUTED until those results are captured.
 
 
 ## Scenario D — outbound claim vs revoke/rebind
