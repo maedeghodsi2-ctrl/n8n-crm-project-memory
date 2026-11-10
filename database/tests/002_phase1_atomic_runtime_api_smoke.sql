@@ -175,7 +175,7 @@ BEGIN
     END IF;
 
     UPDATE crm_identity.customer_channel_identities
-    SET verification_status = 'review_required'
+    SET verification_status = 'rejected'
     WHERE business_id = 'SYNTHETIC_PHASE1'
       AND channel = 'test_channel'
       AND channel_account_id = 'test_account_001'
@@ -309,19 +309,21 @@ BEGIN
         RAISE EXCEPTION 'Exact outbound intent replay after batch completion must remain duplicate_noop: %', v_outcome;
     END IF;
 
-    -- A revoked participant mapping must keep the pending sender intent non-sendable.
+    -- The outbound batch is tied to the historical customer-001 mapping.
+    -- Reject only that mapping; keep one current-verified/open-candidate maximum.
     UPDATE crm_identity.customer_channel_identities
-    SET verification_status = 'review_required'
+    SET verification_status = 'rejected'
     WHERE business_id = 'SYNTHETIC_PHASE1'
       AND channel = 'test_channel'
       AND channel_account_id = 'test_account_001'
-      AND platform_user_id = 'platform-user-001';
+      AND platform_user_id = 'platform-user-001'
+      AND customer_id = 'customer-001';
 
     v_outcome := crm_runtime.claim_outbound_intent(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', v_worker
     );
     IF v_outcome->>'outcome' <> 'no_pending_intent' THEN
-        RAISE EXCEPTION 'Revoked identity must make this intent ineligible for outbound claim, got %', v_outcome;
+        RAISE EXCEPTION 'Rejected historical identity must make this intent ineligible for outbound claim, got %', v_outcome;
     END IF;
 
     UPDATE crm_identity.customer_channel_identities
@@ -329,7 +331,8 @@ BEGIN
     WHERE business_id = 'SYNTHETIC_PHASE1'
       AND channel = 'test_channel'
       AND channel_account_id = 'test_account_001'
-      AND platform_user_id = 'platform-user-001';
+      AND platform_user_id = 'platform-user-001'
+      AND customer_id = 'customer-001';
 
     v_outcome := crm_runtime.claim_outbound_intent(
         'SYNTHETIC_PHASE1', 'test_channel', 'test_account_001', v_worker
