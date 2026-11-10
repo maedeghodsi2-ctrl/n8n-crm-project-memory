@@ -964,7 +964,7 @@ Historic T16 evidence was also rechecked through Execution History (2026-11-06):
 - Parent active executions with status new/running/waiting: **0**.
 - Parent remains inactive, 494 nodes, and execution-data retention remains at the original safe settings: progress=false, manual execution list retained, successful/error payload retention=none.
 - Contact Permission Resolver, inbound worker, atomic claim child, template resolver and acceptance harnesses remain inactive.
-- No real SMS was sent or received; no Production API request, provider callback, Qdrant write, or credential/API-key probe was performed.
+- No real SMS was sent or received during the 2026-11-10 targeted work; no Production API request, provider callback, Qdrant write, or credential/API-key probe was performed in that test session. This does not mean no historical Production read-only calls occurred; see Section 22 below.
 
 ### 18.5 Remaining real-use gates (not synthetic acceptance failures)
 
@@ -1080,3 +1080,33 @@ Remaining production release gates (not failures of the synthetic suites):
 5. Final operator authorization for any first real send and a supervised end-to-end acceptance in the provider-approved environment.
 
 Internal synthetic scope completed in this turn: **23 new acceptance checks passed (5 line-routing + 18 report-contract)**, with zero real provider calls and zero sends.
+
+## 22. Historical provider diagnostics and legacy-suite reconciliation — 2026-11-10
+
+### 22.1 Historical Production read-only diagnostic (2026-11-08)
+
+A fresh history lookup located execution `4666` of `SMS.ir — Production Read-only Diagnostics` (`krrvAmVY8jPOThVa`), started 2026-11-08T22:05:26Z:
+- Sanitized credit result: HTTP 200, API status 1, authenticated=true.
+- Sanitized sender-line result: HTTP 200, API status 1, authenticated=true, one sender line returned.
+- The execution's retained/sanitized node evidence contains the credit and sender-line summaries; no raw line value is repeated here.
+- Only the `Sanitize Production Credit Result` and `Sanitize Production Lines Result` nodes appear in this execution's run data. No Production message receive/report operation or POST send is evidenced by this execution.
+- This was an authenticated Production read-only API check using the saved Production credential. It should not be described as “no Production API request ever occurred.” No SMS send is indicated.
+
+The 2026-11-10 T17/T18 work itself did not call SMS.ir, use a provider credential, send a message, fetch a live delivery report, or read live inbound SMS.
+
+### 22.2 Earlier provider synthetic contract suite reviewed; not rerun
+
+- Existing workflow: `SMS.ir — Provider Contract Synthetic Tests` (`yLBZptgs2CT8spK6`).
+- Historical execution `4164` (2026-11-04) completed **60/60** with `provider_calls=0`, `real_send_performed=false`, and `real_customer_data_used=false`.
+- That suite already covered many overlapping local cases: template parameter validation, STOP/re-consent gates, delivery-state classification, exact `messageId` report correlation and mismatch rejection, API-envelope rejection, duplicate event handling, callback trust, retry/error classification, and five generic message patterns.
+- It was read only and was not rerun during T17/T18.
+- Review found an internal inconsistency in the legacy test source: the shared delivery classifier maps state 8 to `unknown`, but the report validator treated any state >7 as out of range while a separate test also called state 8 unknown.
+- The legacy synthetic suite source has now been corrected to accept deliveryState 1–8 and use state 9 as the out-of-range rejection fixture. The legacy 60-case workflow was **not rerun** after this source-only correction. The separate T18 18-case contract acceptance already covered all 8 states, exact Attempt/Provider_Message_ID binding, PII exclusion, and fail-closed behavior.
+- Because the older suite overlapped the state matrix, no further state-only report test should be added. Future work should focus on the authenticated report-poll/reconciliation adapter and live provider confirmation, not another synthetic state-code matrix.
+
+### 22.3 Final operational interpretation
+
+- Historical Production credit/line GETs (execution 4666) are acknowledged as prior read-only diagnostics.
+- Historical Sandbox and synthetic test activity does not establish Production sender/template approval.
+- No Production POST, real send, or live inbound destructive read was performed in the 2026-11-10 T17/T18 work.
+- The current report remains a synthetic normalizer contract only; it is not a production poller and does not authorize queue mutation.
