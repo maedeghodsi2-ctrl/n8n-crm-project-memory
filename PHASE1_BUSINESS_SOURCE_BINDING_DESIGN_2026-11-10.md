@@ -208,13 +208,39 @@ The actual signature and authorization must be finalized with the additive sourc
 - require a verified source-connection row whose Business_ID matches the binding;
 - for incremental Apps Script events, require a currently enabled source principal whose Business_ID, domain and connection match exactly; reject body-supplied source IDs/credentials;
 - for scheduled/manual snapshot indexing, require a distinct owner-authorized worker identity/capability rather than bypassing source-principal checks with an arbitrary Business_ID;
-- return only the opaque credential reference, resource locator, exact tab binding, schema version, record-ID field and allowlisted source mapping; never return secrets or raw data;
+- return only `source_connection_id`, the non-secret resource locator, exact tab binding, schema version, record-ID field, allowlisted source mapping, and a non-secret `credential_binding_mode/profile_key` for audit/routing; do not return a raw n8n credential ID for expression-based selection, OAuth tokens, HMAC keys or source rows. The actual Google Sheets credential is already statically bound to the Source Reader adapter (or to one explicitly selected static adapter branch).
 - grant EXECUTE only to the appropriate least-privilege ingestion worker role. The customer retrieval worker should not inherit source-write privileges.
 
 The customer-state resolver and source-binding resolver have intentionally different scopes and must not be collapsed into one generic "tenant resolver". The former proves who owns the current claimed customer conversation; the latter proves which source resource the business is authorized to read/index.
 
 Deployment note: Migration 002's grant is only part of the proposed design until migrations 001–004 are applied to an explicitly approved disposable database and a non-superuser login/member of `crm_runtime` is provisioned. The owner's existing `crm_state` has not yet been migrated. Passing ephemeral CI is not local transaction rehearsal or live runtime-role proof.
 
+### 4.5 Source principal and event-idempotency records
+
+The additive source-registry migration should define a source-principal table separate from customer/channel identities. A minimal conceptual contract:
+
+`crm_control.source_principals`
+- `source_principal_id` UUID primary key.
+- `business_id`, `domain`, `source_connection_id`; composite foreign key ensures the principal cannot point to another business's connection.
+- `principal_type` (e.g. `apps_script` or `scheduled_reader`), immutable `key_id`, non-secret `secret_reference` only.
+- `status`: `pending | verified | disabled | revoked`, plus `verified_at`, `created_at`, `updated_at`.
+- unique active key binding; one principal authorizes exactly one Business_ID + domain + source connection. Product permission does not imply Service permission.
+
+A separate source-event idempotency table (or equivalent retention-managed event journal) should store only bounded metadata:
+- source_principal_id, nonce/event ID, canonical request hash, source record ID, source revision, operation type, acceptance status, first/last seen timestamps and a safe diagnostic code;
+- unique `(source_principal_id, nonce)` and `(source_principal_id, source_record_id, source_revision, operation_type)` as appropriate to the source's revision guarantees;
+- no raw row, token, signature or full webhook body;
+- retain/reconcile its retention class with M005 before implementation.
+
+For an authenticated incremental event, processing order is:
+
+1. The ingress adapter captures the canonical raw request bytes (or a strictly defined canonical serialization), validates the signature against a managed secret reference and a bounded timestamp window, and rejects missing/invalid signatures before any source lookup.
+2. The verifier resolves the authenticated principal by key ID on the server; request fields cannot choose Business_ID/domain/source_connection_id.
+3. PostgreSQL atomically deduplicates the nonce/event ID and validates the principal is enabled and matches the exact source binding.
+4. The worker fetches the authoritative source row/revision via the fixed Google credential and the verified workbook/tab. Posted values are hints only.
+5. The worker applies the canonical source projection and records read-back fingerprint/outcome. A stale revision or duplicate nonce cannot overwrite the current point.
+
+Scheduled snapshots use a separate owner-authorized worker capability and the same exact source-binding checks; they must not impersonate an Apps Script principal or bypass tenant ownership validation.
 ## 5. Projection and indexing contract
 
 For each accepted source row:
