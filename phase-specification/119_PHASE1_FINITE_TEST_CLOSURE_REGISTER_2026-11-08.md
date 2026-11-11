@@ -1,3 +1,13 @@
+## Business source binding design addendum — 2026-11-10 (no register expansion)
+
+The current A001 Business_Config_Master row contains only logical source labels. The actual workbook/tab locator and Google credential are hard-coded in n8n. Product `product` and Service `Services` tabs contain local IDs but no Business_ID, so the current workbook is safe for one tenant only if the owner verifies its ownership. The recommended model is one verified source workbook per Business_ID; shared workbooks require row-level Business_ID.
+
+Evidence is differentiated: Product source audit 4434 read the live 20-row tab, but projection candidate 4491 used a hard-coded 20-row fixture; Service source audit 4503 and projection candidate 4504 read the live 50-row tab, and 4504 passed 10/10 assertions. Reuse those runs; no re-test is needed. The two older product candidate collections remaining in Qdrant are not to be deleted until their dependencies are checked.
+
+Design: [PHASE1_BUSINESS_SOURCE_BINDING_DESIGN_2026-11-10.md](PHASE1_BUSINESS_SOURCE_BINDING_DESIGN_2026-11-10.md). This is an architecture/ownership gate mapped into existing B/D/F/G acceptance only. No new test ID, no register expansion, and no test status changed.
+
+---
+
 ## Latest integration design update — 2026-11-10 (no register expansion)
 
 The exact host-specific Tailscale check is now closed: the user's `tailscale funnel status` returned `No serve config`, and `Self.DNSName` matched `desktop-60tp8ff.tail10f800.ts.net.`. Historical Funnel access at executions 3437/3438 on 2026-10-29 remains an audit fact, not evidence of present exposure.
