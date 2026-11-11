@@ -8,13 +8,15 @@ Map cross-tenant same-ID collision/overwrite, missing/forged tenant denial, mand
 
 ---
 
-## Architecture integration review addendum — 2026-11-10 (no register expansion)
+## Architecture integration review addendum — 2026-11-10 (superseded by live receiver audit; no register expansion)
 
-The reconciliation found that current Product/Service lookup child callers pass query, caller/LLM filters and bare `user_id`, but do not pass a server-trusted Business_ID / Channel / Channel_Account_ID / Customer_ID tuple. The actual webhook receiver for `/webhook/product-search` and `/webhook/service-search` was not identified in targeted n8n workflow searches; its tenant-boundary behavior is unknown and must be inspected before treating retrieval as multi-tenant safe. `CRM Lookup` still reads legacy `CRM_Final` using `User_ID` alone. T-415 and T-416 are isolated no-I/O route contracts; T-417 is a synthetic unauthenticated webhook candidate; T-420 is an inactive headerAuth candidate tested manually, not a live gateway/auth integration. None proves live tenant isolation.
+The live Product/Service receiver is now confirmed as active Product Indexer; see [PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md](../PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md). Current callers omit trusted tenant/account identity, the actual gateway omits a mandatory Business_ID predicate, legacy Qdrant point IDs can collide across tenants, and CRM Lookup remains User_ID-only.
 
-For the future approved F01/F02 integration criteria and dependent B/G evidence, require server-derived tenant scoping before Product, Service or CRM retrieval, including fail-closed missing/forged identity and same-user/two-business isolation. LLM-generated filters may narrow results but may never replace the server tenant predicate. This is an integration-acceptance clarification only; do not add test IDs or change the 45-scenario count/status.
+For the existing integration closure only, server-derived tenant scope, cross-business same-ID isolation, legacy untagged-point rejection and tenant-bound ingestion must be considered within the approved F01/F02/F03 acceptance re-scope and dependent B/D/G evidence. The current register is frozen; do not add IDs or silently waive the existing F01/F03 assumptions. T-415/T-416/T-417/T-420 remain frozen no-I/O contracts.
 
-Recent-turn contract coverage already exists: T-440 execution 3520 checks five paired turns; T-446 execution 3960 passed 18/18 cases and 65/65 assertions for provider acceptance, ID/timestamp evidence, customer/business scoping, duplicates/conflicts and bounded context. These are synthetic only; PostgreSQL accepted-turn readback remains part of the architecture implementation, not a reason to repeat those fixtures.
+Because Product Lookup, Service Lookup and Product Indexer are in the same n8n instance, the preferred Phase 1 search path is an internal Execute Workflow Catalog Search subworkflow with callerPolicy allowlisted to the two Lookup workflows (and an explicitly approved parent). Derive Business_ID through the trusted PostgreSQL identity/batch API, not LLM/body fields. Keep ingestion separate and authenticated.
+
+Recent-turn contract coverage already exists: T-440 execution 3520 checks five paired turns; T-446 execution 3960 passed 18/18 cases and 65/65 assertions. They are synthetic only; PostgreSQL accepted-turn readback remains to be implemented.
 
 See [PHASE1_RUNTIME_ARCHITECTURE_INTEGRATION_RECONCILIATION_2026-11-10.md](../PHASE1_RUNTIME_ARCHITECTURE_INTEGRATION_RECONCILIATION_2026-11-10.md).
 
