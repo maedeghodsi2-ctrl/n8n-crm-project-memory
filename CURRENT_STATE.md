@@ -1,3 +1,11 @@
+# N8N DEPLOYMENT INPUTS — ENV CONTRACT READ-BACK — 2026-11-11
+
+Owner-provided redacted read-only output confirms the only variable name defined in `D:\automation_project\.env` is `CRM_POSTGRES_PASSWORD`; the only `${...}` reference in the Compose text is the same variable. Its value was not read or recorded. n8n does not currently use this .env value for its own DB or Redis settings.
+
+This means new n8n-specific secrets can be introduced separately (for example, a dedicated n8n PostgreSQL role password and a Redis password) without reusing or changing the CRM bootstrap password. Continue to keep `crm_state` untouched.
+
+Next safe step is a read-only CLI entity export from current n8n to a host backup directory, including execution-history data tables if disk capacity permits, plus a separate verified copy/backup of the persistent n8n volume and Compose/.env. Do not start the migration, alter Compose, create DBs/roles, stop/recreate containers, or change execution mode until the exports and rollback point are validated. Exported entity files contain sensitive encrypted credential data; keep them local, private, and out of GitHub/chat.
+
 # N8N RUNTIME / QUEUE-MODE PREFLIGHT — 2026-11-11
 
 Owner-provided read-only PowerShell evidence:
