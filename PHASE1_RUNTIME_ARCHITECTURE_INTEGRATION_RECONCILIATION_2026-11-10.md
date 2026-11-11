@@ -255,6 +255,56 @@ Do not expand the frozen 45-scenario register. During the approved integration r
 
 The T-415/T-416 route cases remain frozen; do not rerun them just to reconfirm their no-I/O contracts. The receiver is now known; the remaining evidence is owner-approved source-to-tenant mapping, a tenant-aware index projection, internal caller-restricted retrieval and end-to-end isolation proof—not another isolated route-parser suite.
 
+## 6.3 Trusted context is dropped at the existing LLM Lookup handoff
+
+A further read-only inspection of the live `bale_crm 2` graph and its current child Lookup workflows found that tenant context is not simply missing at the HTTP Gateway; it is dropped earlier at the query-builder boundary.
+
+### Observed current path
+
+1. `Identify Business` creates `business_id=A001` as a workflow hard-coded constant. This is deployment-scoped, not a verified PostgreSQL `channel_accounts` lookup.
+2. `Build Final Tasks` preserves that `business_id` in its output alongside user message, User_ID, business config and task list.
+3. `Agent 1: Product Query Builder` prompt sends only `User_ID`, `User_Message` and the approved task to the model. Its system contract asks for only `user_id, domain, task_role, task_type, query, filters`.
+4. `Agent 2: Service Query Builder` likewise asks the model to return only `user_id, domain, task_role, task_type, query, filters`.
+5. The Execute Workflow callers `Call 'Product Lookup'`, `Call 'Service Lookup'` and the two resolution variants receive the query-builder result directly. The child Lookups use Execute Workflow Trigger in unrestricted passthrough mode and their Prepare nodes return only query, filters, bare `user_id` and lookup_type.
+6. Neither inbound/batch/worker/lease references nor a server-derived Business_ID is reattached after the LLM query builders. The caller nodes do not configure a typed allowlisted trusted-context input.
+
+Therefore, adding `Business_ID` to a query-builder prompt or asking the LLM to repeat it is the wrong repair. The model must never be authority for tenant identity.
+
+### Required envelope handoff
+
+The target main worker must retain a separate non-LLM execution envelope with the trusted identity references resolved from PostgreSQL:
+
+```text
+trusted_runtime_context:
+  inbound_message_id
+  response_batch_id
+  worker_id
+  lease_generation
+  channel_account_id
+  identity_id (if needed for audit)
+  business_id (derived server-side; informational only)
+llm_lookup_request:
+  domain = product | service
+  query
+  filters (narrowing-only)
+  task_id / task_role (for correlation)
+```
+
+Implementation rule:
+
+- Keep `trusted_runtime_context` out of the model prompt and model-editable JSON.
+- After each query-builder output, reattach the original trusted context using deterministic paired-item/task correlation (not a guessed array index, not a User_ID join, and not a model-returned Business_ID).
+- Validate the paired task identity and reject a missing, duplicate or mismatched correlation key.
+- Pass only the trusted context reference (inbound/batch/worker/lease references) plus query/domain/narrowing filters to the Product/Service Lookup child.
+- The internal Catalog Search worker calls the PostgreSQL context/identity API using those references, validates lease generation/current identity, and derives Business_ID. It ignores or rejects any Business_ID supplied inside `llm_lookup_request`.
+- Use this same envelope contract for direct Product/Service tasks and the CRM-assisted resolution variants (`Call 'Product Lookup'1`, `Call 'Service Lookup'1`).
+
+For the single-tenant synthetic adapter harness, a separately named and explicitly gated test context may be accepted; it must not be enabled in production routes or silently treated as a live identity.
+
+### Current workflow implication
+
+The present `A001` constant is not adequate for a shared multi-business worker. The first Bale POC may use it only after the owner-approved Bale channel-account row is verified in PostgreSQL. It must not be used to backfill untagged Qdrant points without source evidence. This finding is an integration-contract defect, not a reason to change Product Indexer or the existing answer agents yet.
+
 ## 6.2 Live Product/Service Gateway audit — receiver identified, tenant isolation absent
 
 The follow-up read-only audit identified the receiver: active n8n workflow `Product Indexer` (`HWl3w4iMas70Owsq`, version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`, 13 nodes; active version equals current draft). Detailed evidence is in [PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md](PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md).
