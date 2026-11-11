@@ -124,6 +124,14 @@ The source-binding/snapshot design proposes additive control-plane tables and AP
 
 Before M005 is finalized, the owner must approve retention for the proposed source event receipt, source binding audit, and external catalog projection classes above. Do not implement the source registry migration before these record classes and external-copy rules have an approved policy.
 
+## 6.2 Migration dependency and ordering note
+
+The record-class rows in §2 are **logical policy keys**, not foreign keys to the operational tables named in the descriptions. Migration 005 may register policy keys for future M006 poll-failure/poll-operation records and the later source-sync job ledger without referencing those not-yet-created tables in DDL. Each later migration must bind its new record writes to the already approved active policy key and fail closed when that policy is absent.
+
+**Dependency-safe recommendation (not owner-approved):** retain the existing numbering and sequence M005 retention registry/purge first, then M006 poll acknowledgement. M006 must not accept poll-failure or poll-operation writes until both corresponding retention policies are active and approved. The later source registry/source-sync-job migration follows the approved M005/M006 sequence and uses its predeclared `source_sync_job` policy key. Its migration number remains unassigned.
+
+The owner must explicitly approve the sequence. If a different order or renumbering is selected, update the migration manifest, design references, checksum/rollback plan and acceptance handoff before authoring DDL. No migration sequence is authorized by this recommendation alone.
+
 ## 6. Relationship to the provisional Bale poller
 
 Migration 006's `provider_poll_failures` and `provider_poll_operations` are also content/audit classes. Their page hashes, failure stages, resolution records and operation evidence must be included in the M005 policy review before M006 is implemented. In particular, no raw Update body is stored in the poll-failure table; it stores only a response hash and sanitized parser metadata. Retention for that metadata must still be approved.
