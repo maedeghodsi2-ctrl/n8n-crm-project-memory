@@ -119,7 +119,7 @@ The source-binding/snapshot design proposes additive control-plane tables and AP
 - `source_connections` and `business_source_bindings` hold verified control-plane metadata, not raw secrets.
 - `source_sync_jobs` holds the binding-scoped scheduled job, lease/fencing state and bounded result; its new `source_sync_job` retention class is listed in §2.
 - `source_principals` and `source_event_receipt` support a later authenticated incremental-notification path with replay protection; that path is not required for the first scheduled snapshot mode.
-- Scheduled snapshot reconciliation uses a separate owner-authorized `crm_source_reader` capability and claimed job; it must never accept arbitrary Business_ID/source_binding_id/mode from an untrusted caller.
+- Scheduled snapshot reconciliation uses separate `crm_source_scheduler` and `crm_source_reader` capabilities: the scheduler enqueues only against an enabled/verified binding, while the reader claims/resolves only a job fenced to its authenticated database login/worker identity. The worker must never accept arbitrary Business_ID/source_binding_id/mode from an untrusted caller.
 - The Qdrant product/service payload is an external content copy. A verified source deletion, connection revoke or approved offboarding must create a tenant-scoped delete/reconciliation task and exact read-back. An incomplete/failed Sheet snapshot must never be treated as a deletion instruction.
 
 Before M005 is finalized, the owner must approve retention for the proposed source event receipt, source binding audit, and external catalog projection classes above. Do not implement the source registry migration before these record classes and external-copy rules have an approved policy.
