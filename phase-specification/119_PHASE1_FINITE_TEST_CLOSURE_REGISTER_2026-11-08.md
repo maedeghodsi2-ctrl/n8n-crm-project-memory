@@ -1,3 +1,11 @@
+## Paired-item provenance evidence — 2026-11-10 (existing F01/F02 scope only)
+
+Saved main execution 4412 confirms that `Build Final Tasks`, `Split Out`, the Product/Service Query Builder Agents, and the corresponding Execute Workflow callers preserve n8n paired-item links. The integration candidate should use linked-item references to reattach the trusted parent envelope after query generation. The LLM must not produce identity/security context; missing/ambiguous pairing fails closed. Add the assertion to the existing F01/F02 integration acceptance only—no new test ID and no register expansion.
+
+The Phase 4 Business Knowledge retriever `83sE08vRyxU28A8n` is unrelated to Phase 1 Product/Service Catalog Search and is not evidence for the F01 tenant-bound catalog route.
+
+---
+
 > **QDRANT TENANT FIELD CONTRACT — 2026-11-10:** Rechecked the actual successful T-491/T-492 Product/Service candidate node code. The canonical tenant field is root-level `payload.Business_ID`, and the Qdrant payload index/filter key is `Business_ID` (`is_tenant=true`). It is **not** `payload.metadata.Business_ID`. Keep domain source fields under `payload.metadata`; keep `Business_ID`, `Source_Domain`, `Source_Record_ID`, provenance and technical attributes at their documented root/namespaces. The four Phase 1 design/audit docs have been aligned. Do not copy the older Phase 4/internal retrieval module's field convention into this catalog path.
 
 ## Business source binding design addendum — 2026-11-10 (no register expansion)
