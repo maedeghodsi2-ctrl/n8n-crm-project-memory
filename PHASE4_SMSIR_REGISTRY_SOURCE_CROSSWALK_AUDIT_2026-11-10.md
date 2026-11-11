@@ -420,3 +420,16 @@ The community guide gives: 1 delivered, 2 not delivered to handset, 3 delivered 
 - Community Sandbox/API guide: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
 
 No API calls were made to SMS.ir, no keys were used, no n8n workflows were changed, and no SMS was sent during this documentation cross-check.
+
+
+### Vendor SDK route-level confirmation — 2026-11-11
+
+A direct read of the vendor-maintained TypeScript SDK source file `src/report/reportMessage.ts` confirms the exact single-message lookup implementation:
+- function parameter: `messageId: number`
+- HTTP method: `GET`
+- relative path: `/v1/send/{messageId}`
+- response model fields include `messageId`, `mobile`, `messageText`, `sendDateTime`, `lineNumber`, `cost`, `deliveryState`, and `deliveryDateTime`.
+
+This is stronger vendor-maintained evidence for the generic Production-capable report method than a third-party endpoint description. It does **not** establish Sandbox report retention, nor prove the user's specific Sandbox key can retrieve reports. The TypeScript implementation types `messageId` as a number; Phase 4 should continue to validate a positive integer/numeric Provider_Message_ID before constructing the path. Source: https://github.com/IPeCompany/SmsPanelV2.TypeScript/blob/main/src/report/reportMessage.ts
+
+Vendor SDKs expose `deliveryState` as a numeric/nullable field but do not define the 1–8 code-to-meaning map in the checked files. Keep that mapping provisional pending vendor-owned status documentation or written provider confirmation.
