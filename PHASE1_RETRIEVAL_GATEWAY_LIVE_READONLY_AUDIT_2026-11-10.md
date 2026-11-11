@@ -146,6 +146,18 @@ For search:
 
 ### 5.4 Existing integrations
 
+### 5.4 Existing integrations
+
+Because Product Lookup, Service Lookup and Product Indexer are all visible in the same n8n instance, the preferred Phase 1 design is **internal Execute Workflow, not a search HTTP Webhook**:
+
+- Create a dedicated internal Catalog Search worker (or equivalent shared subworkflow) with a typed Execute Workflow Trigger.
+- Restrict its `callerPolicy` to an allowlist of the Product Lookup and Service Lookup workflows (and an explicitly approved parent worker if required). Do not use `any` or same-owner access by default.
+- Have the internal worker validate/derive the Business_ID via the PostgreSQL claimed-inbound/batch identity API. The worker must not trust `Business_ID`, `Customer_ID`, `user_id` or tenant scope supplied only by an LLM or request body.
+- Pass the mandatory Business_ID predicate into Qdrant server-side and check each returned point's tenant tag before results leave the worker.
+- Keep the existing HTTP webhook routes only as a temporary compatibility boundary until a parallel inactive candidate passes and all callers are migrated; then remove/unpublish them only under an approved rollback plan.
+
+This avoids an unnecessary cross-workflow HTTP boundary and its shared secret while keeping the search core modular and caller-restricted. It does not remove the need for tenant-aware Qdrant points or a separately authenticated ingestion path.
+
 - Product Lookup / Service Lookup must pass a reference to trusted account/integration context; they must not create tenant authority from LLM filters.
 - CRM Lookup and Customer_State should be replaced by the verified PostgreSQL identity + state read APIs as the main Phase 1 integration is built. Keep original Customer_State/CRM_Final sheets read-only.
 - The ingestion endpoint must use separate authenticated source authorization and a source-to-business mapping. Product and Service indexing are separate data classes; one product route must not implicitly authorize arbitrary Service writes.
