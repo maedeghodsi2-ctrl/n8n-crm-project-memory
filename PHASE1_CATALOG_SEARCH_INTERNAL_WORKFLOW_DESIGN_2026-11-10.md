@@ -83,6 +83,8 @@ If current customer state function grants do not allow Catalog Search to execute
 
 ## 6. Tenant-aware Qdrant data prerequisite
 
+The source-to-tenant authority for any index build is not the LLM or the current logical `data_sources` JSON labels. Use the verified source connection and per-domain source binding defined in [PHASE1_BUSINESS_SOURCE_BINDING_DESIGN_2026-11-10.md](PHASE1_BUSINESS_SOURCE_BINDING_DESIGN_2026-11-10.md). For the first A001 pilot, the owner must verify one workbook-to-A001 binding and exact physical tabs (`product` and `Services`) before any reindex. A shared workbook requires row-level Business_ID; current sheets do not have that field.
+
 The worker above cannot return safe results until the index is tenant-aware:
 
 - Every product/service point must include exact `payload.metadata.Business_ID`.
@@ -125,8 +127,8 @@ Use the frozen 45-scenario register only:
 
 ## 10. Explicit blockers before candidate build/run
 
-1. Owner-approved source row / authenticated source principal → Business_ID mapping.
-2. Owner-approved Qdrant versioned rebuild and legacy-point quarantine/rollback plan.
+1. Owner-approved source ownership model and verified source connection/domain binding → Business_ID (one workbook per tenant is recommended for current schemas; a shared workbook needs row-level Business_ID).
+2. Owner-approved Qdrant versioned rebuild and legacy-point quarantine/rollback plan using the source binding and exact source census.
 3. PostgreSQL migrations 001–004 installed/rehearsed on a fresh disposable target, plus least-privilege runtime role and credential. Do not apply DDL to the existing `crm_state` volume.
 4. M005 retention policy values and M005/M006 sequence decision remain separate open gates for the full Phase 1 runtime.
 5. Exact n8n item-linking implementation for task_id/context reattachment must be verified before node wiring.
