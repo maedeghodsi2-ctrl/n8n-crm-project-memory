@@ -244,10 +244,17 @@ For an authenticated incremental event, processing order is:
 4. The worker fetches the authoritative source row/revision via the fixed Google credential and the verified workbook/tab. Posted values are hints only.
 5. The worker applies the canonical source projection and records read-back fingerprint/outcome. A stale revision or duplicate nonce cannot overwrite the current point.
 
-Scheduled snapshots use a separate owner-authorized worker capability and the same exact source-binding checks; they must not impersonate an Apps Script principal or bypass tenant ownership validation.
-### 4.6 Source sync job ledger
+Scheduled snapshots use a separate owner-authorized scheduler/reader capability and the same exact source-binding checks; they must not impersonate an Apps Script principal or bypass tenant ownership validation.
 
-The snapshot worker must not invent a `sync_job_id` or accept a caller-selected source binding. The additive registry must define `crm_control.source_sync_jobs` with one job-bound source_binding_id, server-stored mode, bounded status, worker lease, fencing generation, attempts, timestamps and sanitized result summary. Only one nonterminal job per binding may be claimed at a time. The source worker receives `sync_job_id + worker_id + lease_generation`; the database derives tenant/domain/binding/locators and fails closed on stale or missing leases. See the 2026-11-11 source-sync resolver contract for the state machine and function boundaries. Add a separate `source_sync_job` retention class to M005; do not treat operational job records as source-binding lifecycle audit.
+### 4.6 Source sync job ledger and scheduler/reader split
+
+The snapshot worker must not invent a `sync_job_id` or accept a caller-selected source binding. The additive registry must define `crm_control.source_sync_jobs` with one job-bound source_binding_id, server-stored mode, bounded status, worker lease, fencing generation, attempts, timestamps and sanitized result summary. Only one nonterminal job per binding may be claimed at a time.
+
+Use two separate database capabilities:
+- `crm_source_scheduler` may enqueue a job only against an enabled/verified binding ID, with idempotent request key and required approval reference. It cannot resolve workbook/tab locators, read Sheets or write Qdrant. The database derives tenant/domain from the binding.
+- `crm_source_reader` may claim, resolve, record, finish and fail a job only under the exact worker lease. Its worker identity is bound to the authenticated database login; workflow JSON cannot choose another worker ID. A first pilot may use one fixed login mapped to one worker ID; separate workers require separate registered logins.
+
+The Source Snapshot Worker receives only `sync_job_id + worker_id + lease_generation`; the database derives tenant/domain/binding/locators and fails closed on stale or missing leases. See the 2026-11-11 [Source Sync Job and Resolver Contract](PHASE1_SOURCE_SYNC_JOB_AND_RESOLVER_CONTRACT_2026-11-11.md) for the state machine and function boundaries. Add a separate `source_sync_job` retention class to M005; do not treat operational job records as source-binding lifecycle audit.
 
 ## 5. Projection and indexing contract
 
