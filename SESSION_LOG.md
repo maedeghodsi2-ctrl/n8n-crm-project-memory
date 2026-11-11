@@ -5184,3 +5184,16 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Dedicated cleanup workflow `ck8X79cZQWV8FbLp` was scoped to the exact synthetic run prefix; cleanup execution **5070** passed. Independent readback returned zero in Queue, Attempts, Contact Permissions, Business Config Registry, Outbound Line Registry, Message Template Registry and Receipts.
 - Full acceptance evidence: [PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md](PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md).
 - Remaining release blockers are unchanged: populate operational registries only from authorized business/provider evidence; obtain actual SMS.ir plan/sender/message/opt-out approval and approved template mapping; obtain provider-owned confirmation for report behavior/state mapping; keep provider I/O and workflow activation locked until explicit owner release authorization.
+
+
+### 2026-11-11 — Official SMS.ir API and service-line requirements verified
+
+- Read the official SMS.ir REST API and service-line documentation directly.
+- Official Verify contract: `POST /v1/send/verify`; integer `TemplateId`; required parameter array with exact panel-template keys (without wrapping `#` markers); response contains integer `MessageId` and cost. The template is created in the panel's Programmers → Fast Send area.
+- Official per-message report: `GET /v1/send/{messageId}`; response includes `DeliveryState` as nullable byte and a nullable delivery timestamp. The checked official API section does **not** define the code meanings. Keep the Phase 4 numeric delivery-state map provisional; do not promote values from the community guide or sample response to authoritative status meanings.
+- Official SMS.ir service-line guidance requires an operator/provider service-ization process for the relevant blocked-recipient use case, clear audience and service-message purpose commitments, no advertising on service lines, opt-out provisions, and subscriber-list hygiene. Specific documents/guarantees differ by line class. A technical Verify capability is not blanket approval for every post-purchase/lifecycle message.
+- Account-specific plan, line/service status, allowed content scope, actual panel template ID/version, and report entitlement/retention remain unverified from public documentation. Do not mark `Message_Policy_Approved` true without evidence tied to the intended audience and message classes/content.
+- No account panel/API credential was used; no Provider API request, POST/GET, or real SMS was made. The browser could list the existing pricing and account-identification tabs, but the SMS.ir pricing page could not be read because the extension lacked permission for that host; no account-level status is inferred from it.
+- Detailed provider requirements: [PHASE4_SMSIR_OFFICIAL_PROVIDER_REQUIREMENTS_2026-11-11.md](PHASE4_SMSIR_OFFICIAL_PROVIDER_REQUIREMENTS_2026-11-11.md).
+- Due Worker integrated acceptance remains PASS at execution **5064**, cleanup **5070**, with zero residual fixture rows in all seven table scopes. Full evidence: [PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md](PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md).
+- All Phase 4 workflows remain inactive; Sandbox/Production POST and GET nodes remain disabled; Poller caller policy remains Sender Adapter only.
