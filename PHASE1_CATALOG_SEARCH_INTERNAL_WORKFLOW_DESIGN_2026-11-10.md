@@ -1,0 +1,135 @@
+# Phase 1 — Internal Catalog Search Workflow Design
+
+**Date:** 2026-11-10  
+**Status:** Design only; not implemented. No n8n workflow/node, Qdrant point/collection, PostgreSQL object/row, Google Sheet, Apps Script or credential was changed.  
+**Scope:** Phase 1 Product/Service retrieval integration. Phase 4 indexing redesign is excluded except for the minimum tenant-safe indexing contract required by the shared catalog. Response Builder T-500 remains frozen.
+
+## 1. Decision
+
+Replace customer-facing Product/Service HTTP search webhooks with one private internal n8n subworkflow:
+
+- New worker name: `Catalog Search — Internal`.
+- Trigger: `Execute Workflow Trigger` v1.3 with typed `workflowInputs`, not unrestricted passthrough.
+- Workflow settings: `callerPolicy=workflowsFromAList`.
+- Initial caller allowlist: `callerIds=Sos2bwKzNFh1Bnoq,gONgzHHGqdCHDDge` (Product Lookup and Service Lookup only).
+- No `callerPolicy=any`, no same-owner default, and no public HTTP search endpoint for the new customer retrieval path.
+- Product and Service are two domains of the same worker; the worker selects the fixed collection from a validated domain enum. The caller/LLM cannot choose arbitrary Qdrant collection names or HTTP URLs.
+- Existing `Product Indexer` stays active/unchanged while this candidate is prepared. Existing search Webhooks are retired only after every caller is migrated, a safe cutover and rollback exist, and the owner approves it.
+- Catalog ingestion remains a separate capability and authorization boundary. The product-ingestion webhook must not become an implicit service-ingestion permission.
+
+The `callerPolicy` and `callerIds` fields are workflow-level settings, not Execute Workflow Trigger node parameters. The installed n8n schema confirms that Execute Workflow Trigger v1.3 supports `workflowInputs`; Execute Workflow v1.4 accepts the corresponding declared input mapping.
+
+## 2. Critical caller-context finding
+
+Current live `bale_crm 2` has a constant deployment-level `business_id=A001` from `Identify Business`, and `Build Final Tasks` preserves it. But Product/Service Query Builder agents receive only selected customer/task context and emit a narrow JSON request:
+
+`user_id, domain, task_role, task_type, query, filters`.
+
+The existing Execute Workflow caller nodes pass those model outputs directly into Product Lookup / Service Lookup. Those child workflows have a passthrough Execute Workflow Trigger and their Prepare nodes emit only `query`, `filters`, bare `user_id`, and `lookup_type`.
+
+Therefore, trusted tenant and batch/lease context is currently dropped at the LLM handoff. Do not ask the LLM to produce or repeat Business_ID. The repair is a separate trusted runtime envelope retained outside the model prompt and reattached after each query-builder output using validated task correlation.
+
+## 3. Typed input contract
+
+The new worker accepts only two logical objects declared as workflow inputs:
+
+### `trusted_context` — server-owned execution references
+
+- `inbound_message_id`: UUID of the accepted canonical inbound message.
+- `response_batch_id`: UUID of the currently claimed response batch.
+- `worker_id`: exact PostgreSQL batch lease owner.
+- `lease_generation`: exact active lease generation as bigint/integer.
+
+No caller-supplied `business_id`, `customer_id`, `channel_account_id`, `user_id`, provider username, conversation ID or model-inferred identity is accepted as tenant authority. These are resolved from canonical stored records by PostgreSQL.
+
+### `lookup_request` — model output after strict shape validation
+
+- `domain`: exactly `product` or `service`.
+- `task_id`: stable parent-generated correlation ID, not an identity key.
+- `task_role` / `task_type`: optional bounded strings from the approved planner task.
+- `query`: non-empty bounded string.
+- `filters`: JSON object with domain-specific allowlisted fields only.
+
+Reject arrays, unknown fields, wrong domain, empty query, invalid range objects, collection overrides, tenant overrides, extra URLs, and any attempt to include trusted identity fields inside the LLM request. A `task_id` may be echoed by the model for correlation, but it is checked against the original parent task and never grants access.
+
+## 4. Safe parent handoff after the LLM
+
+1. Before the query-builder Agent, assign each approved product/service task a deterministic execution-local `task_id` and preserve the trusted context sidecar outside the prompt.
+2. The Agent receives only the task/user text and approved catalog filters. It does not receive the trusted runtime envelope.
+3. The Agent returns the query request plus the correlation `task_id`.
+4. A deterministic post-Agent validator checks the response shape and exact task correlation. The parent reattaches the original trusted context sidecar through the n8n paired-item/merge contract. Never reconstruct the context from model output, bare User_ID or message text.
+5. If task correlation is missing, duplicated, changed, reordered without an unambiguous pair, or mismatched, fail closed and do not invoke Catalog Search.
+6. Use the same mechanism for direct Product/Service calls and CRM-assisted resolution calls.
+
+The exact n8n item-linking implementation must be checked in the SDK/node reference during candidate build; do not guess a pairing API. A positional Merge is acceptable only if the candidate proves a strict one-input/one-output count and exact task-correlation checks before reattachment.
+
+## 5. Internal worker node sequence
+
+1. `When Called by Allowed Workflow` — Execute Workflow Trigger v1.3, typed inputs.
+2. `Validate Catalog Lookup Envelope` — Code node validates the complete trusted_context and lookup_request shapes; fail closed before any database or Qdrant operation.
+3. `Resolve Verified Business Context` — PostgreSQL call to the existing reviewed function `crm_runtime.read_customer_state_for_inbound(p_inbound_message_id, p_response_batch_id, p_worker_id, p_lease_generation)`.
+   - This Migration 002 function validates a currently verified composite identity binding.
+   - It locks/validates the active conversation lease and exact batch/worker/lease_generation.
+   - It returns the canonical `business_id`, `customer_id` and state version/document.
+   - Use only the returned `business_id` as the tenant predicate. Do not trust a business value from the caller.
+   - This requires migrations 001–004 to be installed in the approved test target and a least-privilege runtime credential with only reviewed function EXECUTE grants. The owner's live `crm_state` has not yet been migrated; this call cannot be run against it now.
+4. `Build Tenant-Scoped Qdrant Filter` — Code node fixes collection from domain and inserts the server-derived exact `metadata.Business_ID` condition as a mandatory Qdrant `must` predicate. Domain filters are appended as additional AND conditions only.
+5. `Embed Catalog Query` — reuse the approved embedding model/profile and existing credential only after node/version/credential checks. Do not expose secrets in execution output.
+6. `Search Qdrant` — call only the fixed internal Qdrant collection for the selected domain, with the combined mandatory tenant + narrowing filter.
+7. `Validate Returned Tenant` — reject every result whose `payload.metadata.Business_ID` is missing or differs from the PostgreSQL-derived tenant. Do not silently drop a mismatch and then return partial results; treat it as an integrity failure and route to review.
+8. `Project Product/Service Evidence` — return the same compact `products[]` or `services[]` schema expected by the existing Lookup consumers, plus bounded diagnostic references with no raw secret or unnecessary customer content.
+
+If current customer state function grants do not allow Catalog Search to execute the read, add a narrowly scoped `SECURITY DEFINER` tenant-context resolver in a later additive migration. Do not grant direct table SELECT to the workflow role and do not edit frozen migrations 003/004.
+
+## 6. Tenant-aware Qdrant data prerequisite
+
+The worker above cannot return safe results until the index is tenant-aware:
+
+- Every product/service point must include exact `payload.metadata.Business_ID`.
+- Point ID must be deterministic and globally unique from `Business_ID + record_type + local Product_ID/Service_ID`; local IDs remain metadata and user-facing catalog IDs.
+- Search always requires the server-derived exact tenant predicate and verifies each returned payload tenant after Qdrant responds.
+- Same local Product_ID or Service_ID may exist in two businesses without overwriting.
+- Untagged legacy points are excluded. Do not infer their tenant from hard-coded A001 or from a single current test Sheet.
+- Rebuild into versioned tenant-aware collections only after an owner-approved source-row → Business_ID mapping, record count/hash reconciliation, exact per-tenant read-back and rollback plan.
+
+## 7. Source ingestion stays separate
+
+The current Product Indexer ingestion Webhook is a distinct write path. Historical executions 3437/3438 show successful product Qdrant PUTs via public Funnel on 2026-10-29. The owner has now confirmed that the exact n8n host's Tailscale DNS name is `desktop-60tp8ff.tail10f800.ts.net.` and `tailscale funnel status` returns `No serve config`; the current Tailscale Funnel/Serve handler gate is closed for this host. Other ingress mechanisms have not been audited.
+
+Before future external Apps Script ingestion:
+- require an authenticated source principal (HMAC-SHA256 signature over timestamp + canonical raw body, or owner-approved Header Auth plus equivalent anti-replay nonce);
+- validate timestamp/window and deduplicate a source event/nonce in PostgreSQL;
+- map authenticated source principal to exactly one enabled Business_ID server-side;
+- require source schema/version and explicit Product_ID/Service_ID scope;
+- write tenant metadata and deterministic composite Qdrant point ID;
+- keep Product and Service write permissions separate.
+A UUID webhook path is not authentication. Do not expose secrets or the full webhook UUID in logs or docs.
+
+## 8. Existing workflow impact and cutover
+
+- Product Lookup (`Sos2bwKzNFh1Bnoq`) and Service Lookup (`gONgzHHGqdCHDDge`) are currently inactive child workflows with passthrough Execute Workflow Trigger and HTTP search nodes targeting the Tailscale hostname. Their callers in `bale_crm 2` are also not an operational live path.
+- Main `bale_crm 2` remains inactive/unpublished and unchanged.
+- Active Product Indexer (`HWl3w4iMas70Owsq`) stays as-is during candidate preparation.
+- Build and test the new Catalog Search worker as a separate inactive draft. It is not release-ready without the DB schema, runtime role, source mapping and Qdrant projection prerequisites.
+- Then update both Lookup children to accept trusted_context + lookup_request and call the internal worker using a typed Execute Workflow node. Only after both children pass does the main Answer Core need to be pointed to them; keep response/Guard logic untouched.
+- Remove old HTTP customer-search webhooks only after caller migration, negative tests and rollback approval. Keep the separate source-ingestion function governed by its own auth plan.
+
+## 9. Acceptance mapping (no new test IDs)
+
+Use the frozen 45-scenario register only:
+- B01–B05: trusted ingress identity and composite Business/Channel/Account/Customer scope; include same platform-user in two accounts.
+- D01/D02/D06/D07: lease-bound context read, concurrent state and durable read-back.
+- F01/F02/F03/F04: trusted context survives the LLM lookup path; missing/forged context stops before retrieval; main remains untouched; inactive candidate isolation.
+- G01–G03: tenant-aware synthetic Qdrant index/readback/rollback only on an explicitly approved disposable target.
+- Existing T-415/T-416/T-417/T-420 no-I/O route contracts remain frozen; do not rerun them. No new test ID or test-count expansion is authorized by this design.
+
+## 10. Explicit blockers before candidate build/run
+
+1. Owner-approved source row / authenticated source principal → Business_ID mapping.
+2. Owner-approved Qdrant versioned rebuild and legacy-point quarantine/rollback plan.
+3. PostgreSQL migrations 001–004 installed/rehearsed on a fresh disposable target, plus least-privilege runtime role and credential. Do not apply DDL to the existing `crm_state` volume.
+4. M005 retention policy values and M005/M006 sequence decision remain separate open gates for the full Phase 1 runtime.
+5. Exact n8n item-linking implementation for task_id/context reattachment must be verified before node wiring.
+6. Candidate remains inactive/unpublished; no real receive/send, no operational customer-data writes and no legacy collection mutation.
+
+Until items 1–3 and 5 are resolved, the workflow definition can be designed but should not be created as a misleading executable shell.
