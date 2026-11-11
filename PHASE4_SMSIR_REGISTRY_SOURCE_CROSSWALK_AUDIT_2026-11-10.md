@@ -463,3 +463,32 @@ Both actions should be due, `Action_Status=queued_pending_scheduler`, `Delivery_
 
 ### Resume gate
 n8n MCP must recover before any insertion. First re-read the complete cleanup-node code and connections, then confirm all exact-ID fixture filters and read-back paths. If cleanup cannot be proven complete, do not insert. After safe cleanup is verified, run one manual execution of `Schedule Trigger — Phase 4 Due Scan` in manual mode against the inactive parent. No workflow activation and no HTTP-node enablement.
+
+
+## Superseding integrated Due Worker acceptance — execution 5064 (2026-11-11)
+
+The earlier section titled **“Integrated main Due Worker test contract — prepared, not executed”** is a historical preparation note and is superseded by the actual main-parent synthetic acceptance on 2026-11-11.
+
+- Parent workflow `4WbjLyw6AWo229Ym` execution **5064** passed the one-run/two-branch Due Scan → Contact Permission → Business Config/Outbound Line → Template Resolver → preflight/claim → Attempt/no-send path.
+- Positive branch resolved exactly one verified template, passed current contact/consent recheck, persisted/read back the claim and Attempt, finalized the Attempt as `blocked_before_send`, and released the Queue claim with `Delivery_Status=not_sent`.
+- Negative branch returned `blocked_template_not_found`, was durably blocked before claim, and created no Attempt.
+- Corrective fixes from the first diagnostic run are documented in the acceptance report below; execution 5056 was not a pass.
+- Cleanup execution **5070** passed; all seven matching table scopes (Queue, Attempts, Contact Permissions, Business Config Registry, Outbound Line Registry, Message Template Registry and Receipts) were independently read back at zero.
+- No SMS.ir POST/GET, no actual SMS, no workflow activation or publish. Main parent, Sender Adapter and Poller remain inactive; all four HTTP nodes remain disabled; Poller caller list remains Sender Adapter only.
+
+Full evidence: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/blob/main/PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md
+
+## Official SMS.ir API and service-line requirements — 2026-11-11
+
+Official SMS.ir documentation was checked directly (not inferred from the community guide):
+
+- The official REST API documents `POST /v1/send/verify`. `TemplateId` is an integer; the `Parameters` array uses the exact keys configured in the panel template, without the surrounding `#` markers. The response supplies an integer `MessageId` and cost. A template must first be defined in the panel's Fast Send area.
+- The official per-message report method is `GET /v1/send/{messageId}`. It returns a nullable-byte `DeliveryState`, but the checked official section does not define the numeric state meanings. Keep the 1–8 map provisional pending provider-owned confirmation.
+- The official service-line page describes operator/provider service-ization for messages to recipients who blocked promotional SMS, with documented audience and content-purpose commitments. It says the intended audience and service-message purpose must be specific, advertising content is not allowed on service lines, and opt-out/list maintenance and complaint handling matter. Exact requirements vary by line class and applicant; do not generalize one line-class checklist.
+- Verify's technical support for custom templates does not prove the user's account/line is approved for every lifecycle message category. A generic `Message_Policy_Approved` boolean is insufficient unless its approval evidence explicitly covers the audience and message classes/content being sent.
+- Public documentation cannot establish the private account's plan, service-line status, template authorization, Sandbox report retention, report availability/rate limits, or support-confirmed delivery-state map.
+
+Detailed addendum: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/blob/main/PHASE4_SMSIR_OFFICIAL_PROVIDER_REQUIREMENTS_2026-11-11.md
+
+Release posture remains unchanged: only real, authorized provider/business records may populate operational registries; provider I/O and workflow activation stay locked pending account-specific approval and explicit owner release authorization.
+
