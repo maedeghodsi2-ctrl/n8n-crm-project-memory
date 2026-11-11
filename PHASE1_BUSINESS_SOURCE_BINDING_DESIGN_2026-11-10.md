@@ -72,6 +72,10 @@ The current `Service Indexer` is inactive, has a Manual Trigger for full-sheet r
 
 Therefore Product and Service source ingestion must be normalized behind one tenant-aware projection contract, but their source adapters must remain independently authorized.
 
+**Recommended first safe source mode:** a scheduled, read-only snapshot/reconciliation worker that reads each approved workbook/tab binding one at a time. This avoids reactivating the old unauthenticated Apps Script → Funnel write path. The exact n8n host currently has no Tailscale Serve/Funnel handler; no other reverse-proxy path has been audited. Keep Apps Script as an optional change-notification hint only after an authenticated source-principal boundary is implemented. A notification must trigger a trusted read of the bound source row; never trust the posted row as source of truth.
+
+A snapshot is not a destructive instruction until it proves completeness. A read failure, permission error, missing header, duplicate local ID, partial page, wrong tab or schema drift marks the sync failed and performs **no deletes**. Only a complete validated snapshot may compute tombstones for that exact tenant/domain/source binding.
+
 ### 2.5 Separate Phase 4 business profile/config workbook is not a current source authority
 
 The read-only Phase 4 source-readiness executions **5021** (2026-11-10) and **4980** (2026-11-10) inspected a separate 29-tab workbook containing `Business_Profile`, `Pilot_Business_Config`, `Data_Dictionary`, and pilot customer/purchase tabs. The two business master tabs each returned **0 data rows**; the audit emitted only headers/field metadata and explicitly did not read customer or purchase rows or write Qdrant. The Pilot Business Config range audit **4475** also returned headers only, with `dataRows=0` and `activeRows=0`.
@@ -206,8 +210,10 @@ For each accepted source row:
    - explicit technical attribute provenance where a value is derived/ambiguous/unknown.
 5. Derive deterministic Qdrant point ID from `Business_ID + domain + Source_Record_ID` (UUIDv5 or an equivalent collision-resistant deterministic scheme).
 6. Upsert/delete only the exact composite point ID and exact tenant predicate.
-7. Read back the point and verify exact tenant, record ID, schema version and projection fingerprint before acknowledging source processing.
-8. Search always applies server-side `Business_ID=<verified tenant>` as a mandatory Qdrant `must` predicate; caller/LLM filters may only narrow the result. Verify every returned root-level `payload.Business_ID` again before passing evidence to Answer Core.
+7. Read back the point and verify exact tenant, record ID, schema version and canonical projection fingerprint before acknowledging source processing. Store a stable source fingerprint derived only from the normalized allowlisted fields; do not log the raw row.
+8. For snapshot reconciliation, first validate the entire source read: exact workbook/tab binding, headers/schema version, successful pagination/completion, unique non-empty Product_ID/Service_ID values and bounded row count. Compare the complete set of source IDs with existing points for the same Business_ID + Source_Domain + source connection. Only then may points absent from that completed snapshot become tenant-scoped tombstones/deletes. If any read, schema, permission, count, duplicate-ID or integrity check fails, do not delete or partially reconcile anything; retain the prior projection and mark the sync failed/review_required.
+9. For incremental delete notifications, authenticate the source principal, validate its domain/Business_ID/source binding and event idempotency, then fetch/verify the authoritative source record state or signed delete revision before deleting the exact composite point ID. A bare `action=delete` body is not sufficient.
+10. Search always applies server-side `Business_ID=<verified tenant>` as a mandatory Qdrant `must` predicate; caller/LLM filters may only narrow the result. Verify every returned root-level `payload.Business_ID` again before passing evidence to Answer Core.
 
 The existing source tabs lack a Business_ID column; this is acceptable only when the entire source workbook is registered to exactly one tenant. If one workbook is shared by multiple businesses, a row-level Business_ID or an equally authoritative row-to-tenant mapping is mandatory. The current workbook cannot be treated as shared multi-tenant data with its existing schemas.
 
@@ -223,6 +229,20 @@ The current evidence is consistent with a single-business workbook:
 
 The proposed first verified source connection is therefore: one Business_ID (`A001`) → one approved workbook resource → separate exact bindings for Product (`product`) and Service (`Services`), with CRM remaining separate/read-only until its identity migration. This must be verified/approved by the owner; the current source code/config is not itself proof of source ownership. Do not backfill untagged Qdrant records to A001 until that mapping is approved and reconciled.
 
+## 6.1 Source snapshot, fingerprint and tombstone safety
+
+The current source schemas do not contain a durable `updated_at` or source revision field. For the first A001 source, use a canonical row fingerprint over the allowlisted normalized fields and schema version; row numbers are locators only, never record identity.
+
+For each verified binding:
+- Require exactly one row per stable local record ID; duplicates fail the full snapshot.
+- Normalize types, Persian/Arabic digits and empty/null values consistently according to the registered schema version.
+- Calculate a SHA-256 fingerprint from canonical JSON of the allowed fields; store it with the Qdrant projection as provenance.
+- For a complete snapshot, compare stable record-ID sets and fingerprints. Upsert changed/new records; unchanged fingerprints require no embedding call.
+- A missing record can be deleted only after the entire snapshot is proven complete and belongs to the same verified workbook/tab/Business_ID. Do not interpret an empty response, 403, timeout, partial page, header-only response or schema mismatch as an empty catalog.
+- For incremental events, an event is a notification, not an authority. Validate event idempotency and source revision, fetch the exact row from the registered workbook using the source-reader credential, then project. If no source revision exists, use a fresh row fingerprint and prevent duplicate/stale notifications from applying a second mutation.
+
+The Qdrant projection is an external content copy. PostgreSQL M005 purge cannot erase it directly. Source-row deletion, source-connection revocation, tenant offboarding and any approved retention expiry must create a bounded tenant-scoped projection-delete/reconcile task. Keep a tombstone/hash/audit reference for the policy-approved period, but do not retain deleted text/vector payloads beyond the approved source-data lifecycle.
+
 ## 7. Cutover rules
 
 - Do not write to current shared `products` / `services` collections during a design review.
@@ -231,6 +251,8 @@ The proposed first verified source connection is therefore: one Business_ID (`A0
 - Compare per-tenant row counts, stable IDs, content fingerprints and source schema versions.
 - Verify A/B same-ID isolation and tenant-scoped update/delete using the already existing T-491/T-492 acceptance evidence where applicable.
 - Keep old untagged collections read-only/quarantined until rollback is approved; do not infer ownership from A001's prior deployment constant.
+- Only delete points from a fully validated snapshot or authenticated exact delete event; an incomplete source sync is non-destructive.
+- Maintain source deletion/tombstone state so Qdrant is reconciled after source-row deletion, source-connection revocation or approved offboarding.
 - Move Product and Service ingestion behind separate capabilities with separate domain permissions.
 - Search should move to the internal caller-restricted Catalog Search subworkflow; the external ingestion adapter remains separate.
 - The current Product Indexer must not be edited/deactivated until the inactive candidate is verified and the owner approves a safe cutover.
