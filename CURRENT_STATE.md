@@ -1,3 +1,13 @@
+# MINIMUM PHASE 1 BUSINESS WORKFLOW BUNDLE — 2026-11-11
+
+Defined the minimum recommended dedicated bundle per Business_ID in [Business Template and Scaling Design](PHASE1_BUSINESS_TEMPLATE_INSTANCE_AND_SCALING_DESIGN_2026-11-11.md), Section 13. Initial roles: channel Ingress; Conversation Orchestrator; Answer Core; private Catalog Search; Outbox Dispatcher; Source Sync Controller; Source Snapshot Reader; and Error/Recovery handler (which may be centrally managed). This is a 7–8 role bundle, not a mandatory workflow count.
+
+Keep the existing six-role answer pipeline together inside the Answer Core template initially: Customer State/Style, CRM Questions, Product Evidence, Service Evidence, Strategy, Writer and Guard. It is already a coherent parallel-analysis → strategy → writer → Guard contract; splitting every agent into an n8n workflow is not required for scale. Separate Ingress, Outbox and Source Sync from Answer Core for their independent trust/credential/side-effect boundaries. CRM persistence can initially call least-privilege PostgreSQL APIs directly from the orchestrator; a separate workflow is optional if reuse/ownership requires it.
+
+No workflows were created or edited. No DDL, Docker, Redis, Google Sheets, Qdrant or provider action occurred. Test register unchanged 45 = 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN; T-500 frozen.
+
+---
+
 # BUSINESS DEPLOYMENT CONFIGURATION CONTRACT — 2026-11-11
 
 Added [Business Deployment Configuration Contract](PHASE1_BUSINESS_DEPLOYMENT_CONFIGURATION_CONTRACT_2026-11-11.md). It separates (1) LLM-safe, versioned Business Profile/behavior config; (2) trusted resource/authorization registry for channel accounts, source connections/bindings, static credential references and tenant search identity; and (3) deployment manifest pinning template release, business workflow IDs/versions, policy refs and lifecycle. Existing `Business_Config_Master` logical groups (`domain_configs`, `field_mappings`, `relation_rules`, `indexer_configs`) are preserved as behavior/config inputs; its `data_sources` labels are explicitly not source authorization or locators.
