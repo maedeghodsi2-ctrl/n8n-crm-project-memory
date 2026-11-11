@@ -1,3 +1,13 @@
+# BUSINESS DEPLOYMENT CONFIGURATION CONTRACT — 2026-11-11
+
+Added [Business Deployment Configuration Contract](PHASE1_BUSINESS_DEPLOYMENT_CONFIGURATION_CONTRACT_2026-11-11.md). It separates (1) LLM-safe, versioned Business Profile/behavior config; (2) trusted resource/authorization registry for channel accounts, source connections/bindings, static credential references and tenant search identity; and (3) deployment manifest pinning template release, business workflow IDs/versions, policy refs and lifecycle. Existing `Business_Config_Master` logical groups (`domain_configs`, `field_mappings`, `relation_rules`, `indexer_configs`) are preserved as behavior/config inputs; its `data_sources` labels are explicitly not source authorization or locators.
+
+The contract also separates Groq/model policy from secret material: provider credentials are statically attached to approved worker/adapters; runtime data must not dynamically choose arbitrary n8n credential IDs. A key pool and n8n execution-worker capacity are separate scaling dimensions.
+
+Design-only. No DDL, n8n workflow/credential, Docker/Redis, Sheets, Qdrant or provider changes. Test register unchanged 45 = 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN; T-500 frozen.
+
+---
+
 # A001 TEMPLATE ROLE MAPPING — READ-ONLY RESULT — 2026-11-11
 
 Live read-only review mapped the current A001 draft to the reusable template roles. `bale_crm 2` is still the 79-node inactive/unpublished draft (version `29891f5a-6702-43e5-a485-e6567da7a465`). It already contains business profile/Knowledge Builder, Bale ingress, planning/orchestration, CRM retrieval and analysis, Product/Service lookup callers, the full six-role answer path, Response Guard, and Bale outbound nodes. Existing Product/Service/CRM Lookup subworkflows are each four nodes; Product/Service still call the existing HTTP gateways. Active Product Indexer remains a separate 13-node, three-webhook workflow with the previously audited tenant/auth gaps.
