@@ -168,6 +168,8 @@ Therefore this document treats **Migration 006 as a provisional slot only** for 
 
 Do not silently use 005 for polling, renumber a frozen migration, or write a migration file until that decision is recorded. The current design can be reviewed without touching the DB or n8n.
 
+**Dependency recommendation (not owner-approved):** prefer option 1, M005 retention/purge followed by M006 poll acknowledgement. The M005 record-class catalogue may predeclare logical keys for `provider_poll_failure_detail` and `provider_poll_operation_audit`; these are policy identifiers, not foreign keys to M006 tables. M006 must verify the corresponding approved active policies before accepting those records. If the owner selects option 2, renumber and update the migration manifest, rollback order, policy references and all handoffs before authoring DDL.
+
 ## 9. Acceptance boundary (existing test IDs only)
 
 Implementation rehearsal cases, mapped to existing Phase 1 persistence/ingress gates, should cover:
