@@ -6,9 +6,9 @@
 
 ## 1. Why this contract is needed
 
-The Source Snapshot Worker design accepts `source_binding_id + sync_job_id + requested_mode`, while the Business Source Binding design still describes a tentative resolver signature accepting `Business_ID + domain + source_principal_id`. These are not the same authorization contract. The latter accepts a tenant identifier from the caller and does not prove that a specific scheduled sync job is currently authorized.
+Earlier drafts had two incompatible contracts: one worker input included `source_binding_id + sync_job_id + requested_mode`, while a tentative resolver accepted `Business_ID + domain + source_principal_id`. Neither is the current implementation contract. The resolver shape also did not prove that a particular scheduled sync job was authorized or leased.
 
-The snapshot worker also assumes a PostgreSQL sync-job record/lease, but the source-binding registry design had not yet specified that record or its lifecycle/retention class.
+This addendum supersedes those earlier proposals. The canonical contract below is now reflected in the updated Source Snapshot and Business Source Binding designs: a DB-owned `source_sync_jobs` row determines one binding/mode; the worker receives only the claimed job ID, login-mapped worker ID and lease generation; PostgreSQL derives all tenant/source locators from that job.
 
 ## 2. Canonical boundary for the first source mode
 
