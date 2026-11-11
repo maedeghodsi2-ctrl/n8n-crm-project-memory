@@ -1,0 +1,205 @@
+# Phase 1 — Business Source Binding and Ingestion Boundary Design
+
+**Date:** 2026-11-10  
+**Status:** Design only; no workflow, PostgreSQL object/row, Sheet, Apps Script, Qdrant collection/point, credential or source binding was changed.  
+**Scope:** Phase 1 Product/Service source tenancy and ingestion. Phase 4 is not being resumed; this design only uses current Phase 1 source evidence. Response Builder T-500 remains frozen.
+
+## 1. Decision
+
+A Business_ID must resolve to an explicitly verified source binding before any Product/Service index, update, delete or read operation. Do not infer tenant from a row's local Product_ID/Service_ID, a sheet tab name, a message, an LLM filter, or the hard-coded `A001` value in the current main workflow.
+
+The current `Business_Config_Master.data_sources` object is only a **logical domain-to-source label**. It is not an operational source locator or authorization record. The actual main workflow hardcodes the Google Sheets document and tab IDs in individual nodes. This pattern is acceptable only for the current single-tenant demo and must not be copied into a shared multi-business worker.
+
+Target control-plane chain:
+
+```text
+verified provider/account or source principal
+  -> exact enabled Business_ID
+  -> verified source connection for that Business_ID
+  -> verified per-domain source binding
+  -> server-side source read / change verification
+  -> tenant-scoped Qdrant projection (composite point identity)
+```
+
+The tenant is always resolved server-side. The request body and LLM can supply only the domain-specific lookup query and narrowing filters.
+
+## 2. Observed source facts — saved evidence, not assumptions
+
+### 2.1 Actual Business_Config_Master row used by the main draft
+
+Saved integrated execution **4412** (2026-11-07) read row 2 of `Bale_CRM_Test/Business_Config_Master` for Business_ID `A001`:
+
+- Business: `اتو سرویس رضایی`.
+- `config_status=active`, `config_version=1`.
+- `data_sources.product = {source_type: "google_sheets", source_name: "Product"}`.
+- `data_sources.service = {source_type: "google_sheets", source_name: "Service"}`.
+- `data_sources.crm = {source_type: "google_sheets", source_name: "CRM_Final"}`.
+
+Those objects contain no spreadsheet/document ID, physical sheet/tab ID, explicit schema version, source principal, or credential reference. `Build Business Profile` strictly parses these JSON objects, but does not turn them into dynamic Sheet bindings. The actual Google Sheets nodes hardcode the workbook and tab IDs.
+
+The same saved execution shows `Identify Business` using the code constant `A001`; it is not currently resolved from PostgreSQL `channel_accounts`.
+
+### 2.2 Product source
+
+Read-only Product tab schema audit, execution **4434** (2026-11-07), read the actual `Bale_CRM_Test` workbook's `product` tab:
+
+- 20 rows.
+- 9 headers: `row_number, Product_ID, Name, Category, Price, Inventory, Brand, Car, Description`.
+- No `Business_ID` column.
+- No explicit `Specification` column; exact viscosity grade is only derivable from selected text fields when the evidence is unambiguous.
+
+The logical config's `source_name=Product` is not an exact physical tab identifier: the actual tab is lowercase `product`. It may be an intentional alias, but no runtime alias-to-tab resolver is implemented in the inspected main path.
+
+The active `Product Indexer` webhook ingestion body also has no Business_ID or authenticated source principal. Its Qdrant point ID is numeric Product_ID and its payload has no tenant tag.
+
+### 2.3 Service source
+
+Read-only Services tab schema audit, execution **4503** (2026-11-08), read the actual `Bale_CRM_Test` workbook's `Services` tab:
+
+- 50 rows.
+- 12 headers: `row_number, Service_ID, Name, Category, Car, Related_Product, Brand, Specification, Price, Duration, Availability, Description`.
+- No `Business_ID` column.
+- An explicit `Specification` column exists.
+
+The logical config's `source_name=Service` is not the physical tab name `Services`. No generic alias-to-tab resolver was found in the inspected main workflow or current Service Indexer.
+
+The current `Service Indexer` is inactive, has a Manual Trigger for full-sheet reads, and no saved execution history. It reads the fixed `Services` tab and writes directly to the shared `services` collection using Service_ID as the point ID, without Business_ID. It is not a live incremental Apps Script path.
+
+### 2.4 Different current ingestion modes
+
+- **Product:** active `Product Indexer` receives a Google Apps Script webhook for individual product changes. Historical saved executions 3437/3438 successfully wrote Qdrant points through Funnel on 2026-10-29. The current n8n host's Tailscale Funnel/Serve handler is now verified absent, but other ingress mechanisms have not been audited. The webhook itself has no n8n authentication.
+- **Service:** inactive manual full-sheet indexer; no saved webhook executions. No current live incremental service source adapter was found.
+
+Therefore Product and Service source ingestion must be normalized behind one tenant-aware projection contract, but their source adapters must remain independently authorized.
+
+## 3. Existing T-491/T-492 evidence — precise limits
+
+Reuse these saved candidate results; do not repeat them without a changed dependency:
+
+### Product
+
+- Read-only actual source census: execution **4434** confirms 20 current product rows and physical schema.
+- Tenant-aware Product projection candidate: execution **4491**, 10/10 assertions PASS_CANDIDATE, 5/5 exact search cases; 20 source-shaped Product fixtures plus one synthetic Business B duplicate point, 21 Gemini embeddings, tenant payload index, deterministic different point IDs for the same local Product_ID, idempotent replay and tenant-scoped delete semantics.
+- Important limitation: the workflow's `Build Product Indexer Input` code contains a hard-coded 20-row fixture array; it does **not** read the live Google Sheet in that execution. Its records mirror the read-only census, but this is a projection-contract test, not a full live source-to-Qdrant test.
+- Its temporary collection was deleted and read-back verified. Two older product test collections remained in Qdrant after cleanup: `products_t491_t492_gemini_20261108_1029` and `products_t491_t492_real_indexer_20261108`. Their ownership/dependency was not established here; do not delete them as part of this design.
+
+### Service
+
+- Read-only live source census: execution **4503**, 50 current Service rows and exact physical schema.
+- Tenant-aware Service projection candidate: execution **4504**, 10/10 assertions PASS_CANDIDATE, 5/5 exact search cases. Unlike the Product candidate above, its `Read Services Rows for Candidate` node reads the actual Services Sheet. It projects 50 actual rows plus one synthetic Business B duplicate (51 points), verifies same local Service_ID across two tenants yields different deterministic point IDs, idempotent replay, exact tenant searches, and scoped delete preserves tenant B.
+- Its temporary Service candidate collection was deleted and read-back verified. The final collection inventory contained only the pre-existing `products` and `services` collections plus existing unrelated Phase 4 test/knowledge collections; no new Service candidate collection remained.
+
+These results prove that tenant-aware Qdrant projection is technically feasible. They do **not** establish who owns each current Sheet row or provide an approved source-principal → Business_ID mapping.
+
+## 4. Recommended control-plane registry (additive migration; conceptual contract only)
+
+Do not add source locators or credentials to LLM-visible Business_Profile content. Keep business profile/configuration (tone, domains, fields, relations) distinct from source authorization and connection metadata.
+
+A later additive migration should introduce two control-plane entities, after the owner-approved M005/M006 sequence. Do not edit frozen M001–M004 and do not apply DDL to the existing `crm_state` database as part of this design.
+
+### 4.1 `crm_control.source_connections`
+
+One verified connection to a source resource, scoped to a Business_ID:
+
+- `source_connection_id` UUID primary key.
+- `business_id` text, immutable after activation.
+- `source_system` enum/value such as `google_sheets`.
+- `external_resource_id` (e.g. spreadsheet ID); identifier only, not a secret.
+- `credential_reference` opaque reference to a managed n8n credential/vault entry; never a token or secret.
+- `verification_status`: `pending | verified | rejected | disabled`.
+- `verified_at`, `verified_by`, `created_at`, `updated_at`.
+- Unique resource binding policy to be owner-approved; a single source workbook must not silently be shared between two tenants.
+
+### 4.2 `crm_control.business_source_bindings`
+
+One binding per Business_ID and logical domain:
+
+- `business_id`.
+- `domain`: `product | service | crm` (other domains require their own explicit acceptance).
+- `source_connection_id` with a composite FK that prevents crossing tenant boundaries.
+- `tab_id` or an exact `tab_name`; prefer stable sheet/tab ID after verifying the resource. Never infer by case-insensitive fuzzy matching.
+- `record_id_field`: e.g. `Product_ID` or `Service_ID`.
+- `schema_version` and an allowlisted field map/version.
+- `ingestion_mode`: snapshot/reconcile and/or authenticated incremental event.
+- `source_principal_id` for any external change notifier; nullable when the source is read-only/polled.
+- `enabled`, `verification_status`, `verified_at`, `created_at`, `updated_at`.
+- Primary/unique key `(business_id, domain)`; enforce that the referenced source connection belongs to the same Business_ID.
+
+### 4.3 Source principal mapping for Apps Script
+
+For external incremental events, create a separate source-principal registry (or equivalent binding fields) that maps an authenticated caller to exactly one `business_id + domain + source_connection_id`.
+
+- A source principal is verified independently of a customer/channel identity.
+- Use HMAC-SHA256 over timestamp + nonce + canonical raw body, or another owner-approved signed request scheme with replay protection.
+- Keep the HMAC secret in a managed secret store/n8n credential boundary; store only an opaque secret reference and key ID.
+- The body cannot choose Business_ID, collection, domain permission, spreadsheet ID, tab ID or credential.
+- Prefer events that identify a stable local record ID and source revision; then n8n reads the authoritative row from Google Sheets with the bound credential and validates it before indexing. Do not trust a full product/service row posted by Apps Script as the source of truth.
+- Deduplicate a signed source event/nonce in PostgreSQL before changing the projection. A retry must not create a second write; a stale source revision must not overwrite a newer projection.
+
+## 5. Projection and indexing contract
+
+For each accepted source row:
+
+1. Authenticate the source principal (or perform an approved snapshot read).
+2. Resolve exactly one active source binding and Business_ID in PostgreSQL.
+3. Validate domain, source schema version, stable local record ID and field types against the registered binding.
+4. Build a tenant-scoped canonical point:
+   - `Business_ID`: server-derived.
+   - `Source_Domain`: server-derived fixed enum.
+   - `Source_Record_ID`: original Product_ID/Service_ID.
+   - `metadata`: allowlisted source fields, never raw unapproved columns.
+   - explicit technical attribute provenance where a value is derived/ambiguous/unknown.
+5. Derive deterministic Qdrant point ID from `Business_ID + domain + Source_Record_ID` (UUIDv5 or an equivalent collision-resistant deterministic scheme).
+6. Upsert/delete only the exact composite point ID and exact tenant predicate.
+7. Read back the point and verify exact tenant, record ID, schema version and projection fingerprint before acknowledging source processing.
+8. Search always applies server-side `Business_ID=<verified tenant>` as a mandatory Qdrant `must` predicate; caller/LLM filters may only narrow the result. Verify every returned payload's Business_ID again before passing evidence to Answer Core.
+
+The existing source tabs lack a Business_ID column; this is acceptable only when the entire source workbook is registered to exactly one tenant. If one workbook is shared by multiple businesses, a row-level Business_ID or an equally authoritative row-to-tenant mapping is mandatory. The current workbook cannot be treated as shared multi-tenant data with its existing schemas.
+
+## 6. Current A001 pilot binding — proposal, not yet approved
+
+The current evidence is consistent with a single-business workbook:
+
+- Main workflow's saved config row resolves `A001` → `اتو سرویس رضایی`.
+- Product schema audit saw 20 rows in tab `product`.
+- Services schema audit saw 50 rows in tab `Services`.
+- Existing Service Indexer hardcodes the same workbook and `Services` tab; main config only contains logical source labels, not physical resource IDs.
+- Neither current Product nor Service source tab has a Business_ID column.
+
+The proposed first verified source connection is therefore: one Business_ID (`A001`) → one approved workbook resource → separate exact bindings for Product (`product`) and Service (`Services`), with CRM remaining separate/read-only until its identity migration. This must be verified/approved by the owner; the current source code/config is not itself proof of source ownership. Do not backfill untagged Qdrant records to A001 until that mapping is approved and reconciled.
+
+## 7. Cutover rules
+
+- Do not write to current shared `products` / `services` collections during a design review.
+- Build versioned tenant-aware collections only after source binding approval and full source census/reconciliation.
+- Reindex all source rows using the registry-derived Business_ID and composite point ID.
+- Compare per-tenant row counts, stable IDs, content fingerprints and source schema versions.
+- Verify A/B same-ID isolation and tenant-scoped update/delete using the already existing T-491/T-492 acceptance evidence where applicable.
+- Keep old untagged collections read-only/quarantined until rollback is approved; do not infer ownership from A001's prior deployment constant.
+- Move Product and Service ingestion behind separate capabilities with separate domain permissions.
+- Search should move to the internal caller-restricted Catalog Search subworkflow; the external ingestion adapter remains separate.
+- The current Product Indexer must not be edited/deactivated until the inactive candidate is verified and the owner approves a safe cutover.
+
+## 8. Acceptance mapping — no test-register expansion
+
+Use the existing frozen 45-scenario register only:
+- B01–B05: trusted business/channel/account/customer identity and per-tenant account scope.
+- C01/C02/C04: physical field/schema and source event compatibility only where those registered contracts apply.
+- D01/D02/D06/D07: durable source-event/inbox idempotency, concurrency and read-back.
+- F01/F02/F03/F04: trusted context and tenant source-boundary integration; no fail-open or active main change.
+- G01–G03: isolated synthetic projection write/readback/retry/rollback on an explicitly approved disposable target.
+
+Do not add a new test ID or rerun the already green T-491/T-492 candidates. The T-491/T-492 Product candidate is a fixture-based projection check; the Service candidate is actual Sheet-read projection. A future full Product source-read-to-tenant-projection check belongs inside the existing approved integration acceptance, not a new exploratory suite.
+
+## 9. Owner input eventually required
+
+Before the source registry is implemented or any tenant-aware reindex starts, the owner must approve the actual source ownership model:
+
+- one separate Google spreadsheet/workbook per business (recommended and compatible with current sheets); or
+- a shared workbook with an authoritative Business_ID on each source row (not supported by current Product/Services tabs).
+
+No choice is inferred by this design. The registry contract can support either, but the physical schema and reconciliation differ.
+
+## 10. Explicit non-actions
+
+No new n8n workflow was created/modified. No source spreadsheet rows were written. No Google Apps Script was changed or invoked. No Qdrant collection/point was read or written by a new execution. The two existing product leftover test collections were observed only; they were not deleted. No SQL was applied to the owner's database, and no credentials were read or changed.
