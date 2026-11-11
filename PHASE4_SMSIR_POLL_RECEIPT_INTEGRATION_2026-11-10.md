@@ -180,3 +180,10 @@ Evidence must be kept distinct:
 - The claim that Sandbox does not save delivery reports and only has Verify template 123456 / parameter Code appears in a community-maintained, non-vendor guide. It is not official account-specific authorization. It corroborates—but does not elevate—the current internal hard-lock decision.
 - Delivery state numeric map 1–8 remains provisional pending provider-owned confirmation. The current mapping is consistent with the community guide but must not be considered production-authoritative.
 - Thus: keep Sandbox report polling blocked; keep GET report nodes disabled until a separately approved production test; retain `signature_verified=false` for authenticated report lookup.
+
+
+### Vendor SDK route-level confirmation — 2026-11-11
+
+The vendor-maintained TypeScript SDK source `src/report/reportMessage.ts` confirms a single-message report call using numeric `messageId`, HTTP `GET`, and path `/v1/send/{messageId}`. The response model carries `deliveryState` and `deliveryDateTime`. This confirms the generic report-method shape, not Sandbox report storage or authorization for the user's key. Keep Sandbox report hard-lock. Validate Message_ID as a positive numeric integer before any Production report lookup. The numeric delivery-state mapping remains provisional because the checked vendor SDK files do not define code meanings.
+
+Source: https://github.com/IPeCompany/SmsPanelV2.TypeScript/blob/main/src/report/reportMessage.ts
