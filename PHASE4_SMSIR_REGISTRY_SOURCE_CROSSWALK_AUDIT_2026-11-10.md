@@ -433,3 +433,33 @@ A direct read of the vendor-maintained TypeScript SDK source file `src/report/re
 This is stronger vendor-maintained evidence for the generic Production-capable report method than a third-party endpoint description. It does **not** establish Sandbox report retention, nor prove the user's specific Sandbox key can retrieve reports. The TypeScript implementation types `messageId` as a number; Phase 4 should continue to validate a positive integer/numeric Provider_Message_ID before constructing the path. Source: https://github.com/IPeCompany/SmsPanelV2.TypeScript/blob/main/src/report/reportMessage.ts
 
 Vendor SDKs expose `deliveryState` as a numeric/nullable field but do not define the 1–8 code-to-meaning map in the checked files. Keep that mapping provisional pending vendor-owned status documentation or written provider confirmation.
+
+
+## Integrated main Due Worker test contract — prepared, not executed
+
+This is a preparation contract only. No fixture data was inserted because n8n MCP was unavailable and the cleanup branch had not been fully re-read. Do not treat this as an execution or PASS result.
+
+### One isolated run, two resolver branches
+Use two distinct synthetic Queue candidates under one unique `Business_ID`, with two synthetic Customer_IDs and unique Action_Candidate_IDs:
+1. **Positive resolver branch:** a unique, enabled, verified, approved Message Template Registry row exists for the exact resolver key.
+2. **Negative resolver branch:** no registry row exists for its deliberately distinct `Provider_Message_Class` (or an intentionally exact mismatch), so resolver status is not verified.
+
+Both actions should be due, `Action_Status=queued_pending_scheduler`, `Delivery_Status=not_sent`, `Draft_Text` non-empty, `Requires_Review=false`, a consent reference present, and event/source provenance valid. Use no customer PII; only synthetic IDs and a reserved test destination value.
+
+### Matching synthetic dependencies
+- **Contact Permissions:** one unique current row for each `Business_ID + Customer_ID + Channel=sms`; `Consent_Status=granted`, `Opt_Out=false`, `Suppressed=false`, `Verified=true`, `Verification_Status=verified`, non-empty `Recipient_Reference` and synthetic destination, `Effective_At` in the past, `Valid_Until` in the future, and source identity `synthetic-test` + exact fixture Source_Record_ID.
+- **Business Config Registry:** exactly one row for the test Business_ID; enabled and verified, non-empty version/source identity, effective and unexpired. Config JSON must have matching `config_version`, `enabled=true`, and `delivery_adapter` configured for SMS.ir / SMS / Sandbox / Verify, with provider, environment, method, allowed channel and credential-name reference matching the static locked adapter expectation. Do not put an API key in Config_JSON.
+- **Outbound Line Registry:** exactly one matching SMS.ir + Sandbox + SMS + outbound_sms row. Give it a synthetic account and sender-line reference; mark the method eligibility and the rest of the line metadata coherent. Deliberately set exactly one provider runtime approval to false (for example `Message_Policy_Approved=false` with no approval reference), while keeping Business Config itself valid. This should force the controlled `no_sender_fail_closed` readiness rather than provider-send readiness. Do not invent a real provider line number or approval.
+- **Message Template Registry:** one positive row with exact key `Business_ID + Message_Class + Trigger_Event_Type + Channel + Locale + Provider_Name=SMS.ir + Provider_Environment=sandbox`; `Enabled=true`, `Verified=true`, `Verification_Status=verified`, `Approval_Status=approved`, synthetic approval/provenance references, `Provider_Method=verify`, a positive numeric synthetic Provider_Template_ID, and `Sender_Identity_Reference` equal to the synthetic line reference. Define a small explicit parameter schema and pass only values matching it. No row should exist for the negative test's unique Message_Class.
+- **Queue candidates:** include distinct explicit `Provider_Message_Class` values, `Event_Type`, locale, SMS.ir provider and Sandbox environment. Preserve `Template_ID` / `Message_Purpose` as separate business-layer fields; never map them by string coincidence into provider class or trigger event.
+
+### Required assertions
+- Before run: zero unrelated `queued_pending_scheduler` Queue rows; zero fixture rows for the exact unique IDs in all six affected tables (Queue, Contact Permissions, Business Config Registry, Outbound Line Registry, Message Template Registry, Attempts); parent and children inactive; provider POST/GET nodes disabled.
+- Planner mapping is not re-executed here; test starts from Queue because Planner→Queue 3/3 evidence already exists in execution 5051.
+- Positive candidate: exact resolver key correlation, exactly one verified template match, selected template identity used, provider config snapshot cannot override it; preflight may claim only the positive row.
+- Negative candidate: zero/ambiguous resolver match yields `verified=false`, eligibility-to-claim false, no Attempt insert and no claim. It must take the fail-closed queue block branch.
+- Positive candidate after claim: re-read contact permission, insert/read back the exact pre-send Attempt, then complete only `no_sender_finalization`; Attempt status becomes blocked-before-send and Queue is blocked/released. Assert Provider not called, Provider message ID empty, no Request start/finish evidence, `Delivery_Status=not_sent`.
+- Both rows: no Provider GET/POST, no actual SMS, no delivery-receipt creation, no signature assertion. All queue/config/line/contact/template/attempt fixtures must be deleted and then independently read back as zero by exact fixture keys. Preserve the final acceptance evidence row only if it contains no PII and uses unique Test_Run_ID.
+
+### Resume gate
+n8n MCP must recover before any insertion. First re-read the complete cleanup-node code and connections, then confirm all exact-ID fixture filters and read-back paths. If cleanup cannot be proven complete, do not insert. After safe cleanup is verified, run one manual execution of `Schedule Trigger — Phase 4 Due Scan` in manual mode against the inactive parent. No workflow activation and no HTTP-node enablement.
