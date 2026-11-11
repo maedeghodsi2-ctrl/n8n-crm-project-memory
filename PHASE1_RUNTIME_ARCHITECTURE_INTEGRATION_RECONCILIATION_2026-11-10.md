@@ -351,6 +351,23 @@ Map same-ID/two-business collision, missing/forged tenant, empty-filter isolatio
 - Owner approval is still required for the M005/M006 sequence. The M005 decision matrix already lists M006 poll-failure and poll-operation record classes; freeze the class registry and migration order together so M005 does not reference not-yet-created M006 tables or silently omit their retention controls.
 - M006's reviewed permission rule remains required: revoke direct migrator access to M003's gap-advance operation and expose only reviewed wrappers, with one combined transaction for resolving both poll and processing gaps.
 
+### Business source binding — additional control-plane prerequisite
+
+The source review shows that `Business_Config_Master.data_sources` currently contains only logical labels (`google_sheets + Product/Service/CRM_Final`). In saved main execution 4412, the physical workbook and tab IDs were supplied by hard-coded Google Sheets nodes, not resolved from a verified tenant source binding. Product's physical tab is `product`, while Service's physical tab is `Services`; the logical aliases are `Product` / `Service`.
+
+The current source tabs have no row-level Business_ID. This is safe only when the whole registered workbook belongs to exactly one tenant. The first A001 pilot should therefore use one owner-verified workbook-to-Business_ID connection, with separate domain bindings for exact Product and Services tabs. A shared workbook cannot serve several businesses until an authoritative row-level Business_ID mapping is introduced and tested.
+
+Add a separate control-plane source registry in a later additive migration, after the owner-approved M005/M006 order; do not alter M001–M004. The proposed contract is in [PHASE1_BUSINESS_SOURCE_BINDING_DESIGN_2026-11-10.md](PHASE1_BUSINESS_SOURCE_BINDING_DESIGN_2026-11-10.md). At minimum it must separate:
+- `source_connections`: Business_ID, source system, external resource identifier, opaque managed credential reference, verification state and verifier metadata;
+- `business_source_bindings`: Business_ID + domain, connection reference, exact tab/resource locator, schema version, record-ID field, enabled/verification state and ingestion mode;
+- external `source_principals`: HMAC/signature key reference and exact Business_ID/domain authorization for Apps Script events.
+
+Never store credential secrets in Sheets or pass them through the LLM. An incremental event should identify a stable source record and revision; the trusted worker should fetch the authoritative row using the registered source connection before indexing. A body-supplied Business_ID, spreadsheet ID or product row is not tenant authority.
+
+Existing T-491/T-492 evidence is reusable but bounded: Product candidate 4491 is fixture-based (20 hard-coded source-shaped rows) while Product source census 4434 is a separate live read-only 20-row Sheet audit; Service candidate 4504 read the actual 50-row Services tab and passed 10/10 assertions, including same-ID tenant isolation and scoped delete. The two older product test collections `products_t491_t492_gemini_20261108_1029` and `products_t491_t492_real_indexer_20261108` remained after candidate cleanup and were not removed; their owner/dependency needs read-only inventory before any cleanup.
+
+This is a source ownership/tenant configuration gate, not permission to start Phase 4 or expand the finite test register.
+
 ### Secret boundary
 
 The installed n8n HTTP Request v4.5 schema has no dedicated credential slot for injecting Bale's token into a URL path. A token expression in the resolved URL must not be assumed masked from execution data or errors.
