@@ -88,7 +88,8 @@ The source job/lease and resolver interface is specified in [PHASE1_SOURCE_SYNC_
 3. Additive source-registry migration/API is finalized after M005/M006 sequence approval; no DDL on the existing `crm_state` volume.
 4. Fresh disposable PostgreSQL 17 rehearsal applies approved migrations and rollback; a least-privilege source-reader/source-ingestor role is provisioned. No `crm_app` superuser.
 5. A new versioned Qdrant candidate collection and cleanup/rollback plan are approved; no old collection is mutated.
-6. Candidate Source Snapshot Worker remains inactive/unpublished. No Apps Script, live ingestion, customer-facing read or real source mutation.
+6. Verify the exact n8n instance's Execute Workflow caller policy for the Source Sync Controller → Source Snapshot Worker edge. Prefer an exact `workflowsFromAList` allowlist. If this instance supports only `workflowsFromSameOwner`, it is not a strict allowlist and may be used only with explicit single-owner pilot approval; never use `any`, Webhook, MCP or public HTTP as a fallback.
+7. Candidate Source Snapshot Worker remains inactive/unpublished. No Apps Script, live ingestion, customer-facing read or real source mutation.
 
 ## 9. Explicit non-actions
 
