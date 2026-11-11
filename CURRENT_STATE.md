@@ -1,3 +1,13 @@
+# A001 TEMPLATE ROLE MAPPING — READ-ONLY RESULT — 2026-11-11
+
+Live read-only review mapped the current A001 draft to the reusable template roles. `bale_crm 2` is still the 79-node inactive/unpublished draft (version `29891f5a-6702-43e5-a485-e6567da7a465`). It already contains business profile/Knowledge Builder, Bale ingress, planning/orchestration, CRM retrieval and analysis, Product/Service lookup callers, the full six-role answer path, Response Guard, and Bale outbound nodes. Existing Product/Service/CRM Lookup subworkflows are each four nodes; Product/Service still call the existing HTTP gateways. Active Product Indexer remains a separate 13-node, three-webhook workflow with the previously audited tenant/auth gaps.
+
+Conclusion: A001 response capabilities are not being rebuilt from zero. First refactor target is to separate reusable core logic from business configuration and decide which existing boundaries become business-scoped child workflows. Do not split every agent into a separate workflow by default; that would add orchestration overhead and is not the same as n8n execution scaling. The exact role map is in [Business Template and Scaling Design](PHASE1_BUSINESS_TEMPLATE_INSTANCE_AND_SCALING_DESIGN_2026-11-11.md), Section 12.
+
+No n8n nodes/settings/credentials/executions, database, Docker, Redis, Sheet, Apps Script, Qdrant or provider records changed. Test register unchanged: 45 = 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN; T-500 frozen.
+
+---
+
 # LATEST OWNER ARCHITECTURE CLARIFICATION — 2026-11-11 (per-business bundles + reusable templates + scalable execution)
 
 The owner clarified the intended product architecture: every business must be served by its own dedicated workflow bundle, but onboarding another business must not require rebuilding the graph. A business may also require several workflows and high concurrent customer capacity. Canonical design is now documented in [PHASE1_BUSINESS_TEMPLATE_INSTANCE_AND_SCALING_DESIGN_2026-11-11.md](PHASE1_BUSINESS_TEMPLATE_INSTANCE_AND_SCALING_DESIGN_2026-11-11.md).
