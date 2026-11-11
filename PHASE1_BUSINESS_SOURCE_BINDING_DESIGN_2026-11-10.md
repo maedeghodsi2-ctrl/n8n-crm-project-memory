@@ -103,19 +103,16 @@ The canonical Migration 002 function `crm_runtime.read_customer_state_for_inboun
 
 This function is the correct authority for a **customer Catalog Search** request because that request originates from a claimed inbound message. It is not a source spreadsheet locator and must not be used to retrieve Google Sheets connection metadata.
 
-The source ingestion path requires a separate additive control-plane API, tentatively:
+The source ingestion path requires a separate additive read API, tentatively `crm_runtime.resolve_business_source_binding(p_business_id text, p_domain text, p_source_principal_id uuid DEFAULT NULL)`. The proposed namespace/signature and privilege contract are defined in §4.4; treat that section as the sole canonical signature and do not create a duplicate `crm_control` resolver.
 
-`crm_control.resolve_business_source_binding(p_source_principal_id uuid, p_domain text, p_operation text, p_source_event_id uuid)`
+- `read_customer_state_for_inbound` remains the customer/conversation identity and active-lease resolver.
+- `resolve_business_source_binding` is the source-resource authorization API. It requires exactly one enabled/verified Business_ID + domain binding and a matching source connection.
+- For incremental events, `source_principal_id` must come from an authenticated HMAC/Header Auth mapping and must match the Business_ID, domain and source connection. It must never be accepted directly from an untrusted body or Sheet row.
+- For scheduled/manual snapshots, use a distinct owner-authorized source-reader capability; do not bypass source-principal policy by accepting arbitrary Business_ID.
+- Return only non-secret resource locators, exact tab binding, schema version, record-ID field, source revision policy and opaque connection/profile reference. Never return raw OAuth tokens, HMAC secrets or n8n credential contents.
+- Fetch the authoritative source row from the registered workbook and compare its stable source record ID/revision before projection. A webhook body is only a change hint, not the authoritative product/service row.
 
-The exact signature is provisional, but its authorization contract is fixed:
-
-- `source_principal_id` must come from a verified HMAC/Header Auth principal mapping, never directly from an untrusted body or Apps Script row.
-- `domain` and `operation` are checked against the principal's allowlist.
-- The function returns exactly one enabled/verified `business_id + source_connection + domain binding`; missing, duplicate, revoked or ambiguous mapping fails closed.
-- Return only non-secret resource locator fields, exact tab locator, schema version, allowed record-ID field, source revision policy and an opaque connection/profile reference. Never return a raw OAuth token, HMAC secret or n8n credential contents.
-- The source adapter then fetches the authoritative row from the registered workbook and compares its stable source record ID/revision before projection. The webhook body is a change hint, not the authoritative product/service row.
-
-Do not attempt to use `read_customer_state_for_inbound` as a substitute for this source resolver.
+Do not use `read_customer_state_for_inbound` as a substitute for this source resolver, or use the source resolver as proof of a customer's current conversation identity.
 
 ## 3.6 n8n Google Sheets credential and resource-locator constraints
 
