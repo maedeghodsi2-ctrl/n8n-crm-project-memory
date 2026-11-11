@@ -132,6 +132,30 @@ Inspection of the current `bale_crm 2` live draft confirms that `Identify Busine
 
 Thus tenant context and the PostgreSQL batch/lease identity are lost before the current HTTP search Gateway. The repair must not add Business_ID to the LLM prompt/output as an authority. Retain a separate trusted envelope in the parent, reattach it after the LLM using deterministic paired task correlation, and pass only trusted inbound/batch/worker/lease references plus the generated query/domain/filters to an internal caller-restricted Catalog Search worker. That worker must derive Business_ID from the PostgreSQL identity/context API. Apply the same rule to CRM-assisted Product/Service resolution calls.
 
+### 3.5 Business source binding — current configuration is only a logical alias
+
+The saved integrated execution **4412** (2026-11-07) read the active `A001` row from `Bale_CRM_Test/Business_Config_Master`. Its `data_sources` values were only logical labels:
+
+- Product: `source_type=google_sheets`, `source_name=Product`.
+- Service: `source_type=google_sheets`, `source_name=Service`.
+- CRM: `source_type=google_sheets`, `source_name=CRM_Final`.
+
+No spreadsheet/document ID, exact physical tab ID, schema version, source principal or credential reference was present in those `data_sources` objects. The main workflow instead hardcodes the workbook and tab IDs in each Google Sheets node. The actual Product tab is lowercase `product`, while the Service tab is plural `Services`; the logical aliases `Product` / `Service` are not currently resolved by a general runtime source locator.
+
+Read-only source evidence:
+- Product Schema Audit execution **4434** read 20 rows from the actual `product` tab, with nine headers and no Business_ID or Specification field.
+- Services Source Audit execution **4503** read 50 rows from the actual `Services` tab, with twelve headers and no Business_ID field; Specification exists.
+- The actual Product and Service sheets therefore contain local IDs only. A whole-workbook-to-one-tenant binding is possible, but the current schema cannot safely share a workbook between multiple businesses without an authoritative row-level Business_ID mapping.
+
+The ingestion modes also differ: active Product Indexer is a webhook-driven row update path, while inactive Service Indexer performs a manual full-sheet read and has no saved executions. Do not treat them as one existing live source pipeline.
+
+Candidate evidence is not equivalent across domains:
+- Product candidate execution **4491** passed 10/10 assertions and its collection cleanup, but its `Build Product Indexer Input` node contains a hard-coded 20-row fixture array; it did not read the live Sheet in that execution. Product execution 4434 is the separate live read-only source census.
+- Service candidate execution **4504** passed 10/10 assertions using its actual `Read Services Rows for Candidate` Google Sheets node, projecting 50 source rows plus one synthetic Business-B duplicate; its collection cleanup was verified.
+- The product candidate cleanup left two older collections visible at the time: `products_t491_t492_gemini_20261108_1029` and `products_t491_t492_real_indexer_20261108`. Their owner/dependency was not established. They were not deleted.
+
+Detailed control-plane design: [PHASE1_BUSINESS_SOURCE_BINDING_DESIGN_2026-11-10.md](PHASE1_BUSINESS_SOURCE_BINDING_DESIGN_2026-11-10.md). These findings do not add test IDs or change the frozen 45-scenario register.
+
 ## 4. Separate CRM lookup finding
 
 The current `CRM Lookup` child workflow (`gYngKOS3UiiGj9l2`) reads `Bale_CRM_Test/CRM_Final` using a single `User_ID` filter. It does not include Business_ID in the lookup key or reject an ambiguous cross-business match. The main `bale_crm 2` Customer_State lookup similarly uses legacy first-match `User_ID` behavior and a workflow constant `A001`.
@@ -145,7 +169,7 @@ This remains a separate persistence/identity blocker. Product/Service Qdrant iso
 - Resolve the business through an authenticated server-side integration identity mapped to one enabled/verified `business_id`, or through the verified `channel + channel_account_id` mapping for an inbound customer conversation.
 - Do not trust Business_ID/Customer_ID supplied by an LLM, a request body, a Sheet row with unapproved read permission, or a bare platform/user/conversation ID.
 - Search: prefer the internal caller-restricted Execute Workflow Catalog Search path. Ingestion: replace UUID-only Funnel access with a verified HMAC/signature or owner-approved Header Auth credential, enforce timestamp/replay protection, and map the authenticated source principal to one Business_ID server-side. Tailscale ACL may be an additional network boundary, not the only tenant/authorization mechanism.
-- First verify current Funnel status on the specific host behind the observed `.ts.net` hostname. If the product-ingestion handler is still exposed through Funnel, do not continue to rely on the UUID path; protect it before accepting further source updates. Do not run the status command on a different Tailscale device and assume it is the same host.
+- CLOSED 2026-11-10 for the Tailscale handler only: the checked device's DNS name matched the n8n host and `tailscale funnel status` returned `No serve config`. Other reverse proxies/port-forward ingress paths remain outside this check.
 - Fail closed for absent, invalid, disabled, ambiguous or revoked caller-to-business mapping.
 
 ### 5.2 Tenant-scoped Qdrant index
