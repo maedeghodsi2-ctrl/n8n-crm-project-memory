@@ -4,7 +4,7 @@
 >
 > **Remaining owner gates (no approvals inferred):** source ownership model (one workbook per Business_ID recommended vs shared with authoritative row-level Business_ID); exact A001 workbook/document and Product `product` / Service `Services` tab IDs; fixed read-only Google principal; Bale bot ID plus `A001 / bale-primary` mapping and initial cursor baseline; M005 durations/disposition/legal holds and M005/M006 sequence; disposable PostgreSQL 17 rehearsal target and least-privilege roles; managed secret/token-proxy approval; F01/F03 acceptance re-scope.
 >
-> **Acceptance boundary:** Spec 119 remains **45 scenarios = 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN**. T-500 frozen. No new IDs/status changes and no green-suite reruns. No n8n, PostgreSQL, Docker, Google Sheets, Apps Script or Qdrant mutation in this continuation. Start the next session from `CURRENT_STATE.md`, `NEXT_ACTION.md`, this addendum, and the new source-sync contract; then finish a bounded static consistency review only until owner gates are approved.
+> **Acceptance boundary:** Spec 119 remains **45 scenarios = 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN**. T-500 frozen. No new IDs/status changes and no green-suite reruns. No n8n, PostgreSQL, Docker, Google Sheets, Apps Script or Qdrant mutation in this continuation. The final static consistency review is complete. Start the next session from `CURRENT_STATE.md`, `NEXT_ACTION.md`, this addendum and the source-sync contract; next work must close the owner-controlled gates in `NEXT_ACTION.md`. Do not repeat the architecture audit or create workflow shells/apply migrations until those gates are approved.
 >
 > ---
 >
