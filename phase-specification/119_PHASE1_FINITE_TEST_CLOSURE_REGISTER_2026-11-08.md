@@ -1,3 +1,9 @@
+## Current Funnel status update — 2026-11-10
+
+The user ran `tailscale funnel status` on Windows (`PS C:\Users\Eren>`), and the output was `# Funnel on:` / `No serve config`. The checked device currently has no handler. Match its `Self.DNSName` to the historical `desktop-60tp8ff.tail10f800.ts.net` host before closing the specific-host gate. This does not erase the historical public Funnel exposure evidence from saved executions 3437/3438 on 2026-10-29. No new request or test was run.
+
+---
+
 ## Live Product/Service Gateway audit addendum — 2026-11-10 (no test-register expansion)
 
 The receiving search workflow was identified as active `Product Indexer` (`HWl3w4iMas70Owsq`). Its two search POST Webhooks and product-ingestion Webhook have no n8n authentication configured. The loader omits Business_ID from Qdrant predicates; indexed Product/Service metadata omits Business_ID; point IDs are local Product_ID/Service_ID rather than tenant-composite. Saved executions 4414/4416 show successful searches returning unscoped points. The caller passes query, LLM filters and bare user_id only. CRM Lookup remains legacy User_ID-only.
