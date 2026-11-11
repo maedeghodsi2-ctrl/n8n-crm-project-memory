@@ -1,0 +1,233 @@
+# Phase 4 — Business / SMS.ir Registry Source Crosswalk Audit (2026-11-10)
+
+## Result
+
+**Gate 2 is blocked on source authority and field-level authorization.** The runtime registry tables exist and their consumers are implemented, but they contain no operational rows. The current canonical source tabs also contain no Business records, and the existing Schema_Crosswalk grants no reads or writes.
+
+No n8n workflow, Google Sheet, operational registry, Qdrant collection, SMS.ir endpoint, or sender state was changed during this audit. The only n8n executions were read-only metadata inspection:
+
+- Business-source metadata-only read: execution `5021`.
+- Data Dictionary + Schema_Crosswalk read-only inspection: execution `5022`.
+
+All workflows referenced below remain inactive. The sender POST nodes and poller GET nodes remain disabled.
+
+## 1. Live source and registry inventory
+
+### Canonical Google Sheet tabs
+
+Spreadsheet: `1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY`
+
+| Tab | Header fields | Current Business_ID rows | Finding |
+|---|---:|---:|---|
+| `Business_Profile` | 29 | 0 | Header exists; no business record |
+| `Pilot_Business_Config` | 20 | 0 | Header exists; no config record |
+
+Execution 5021 used a narrowed read-only batchGet containing only the two tabs' header rows and Business_ID columns, plus metadata columns from Data_Dictionary. It did not request customer, contact, event, purchase, transaction, endpoint or long-text tabs. The helper workflow's manual/success/error execution retention is disabled.
+
+### Operational registry tables
+
+| Registry | n8n Data Table ID | Current rows | Status |
+|---|---|---:|---|
+| `Phase4_Business_Config_Registry` | `0nH231oWMq0blXVe` | 0 | Schema exists; no operational business config |
+| `Phase4_Outbound_Line_Registry` | `uByqzTGQxja9NmVl` | 0 | Schema exists; no approved sender line |
+| `Phase4_Message_Template_Registry` | `0zoXTkcnglyQoQNK` | 0 | Schema exists; no approved template |
+
+The counts above were read directly from the tables, not inferred from workflow code or an earlier report.
+
+## 2. Data Dictionary findings
+
+The read-only metadata audit returned 276 Data_Dictionary rows and 148 Schema_Crosswalk rows.
+
+For the two current Business source tabs, 49 Data_Dictionary fields are defined:
+
+| Table | Fields | ACTIVE | OPEN |
+|---|---:|---:|---:|
+| `Business_Profile` | 29 | 7 | 22 |
+| `Pilot_Business_Config` | 20 | 8 | 12 |
+| **Total** | **49** | **15** | **34** |
+
+Important active Business_Profile fields:
+
+- `Business_ID` — source of truth: Business Admin; INTERNAL.
+- `Public_Business_Name` — Business Profile; PUBLIC.
+- `Legal_Business_Name` — Business Profile; CONFIDENTIAL.
+- `Business_Category` — Business Profile; PUBLIC.
+- `Brand_Tone` — Business Profile; INTERNAL.
+- `Approved_Facts_JSON` — Business Profile; INTERNAL.
+- `Prohibited_Claims_JSON` — Compliance Officer; CONFIDENTIAL.
+
+Important active Pilot_Business_Config fields:
+
+- `Business_ID` — Business Admin.
+- `Config_Version` and `Status` — Config Engine.
+- `Price_Currency_Unit` — Business Profile.
+- `Business_Policies_JSON` — Policy Admin.
+- `Effective_At`, `Expires_At`, `Updated_At` — System / Event Pipeline.
+
+Fields including `Locale`, `Timezone`, `Response_Style_JSON`, `Enabled_Domains_JSON`, `Domain_Configs_JSON`, `Data_Sources_JSON`, `Field_Mappings_JSON`, `Relation_Rules_JSON`, `Source_System`, `Source_Record_ID`, `Source_Verified` and `Verification_Status` are currently OPEN in Data_Dictionary.
+
+**Important distinction:** ACTIVE in Data_Dictionary describes a field contract. It does not grant permission to read/write that field, prove that the current Sheet contains an approved value, or authorize copying it into a provider registry.
+
+## 3. Crosswalk audit
+
+The 148 existing Schema_Crosswalk rows have these permission counts:
+
+| Read_Allowed | Write_Allowed | Mapping_Status | Rows |
+|---|---|---|---:|
+| False | False | OPEN | 110 |
+| False | False | MAPPED | 38 |
+| **Total** | | | **148** |
+
+Thus, all 148 mappings currently deny both reads and writes. A `MAPPED` status, including HIGH-confidence legacy mappings, is not a permission grant.
+
+The current Crosswalk does not contain source-tab entries named exactly `Business_Profile` or `Pilot_Business_Config`, and it contains no canonical mapping to the three `Phase4_*_Registry` tables.
+
+The business-related legacy mappings point to old source tabs:
+
+- `Business_Config_Master` → selected fields in `Business_Profile` and `Pilot_Business_Config`.
+- `Business Profile` (space; key/value form) → `Business_Profile.Notes`, still OPEN and requiring row-to-column pivoting.
+
+Examples of old Business_Config_Master mappings:
+
+| Legacy source column | Target | Mapping | Reason / limit |
+|---|---|---|---|
+| `business_id` | `Pilot_Business_Config.Business_ID` | MAPPED / HIGH | Strict tenant key; no read/write permission |
+| `business_name` | `Business_Profile.Public_Business_Name` | MAPPED / HIGH | Public name; no read/write permission |
+| `business_category` | `Business_Profile.Business_Category` | MAPPED / HIGH | Industry category; no read/write permission |
+| `business_summary` | `Business_Profile.Business_Description` | MAPPED / HIGH | Target Data_Dictionary field remains OPEN |
+| `business_areas` | `Business_Profile.Service_Area` | MAPPED / HIGH | Target remains OPEN |
+| `response_tone` | `Business_Profile.Brand_Tone` | MAPPED / HIGH | Target is INTERNAL; not external-AI permission |
+| `supported_domains` | `Pilot_Business_Config.Enabled_Domains_JSON` | MAPPED / HIGH | Target remains OPEN |
+| `domain_configs` | `Pilot_Business_Config.Domain_Configs_JSON` | MAPPED / HIGH | Target remains OPEN |
+| `field_mappings` | `Pilot_Business_Config.Field_Mappings_JSON` | MAPPED / HIGH | Target remains OPEN |
+| `relation_rules` | `Pilot_Business_Config.Relation_Rules_JSON` | MAPPED / HIGH | Target remains OPEN |
+| `data_sources` | `Pilot_Business_Config.Data_Sources_JSON` | MAPPED / HIGH | Target remains OPEN |
+| `config_version` | `Pilot_Business_Config.Config_Version` | MAPPED / HIGH | Target ACTIVE; still no read/write permission |
+
+Other legacy columns are explicitly OPEN (for example `business_type` is not the same as `business_category`; `business_goals` is not general Notes; `greeting_enabled`, `emoji_enabled` and `offer_help` do not define a JSON schema; and `indexer_configs` is not `domain_configs`). These should not be silently coerced.
+
+## 4. Runtime Business Config contract
+
+The lifecycle parent `4WbjLyw6AWo229Ym` reads `Phase4_Business_Config_Registry` by exact `Business_ID`. Its resolver fails closed on missing or duplicate rows and checks:
+
+- exact Business_ID; one unique row;
+- `Enabled=true`, `Verified=true`, `Verification_Status=verified`;
+- non-empty `Config_Version`, `Source_System` and `Source_Record_ID`;
+- `Config_JSON` parses as an object and contains `enabled=true`;
+- JSON `config_version` matches the registry `Config_Version`;
+- effective/expiry timestamps are valid and currently applicable.
+
+The runtime's current Phase 4 configuration consumers reference the following top-level fields:
+
+- `enabled`, `config_version`, `locale`, `timezone`;
+- `message_drafting_enabled`, `require_human_review`, `semantic_review_enabled`;
+- `message_policy` (tone, max_characters, required_content, prohibited_claims / prohibited_phrases);
+- `templates[]`, `followup_rules[]`, `max_actions_per_event`;
+- `quiet_hours`, `frequency_cap`, `limits`, `lifecycle_management`.
+
+A minimal JSON fixture exists in synthetic-only tests, but it is test evidence, not an approved production configuration. It must not be copied into an operational registry.
+
+### Candidate source-to-runtime mapping (design only; not authorized)
+
+| Runtime field | Candidate source | Current contract status | Missing decision |
+|---|---|---|---|
+| `Business_ID` | Business_Profile / Pilot_Business_Config | ACTIVE | Add current canonical Crosswalk and owner-approved permission |
+| `Config_Version` | Pilot_Business_Config.Config_Version | ACTIVE | Authorize source and registry projection |
+| `enabled` / registry `Enabled` | Pilot_Business_Config.Status | ACTIVE enum, but different type | Owner-approved status-to-boolean conversion and fail-closed enum |
+| `locale` | Pilot_Business_Config.Locale | OPEN | Define locale source and allowed format |
+| `timezone` | Pilot_Business_Config.Timezone | OPEN | Define timezone source and IANA validation |
+| `message_policy` | Business_Policies_JSON and/or Response_Style_JSON | One ACTIVE JSON field; Response_Style OPEN | Freeze nested schema and separate commercial policy from stylistic preferences |
+| `quiet_hours`, `frequency_cap`, `max_actions_per_event` | Business_Policies_JSON | ACTIVE field, nested contract unspecified | Explicit JSON schema, defaults and owner approval |
+| `templates[]` | Not safely supplied by the current Business tabs | No authorized source | Resolve only from the approved Message Template Registry |
+| `followup_rules[]` | Domain_Configs_JSON / future rule source | OPEN | Define event, rule, schedule and template relation contract |
+| provenance / verification | Source_System, Source_Record_ID, Source_Verified, Verification_Status | OPEN | Define trusted importer, approver, proof and immutable source identity |
+| effective/expiry timestamps | Pilot_Business_Config time fields | ACTIVE | Approved source update process; system timestamps only |
+
+The Business_Profile allowlist is not automatically an LLM allowlist. In particular, `Brand_Tone` is INTERNAL and `Prohibited_Claims_JSON` is CONFIDENTIAL; no new external retrieval or embedding permission is granted by this audit.
+
+## 5. SMS.ir Outbound Line Registry — evidence contract
+
+The live sender adapter `zYwfMU6WC4HgqDc2` requires exactly one eligible row for the requested Business_ID, provider, environment, channel and purpose. Its verifier checks the following evidence families:
+
+1. **Identity and tenancy:** `Business_ID`, `Provider_Name=SMS.ir`, `Provider_Environment`, `Provider_Account_Reference`, `Channel=sms`, `Line_Purpose=outbound_sms`, `Provider_Line_Reference`.
+2. **Line/method eligibility:** `Enabled`, `Verified`, `Verification_Status`, effective/expiry timestamps, and either `Bulk_Eligible` plus exact `Provider_Line_Number`, or `Pattern_Eligible` plus a verified Verify template sender identity that matches the line reference.
+3. **Commercial/provider approvals:** `Provider_Plan_Approved` + `Plan_Reference`; `Provider_Approval_Reference`; `Message_Policy_Approved` + `Message_Policy_Approval_Reference`.
+4. **Consent and report governance:** `Optout_Policy_Verified` + `Optout_Policy_Reference`; `Report_Lookup_Approved` + `Report_Approval_Reference`; `Delivery_State_Map_Verified` + `Delivery_State_Map_Reference`; approved `Report_Poll_Interval_Seconds` and `Report_Rate_Limit_Per_Minute`.
+5. **Provenance:** non-empty `Source_System` and `Source_Record_ID`.
+
+These fields are not derivable from Business_Profile or Pilot_Business_Config. A provider account's available-line list is useful for observation but is not, by itself, a document proving that a specific business has the requested legal/service-line approval, plan, opt-out policy or reporting entitlement. The current official SDK repository describes `getLineNumbers()` as returning the account's available line numbers; it does not replace the separate business/provider evidence fields. See [SMS.ir TypeScript SDK](https://github.com/IPeCompany/SmsPanelV2.TypeScript).
+
+The official SMS.ir-facing account/panel evidence still needed includes the actual account/environment, sender line reference and number, line/service status, plan eligibility and any operator/service-line approval or opt-out policy evidence. No such evidence was present in the current registries.
+
+## 6. SMS.ir Message Template Registry — evidence contract
+
+The existing Template Resolver `4l2JbTOmHPWlC0hV` requires one exact match across:
+
+`Business_ID`, `Message_Class`, `Trigger_Event_Type`, `Channel`, `Locale`, `Provider_Name`, `Provider_Environment`.
+
+It then verifies:
+
+- `Enabled=true`, `Verified=true`, `Verification_Status=verified`;
+- `Approval_Status=approved`, non-empty `Approval_Reference`;
+- `Message_Template_Key`, `Config_Version`, `Source_System`, `Source_Record_ID`;
+- valid `Effective_At` / `Expires_At`;
+- supported `Content_Mode` and `Provider_Method`;
+- valid `Parameter_Schema_JSON` (unique named parameters) and `Provider_Constraints_JSON`;
+- for `approved_provider_template`: provider template ID/version and sender identity binding;
+- for `bulk` / `like_to_like`: explicit sender line reference;
+- for controlled free text: body plus SMS sender line;
+- SMS opt-out policy reference and explicit `Fallback_Policy=do_not_fallback`.
+
+The registry must therefore be supplied from two distinct sources: (a) owner-approved customer-facing content, locale, event/message classification, policy and parameter schema; and (b) the actual SMS.ir panel-approved Verify/pattern ID, version, sender binding and provider approval. Do not infer provider template approval from a synthetic template fixture or from a message that happened to pass a local contract test.
+
+## 7. Provider documentation and Sandbox limitation
+
+The IPeCompany repository describes its TypeScript package as the official SMS.ir SDK and documents:
+
+- Bulk, like-to-like and Verify sending methods;
+- Verify template ID and named parameters;
+- `reportMessage(messageId)` for a message's delivery status;
+- `getLineNumbers()` for the account's available sending lines.
+
+See [IPeCompany/SmsPanelV2.TypeScript](https://github.com/IPeCompany/SmsPanelV2.TypeScript), especially its API reference sections for send, report and settings methods.
+
+An additional API guide at [marsxx2/sms-ir-api](https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md) explicitly identifies itself as independent and non-official. It states that Sandbox uses simulated responses and does not persist sending reports; it also lists the `GET /v1/send/{messageId}` response shape and delivery-state code table. This guide is a useful secondary lead, **not authoritative provider approval**. It also describes response fields such as mobile and message text, which the Poller must continue to exclude from its normalized result.
+
+### Consequence for Phase 4 tests
+
+- The 10/10 test recorded in `PHASE4_SMSIR_POLL_RECEIPT_INTEGRATION_2026-11-10.md` proves the synthetic response contract, exact Attempt/Message_ID correlation, Receipt persistence, Queue/Attempt reconciliation and cleanup.
+- It did **not** call the provider and did **not** validate a real Sandbox or Production delivery report.
+- Because the independent guide says Sandbox does not store reports, a real Poller GET against a Sandbox message should not be treated as a viable delivery-report acceptance test until SMS.ir confirms otherwise in the account panel/support.
+- Real report acceptance requires a controlled, owner-authorized Production message on an approved line, a real provider Message_ID, approved report access/rate limits, no raw PII retention, and an explicit test authorization. The Production GET and both send POST nodes remain disabled.
+
+The internal delivery-state mapping (1 delivered; 3/5 pending; 2/4/6/7 failed; 8/unknown fail-closed) remains the existing synthetic-tested contract. It is not converted into provider-approved operational evidence by this audit. The secondary guide lists these code meanings, but provider confirmation is still required before a Production acceptance test.
+
+## 8. Exact remaining work for Gate 2
+
+1. **Business source:** obtain/complete the owner-authorized Business_Profile and Pilot_Business_Config records, including canonical Business_ID, config version/status, locale/timezone and policy/rule schemas. Keep unresolved fields OPEN.
+2. **Crosswalk authorization:** add explicit current-tab rows for Business_Profile and Pilot_Business_Config; add canonical registry projection rows for the three operational registries; owner-authorize Read_Allowed/Write_Allowed only after the data purpose and source ownership are agreed. A MAPPED label alone is insufficient.
+3. **Business Config projection:** freeze the JSON schema and deterministic transforms (especially Status→Enabled, policy JSON nesting, follow-up rule structure, effective/expiry handling and provenance). Add schema contract tests before any production row is written.
+4. **Provider account/line proof:** obtain the actual SMS.ir account/environment, approved sending line and line purpose, plan approval, relevant service-line/operator documents if applicable, message-policy approval and opt-out policy evidence.
+5. **Report proof:** obtain provider/account confirmation that per-message report lookup is available in that environment, the approved polling interval/rate limit, and an approved versioned delivery-state map. Confirm Sandbox's report-storage behavior directly with SMS.ir before any Sandbox report lookup test.
+6. **Template proof:** obtain the actual panel-approved template(s), numeric provider template ID, version, named parameter schema, sender identity binding, locale/event/message class, and provider approval reference. Do not create synthetic-looking production records.
+7. **Only then:** populate the three registries using the approved import path, read back every row, and run separate exact-match/duplicate/expired/missing acceptance cases. Keep workflows and provider HTTP nodes locked until the controlled provider gate is explicitly authorized.
+
+## 9. Safety readback
+
+- Business Config Registry: 0 rows.
+- Outbound Line Registry: 0 rows.
+- Message Template Registry: 0 rows.
+- No Sheet or Registry mutation.
+- No Qdrant write.
+- No SMS.ir provider request.
+- Lifecycle parent, Poller, Sender Adapter, and Provider Receipt Reconciler remain inactive.
+- Poller Sandbox/Production GET and Sender Sandbox/Production POST nodes remain disabled.
+- The 10/10 Poller-to-Receipt synthetic acceptance is preserved; do not repeat it unless the underlying graph, schema or contract changes.
+
+## Evidence classification
+
+- Registry counts and current workflow/table schemas: `LIVE_VERIFIED`.
+- Execution 5021 (narrow metadata-only source read) and 5022 (Data Dictionary/Crosswalk read): `EXECUTION_VERIFIED`.
+- SMS.ir SDK interface: secondary maintained SDK documentation; use it to understand method contracts, not to assert the user's account entitlement.
+- Sandbox report-retention and detailed delivery-code table: `SECONDARY_NON_OFFICIAL`; obtain direct confirmation from SMS.ir before production reliance.
+- Provider approvals, business-owned content and actual business records: `NOT_PRESENT / NOT_VERIFIED`.
