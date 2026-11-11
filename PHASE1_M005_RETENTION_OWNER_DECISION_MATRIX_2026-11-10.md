@@ -11,7 +11,7 @@
 3. Generic purge redacts content, not logical identity, sequence, idempotency or state-version records. Customer erasure/archive is a separate audited operation.
 4. Never purge data while its workflow is unresolved: identity_review, review_required, retryable, processing, claimed, dead-letter, ambiguous/unknown send, or a legal hold.
 5. Preserve account-scoped Update IDs, message IDs, request/send idempotency keys, payload hashes, sequence watermarks and terminal outcomes only for the policy-approved period needed to keep replay/idempotency safe.
-6. External copies are separate: n8n execution data, raw request logs, object storage, Docker/host backups and off-host backups need their own controls. PostgreSQL purge cannot erase them.
+6. External copies are separate: n8n execution data, raw request logs, object storage, Docker/host backups, off-host backups and Qdrant catalog projection collections need their own controls. PostgreSQL purge cannot erase them; it must enqueue/coordinate a verified external deletion/reconciliation task where required.
 7. Identity mapping history, identity-operation audit and content payloads are separate retention classes; do not delete the identity binding just because its message payload expires.
 8. Migration 003/004 remain frozen. Migration 005 must be additive and get its own rollback, tests, checksum and PostgreSQL 17 CI before any local apply.
 
@@ -37,6 +37,10 @@ For each row, the owner must approve the retention duration, the event that star
 | `provider_poll_operation_audit` — proposed M006 `provider_poll_operations` | Operator reason/evidence and cutover/gap/baseline transition metadata | Actor, operation, from/to cursor, approval/evidence reference and timestamp | Separate audit-retention rule; no deletion while needed to explain an active cursor boundary | Audit duration and archive mechanism |
 | `purge_operation_audit` — proposed M005 purge ledger | Purge run counts/errors and policy version references | Run ID, record class, policy version, actor, counts, start/end and outcome | Separate audit policy; retain enough to prove what was redacted | Audit duration and external archive requirements |
 | `customer_state_snapshot` — `customer_state` active snapshot | Current customer profile/preferences/facts and identity-linked derived data | Only if a separate approved archive/erasure procedure defines it | Never by generic TTL; only after explicit customer archive/erasure, legal-hold and reference checks | Separate snapshot/archive/erasure duration and approved irreversibility controls |
+| `source_event_receipt` — proposed source-ingestion nonce/event ledger | Source event nonce, canonical body hash, source revision and bounded diagnostic/disposition data (no raw Sheet row) | Source principal ID, connection/domain scope, event/nonce ID, body hash, received/processed timestamps, terminal outcome and replay/idempotency marker | Source event has a terminal projection outcome; no retry/review/active sync; the approved replay-protection window has elapsed; no legal hold | Idempotency/replay window, clock start (receive vs terminal sync), whether hash/nonce tombstone persists longer than event diagnostics |
+| `source_binding_audit` — proposed source connection/binding/principal lifecycle journal | Evidence references and metadata for source bind/verify/disable/revoke, workbook/tab remap, credential-profile change and tenant ownership approval | Binding/connection/principal IDs, Business_ID, domain, actor, operation, old/new fingerprint/reference, approval reference and timestamp | No active binding references the record; no pending source sync/delete task; audit/legal hold resolved | Audit duration; whether revoked principal IDs and binding fingerprints remain as anti-replay/ownership evidence |
+| `catalog_projection_content` — external Qdrant product/service collections | Source-derived product/service payload text, vectors and technical attributes; Qdrant is an external content copy not covered by PostgreSQL row purge | Business_ID, domain, deterministic point ID, local Source_Record_ID, source fingerprint/schema version, projection/deletion task state and timestamps | Confirmed source-row deletion or owner-approved source-data expiry/offboarding; no active reindex/sync; delete task completed and read-back verified; no legal hold | Whether removal is immediate after verified source delete; retention of vectors/text vs tombstone/hash; treatment of backups/snapshots and rollback collections |
+
 
 ## 3. Cross-class policy decisions required
 
@@ -107,6 +111,16 @@ No duration or disposition is preselected here. Before Migration 005 is authored
 - no automatic purge is authorized;
 - content-bearing classes remain release-blocked for production;
 - the local/CI sandbox may use synthetic retention values only after the disposable test policy is explicitly approved and never in production data.
+
+## 6.1 Relationship to the proposed source-binding/indexing registry
+
+The source-binding design proposes additive tables and APIs after the owner-approved M005/M006 sequence:
+- `source_connections` and `business_source_bindings` hold verified control-plane metadata, not raw secrets.
+- `source_principals` and source event receipts support authenticated incremental Apps Script notifications with replay protection.
+- Scheduled snapshot reconciliation may use a separate owner-authorized read-only source worker; it must not bypass source authorization by accepting arbitrary Business_ID.
+- The Qdrant product/service payload is an external content copy. A verified source deletion, connection revoke or approved offboarding must create a tenant-scoped delete/reconciliation task and exact read-back. An incomplete/failed Sheet snapshot must never be treated as a deletion instruction.
+
+Before M005 is finalized, the owner must approve retention for the proposed source event receipt, source binding audit, and external catalog projection classes above. Do not implement the source registry migration before these record classes and external-copy rules have an approved policy.
 
 ## 6. Relationship to the provisional Bale poller
 
