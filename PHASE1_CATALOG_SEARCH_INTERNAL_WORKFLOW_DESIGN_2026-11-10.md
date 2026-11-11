@@ -73,10 +73,10 @@ The exact n8n item-linking implementation must be checked in the SDK/node refere
    - It returns the canonical `business_id`, `customer_id` and state version/document.
    - Use only the returned `business_id` as the tenant predicate. Do not trust a business value from the caller.
    - This requires migrations 001–004 to be installed in the approved test target and a least-privilege runtime credential with only reviewed function EXECUTE grants. The owner's live `crm_state` has not yet been migrated; this call cannot be run against it now.
-4. `Build Tenant-Scoped Qdrant Filter` — Code node fixes collection from domain and inserts the server-derived exact `metadata.Business_ID` condition as a mandatory Qdrant `must` predicate. Domain filters are appended as additional AND conditions only.
+4. `Build Tenant-Scoped Qdrant Filter` — Code node fixes collection from domain and inserts the server-derived exact root-level `Business_ID` condition as a mandatory Qdrant `must` predicate. Domain filters are appended as additional AND conditions only.
 5. `Embed Catalog Query` — reuse the approved embedding model/profile and existing credential only after node/version/credential checks. Do not expose secrets in execution output.
 6. `Search Qdrant` — call only the fixed internal Qdrant collection for the selected domain, with the combined mandatory tenant + narrowing filter.
-7. `Validate Returned Tenant` — reject every result whose `payload.metadata.Business_ID` is missing or differs from the PostgreSQL-derived tenant. Do not silently drop a mismatch and then return partial results; treat it as an integrity failure and route to review.
+7. `Validate Returned Tenant` — reject every result whose `payload.Business_ID` is missing or differs from the PostgreSQL-derived tenant. Do not silently drop a mismatch and then return partial results; treat it as an integrity failure and route to review.
 8. `Project Product/Service Evidence` — return the same compact `products[]` or `services[]` schema expected by the existing Lookup consumers, plus bounded diagnostic references with no raw secret or unnecessary customer content.
 
 If current customer state function grants do not allow Catalog Search to execute the read, add a narrowly scoped `SECURITY DEFINER` tenant-context resolver in a later additive migration. Do not grant direct table SELECT to the workflow role and do not edit frozen migrations 003/004.
@@ -87,9 +87,9 @@ The source-to-tenant authority for any index build is not the LLM or the current
 
 The worker above cannot return safe results until the index is tenant-aware:
 
-- Every product/service point must include exact `payload.metadata.Business_ID`.
+- Every product/service point must include exact root-level `payload.Business_ID` (not nested inside the business field metadata object).
 - Point ID must be deterministic and globally unique from `Business_ID + record_type + local Product_ID/Service_ID`; local IDs remain metadata and user-facing catalog IDs.
-- Search always requires the server-derived exact tenant predicate and verifies each returned payload tenant after Qdrant responds.
+- Search always requires Qdrant filter key `Business_ID=<server-derived tenant>` and verifies each returned `payload.Business_ID` after Qdrant responds.
 - Same local Product_ID or Service_ID may exist in two businesses without overwriting.
 - Untagged legacy points are excluded. Do not infer their tenant from hard-coded A001 or from a single current test Sheet.
 - Rebuild into versioned tenant-aware collections only after an owner-approved source-row → Business_ID mapping, record count/hash reconciliation, exact per-tenant read-back and rollback plan.
