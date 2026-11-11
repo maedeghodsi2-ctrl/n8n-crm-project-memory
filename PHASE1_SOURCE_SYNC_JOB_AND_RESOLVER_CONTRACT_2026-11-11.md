@@ -93,7 +93,7 @@ The future event resolver must not accept a caller-supplied Business_ID as tenan
 
 ## 6. Snapshot and reconciliation invariants
 
-- A job authorizes one source binding only; Google Sheets operations run one binding at a time (batch size 1).
+- A job authorizes exactly one source binding; one worker execution reads only that binding. Do not pass a multi-binding array or build an internal batch loop. Separate bindings are separate jobs and executions.
 - `sync_mode` and binding are read from the claimed job; no caller input selects a different workbook, tab or domain.
 - An incomplete snapshot, permission failure, timeout, pagination gap, schema drift, duplicate/blank local ID or Qdrant readback mismatch never triggers tombstones/deletes.
 - A zero-row source requires an explicit approved empty-catalog policy or separate human confirmation.
