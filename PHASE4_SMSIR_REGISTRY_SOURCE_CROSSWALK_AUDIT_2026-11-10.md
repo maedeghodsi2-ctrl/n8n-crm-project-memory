@@ -254,3 +254,47 @@ Execution `5020` was an earlier read-only diagnostic that used the previous broa
 - SMS.ir SDK interface: secondary maintained SDK documentation; use it to understand method contracts, not to assert the user's account entitlement.
 - Sandbox report-retention and detailed delivery-code table: `SECONDARY_NON_OFFICIAL`; obtain direct confirmation from SMS.ir before production reliance.
 - Provider approvals, business-owned content and actual business records: `NOT_PRESENT / NOT_VERIFIED`.
+
+
+## 11. Continuation — resolver-to-Attempt contract and Sandbox report hard lock (2026-11-11)
+
+### Resolver → Attempt candidate
+
+- New inactive/manual-only workflow: `Phase 4 — Due Worker → Template Resolver → Attempt Contract (Synthetic No I/O)`, ID `2ZGRIdpeutlr7k4K`.
+- Execution **5025** completed successfully after correcting the acceptance-summary source mapping.
+- The synthetic test inserted exactly one approved Verify template fixture into `Phase4_Message_Template_Registry`, called the existing Resolver `4l2JbTOmHPWlC0hV`, and required `template_resolution.status=verified`, `verified=true`, and `match_count=1`.
+- The Attempt builder took provider template ID, method, sender identity and line identity from the Resolver's `selected_template`. The test deliberately supplied a contradictory stale Config_JSON snapshot (`provider_template_id=999999999`, unverified); the stale copy was ignored.
+- The synthetic Attempt was inserted and read back with the exact resolved template ID/sender identity. Both Attempt and Template Registry fixtures were exact-deleted and read back as zero remaining. Acceptance readback passed: `PH4-DUE-WORKER-TEMPLATE-ATTEMPT-5025`, **1/1 PASS**.
+- No SMS.ir HTTP request, real send or real recipient occurred.
+- **Scope qualification:** this candidate proves the Resolver-to-Attempt contract in isolation. It has not yet been inserted into the 501-node lifecycle parent's actual Due Worker graph. The parent's current planner `Template_ID` and `Message_Class` semantics still need a typed mapping to the provider Message Template Registry key; do not equate those fields by name alone.
+
+### Sandbox report hard lock
+
+- New inactive/manual-only acceptance harness: `Phase 4 — SMS.ir Sandbox Report Poll Hard Lock Acceptance`, ID `6hIu91LvVbcWpP1J`.
+- Poller `2rlMlzo1YZHG0Swq` now adds a fail-closed preflight reason `smsir_sandbox_delivery_reports_not_stored` for operational-style non-synthetic Attempts in `Provider_Environment=sandbox`. The synthetic report-contract scenario remains explicitly exempt; the Sandbox and Production GET nodes remain disabled.
+- The Poller's workflow caller policy remains `workflowsFromAList`; the list was temporarily extended to the existing Sender Adapter and this dedicated manual acceptance harness only. It was not changed to `any` or a public caller policy. Remove the temporary harness ID from `callerIds` after the test ledger/cleanup readback is complete; retain the Sender Adapter only.
+- Execution **5032**: **1/1 PASS**. A fake operational-style Sandbox Attempt (`Is_Synthetic_Test=false`) was stopped with the exact Sandbox-not-stored reason; no Provider call, Queue mutation, Attempt mutation, send or PII exposure occurred. The fake Attempt was deleted and readback confirmed zero leftovers.
+- Execution 5027 was an interrupted first attempt caused by the restricted caller list; its exact residual Attempt was subsequently deleted and read back absent. Execution 5029 exposed a test harness input/readback problem and was retained as a failed attempt; execution 5031 only completed the one-time cleanup branch. The accepted run is 5032, not 5027 or 5029.
+- The blocked Poller output in execution 5032 did **not** echo the Attempt_ID (it returned `attempt_id=null` / `test_scenario=missing_attempt` while preserving the Sandbox block reason). Therefore the test proves the no-provider Sandbox block but does not yet prove exact Attempt-ID echo/correlation on the blocked response. Correct the Execute Workflow input mapping and validator's blocked-result projection before treating that as a complete correlation-visibility acceptance.
+
+### Poller graph safety correction and repeat acceptance
+
+- The Poller operational result paths were separated from synthetic fixture cleanup: blocked, reconciled and unreconciled operational outcomes now return without evaluating nodes that reference the synthetic fixture builder. Synthetic cleanup remains behind explicit `synthetic_test=true` gates.
+- The obsolete disconnected historical Sandbox GET example in `SMS.ir — Sandbox API Diagnostics` (`XHP7v96Yap1klDGw`) was disabled. The actual account diagnostics that previously succeeded were GET Credit and GET Lines; no Sandbox delivery-report GET was executed.
+- Execution **5034** repeated the synthetic Poller → Provider Receipt Reconciler flow after the routing correction and returned **10/10 PASS**: exact Attempt/Message_ID contract, state 1 → delivered, receipt persistence, Queue/Attempt readback and zero-fixture cleanup; `signature_verified=false`, `provider_called=false`, `real_send_performed=false`.
+- Execution 5034 inserted another acceptance record using the existing Test_Run_ID `PH4-SMSIR-POLL-RECEIPT-INTEGRATION-2026-11-10-02`. The Data Table readback for duplicate ledger rows has not yet completed; do not run this same acceptance again. Reconcile the ledger row count before updating the unique evidence record.
+- Final n8n table/workflow readback was attempted after execution 5034 but the n8n MCP service timed out. Thus no new claim is made here about the latest global table counts, caller allow-list after cleanup, or current active-state readback beyond the successful node execution outputs.
+
+### Current next steps
+
+1. Reconnect to n8n and inspect the acceptance ledger for duplicate Test_Run_ID rows created by execution 5034; preserve the successful evidence and remove/mark redundant rows only after exact ID readback.
+2. Correct the blocked-result Attempt_ID propagation and test that the operational Sandbox block is tied to the exact persisted Attempt. Keep provider lookup hard-locked.
+3. Remove `6hIu91LvVbcWpP1J` from the Poller's temporary allowed-caller list; verify only `zYwfMU6WC4HgqDc2` remains.
+4. Confirm zero leftovers in Attempts, Queue, Receipts, Outbound Line Registry and Template Registry; verify all relevant workflows are inactive and GET/POST nodes disabled.
+5. After these internal checks, continue the actual Due Worker → Resolver mapping design. Do not wire the parent until event/message-class/template-key semantics are approved.
+
+## 12. Provider documentation check (2026-11-11)
+
+- The IPeCompany `SmsPanelV2.TypeScript` GitHub repository describes itself as the SMS.ir TypeScript SDK and documents `sendVerifyCode`, `reportMessage(messageId)`, and `getLineNumbers()`. This confirms the SDK surface includes per-message report and available-line methods, but the SDK alone does not establish the account's line eligibility or report entitlement: https://github.com/IPeCompany/SmsPanelV2.TypeScript
+- The independent `marsxx2/sms-ir-api` guide explicitly identifies itself as unofficial and states that Sandbox responses are simulated, no actual SMS/credit deduction occurs, reports are not recorded, and the Sandbox Verify test uses the default template ID `123456` with parameter `Code`. Treat that as secondary evidence pending direct SMS.ir panel/support confirmation: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+- The user's earlier diagnostic executions (4059 and 4661/4662) support Sandbox API input/response simulation for credit/lines/Verify; they do not prove live message delivery or report retrieval. No GET historical Sandbox report execution was observed in those saved node traces.
