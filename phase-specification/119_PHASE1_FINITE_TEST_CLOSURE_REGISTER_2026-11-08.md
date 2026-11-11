@@ -1,3 +1,11 @@
+## Source snapshot/index adapter design addendum — 2026-11-11 (no register expansion)
+
+The recommended first source mode is a scheduled, read-only snapshot/reconciliation worker, not the current unauthenticated Product webhook and not the inactive Service manual indexer. Full design: [PHASE1_SOURCE_SNAPSHOT_AND_INDEXING_ADAPTER_DESIGN_2026-11-10.md](PHASE1_SOURCE_SNAPSHOT_AND_INDEXING_ADAPTER_DESIGN_2026-11-10.md). It processes one verified source binding per iteration, validates the entire workbook/tab/schema/pages/IDs, hashes canonical allowlisted fields, embeds only changed rows, writes root-level Qdrant Business_ID with composite point IDs, exact-reads back, and only computes tenant-scoped tombstones after a proven-complete snapshot. Any incomplete read fails closed without deleting/partially reconciling.
+  
+Reuse Product source census 4434 + fixture candidate 4491 (not a live Sheet projection) and Service census 4503 + live Sheet candidate 4504. No T-491/T-492 rerun is needed unless a dependency changes. Source owner decision and A001 workbook/tab/credential verification remain owner-controlled prerequisites. No new test IDs; register remains 45 scenarios: 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN.
+
+---
+
 ## Paired-item provenance evidence — 2026-11-10 (existing F01/F02 scope only)
 
 Saved main execution 4412 confirms that `Build Final Tasks`, `Split Out`, the Product/Service Query Builder Agents, and the corresponding Execute Workflow callers preserve n8n paired-item links. The integration candidate should use linked-item references to reattach the trusted parent envelope after query generation. The LLM must not produce identity/security context; missing/ambiguous pairing fails closed. Add the assertion to the existing F01/F02 integration acceptance only—no new test ID and no register expansion.
