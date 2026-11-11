@@ -1,3 +1,13 @@
+## Source sync job authorization addendum — 2026-11-11 (no register expansion)
+
+The Source Snapshot input/resolver mismatch has been reconciled. The only worker invocation tuple is `sync_job_id + worker_id + lease_generation`; the database-owned job stores its binding/mode and derives Business_ID/domain/source locators. A separate `crm_source_scheduler` capability may enqueue against an already verified binding; `crm_source_reader` claims and processes only jobs fenced to the worker identity mapped from its authenticated PostgreSQL login. The workflow cannot choose a tenant, binding, mode, credential or worker identity. Details: [Source Sync Job and Resolver Contract](../PHASE1_SOURCE_SYNC_JOB_AND_RESOLVER_CONTRACT_2026-11-11.md).
+
+Source job/lease, resolver, stale-worker and projection acceptance must be covered inside the already frozen B/D/F/G scenarios. This does not add an acceptance ID or authorize running tests. The M005 `source_sync_job` row is a logical retention class; owner approval of duration, clock start, post-expiry metadata and legal hold remains required.
+
+The dependency-safe migration recommendation is M005 retention registry first, then M006 poll acknowledgement, then the later source registry/source-sync migration. This sequence is only a recommendation and is **not owner-approved**. M005 policy-class keys for future M006/source-sync records are logical identifiers, not foreign keys to not-yet-created tables. No migration has been authored/applied.
+
+---
+
 ## Source snapshot/index adapter design addendum — 2026-11-11 (no register expansion)
 
 The recommended first source mode is a scheduled, read-only snapshot/reconciliation worker, not the current unauthenticated Product webhook and not the inactive Service manual indexer. Full design: [PHASE1_SOURCE_SNAPSHOT_AND_INDEXING_ADAPTER_DESIGN_2026-11-10.md](PHASE1_SOURCE_SNAPSHOT_AND_INDEXING_ADAPTER_DESIGN_2026-11-10.md). It processes one verified source binding per iteration, validates the entire workbook/tab/schema/pages/IDs, hashes canonical allowlisted fields, embeds only changed rows, writes root-level Qdrant Business_ID with composite point IDs, exact-reads back, and only computes tenant-scoped tombstones after a proven-complete snapshot. Any incomplete read fails closed without deleting/partially reconciling.
