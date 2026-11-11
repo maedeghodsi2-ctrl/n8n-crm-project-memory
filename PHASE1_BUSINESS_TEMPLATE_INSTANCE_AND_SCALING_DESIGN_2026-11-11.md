@@ -244,3 +244,42 @@ The live read-only n8n detail of `bale_crm 2` (`5JoiNHqrA5YFLnYS`) reports 79 dr
 - The exact workflow bundle should be decided from stable responsibility boundaries and credential privileges. The 10-name A001 example above is an illustrative deployment map, not a mandatory ten-workflow target.
 - Keep the 79-node draft inactive/unpublished. Do not use active Product Indexer as the template for another business. No nodes, settings, credentials, executions or external records were changed during this mapping.
 
+
+## 13. Minimum recommended workflow bundle per business
+
+The logical bundle should be large enough to create clean trust/credential/scale boundaries, but not split every Code/AI node into a separate workflow. The following is the initial minimum target for one business. The same templates are materialized with different business configuration and resource references for B002, B003, etc.
+
+| Per-business workflow | Responsibility | Input boundary | Output boundary / forbidden side effects |
+|---|---|---|---|
+| `BIZ-{ID}-INGRESS-{CHANNEL}` | Receive provider events, authenticate/map the account, normalize and idempotently accept inbound messages | Raw provider event + verified transport identity | Durable `inbound_message_id` / duplicate outcome. No LLM work and no customer-state overwrite. One active ingress route per registered account. |
+| `BIZ-{ID}-CONVERSATION-ORCHESTRATOR` | Claim ordered inbound work, serialize one conversation, resolve current state and config, coordinate Answer Core, commit result | Accepted inbound ID and database-derived lease/context references | One committed response result / outbox intent or a bounded review/failure state. No direct provider send. |
+| `BIZ-{ID}-ANSWER-CORE` | Run Planner + Customer State + CRM Questions + Product Evidence + Service Evidence + Strategy + Writer + final Guard | Typed, bounded customer/context/business-policy projection plus trusted sidecar references kept outside model prompts | Guarded answer + structured evidence/coverage/CRM proposals. No Sheets write, database commit, or message send. Keep the six-role answer logic as one coherent template initially; split later only when measurement or privilege requires it. |
+| `BIZ-{ID}-CATALOG-SEARCH` | Private Product/Service search and evidence retrieval | Typed query request + trusted inbound/batch/worker/lease references; tenant derived from PostgreSQL | Tenant-verified evidence and bounded retrieval status. No public Webhook, no caller-selected collection, no CRM write. Product and Service may use fixed-domain wrappers over one typed core. |
+| `BIZ-{ID}-OUTBOX-DISPATCH` | Claim committed outbound intent, send through exactly one approved provider account, record confirmed provider outcome | Exact outbox ID + delivery lease + server-resolved channel account | Provider outcome and dedup status. Holds sender credential; cannot create/modify answer or CRM state. |
+| `BIZ-{ID}-SOURCE-SYNC-CONTROLLER` | Schedule/approve one source-binding sync job at a time | Registered binding reference + idempotent request/approval metadata | DB-owned `sync_job_id`. Cannot read Sheets or write Qdrant. |
+| `BIZ-{ID}-SOURCE-SNAPSHOT-READER` | Claim and resolve one source-sync job, read one exact workbook/tab binding, validate full snapshot and reconcile tenant projection | Only `sync_job_id + worker_id + lease_generation` from the source job contract | Bounded sync outcome/readback result. Separate source-reader DB capability; never runs in the customer reply path. |
+| `BIZ-{ID}-ERROR-RECOVERY` (or shared centrally managed error handler) | Sanitize diagnostics, alert, route retry/review work | Workflow/run correlation IDs and safe diagnostics | Alert/retry/review reference. Must not contain secret/customer raw data or retry a non-idempotent action blindly. |
+
+### 13.1 What should stay inside the orchestrator initially
+
+Do not turn every current LLM agent into a separate workflow just because it is a separate role. Keep these stages together inside the Answer Core template initially:
+
+- Customer State & Style Analyst;
+- CRM Question Prioritizer;
+- Product Evidence Analyst and conditional Product branch;
+- Service Evidence Analyst and conditional Service branch;
+- Response Strategy Agent;
+- Response Writer Agent;
+- Response Guard.
+
+They already form one bounded response contract: parallel analyses → strategy → writer → Guard. Preserve the current tested behavior, prompt versions and evidence lineage. A child-workflow boundary is justified where it changes security/credential ownership, can be scaled independently, or has an independently testable/reusable input/output contract—not merely to make the workflow canvas smaller.
+
+### 13.2 Which parts should be separate from the beginning
+
+- Provider ingress and provider send must be separate from Answer Core because they have distinct trust, retry, and credential boundaries.
+- Product/Service Catalog Search must be a private internal boundary with its own tenant proof, read-only capability and typed contract.
+- Source Sync must be a fully separate control path from customer response, with its own scheduler/reader capabilities and one-binding leased jobs.
+- The CRM persistence API may be called directly through least-privilege PostgreSQL functions by the orchestrator; a separate n8n workflow is optional. Do not create another workflow unless it provides an actual reuse/permission/ownership benefit.
+
+This gives a coherent 7–8 workflow business bundle, not a mandatory number of workflows. A business can receive additional dedicated role replicas later without changing the core contract.
+
