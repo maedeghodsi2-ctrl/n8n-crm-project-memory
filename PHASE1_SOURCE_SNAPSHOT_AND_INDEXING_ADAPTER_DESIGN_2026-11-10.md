@@ -18,7 +18,7 @@ New internal worker: `Source Snapshot Worker — Internal`.
 
 - Trigger: Execute Workflow Trigger with typed inputs; no HTTP/Webhook, MCP or chat trigger.
 - Caller: owner-authorized scheduler/control workflow only. Catalog Search is a read path and must not inherit source-ingestion permissions.
-- Input: `source_binding_id`, `sync_job_id`, and a bounded `requested_mode=snapshot|reconcile`. No Business_ID, spreadsheet ID, tab ID, credential ID, row contents or collection name from the caller is authoritative.
+- Input: `sync_job_id`, `worker_id`, and `lease_generation` only. The database job—not the caller—owns `source_binding_id`, Business_ID, domain and `sync_mode`. No source locator, credential, row content, collection name or requested mode is accepted as authority.
 - PostgreSQL resolves the exact Business_ID/source connection/domain binding and verifies the scheduled worker capability and sync job. The n8n static credential is attached to the adapter before execution.
 - One binding per read operation. Because the Google Sheets resource-locator implementation resolves the document/sheet fields from item index 0, the worker loops with batch size 1; it must not pass a multi-tenant list into a single Google Sheets operation and assume each item selects a different workbook.
 - The Source Snapshot Worker returns bounded counts, schema/fingerprint summaries and a sync status. It does not return raw rows to the parent or LLM.
@@ -28,8 +28,8 @@ Do not expose this worker to Product Lookup, Service Lookup, the Answer Core, or
 ## 3. Node sequence
 
 1. **When Called by Approved Source Controller** — typed Execute Workflow Trigger.
-2. **Validate Sync Envelope** — validate UUIDs, enum and bounded metadata; reject additional fields that attempt to set Business_ID, source locators, credential references or Qdrant collection.
-3. **Resolve Source Binding** — call the additive source-binding API using the opaque source binding/job reference. Require one active, verified binding, matching source connection, exact domain and authorized source-reader capability. The API returns non-secret resource locators and schema metadata only.
+2. **Validate Sync Envelope** — validate `sync_job_id`, fixed `worker_id` and positive `lease_generation`; reject additional fields that attempt to set source binding, Business_ID, domain, sync mode, source locators, credential references or Qdrant collection.
+3. **Resolve Claimed Source Sync Job** — call `crm_runtime.resolve_source_sync_job(sync_job_id, worker_id, lease_generation)`. The database verifies the dedicated `crm_source_reader` capability and exact active job lease, then derives one enabled/verified source binding, Business_ID, domain, source connection and source locators. It returns non-secret resource/schema metadata only.
 4. **Loop One Binding** — one binding per iteration. For the first A001 source the expected exact physical tabs are Product=`product` and Service=`Services`, but the workbook ownership, document ID and static Google credential must first be owner-verified.
 5. **Read Exact Sheet** — Google Sheets node with one fixed service-account credential and resource-locator values from the resolved binding. Read header row and all bounded data pages. Do not infer tab IDs from case-insensitive names.
 6. **Validate Complete Snapshot** — verify workbook/tab binding, header set/order or approved schema version, all pagination/pages completed, row count within bounds, each stable local ID nonblank and unique, and each row conforms to the allowlisted field map. Any error marks the sync failed/review_required and stops before embeddings/Qdrant writes/deletes.
@@ -79,6 +79,8 @@ Apps Script may later send an authenticated notification containing only a sourc
 - Do not rerun green T-491/T-492 candidates unless the source binding, point schema or projection dependency materially changes. Map the first full source-read-to-projection acceptance into the existing frozen 45-scenario register; do not add test IDs.
 
 ## 8. Gates before implementation
+
+The source job/lease and resolver interface is specified in [PHASE1_SOURCE_SYNC_JOB_AND_RESOLVER_CONTRACT_2026-11-11.md](PHASE1_SOURCE_SYNC_JOB_AND_RESOLVER_CONTRACT_2026-11-11.md). Do not build against the earlier caller-supplied `source_binding_id/requested_mode` envelope or the tentative Business_ID-based resolver signature.
 
 1. Owner approves source ownership: one workbook per Business_ID (recommended for current schemas) or shared workbook with authoritative row-level Business_ID.
 2. Owner verifies the A001 workbook/document ownership, exact `product` and `Services` tab identities, and which static Google service principal is authorized to read it.
