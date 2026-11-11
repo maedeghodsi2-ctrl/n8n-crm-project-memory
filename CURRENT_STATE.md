@@ -14,7 +14,7 @@ Next safe action: run a small read-only local verification of both archives and 
 
 # N8N 2.x BINARY DATA MODE CORRECTION — 2026-11-11
 
-Corrected from current official n8n 2.x documentation/source: with `N8N_DEFAULT_BINARY_DATA_MODE` unset, n8n 2.x uses `filesystem` in regular mode; Queue Mode defaults to `database`. Queue Mode does not support filesystem binary mode. The current n8n 2.45.7 installation is regular mode, so its unset binary mode should be treated as filesystem, not the pre-2.0 in-memory default. Target Queue Mode should set `N8N_DEFAULT_BINARY_DATA_MODE=database` explicitly on Main and Workers. Review the default 512 MiB per-binary DB limit against actual image/file workloads; can be configured up to 1024 MiB. No binary mode was changed.
+Corrected against official current n8n binary-data docs: unset `N8N_DEFAULT_BINARY_DATA_MODE` means `default`, and `default` stores binary data in memory. `N8N_AVAILABLE_BINARY_DATA_MODES=filesystem` is the available-mode list, not the selected default. Queue Mode does not support filesystem. For a shared, durable binary path across Main/Workers, test `N8N_DEFAULT_BINARY_DATA_MODE=database`; the documented default per-file limit is 512 MiB (maximum 1024 MiB). The cold archive had no `binaryData/` entries, and the exported `binary_data` table had 0 rows, consistent with no persisted file-based binary store at backup time. The active image-processing `aliagha` workflow still requires a binary-flow test before selecting the mode. No binary mode was changed.
 
 # N8N ENTITY EXPORT — OWNER-RUN RESULT — 2026-11-11
 
