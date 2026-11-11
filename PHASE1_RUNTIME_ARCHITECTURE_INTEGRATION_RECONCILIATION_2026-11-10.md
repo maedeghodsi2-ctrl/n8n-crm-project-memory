@@ -253,7 +253,7 @@ Do not expand the frozen 45-scenario register. During the approved integration r
 3. LLM filters cannot replace the server-bound tenant restriction.
 4. Unknown/unverified identity produces no customer-specific lookup and no state mutation.
 
-The T-415/T-416 route cases remain frozen; do not rerun them just to reconfirm their no-I/O contracts. The missing evidence is receiver/source integration and actual tenant binding, not another isolated route-parser suite.
+The T-415/T-416 route cases remain frozen; do not rerun them just to reconfirm their no-I/O contracts. The receiver is now known; the remaining evidence is owner-approved source-to-tenant mapping, a tenant-aware index projection, internal caller-restricted retrieval and end-to-end isolation proof—not another isolated route-parser suite.
 
 ## 6.2 Live Product/Service Gateway audit — receiver identified, tenant isolation absent
 
@@ -261,7 +261,7 @@ The follow-up read-only audit identified the receiver: active n8n workflow `Prod
 
 Confirmed facts:
 
-- `Product Search Webhook` (`/webhook/product-search`) and `Service Search Webhook` (`/webhook/service-search`) are POST nodes with no n8n authentication configured (default none). Both route validators only enforce search mode, fixed domain and non-empty query.
+- `Product Search Webhook` (`/webhook/product-search`) and `Service Search Webhook` (`/webhook/service-search`) are POST nodes with no n8n authentication configured (default none). Both route validators only enforce search mode, fixed domain and non-empty query. The Product Lookup and Service Lookup child workflows themselves use Execute Workflow Trigger in passthrough mode; neither has an explicit caller allowlist configured (they currently rely on the n8n default owner-scoped policy). The main `bale_crm 2` draft has Execute Workflow calls to these Lookup children.
 - The same workflow's product ingestion POST webhook also has no n8n authentication configured. Its random UUID path is not an authentication contract.
 - The search loader emits only domain-specific caller filters and bare `user_id`; it does not add a trusted Business_ID predicate.
 - The Qdrant Search node sends `filter: $json.qdrant_filter`. No mandatory `metadata.Business_ID` predicate is added or verified after retrieval.
