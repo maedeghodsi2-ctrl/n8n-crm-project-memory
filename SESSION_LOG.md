@@ -5155,3 +5155,11 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - No SMS.ir API request, no key use, no n8n mutation, and no message send occurred.
 - n8n MCP was unavailable on two consecutive preference checks (initial failure and one retry after five seconds). No fixture insertions or workflow executions were started.
 - Next: resume integrated Due Worker synthetic fixture only after n8n access and cleanup/read-back inspection are restored; preserve Sandbox report hard-lock and keep all GET/POST nodes disabled.
+
+
+### 2026-11-11 — Vendor SDK source-level report route confirmation
+
+- Inspected vendor-maintained `IPeCompany/SmsPanelV2.TypeScript/src/report/reportMessage.ts`. Source confirms numeric `messageId: number`, HTTP `GET`, path `/v1/send/{messageId}`, and response fields including numeric delivery state and delivery timestamp.
+- This is vendor-SDK confirmation of the generic single-message report endpoint shape. It does not prove Sandbox report storage or key-specific authorization. Keep Sandbox report hard-lock.
+- Vendor SDK source files checked do not define delivery-state numeric meanings; codes 1–8 remain provisional pending provider-owned mapping or written confirmation.
+- Phase 4 must validate a positive numeric Provider_Message_ID before any future Production report lookup. No API call was sent.
