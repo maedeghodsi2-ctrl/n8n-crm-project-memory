@@ -1,3 +1,21 @@
+# LATEST OWNER ARCHITECTURE CLARIFICATION — 2026-11-11 (per-business bundles + reusable templates + scalable execution)
+
+The owner clarified the intended product architecture: every business must be served by its own dedicated workflow bundle, but onboarding another business must not require rebuilding the graph. A business may also require several workflows and high concurrent customer capacity. Canonical design is now documented in [PHASE1_BUSINESS_TEMPLATE_INSTANCE_AND_SCALING_DESIGN_2026-11-11.md](PHASE1_BUSINESS_TEMPLATE_INSTANCE_AND_SCALING_DESIGN_2026-11-11.md).
+
+**Architecture distinction:**
+- Reusable, versioned workflow templates are maintained once.
+- Each Business_ID receives a dedicated workflow bundle materialized from the templates, configured with that business's profile, channel mapping, source bindings and credential references.
+- Modular business workflows separate ingress, orchestration, customer state, Product/Service evidence, response strategy/writer/Guard, CRM commit, outbound dispatch and source sync.
+- High concurrency should first scale the n8n execution layer (queue mode + worker processes, subject to live Docker/DB/Redis verification), not clone the entire end-to-end workflow N times. Additional business-scoped replicas are reserved for measured role-specific bottlenecks or isolation/rate-limit requirements.
+- Replicas for the same business share the same authoritative customer state, source registry, queue/idempotency ledger and outbox. Different conversations may run concurrently; one conversation must serialize state-changing work and outbound replies.
+- One workbook per Business_ID remains the recommended source arrangement for the current no-row-level-Business_ID Product/Services schemas; it does not constrain workflow count or execution-worker count.
+
+n8n queue mode was checked against current documentation on 2026-11-11: main/webhook process enqueues execution IDs in Redis; worker processes execute runs; capacity can be increased with more workers; worker concurrency is configurable (documented default 10). The current installed n8n mode, Redis presence, internal DB backend and Docker Compose are **not yet verified**. Do not change infrastructure until read-only inspection and owner approval. Queue mode's n8n internal database is distinct in responsibility from application database `crm_state`.
+
+Current unchanged state: `bale_crm 2` remains inactive/unpublished; active Product Indexer remains unchanged; no workflow, database, Docker, Redis, Sheet, Apps Script, Qdrant or provider state changed during this design update. The finite test register is unchanged: **45 = 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN**; T-500 frozen.
+
+---
+
 # LATEST PHASE 1 CHECKPOINT — 2026-11-11 (live n8n read-back + source sync resolver contract reconciled)
 
 - Live read of main `bale_crm 2` (`5JoiNHqrA5YFLnYS`): version `29891f5a-6702-43e5-a485-e6567da7a465`, 79 nodes, updated 2026-11-08 22:21:06Z, inactive, no active/published version. Draft still has the unauthenticated immediate-`onReceived` Bale webhook, no PostgreSQL node, and a direct Bale sender whose URL field contains a secret. Do not publish/activate; rotate the embedded token before any release. Secret value is not recorded.
