@@ -5137,3 +5137,11 @@ Execution **5054** separately proved the synthetic Resolver-to-Attempt candidate
 These are distinct proofs: 5051 predates the parent graph's 13:40 UTC Resolver wiring update, and 5054 used the separate candidate workflow. The newly wired main Due Scan → Resolver → preflight/claim path still requires an integrated synthetic run.
 
 Current readiness check: zero queue rows with `queued_pending_scheduler`, zero Business Config Registry rows, and zero Outbound Line Registry rows. No live Due Scan was started. n8n MCP returned 404/NOT_FOUND on the next schema/detail read, so no additional fixture was inserted. Keep workflows inactive and Provider GET/POST nodes disabled until the integrated run and release gates are complete.
+
+
+### 2026-11-11 — n8n MCP interruption during integrated Due Scan setup
+
+- The current main Due Worker Resolver wiring and the Planner-to-Queue proof were documented in the SMS.ir crosswalk audit and Poller/Receipt checkpoint.
+- Before an integrated due-scan test, queue readback found zero `queued_pending_scheduler` rows; Business Config Registry and Outbound Line Registry were also empty. No live due action was present.
+- A synthetic test design was prepared to use exact-ID fixtures in Queue, Contact Permissions, Business Config, Outbound Line, and Message Template Registry, with the main Due Scan manually triggered and the sender deliberately not provider-ready so only the no-send finalization path could run.
+- n8n MCP workflow-detail calls failed with `UNAVAILABLE`; after one five-second wait and retry, the connection still failed. No fixture rows were inserted and no workflow changes or executions were attempted during this interruption. Resume only after n8n access is restored and the expanded cleanup/read-back path is verified.
