@@ -38,6 +38,14 @@ The documents below are design-only and remain separate boundaries:
 4. **Source Snapshot Worker:** scheduled read-only snapshots, one verified source binding at a time. It uses a fixed read-only Google service credential, validates the full snapshot before reconciliation, and never treats an incomplete read as deletion authority. It is separate from Catalog Search.
 5. **Qdrant:** derived tenant-aware projection, versioned candidate collections, deterministic composite point IDs, exact readback, and tenant-scoped tombstones only after a complete snapshot. Existing untagged collections remain unchanged.
 
+### 3.1 Source Snapshot resolver contract reconciliation
+
+The static cross-review found that the first snapshot design's caller envelope (`source_binding_id + sync_job_id + requested_mode`) did not match the tentative source-binding resolver (`Business_ID + domain + source_principal_id`). This was corrected in design documents only.
+
+The canonical first-mode worker input is now `sync_job_id + worker_id + lease_generation`. A PostgreSQL-owned `source_sync_jobs` row stores the source binding and mode; the resolver derives Business_ID, domain, source connection and exact workbook/tab from that claimed job. The dedicated `crm_source_reader` capability is separate from customer `crm_runtime`. There is no caller-supplied Business_ID or source binding authority.
+
+See [Source Sync Job and Resolver Contract](PHASE1_SOURCE_SYNC_JOB_AND_RESOLVER_CONTRACT_2026-11-11.md). The M005 matrix now has 20 record classes, including `source_sync_job`; no retention duration, clock start or disposition has been approved. No migration, DB role, table, function or workflow was created.
+
 ## 4. Current blockers — no owner decision inferred
 
 - Approve source ownership: one workbook per Business_ID (recommended for current schemas) or a shared workbook with authoritative row-level Business_ID.
