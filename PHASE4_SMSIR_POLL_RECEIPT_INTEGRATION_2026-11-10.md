@@ -173,3 +173,10 @@ Evidence must be kept distinct:
 - Main synthetic phone-purchase execution **5051** proved Planner output and Queue persistence **3/3** for three actions, including provider class/name/environment/locale. Queue readback had no provider-message-class or resolver-key errors, and all three fixture rows were deleted/read back absent. This execution predates the parent graph update at 13:40 UTC; it does not prove the new Resolver call.
 - Separate candidate execution **5054** proved Resolver→Attempt contract **1/1**, with selected-template-only identity and stale config ignored. It did not execute the parent due-scan branch.
 - The parent Resolver wiring still needs one integrated synthetic Due Scan execution. At last read there were zero queued actions, zero Business Config registry rows, and zero Outbound Line registry rows, so no Due Scan was started. No Provider I/O or real SMS occurred.
+## 2026-11-11 independent SMS.ir documentation confidence update
+
+- Vendor-maintained `IPeCompany/SmsPanelV2.TypeScript` README documents `reportMessage(messageId)` as a single-message delivery status lookup and `getLineNumbers()` as account line inventory. It documents `sendVerifyCode` as a template-based Verify method. The README does **not** specify Sandbox behavior.
+- Vendor-maintained `IPeCompany/SmsPanelV2.DotNet` sample documents single-message report fields including nullable `DeliveryState` and `DeliveryDateTime`.
+- The claim that Sandbox does not save delivery reports and only has Verify template 123456 / parameter Code appears in a community-maintained, non-vendor guide. It is not official account-specific authorization. It corroborates—but does not elevate—the current internal hard-lock decision.
+- Delivery state numeric map 1–8 remains provisional pending provider-owned confirmation. The current mapping is consistent with the community guide but must not be considered production-authoritative.
+- Thus: keep Sandbox report polling blocked; keep GET report nodes disabled until a separately approved production test; retain `signature_verified=false` for authenticated report lookup.
