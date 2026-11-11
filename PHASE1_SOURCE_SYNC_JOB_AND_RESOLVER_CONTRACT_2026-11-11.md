@@ -42,21 +42,28 @@ Only one nonterminal job per source binding should be eligible/claimed at a time
 
 The proposed first-mode API is:
 
-1. `crm_runtime.claim_source_sync_job(p_worker_id uuid, p_lease_seconds integer)`  
-   Atomically claims one eligible job for the dedicated source-reader capability and returns only the job ID, worker ID and lease generation. It must not return arbitrary source locators before the job is claimed.
+0. `crm_runtime.enqueue_source_sync_job(p_source_binding_id uuid, p_sync_mode text, p_request_key text, p_approval_reference text)`  
+   Callable only by a separate owner-controlled `crm_source_scheduler` capability (or a tightly controlled migrator/operator path). The caller may identify the approved binding by opaque ID, but cannot choose Business_ID, domain, connection, workbook/tab, credential or Qdrant collection. PostgreSQL validates that the binding is enabled/verified, its source connection is verified for the same tenant, the mode is allowed, the request key is idempotent, and any required owner approval reference is present. It rejects a second nonterminal job for the same binding. The scheduler cannot resolve locators, read rows or write Qdrant.
+
+1. `crm_runtime.claim_source_sync_job(p_lease_seconds integer)`  
+   Callable only by `crm_source_reader`. It atomically claims one eligible job and returns `sync_job_id`, the registered `worker_id`, and lease generation. The function derives worker identity from the authenticated database login (`session_user`) through a server-controlled worker mapping; it must not accept an arbitrary worker_id supplied by workflow JSON. For the first pilot, one fixed database login maps to one worker identity. Any later separate worker requires its own registered login/worker mapping.
 
 2. `crm_runtime.resolve_source_sync_job(p_sync_job_id uuid, p_worker_id uuid, p_lease_generation bigint)`  
-   Verifies the dedicated database role, exact active lease owner/generation, unexpired lease, job mode/status, one enabled/verified source binding and one verified source connection with matching Business_ID. Business_ID/domain/source locators are derived from the locked job and joined registry rows, never accepted as arguments.
+   Verifies the `crm_source_reader` role, that the supplied worker_id maps to the authenticated database login, the exact active lease owner/generation, unexpired lease, job mode/status, one enabled/verified source binding and one verified source connection with matching Business_ID. Business_ID/domain/source locators are derived from the locked job and joined registry rows, never accepted as arguments. A worker cannot resolve another worker's job by changing p_worker_id.
 
 3. `crm_runtime.record_source_sync_result(...)` and `crm_runtime.finish_source_sync_job(...)`  
-   Accept only bounded result fields and allowlisted diagnostic codes. Completion requires full-snapshot validation and exact Qdrant readback; tombstone/delete permission is only available after those checks and only for the binding/tenant/domain derived from the job.
+   Callable only by the matching `crm_source_reader` worker lease. Accept only bounded result fields and allowlisted diagnostic codes. Completion requires full-snapshot validation and exact Qdrant readback; tombstone/delete permission is only available after those checks and only for the binding/tenant/domain derived from the job.
 
 4. `crm_runtime.fail_source_sync_job(...)`  
-   Releases/fences the exact lease and records `retryable` or `review_required`. It cannot mark an incomplete snapshot successful or request deletion.
+   Callable only by the matching worker lease. Releases/fences the exact lease and records `retryable` or `review_required`. It cannot mark an incomplete snapshot successful or request deletion.
 
-All functions use `SECURITY DEFINER` only where necessary, fixed safe `search_path`, strict NULL/range/enum validation and explicit grants. Direct table access is revoked. Use a dedicated least-privilege `crm_source_reader` database role/credential, separate from customer `crm_runtime`; do not use `crm_app` superuser/bootstrap credentials. The source worker credential may invoke only the source-sync APIs and cannot read customer state or claim provider inbox/outbox work.
+All functions use `SECURITY DEFINER` only where necessary, fixed safe `search_path`, strict NULL/range/enum validation and explicit grants. Direct table access is revoked. Use separate least-privilege `crm_source_scheduler` and `crm_source_reader` database capabilities, both distinct from customer `crm_runtime`; do not use `crm_app` superuser/bootstrap credentials. The scheduler can enqueue only approved binding-scoped jobs and cannot resolve source locators/read Sheets/write Qdrant. The reader can claim/resolve/finish only jobs fenced to the database login's registered worker identity; it cannot enqueue arbitrary jobs, read customer state or claim provider inbox/outbox work.
 
 The resolver returns server-derived Business_ID, domain, source_connection_id, spreadsheet/document ID, exact tab ID, schema version, record-ID field, allowlisted field-map version, maximum rows and snapshot/empty-catalog policy. It does not return an n8n credential ID, token, OAuth secret, source row, Qdrant collection name or arbitrary collection URL. The Google Sheets credential remains statically attached to the Source Reader adapter.
+
+## 4.1 Scheduler/reader capability split
+
+The scheduler and source reader must not share a broadly privileged credential. The scheduler can enqueue a job only for an already enabled/verified binding and cannot obtain its workbook/tab locator. The reader credential is statically attached only to the Source Snapshot Worker and has function-only access to claim, resolve, record, finish and fail a job. Bind the returned worker_id to the authenticated PostgreSQL login; never treat worker_id as a bearer token or accept a caller-selected identity. For a single-owner pilot, one fixed login can map to one fixed worker ID; additional workers require separate registered logins.
 
 ## 5. Separate future API for incremental source events
 
