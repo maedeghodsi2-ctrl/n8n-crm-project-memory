@@ -202,7 +202,23 @@ An additional API guide at [marsxx2/sms-ir-api](https://github.com/marsxx2/sms-i
 
 The internal delivery-state mapping (1 delivered; 3/5 pending; 2/4/6/7 failed; 8/unknown fail-closed) remains the existing synthetic-tested contract. It is not converted into provider-approved operational evidence by this audit. The secondary guide lists these code meanings, but provider confirmation is still required before a Production acceptance test.
 
-## 8. Exact remaining work for Gate 2
+## 8. Existing synthetic acceptance evidence (no rerun)
+
+The current acceptance ledgers were read back after the source audit:
+
+| Consumer | Latest acceptance | Result | Coverage |
+|---|---|---|---|
+| SMS.ir Outbound Sender Adapter | `PH4-SMSIR-OUTBOUND-SENDER-LOCKED-2026-11-10-02` | 10/10 PASS | valid bulk/pattern contracts; consent, opt-out, stale-consent, recipient, line, attempt, template and sender-identity failure gates; static send lock held |
+| Message Template Resolver | `PH4-MESSAGE-TEMPLATE-RESOLVER-2026-11-10-02` | 5/5 PASS | unique approved, unapproved, duplicate, expired and missing templates; cleanup verified |
+| Poller → Receipt Reconciler | `PH4-SMSIR-POLL-RECEIPT-INTEGRATION-2026-11-10-02` | 10/10 PASS | exact Attempt/Message_ID correlation, authenticated-report contract, Receipt persistence, Queue/Attempt readback and cleanup |
+
+All of these are synthetic-only contract tests. The sender test explicitly records `Provider_Called=false` and `Real_Send_Performed=false`; the template test records `Delivery_Status=not_sent`; the Poller test records `Provider_Called=false`, `Real_Send_Performed=false` and `Signature_Verified=false`.
+
+Do not repeat these tests without a relevant graph/schema/contract change. Their PASS results do not provide real provider account approval or populate the operational registries.
+
+## 9. Exact remaining work for Gate 2
+
+
 
 1. **Business source:** obtain/complete the owner-authorized Business_Profile and Pilot_Business_Config records, including canonical Business_ID, config version/status, locale/timezone and policy/rule schemas. Keep unresolved fields OPEN.
 2. **Crosswalk authorization:** add explicit current-tab rows for Business_Profile and Pilot_Business_Config; add canonical registry projection rows for the three operational registries; owner-authorize Read_Allowed/Write_Allowed only after the data purpose and source ownership are agreed. A MAPPED label alone is insufficient.
@@ -212,7 +228,7 @@ The internal delivery-state mapping (1 delivered; 3/5 pending; 2/4/6/7 failed; 8
 6. **Template proof:** obtain the actual panel-approved template(s), numeric provider template ID, version, named parameter schema, sender identity binding, locale/event/message class, and provider approval reference. Do not create synthetic-looking production records.
 7. **Only then:** populate the three registries using the approved import path, read back every row, and run separate exact-match/duplicate/expired/missing acceptance cases. Keep workflows and provider HTTP nodes locked until the controlled provider gate is explicitly authorized.
 
-## 9. Safety readback
+## 10. Safety readback
 
 - Business Config Registry: 0 rows.
 - Outbound Line Registry: 0 rows.
@@ -223,6 +239,11 @@ The internal delivery-state mapping (1 delivered; 3/5 pending; 2/4/6/7 failed; 8
 - Lifecycle parent, Poller, Sender Adapter, and Provider Receipt Reconciler remain inactive.
 - Poller Sandbox/Production GET and Sender Sandbox/Production POST nodes remain disabled.
 - The 10/10 Poller-to-Receipt synthetic acceptance is preserved; do not repeat it unless the underlying graph, schema or contract changes.
+
+
+### Earlier broad diagnostic execution retained
+
+Execution `5020` was an earlier read-only diagnostic that used the previous broad Batch Read configuration. It read the synthetic test-pack tabs (including customer/purchase fixture rows) but did not mutate Sheets, registries or Qdrant. The corrected metadata-only configuration is execution `5021`; manual-execution and success/error payload retention have since been disabled for future runs. The n8n tool surface available during this audit has no execution-delete action, so the existing `5020` history record was not deleted by this session. Remove that execution in the n8n Executions UI if you do not want the old synthetic fixture payload retained in execution history.
 
 ## Evidence classification
 
