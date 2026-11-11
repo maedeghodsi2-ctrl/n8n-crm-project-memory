@@ -162,6 +162,26 @@ One binding per Business_ID and logical domain:
 - `enabled`, `verification_status`, `verified_at`, `created_at`, `updated_at`.
 - Primary/unique key `(business_id, domain)`; enforce that the referenced source connection belongs to the same Business_ID.
 
+### 4.3 n8n Google credential execution boundary
+
+Do not treat `credential_reference` as a freely dynamic credential selector passed from PostgreSQL into a Google Sheets node.
+
+In the normal n8n node configuration, the Google Sheets integration credential is selected on the node/workflow. Therefore the base multi-tenant design should use:
+
+- one centrally managed Google service credential attached statically to a dedicated Source Reader adapter;
+- per-tenant `external_resource_id` (Spreadsheet ID) and exact `tab_id` resolved from the verified source binding;
+- Google Drive/Sheets sharing that grants the service principal access only to the explicitly registered source workbooks;
+- no OAuth token or credential ID in a Sheet row, webhook body, model prompt or workflow item;
+- the Source Reader accepts only an internal, authenticated source-binding reference, resolves it through PostgreSQL, and fetches the bound spreadsheet/tab using the fixed node credential.
+
+This model keeps one shared adapter rather than cloning a workflow for every business, while the source registry controls which workbook belongs to which Business_ID. It does **not** provide cryptographic per-tenant OAuth isolation at Google; the service principal is a trusted integration identity that can access all registered workbooks. Drive ACLs, registry approvals and the tenant-bound PostgreSQL/Qdrant projection remain mandatory.
+
+If an enterprise tenant requires its own independent Google OAuth principal, do not dynamically choose a credential from a caller/database field. Use either:
+1. a dedicated fixed-credential adapter/workflow for that approved principal (with explicit source-binding ownership); or
+2. an owner-approved credential broker that holds OAuth refresh tokens in a separate secret manager and exposes only a narrow source-read API scoped to a verified source_connection_id.
+
+The registry may store a non-secret `credential_binding_mode` and opaque administrative reference for audit, but runtime resolution must not accept arbitrary n8n credential IDs from customer data. The initial A001 pilot should use the existing, owner-approved Google Sheets credential already configured on the fixed adapter only after its principal and exact workbook access are reviewed.
+
 ### 4.3 Source principal mapping for Apps Script
 
 For external incremental events, create a separate source-principal registry (or equivalent binding fields) that maps an authenticated caller to exactly one `business_id + domain + source_connection_id`.
