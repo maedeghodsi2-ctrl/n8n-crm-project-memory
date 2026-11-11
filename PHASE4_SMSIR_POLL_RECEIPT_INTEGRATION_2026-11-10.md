@@ -163,3 +163,13 @@ The Sandbox behavior above is supported by a community-maintained guide that exp
 - Fresh workflow readback confirmed the lifecycle parent, Sender Adapter, Poller, Receipt Reconciler, and both synthetic harnesses are inactive; both GET report nodes and both POST send nodes remain disabled.
 - The synthetic Resolver-to-Attempt candidate remains **isolated**. The 501-node parent has not yet been modified to call the Resolver. The unresolved typed mapping is planner `Template_ID` / `Message_Purpose` → provider `Message_Class` / `Trigger_Event_Type` plus locale/channel/provider/environment and safe parameter binding.
 - No Provider GET/POST or real SMS was performed.
+## 2026-11-11 Due Worker Resolver wiring correction
+
+A current full-graph readback supersedes the earlier statement in this document that the lifecycle parent had not yet been modified to call the Message Template Resolver. Parent workflow `4WbjLyw6AWo229Ym` is still inactive, but its updated due-scan branch now calls `4l2JbTOmHPWlC0hV` after exact resolver-key construction and before dispatch preflight/claim.
+
+The mapping is typed and explicit: `Provider_Message_Class` → `Message_Class`; `Event_Type` → `Trigger_Event_Type`; and the key also includes Business_ID, Channel, Locale, Provider_Name, and Provider_Environment. The Resolver/attach gate must verify the selected template and sender identity before claim; failure goes to the fail-closed block branch.
+
+Evidence must be kept distinct:
+- Main synthetic phone-purchase execution **5051** proved Planner output and Queue persistence **3/3** for three actions, including provider class/name/environment/locale. Queue readback had no provider-message-class or resolver-key errors, and all three fixture rows were deleted/read back absent. This execution predates the parent graph update at 13:40 UTC; it does not prove the new Resolver call.
+- Separate candidate execution **5054** proved Resolver→Attempt contract **1/1**, with selected-template-only identity and stale config ignored. It did not execute the parent due-scan branch.
+- The parent Resolver wiring still needs one integrated synthetic Due Scan execution. At last read there were zero queued actions, zero Business Config registry rows, and zero Outbound Line registry rows, so no Due Scan was started. No Provider I/O or real SMS occurred.
