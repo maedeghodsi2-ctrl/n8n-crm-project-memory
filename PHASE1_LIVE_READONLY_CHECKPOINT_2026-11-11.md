@@ -49,7 +49,8 @@ See [Source Sync Job and Resolver Contract](PHASE1_SOURCE_SYNC_JOB_AND_RESOLVER_
 ### 3.2 Migration and source capability consistency review
 
 - The runtime architecture now references `crm_runtime.resolve_source_sync_job(sync_job_id, worker_id, lease_generation)` rather than the obsolete Business_ID-based resolver.
-- `crm_source_scheduler` and `crm_source_reader` are separate capabilities. The scheduler enqueues only against a verified binding; the reader's worker identity is mapped to its authenticated PostgreSQL login. Workflow JSON cannot select a different worker.
+- `crm_source_scheduler` and `crm_source_reader` are separate capabilities. The scheduler enqueues only against a verified binding; the reader is a NOLOGIN group with dedicated LOGIN roles mapped one-to-one in `crm_control.source_reader_workers`, and identity is rechecked against `session_user`. Workflow JSON cannot choose a different worker.
+- One `source_sync_job` authorizes exactly one binding and one worker execution; there is no internal multi-binding loop. Source Sync Controller → Worker must use an approved internal Execute Workflow caller policy (`workflowsFromAList` preferred; `workflowsFromSameOwner` only for an explicitly approved single-owner pilot; never `any`/Webhook/MCP fallback).
 - The M006 API table now contains one `resolve_provider_poll_failure` contract. It resolves the exact failure, preserves `safe_ack_update_id`, and clears the offset-level hold only when all failures at that offset are resolved.
 - Dependency-safe sequence recommendation: M005 retention policy/purge → M006 poll acknowledgement → later source registry/source-sync ledger. This remains **not owner-approved**. M005 policy class keys are logical identifiers, not foreign keys to future operational tables.
 - Spec 119 remains frozen; these source-sync and poller implementation details map to the existing B/D/F/G gates and do not add test IDs.
