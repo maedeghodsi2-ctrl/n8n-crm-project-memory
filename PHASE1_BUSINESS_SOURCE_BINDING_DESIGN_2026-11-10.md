@@ -142,6 +142,28 @@ For external incremental events, create a separate source-principal registry (or
 - Prefer events that identify a stable local record ID and source revision; then n8n reads the authoritative row from Google Sheets with the bound credential and validates it before indexing. Do not trust a full product/service row posted by Apps Script as the source of truth.
 - Deduplicate a signed source event/nonce in PostgreSQL before changing the projection. A retry must not create a second write; a stale source revision must not overwrite a newer projection.
 
+### 4.4 Database resolution and privilege boundary
+
+Migration 002 already defines `crm_runtime.read_customer_state_for_inbound(uuid, uuid, text, bigint)` and grants its EXECUTE privilege to the `crm_runtime` role. The function is `SECURITY DEFINER` with a fixed schema search path. It verifies the inbound's currently verified composite customer/channel identity, validates the exact unexpired conversation lease and claimed/processing response batch using shared row locks, rechecks the identity mapping, and returns the canonical Business_ID/Customer_ID plus the current customer state/version. Missing customer state returns an empty version-0 projection for the verified identity. Direct table SELECT is revoked from PUBLIC and the runtime role; the runtime API is function-only.
+
+This is the right tenant authority for **customer-triggered Catalog Search**: Catalog Search receives the accepted Inbound_Message_ID + Response_Batch_ID + Worker_ID + Lease_Generation references from the trusted parent sidecar, calls this function, then builds its Qdrant tenant filter from the returned Business_ID. It does not need a caller-supplied tenant ID, and it must not run under the current `crm_app` superuser/bootstrap credential.
+
+However, this function does **not** resolve Google Sheets connections or external source principals. The later source-registry migration needs its own narrow read API, conceptually:
+
+`crm_runtime.resolve_business_source_binding(p_business_id text, p_domain text, p_source_principal_id uuid DEFAULT NULL)`
+
+The actual signature and authorization must be finalized with the additive source-registry migration. Its rules should be:
+- require exactly one enabled/verified binding for the Business_ID + domain;
+- require a verified source-connection row whose Business_ID matches the binding;
+- for incremental Apps Script events, require a currently enabled source principal whose Business_ID, domain and connection match exactly; reject body-supplied source IDs/credentials;
+- for scheduled/manual snapshot indexing, require a distinct owner-authorized worker identity/capability rather than bypassing source-principal checks with an arbitrary Business_ID;
+- return only the opaque credential reference, resource locator, exact tab binding, schema version, record-ID field and allowlisted source mapping; never return secrets or raw data;
+- grant EXECUTE only to the appropriate least-privilege ingestion worker role. The customer retrieval worker should not inherit source-write privileges.
+
+The customer-state resolver and source-binding resolver have intentionally different scopes and must not be collapsed into one generic "tenant resolver". The former proves who owns the current claimed customer conversation; the latter proves which source resource the business is authorized to read/index.
+
+Deployment note: Migration 002's grant is only part of the proposed design until migrations 001–004 are applied to an explicitly approved disposable database and a non-superuser login/member of `crm_runtime` is provisioned. The owner's existing `crm_state` has not yet been migrated. Passing ephemeral CI is not local transaction rehearsal or live runtime-role proof.
+
 ## 5. Projection and indexing contract
 
 For each accepted source row:
