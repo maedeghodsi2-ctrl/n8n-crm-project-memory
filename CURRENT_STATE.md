@@ -1,3 +1,15 @@
+# LATEST PHASE 1 CHECKPOINT — 2026-11-10 (source-binding registry designed; owner ownership model remains open)
+
+- Saved main execution 4412 confirms A001 → current Business_Config_Master config row. Its data_sources are logical aliases only; physical workbook/tab and credentials are hard-coded in Google Sheets nodes.
+- Actual source schemas: Product tab `product` = 20 rows/9 headers; Services tab `Services` = 50 rows/12 headers. Neither includes Business_ID. Product has no explicit Specification column; Services does.
+- Product ingestion is the active Apps Script/webhook path; Service Indexer is inactive manual full-sheet. The two source adapters are not the same live path.
+- T-491/T-492: Product source audit 4434 read actual sheet; product projection candidate 4491 passed 10/10 but used hard-coded fixtures, not a live Sheet read. Service source audit 4503 read actual sheet; service projection candidate 4504 read the actual 50 rows and passed 10/10. Candidate temp collections were cleaned; two older product test collections remain and are not to be deleted without a dependency check.
+- New control-plane design: [PHASE1_BUSINESS_SOURCE_BINDING_DESIGN_2026-11-10.md](PHASE1_BUSINESS_SOURCE_BINDING_DESIGN_2026-11-10.md). Recommended default for current schemas is one workbook per Business_ID; a shared workbook requires authoritative row-level Business_ID. Owner choice not inferred.
+- Current exact-host Tailscale Funnel/Serve handler remains CLOSED; no Serve/Funnel handler on the n8n host. Product Indexer remains active/unchanged. bale_crm 2 remains inactive/unpublished. No n8n, DB, Docker, Sheet, Apps Script or Qdrant changes.
+- Register remains **45 = 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN**. T-500 remains frozen.
+
+---
+
 # LATEST PHASE 1 CHECKPOINT — 2026-11-10 (host-matched Tailscale gate closed; Catalog Search design complete)
 
 - Exact n8n host matched: user ran `tailscale funnel status` → `No serve config`, and `Self.DNSName` → `desktop-60tp8ff.tail10f800.ts.net.`. Current Tailscale Funnel/Serve handler gate is closed for the n8n host; this does not prove the absence of other reverse proxies/port forwards.
