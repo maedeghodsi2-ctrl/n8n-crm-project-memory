@@ -1,0 +1,99 @@
+# Phase 4 — SMS.ir Official Provider Policy and API Requirements (2026-11-11)
+
+## Executive interpretation
+
+The current Phase 4 technical integration is now proven through the main inactive Due Worker in synthetic execution 5064. That result does **not** confer provider authorization or enable production sending.
+
+The official SMS.ir REST documentation describes a Verify endpoint that sends a provider-defined template with dynamic parameters and routes through service lines. SMS.ir's official service-line policy separately imposes a service-ization / audience / content-purpose process for reaching blocked promotional recipients. Technical ability to call Verify must therefore not be treated as blanket approval for arbitrary lifecycle or marketing content.
+
+Keep the Phase 4 send and report gates locked until real account-specific evidence is supplied and reviewed.
+
+## Official API contract verified from SMS.ir's REST documentation
+
+### Verify submission
+
+Official documentation describes:
+
+- Method: `POST`
+- Endpoint: `https://api.sms.ir/v1/send/verify`
+- The request requires a recipient `Mobile`, integer `TemplateId`, and a `Parameters` array.
+- Each Parameter requires `Name` and `Value`. `Name` is the key declared in the panel template, without the surrounding `#` markers.
+- A successful response returns an integer `MessageId` and a `Cost` value.
+
+The same documentation describes Verify as a high-priority, dynamic-parameter method and says the message template must first be defined in the SMS.ir panel's Fast Send area. The SMS.ir OTP feature page describes custom templates under Programmers → Fast Send and integration through the Verify method.
+
+**Phase 4 consequence:** keep `Provider_Template_ID` distinct from the business-layer `Template_ID`. Preserve the panel-issued numeric ID, template version, exact parameter schema and approval/provenance reference in Message Template Registry. At runtime, pass only parameter names that exactly match the selected template's declared keys; do not invent names or values. The existing Resolver→Attempt path already sources the provider template ID and sender identity from the selected Registry row and validates parameter names/required values.
+
+Official sources:
+- https://sms.ir/rest-api/ (Verify method, lines 550–605 in the page)
+- https://sms.ir/feature/پیامک-otp/ (template setup and Verify integration)
+
+### Per-message delivery report
+
+Official REST documentation describes:
+
+- Method: `GET`
+- Endpoint: `https://api.sms.ir/v1/send/{messageId}`
+- `messageId` is an integer.
+- The response includes `MessageId`, mobile number, message text, send timestamp, line number, cost, nullable-byte `DeliveryState`, and nullable delivery timestamp.
+
+The official page does **not** define the meaning of the numeric `DeliveryState` codes in the checked section. An example response containing a numeric state is an example value, not a code dictionary.
+
+**Phase 4 consequence:** validate `Provider_Message_ID` as a positive integer before a future report lookup; continue removing mobile and message text from normalized operational evidence; do not infer a delivery state from an example. Keep the code-to-state map provisional until SMS.ir publishes a current mapping or supplies written confirmation for the relevant account/API version.
+
+Official source: https://sms.ir/rest-api/ (per-message report section)
+
+## Official service-line / content-purpose requirements
+
+SMS.ir's official service-line page explains that sending to recipients who have blocked promotional messages requires the line to pass the service-ization process. The process includes provider/operator review of documents and commitments that the line will be used to contact the sender's own audience.
+
+The official page also states, among other line-class-specific requirements, that:
+- The target audience and intended service-message content must be described clearly and specifically in the application.
+- Service lines must not be used for advertising; content outside the declared/approved service purpose can lead to loss of service status and legal consequences.
+- Opt-out provisions matter: complaints and lack of a practical way to stop messages can cause removal from the whitelist.
+- The customer list must be maintained; people who opt out or are no longer customers must be removed, and the list is to be updated.
+- Exact documentation, guarantees, eligibility and timelines vary by line class and applicant type. Do not apply one line-class checklist as a universal requirement for every SMS.ir number.
+
+**Phase 4 consequence:** an enabled line, an API credential, a successful Verify template match, or a generic boolean such as `Message_Policy_Approved=true` is not, by itself, proof that every queued message class is authorized. Before release, the real provider approval evidence must explicitly cover the business's audience and the message categories/content being sent. Post-purchase care, service reminders and customer lifecycle messages must not be silently treated as advertising-safe or service-approved merely because they use Verify.
+
+The existing Outbound Line Registry already contains `Provider_Approval_Reference`, `Message_Policy_Approved`, `Message_Policy_Approval_Reference`, `Optout_Policy_Verified`, and related evidence fields. Populate these only from actual, authorized provider/business source evidence. Ensure the referenced message-policy approval is specific enough to establish which message purposes/classes and audience it covers. Do not seed these operational records from synthetic fixtures.
+
+Official source: https://sms.ir/خدماتی-سازی-خطوط/ (service-ization process, audience, content-purpose and opt-out requirements)
+
+## Evidence classification and unresolved items
+
+| Item | Current evidence | Release status |
+|---|---|---|
+| Verify endpoint shape | Official SMS.ir REST API documentation | Technically documented; no request has been sent |
+| Provider template ID type | Official documentation: integer | Use positive numeric ID; actual account template still requires registration |
+| Verify parameter keys | Official documentation: exact panel template keys, without surrounding `#` | Validate exact names and values from actual panel template |
+| Single-message report endpoint | Official documentation: GET by integer MessageId | Endpoint documented; actual account entitlement and report retention not confirmed |
+| DeliveryState code meanings | Not defined in checked official page | Provisional; provider-owned mapping/written confirmation required |
+| Service-line eligibility | Official service-ization process and obligations | Account/line-specific approval evidence required |
+| Approved business message scope | Applicant must declare audience and message purpose/content | Actual scope approval required; do not infer from Verify support |
+| Sandbox report retention | Not confirmed in checked official REST page | Keep Sandbox report hard-lock; third-party claims remain secondary evidence |
+| Production sender, plan, line and content approvals | Public docs cannot establish the user's private account status | Obtain from the authenticated panel/provider support before release |
+
+## Required release evidence in Phase 4 registries
+
+Before any production release, require:
+1. Verified business/account/plan identity and source evidence.
+2. A verified outbound line reference with the exact provider, environment, purpose and method eligibility.
+3. Provider approval reference and an evidence record that explicitly covers the intended audience and message-purpose/classes.
+4. Verified opt-out policy and operational suppression handling consistent with SMS.ir's stated line obligations.
+5. A panel-created template ID/version, exact parameter schema and sender binding for each approved Message_Class / Trigger_Event_Type / channel / locale / provider / environment key.
+6. Provider-owned report availability, retention/latency/rate-limit evidence and an authoritative DeliveryState map before enabling report polling.
+
+No user credential, API key, live mobile number, or private account secret is recorded in this document.
+
+## Safety status after integrated test 5064
+
+- Main Due Worker → Resolver → claim/pre-send/Attempt → no-send finalization synthetic acceptance passed (execution 5064).
+- Dedicated synthetic cleanup passed (execution 5070); independent readback confirmed zero residual rows in Queue, Attempts, Contact Permissions, Business Config, Outbound Line, Template Registry and Receipts.
+- Main parent, Sender Adapter and Poller remain inactive.
+- Sandbox and Production POST and GET HTTP nodes remain disabled.
+- Poller caller policy remains `workflowsFromAList`, with Sender Adapter only.
+- No Provider request, report lookup, actual SMS, workflow activation or publish was performed.
+
+The integrated acceptance report is:
+https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/blob/main/PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md
