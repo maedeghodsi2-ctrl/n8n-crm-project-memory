@@ -1,6 +1,6 @@
 ## Current Funnel status update — 2026-11-10
 
-The user ran `tailscale funnel status` on Windows (`PS C:\Users\Eren>`), and the output was `# Funnel on:` / `No serve config`. The checked device currently has no handler. Match its `Self.DNSName` to the historical `desktop-60tp8ff.tail10f800.ts.net` host before closing the specific-host gate. This does not erase the historical public Funnel exposure evidence from saved executions 3437/3438 on 2026-10-29. No new request or test was run.
+The user ran `tailscale funnel status` on Windows (`PS C:\Users\Eren>`), and the output was `# Funnel on:` / `No serve config`. The checked device currently has no handler. Its `Self.DNSName` has now been matched exactly to the historical `desktop-60tp8ff.tail10f800.ts.net` host, closing the specific-host Tailscale handler gate. This does not erase the historical public Funnel exposure evidence from saved executions 3437/3438 on 2026-10-29. No new request or test was run.
 
 ---
 
@@ -10,7 +10,7 @@ The receiving search workflow was identified as active `Product Indexer` (`HWl3w
 
 This supersedes the previous "receiver could not be identified" statement. Full read-only evidence: [PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md](PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md). Updated architecture: [PHASE1_RUNTIME_ARCHITECTURE_INTEGRATION_RECONCILIATION_2026-11-10.md](PHASE1_RUNTIME_ARCHITECTURE_INTEGRATION_RECONCILIATION_2026-11-10.md).
 
-Map cross-tenant same-ID collision/overwrite, missing/forged tenant denial, mandatory Business_ID filter, legacy untagged point rejection, tenant-authenticated ingestion/update/delete and CRM verified-identity-only access into existing F01/F02/F03 and dependent acceptance criteria. Do not add test IDs, alter the 45-scenario register, or rerun green T-415/T-416/T-417/T-420 no-I/O suites. Search executions show Serve identity headers, but product-ingestion executions 3437/3438 show `tailscale-funnel-request:?1` and successful Qdrant writes; Tailscale Funnel is internet-accessible, so the ingest route was public at those historical times. Current Funnel status on the specific host is unknown. Verify it on that host and require authenticated source identity/replay protection before future use. This changes no test IDs/status.
+Map cross-tenant same-ID collision/overwrite, missing/forged tenant denial, mandatory Business_ID filter, legacy untagged point rejection, tenant-authenticated ingestion/update/delete and CRM verified-identity-only access into existing F01/F02/F03 and dependent acceptance criteria. Do not add test IDs, alter the 45-scenario register, or rerun green T-415/T-416/T-417/T-420 no-I/O suites. Search executions show Serve identity headers, but product-ingestion executions 3437/3438 show `tailscale-funnel-request:?1` and successful Qdrant writes; Tailscale Funnel is internet-accessible, so the ingest route was public at those historical times. Current Tailscale handler status on that specific host is verified as `No serve config`; any future external ingestion still requires authenticated source identity and replay protection. This changes no test IDs/status.
 
 ---
 
