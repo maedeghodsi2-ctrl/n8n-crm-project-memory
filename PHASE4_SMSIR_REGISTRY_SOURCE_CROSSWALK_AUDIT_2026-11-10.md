@@ -34,6 +34,8 @@ Execution 5021 used a narrowed read-only batchGet containing only the two tabs' 
 
 The counts above were read directly from the tables, not inferred from workflow code or an earlier report.
 
+**Do not confuse the separate `Business_Config` test-pack tab with `Pilot_Business_Config`.** Execution `5020` observed two explicitly synthetic rows there (`BIZ-TEST-01` and `BIZ-TEST-02`; `BIZ-TEST-03` was intentionally absent). They are fixture data, not owner-approved business records and must never be projected into operational registries.
+
 ## 2. Data Dictionary findings
 
 The read-only metadata audit returned 276 Data_Dictionary rows and 148 Schema_Crosswalk rows.
