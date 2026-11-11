@@ -146,8 +146,6 @@ For search:
 
 ### 5.4 Existing integrations
 
-### 5.4 Existing integrations
-
 Because Product Lookup, Service Lookup and Product Indexer are all visible in the same n8n instance, the preferred Phase 1 design is **internal Execute Workflow, not a search HTTP Webhook**:
 
 - Create a dedicated internal Catalog Search worker (or equivalent shared subworkflow) with a typed Execute Workflow Trigger.
