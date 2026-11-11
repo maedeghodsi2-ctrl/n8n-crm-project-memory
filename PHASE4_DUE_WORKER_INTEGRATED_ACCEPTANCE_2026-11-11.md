@@ -1,0 +1,80 @@
+# Phase 4 — Main Due Worker Integrated Acceptance (2026-11-11)
+
+## Outcome
+
+**PASS — execution 5064, one integrated run with two controlled branches.** The real inactive parent workflow `4WbjLyw6AWo229Ym` executed its scheduled Due Scan trigger manually against synthetic registry and queue fixtures. Both resolver branches reached their intended terminal states. The sender path was deliberately not runtime-ready, so the positive branch could only finalize as no-send.
+
+No SMS.ir HTTP request was made, no SMS was sent, no delivery report was queried, and no workflow was activated or published.
+
+## Test identity and fixtures
+
+- Run prefix: `TEST-DW-INTEGRATION-20261111-1141-A-`
+- Parent workflow: `4WbjLyw6AWo229Ym` (`n8n crm phase 4`, inactive)
+- Trigger: `Schedule Trigger — Phase 4 Due Scan`, manual execution mode
+- Execution: `5064` — success, 2026-11-11 16:52:18–16:52:20 UTC
+- Synthetic fixtures inserted: 2 Queue rows, 2 Contact Permission rows, 1 Business Config row, 1 Outbound Line row, 1 Message Template row.
+- Both queue rows shared the same synthetic Business_ID to exercise the parallel lookup fan-in and row deduplication.
+- The positive class was `lifecycle_post_purchase_thanks`; the negative class was `lifecycle_template_missing_test`, for which no exact template row existed.
+- The synthetic outbound line was intentionally denied Message Policy approval. This kept the business config and preflight valid while forcing a no-sender-only terminal path. No credential secret was inserted; the credential name was a reference label only.
+
+## Branch A — exact template, claim, Attempt, no-send finalization
+
+- Contact Permission Resolver: one verified, current permission row; granted consent; valid recipient reference and channel.
+- Business Config: exactly one current enabled/verified row; `config_resolved`.
+- Outbound Line Registry after fan-in deduplication: one physical row; one exact match.
+- Template Resolver: `verified=true`, `match_count=1`; exact key included Business_ID, `lifecycle_post_purchase_thanks`, `purchase.completed`, SMS, `fa-IR`, SMS.ir, Sandbox.
+- Dispatch gate: `eligible_to_claim=true`, `eligible_for_no_send_finalization=true`, `eligible_to_send=false`.
+- Claim: exact claim token and lease persisted and read back.
+- Pre-send contact/consent recheck: passed; exactly one permission row; fresh checked timestamp.
+- Attempt: inserted and read back exactly once; then finalized `blocked_before_send`.
+- Provider_Message_ID remained empty; Request_Started_At and Request_Finished_At remained empty.
+- Queue finalization: `blocked_dispatch_dependencies_missing`, `Delivery_Status=not_sent`, `Dispatch_Lease_Status=released`; claim token, claim timestamps, retry schedule and Provider_Message_ID cleared.
+- `Verify Attempt No-Send Finalization` and `Verify Dispatch No-Send Finalization` both passed.
+
+## Branch B — missing exact template
+
+- Contact Permission Resolver and Business Config preflight both returned valid context.
+- Template Resolver: `blocked_template_not_found`, `match_count=0`, exact error `no_exact_message_template_match`.
+- The resolver attach gate set `eligible_to_claim=false`.
+- The action was durably blocked as `blocked_dispatch_dependencies_missing` with `Delivery_Status=not_sent`.
+- No claim was acquired and no Attempt row was created.
+- `Verify Due Action Safety Blocks` passed with `worker_status=due_actions_safely_blocked`, one blocked action, one readback row, zero verification errors.
+
+## Corrections applied before the passing run
+
+1. **Due Worker branch assertion:** `Verify Due Action Safety Blocks` now checks only due actions that actually failed Resolver/preflight. The successful Resolver branch is no longer incorrectly expected to appear in the blocked-row readback.
+2. **Outbound Line fan-in deduplication:** `Attach Live Contact Permission Snapshot` now deduplicates repeated copies of the same physical Outbound Line Registry row by row identity, matching the existing Business Config deduplication. This prevents one row returned once per Queue item from being misclassified as ambiguous.
+3. **Resolver-miss diagnostics:** adapter/provider/method mismatch checks run only when Resolver returned a verified template. A missing template now produces the primary exact-match failure rather than noise from an empty selected-template object.
+4. **Numeric Verify template ID check:** fixed the over-escaped digit regex in `Build Operational Message Attempt Before Send`; positive numeric IDs are validated as digits.
+5. **No-send evidence assertion:** `Provider_Account_Reference` is treated as registry metadata, not as proof of a Provider request. The assertion still requires empty request start/finish timestamps and empty Provider_Message_ID.
+
+## Cleanup and independent readback
+
+- Initial diagnostic execution `5056` exposed the overly strict Account Reference assertion and a cleanup selector that omitted the run-specific `1141-A` segment. That run did not send anything. Its synthetic fixtures and partial Attempt were subsequently removed.
+- Cleanup selectors in the dedicated inactive cleanup workflow `ck8X79cZQWV8FbLp` were corrected to the exact run prefix.
+- Cleanup execution: `5070` — success, 2026-11-11 16:53:10 UTC.
+- Independent post-cleanup table reads returned zero matching rows in all seven tables:
+  - `Phase4_Followup_Action_Queue`: 0
+  - `Phase4_Message_Attempts`: 0
+  - `Phase4_Contact_Permissions`: 0
+  - `Phase4_Business_Config_Registry`: 0
+  - `Phase4_Outbound_Line_Registry`: 0
+  - `Phase4_Message_Template_Registry`: 0
+  - `Phase4_Delivery_Receipts`: 0
+
+## Provider and activation safety
+
+- Main parent workflow remains inactive.
+- SMS.ir Sender Adapter and Delivery Report Poller remain inactive.
+- Sandbox and Production POST send nodes remain disabled.
+- Sandbox and Production GET report nodes remain disabled.
+- Poller caller policy remains `workflowsFromAList`; caller IDs remain Sender Adapter only (`zYwfMU6WC4HgqDc2`).
+- The execution took the no-sender branch. The `Execute SMS.ir Outbound Sender Adapter` node was not executed.
+- No real recipient or real customer record was used; all fixture identifiers and destinations were synthetic.
+- Sandbox report hard-lock remains unchanged; report-state numeric mapping remains provisional pending provider-owned confirmation.
+
+## Current interpretation
+
+The main Due Worker → Contact Permission Resolver → Business Config/Outbound Line resolution → Message Template Resolver → claim → pre-send recheck → Attempt persistence → no-send finalization path is now covered by one integrated synthetic acceptance run. This does **not** authorize release or sending. The operational registries are empty after cleanup, provider approvals and actual approved sender configuration remain outstanding, and all workflows/HTTP I/O gates remain locked.
+
+Next release work is to obtain authoritative Business Config and SMS.ir sender/plan/message/opt-out approvals, validate the provider template and parameter schema against real approved source records, and complete any separately authorized Production tests only after explicit owner approval.
