@@ -5145,3 +5145,13 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Before an integrated due-scan test, queue readback found zero `queued_pending_scheduler` rows; Business Config Registry and Outbound Line Registry were also empty. No live due action was present.
 - A synthetic test design was prepared to use exact-ID fixtures in Queue, Contact Permissions, Business Config, Outbound Line, and Message Template Registry, with the main Due Scan manually triggered and the sender deliberately not provider-ready so only the no-send finalization path could run.
 - n8n MCP workflow-detail calls failed with `UNAVAILABLE`; after one five-second wait and retry, the connection still failed. No fixture rows were inserted and no workflow changes or executions were attempted during this interruption. Resume only after n8n access is restored and the expanded cleanup/read-back path is verified.
+
+
+### 2026-11-11 — Independent SMS.ir SDK/Sandbox documentation cross-check
+
+- Rechecked vendor-maintained SDK documentation independently of the n8n MCP outage. The SMS.ir vendor GitHub org's TypeScript SDK documents single-message report lookup (`reportMessage`), Verify sends and line inventory; its .NET SDK documents single-message reports and nullable delivery-state/time fields.
+- Neither checked vendor SDK README confirms the behavior of Sandbox reports. A community-maintained guide says Sandbox is simulated, no actual SMS/credit is used, no reports are recorded, and the default Verify template is ID 123456 with parameter Code. This remains secondary evidence and not provider-authoritative account entitlement.
+- The same community guide gives delivery-state codes 1–8; the current Phase 4 mapping is consistent with it but remains provisional until provider-owned confirmation.
+- No SMS.ir API request, no key use, no n8n mutation, and no message send occurred.
+- n8n MCP was unavailable on two consecutive preference checks (initial failure and one retry after five seconds). No fixture insertions or workflow executions were started.
+- Next: resume integrated Due Worker synthetic fixture only after n8n access and cleanup/read-back inspection are restored; preserve Sandbox report hard-lock and keep all GET/POST nodes disabled.
