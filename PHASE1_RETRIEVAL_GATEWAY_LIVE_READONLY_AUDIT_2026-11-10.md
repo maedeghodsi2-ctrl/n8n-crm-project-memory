@@ -167,7 +167,7 @@ For search:
 
 Because Product Lookup, Service Lookup and Product Indexer are all visible in the same n8n instance, the preferred Phase 1 design is **internal Execute Workflow, not a search HTTP Webhook**:
 
-- Create a dedicated internal Catalog Search worker (or equivalent shared subworkflow) with a typed Execute Workflow Trigger.
+- Create a dedicated internal Catalog Search worker (or equivalent shared subworkflow) with a typed Execute Workflow Trigger. Use workflow-level settings `callerPolicy=workflowsFromAList` and `callerIds=Sos2bwKzNFh1Bnoq,gONgzHHGqdCHDDge` (Product Lookup and Service Lookup only). This is a Workflow setting, not a node parameter; the current n8n node schema exposes typed `workflowInputs` on Execute Workflow Trigger v1.3, while `callerPolicy` is stored on workflow settings. Avoid unrestricted passthrough for this internal contract.
 - Restrict its `callerPolicy` to an allowlist of the Product Lookup and Service Lookup workflows (and an explicitly approved parent worker if required). Do not use `any` or same-owner access by default.
 - Have the internal worker validate/derive the Business_ID via the PostgreSQL claimed-inbound/batch identity API. The worker must not trust `Business_ID`, `Customer_ID`, `user_id` or tenant scope supplied only by an LLM or request body.
 - Pass the mandatory Business_ID predicate into Qdrant server-side and check each returned point's tenant tag before results leave the worker.
