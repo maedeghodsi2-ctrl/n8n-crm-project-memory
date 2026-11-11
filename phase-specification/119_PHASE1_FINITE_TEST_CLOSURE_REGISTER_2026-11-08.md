@@ -1,3 +1,13 @@
+## Live Product/Service Gateway audit addendum — 2026-11-10 (no test-register expansion)
+
+The receiving search workflow was identified as active `Product Indexer` (`HWl3w4iMas70Owsq`). Its two search POST Webhooks and product-ingestion Webhook have no n8n authentication configured. The loader omits Business_ID from Qdrant predicates; indexed Product/Service metadata omits Business_ID; point IDs are local Product_ID/Service_ID rather than tenant-composite. Saved executions 4414/4416 show successful searches returning unscoped points. The caller passes query, LLM filters and bare user_id only. CRM Lookup remains legacy User_ID-only.
+
+This supersedes the previous "receiver could not be identified" statement. Full read-only evidence: [PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md](PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md). Updated architecture: [PHASE1_RUNTIME_ARCHITECTURE_INTEGRATION_RECONCILIATION_2026-11-10.md](PHASE1_RUNTIME_ARCHITECTURE_INTEGRATION_RECONCILIATION_2026-11-10.md).
+
+Map cross-tenant same-ID collision/overwrite, missing/forged tenant denial, mandatory Business_ID filter, legacy untagged point rejection, tenant-authenticated ingestion/update/delete and CRM verified-identity-only access into existing F01/F02/F03 and dependent acceptance criteria. Do not add test IDs, alter the 45-scenario register, or rerun green T-415/T-416/T-417/T-420 no-I/O suites. The Tailscale identity headers in saved requests do not establish the outer ACL policy or tenant isolation.
+
+---
+
 ## Architecture integration review addendum — 2026-11-10 (no register expansion)
 
 The reconciliation found that current Product/Service lookup child callers pass query, caller/LLM filters and bare `user_id`, but do not pass a server-trusted Business_ID / Channel / Channel_Account_ID / Customer_ID tuple. The actual webhook receiver for `/webhook/product-search` and `/webhook/service-search` was not identified in targeted n8n workflow searches; its tenant-boundary behavior is unknown and must be inspected before treating retrieval as multi-tenant safe. `CRM Lookup` still reads legacy `CRM_Final` using `User_ID` alone. T-415 and T-416 are isolated no-I/O route contracts; T-417 is a synthetic unauthenticated webhook candidate; T-420 is an inactive headerAuth candidate tested manually, not a live gateway/auth integration. None proves live tenant isolation.
