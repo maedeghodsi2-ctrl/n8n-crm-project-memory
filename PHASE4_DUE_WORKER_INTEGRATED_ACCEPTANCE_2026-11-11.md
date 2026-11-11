@@ -78,3 +78,35 @@ No SMS.ir HTTP request was made, no SMS was sent, no delivery report was queried
 The main Due Worker → Contact Permission Resolver → Business Config/Outbound Line resolution → Message Template Resolver → claim → pre-send recheck → Attempt persistence → no-send finalization path is now covered by one integrated synthetic acceptance run. This does **not** authorize release or sending. The operational registries are empty after cleanup, provider approvals and actual approved sender configuration remain outstanding, and all workflows/HTTP I/O gates remain locked.
 
 Next release work is to obtain authoritative Business Config and SMS.ir sender/plan/message/opt-out approvals, validate the provider template and parameter schema against real approved source records, and complete any separately authorized Production tests only after explicit owner approval.
+
+
+## Message-policy scope gate extension — execution 5071 (cleanup pending)
+
+A further safety control was added after the official SMS.ir service-line requirements review.
+
+### Structural and runtime change
+
+- Added `Message_Policy_Scope_JSON` (string) to `Phase4_Outbound_Line_Registry`.
+- The main parent's `Attach Live Contact Permission Snapshot` now requires a parseable policy-scope object with:
+  - `schema_version=1.0`
+  - `approval_status=approved`
+  - `approval_reference` exactly matching `Message_Policy_Approval_Reference`
+  - non-empty `approved_audience` and `approved_content_purpose`
+  - exact inclusion of the queue's `Provider_Message_Class` and `Event_Type`
+  - inclusion of the queue's channel in `approved_channels`
+- Any missing, malformed, mismatched or out-of-scope policy scope is a hard preflight block: no claim and no Attempt.
+- Static send-release authorization remains false. A line may reach the controlled no-send finalization path only when its config, line approvals and message-policy scope are all internally consistent; this does not enable the Sender Adapter or Provider I/O.
+
+### Execution 5071 — outcome observed
+
+Execution **5071** of the inactive main parent completed with status `success` (17:04:20–17:04:25 UTC; last node reported: `Verify Due Action Safety Blocks`). Three synthetic candidates were used:
+
+1. **Allowed class:** exact template match and class/event/channel present in the policy scope. Resolver returned `verified` / 1 match; classification allowed only no-send finalization; exactly one live Claim and one Attempt were observed; Attempt was finalized `blocked_before_send`; Provider send was not authorized.
+2. **Out-of-scope class:** an exact template existed, but its Message_Class was absent from the approved scope. The policy gate returned `sms_message_class_outside_approved_provider_scope`; `eligible_to_claim=false`.
+3. **Missing-template class:** no exact Template Registry row existed; Resolver returned `blocked_template_not_found` / `match_count=0`. This fixture also lacked a scope entry, so it is a combined negative condition rather than an isolated missing-template-only regression.
+
+The execution details/readback call then encountered an n8n MCP connection outage (initial call and one retry both unavailable). Therefore the status is **execution completed successfully; final branch-assertion payload and post-run table cleanup/readback are pending**. Do not count this as fully closed until the dedicated cleanup is run and all fixture counts are independently verified as zero.
+
+### Required next action
+
+When n8n MCP is available again, run the exact-prefix cleanup branch in `ck8X79cZQWV8FbLp` (manual trigger `Manual Trigger — Cleanup Synthetic Due Worker Registry Test`, run prefix `TEST-DW-INTEGRATION-20261111-1141-A-`), then independently verify zero matching rows in Queue, Attempts, Contact Permissions, Business Config, Outbound Line Registry, Message Template Registry and Receipts. Preserve the successful execution 5064 acceptance evidence; do not repeat it.
