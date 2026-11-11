@@ -1,3 +1,15 @@
+# LATEST PHASE 1 CHECKPOINT — 2026-11-10 (retrieval Gateway receiver identified; multi-tenant isolation gap confirmed)
+
+- Product/Service receiver is active n8n workflow `Product Indexer` (`HWl3w4iMas70Owsq`; 13 nodes; active version equals current draft). Search and product-ingestion Webhooks have no n8n auth configured.
+- Its search loader never adds a trusted Business_ID predicate; Qdrant uses only caller/LLM field filters. The product ingestion and inactive service indexer write payload metadata without Business_ID and use local Product_ID/Service_ID as the global Qdrant point ID. This creates future cross-tenant query leakage and same-ID overwrite risk if more than one business shares these collections.
+- Saved production webhook executions 4414 (product) and 4416 (service) were inspected read-only; they returned product/service payloads without Business_ID. Input used synthetic user marker; no new webhook request or Qdrant operation was run.
+- Product/Service lookup callers omit trusted tenant/account/customer context; CRM Lookup still reads CRM_Final by User_ID only. Tailscale identity headers were present in saved requests, but outer Tailnet access policy has not been verified and is not per-tenant isolation.
+- Detailed evidence: [PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md](PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md). Updated target design and boundaries: [PHASE1_RUNTIME_ARCHITECTURE_INTEGRATION_RECONCILIATION_2026-11-10.md](PHASE1_RUNTIME_ARCHITECTURE_INTEGRATION_RECONCILIATION_2026-11-10.md).
+- Do not edit or deactivate the active Product Indexer during this review. Preserve current unscoped collections; no unapproved A001 backfill. Prepare a separate inactive tenant-aware candidate after owner-approved source mapping, auth/ACL design, composite point identity and rebuild/rollback plan.
+- Register remains **45 = 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN**. No status or test ID changed. Main `bale_crm 2` remains inactive/unpublished; no n8n, PostgreSQL, Docker, Qdrant or Sheet changes were made.
+
+---
+
 ## 2026-11-10 integration evidence clarification — tenant-safe retrieval and accepted turns
 
 - Live Product/Service child callers pass `query`, caller/LLM `filters` and bare `user_id`, not trusted Business_ID/Channel/Channel_Account_ID/Customer_ID. The receiving gateway implementation could not be identified in targeted searches; tenant enforcement is unknown until the receiver is inspected.
