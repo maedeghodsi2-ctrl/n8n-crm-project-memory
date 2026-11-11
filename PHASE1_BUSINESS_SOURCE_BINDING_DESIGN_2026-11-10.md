@@ -144,7 +144,7 @@ For each accepted source row:
 2. Resolve exactly one active source binding and Business_ID in PostgreSQL.
 3. Validate domain, source schema version, stable local record ID and field types against the registered binding.
 4. Build a tenant-scoped canonical point:
-   - `Business_ID`: server-derived.
+   - root-level `payload.Business_ID`: server-derived (the passing T-491/T-492 candidates use this exact field path and create the Qdrant `is_tenant=true` index on `Business_ID`; do not nest it inside the source-field `metadata` object).
    - `Source_Domain`: server-derived fixed enum.
    - `Source_Record_ID`: original Product_ID/Service_ID.
    - `metadata`: allowlisted source fields, never raw unapproved columns.
@@ -152,7 +152,7 @@ For each accepted source row:
 5. Derive deterministic Qdrant point ID from `Business_ID + domain + Source_Record_ID` (UUIDv5 or an equivalent collision-resistant deterministic scheme).
 6. Upsert/delete only the exact composite point ID and exact tenant predicate.
 7. Read back the point and verify exact tenant, record ID, schema version and projection fingerprint before acknowledging source processing.
-8. Search always applies server-side `Business_ID=<verified tenant>` as a mandatory Qdrant `must` predicate; caller/LLM filters may only narrow the result. Verify every returned payload's Business_ID again before passing evidence to Answer Core.
+8. Search always applies server-side `Business_ID=<verified tenant>` as a mandatory Qdrant `must` predicate; caller/LLM filters may only narrow the result. Verify every returned root-level `payload.Business_ID` again before passing evidence to Answer Core.
 
 The existing source tabs lack a Business_ID column; this is acceptable only when the entire source workbook is registered to exactly one tenant. If one workbook is shared by multiple businesses, a row-level Business_ID or an equally authoritative row-to-tenant mapping is mandatory. The current workbook cannot be treated as shared multi-tenant data with its existing schemas.
 
