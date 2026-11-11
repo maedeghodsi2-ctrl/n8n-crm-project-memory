@@ -210,7 +210,7 @@ Required eventual boundary changes (not performed here):
 
 The existing 79-node workflow must remain inactive/unpublished until these boundaries and all required acceptance gates pass.
 
-## 6.1 Product, Service and CRM lookup tenant boundary — unresolved integration evidence
+## 6.1 Product, Service and CRM lookup tenant boundary — caller-side finding
 
 ### Current caller-side facts from live n8n drafts
 
@@ -220,7 +220,7 @@ The read-only inspection of the actual child workflows found:
 - `Service Lookup` sends only `mode=search`, `domain=service`, `query`, LLM-produced `filters`, bare `user_id` and `lookup_type` to `/webhook/service-search`.
 - Neither caller passes a trusted `business_id`, `channel`, `channel_account_id`, canonical `customer_id` or verified account reference.
 - `CRM Lookup` still reads the legacy `CRM_Final` sheet by `User_ID` alone. The main `Load Customer State` node likewise reads the legacy `Customer_State` sheet by `User_ID` and first-match behavior.
-- The exact receiving implementation for the two internal product/service webhooks was not identified in the targeted current n8n workflow-name searches. It may be an external service, a differently named workflow, or part of the uninspected remainder of the workflow inventory. Therefore the receiver's tenant-binding behavior is **unknown**, not presumed absent or safe.
+- The initial targeted name search did not identify the receiver. A follow-up inspection of the active Product Indexer graph and saved webhook executions identified it conclusively. See Section 6.2 and [PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md](PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md). Its current receiver path has no n8n authentication and no server-mandatory tenant predicate; this is confirmed absence from the inspected receiver, not merely unknown behavior.
 
 ### Existing route-test evidence and its limits
 
@@ -254,6 +254,40 @@ Do not expand the frozen 45-scenario register. During the approved integration r
 4. Unknown/unverified identity produces no customer-specific lookup and no state mutation.
 
 The T-415/T-416 route cases remain frozen; do not rerun them just to reconfirm their no-I/O contracts. The missing evidence is receiver/source integration and actual tenant binding, not another isolated route-parser suite.
+
+## 6.2 Live Product/Service Gateway audit — receiver identified, tenant isolation absent
+
+The follow-up read-only audit identified the receiver: active n8n workflow `Product Indexer` (`HWl3w4iMas70Owsq`, version `9c2e7a59-cdc4-4436-a174-5b5c33d69055`, 13 nodes; active version equals current draft). Detailed evidence is in [PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md](PHASE1_RETRIEVAL_GATEWAY_LIVE_READONLY_AUDIT_2026-11-10.md).
+
+Confirmed facts:
+
+- `Product Search Webhook` (`/webhook/product-search`) and `Service Search Webhook` (`/webhook/service-search`) are POST nodes with no n8n authentication configured (default none). Both route validators only enforce search mode, fixed domain and non-empty query.
+- The same workflow's product ingestion POST webhook also has no n8n authentication configured. Its random UUID path is not an authentication contract.
+- The search loader emits only domain-specific caller filters and bare `user_id`; it does not add a trusted Business_ID predicate.
+- The Qdrant Search node sends `filter: $json.qdrant_filter`. No mandatory `metadata.Business_ID` predicate is added or verified after retrieval.
+- The active product ingestion path writes product point ID = Product_ID and metadata without Business_ID. The inactive Service Indexer similarly writes service point ID = Service_ID and metadata without Business_ID.
+- Therefore same local Product_ID/Service_ID across separate businesses could collide at the Qdrant point-ID level as well as leak through a global collection query. This is a future multi-business isolation/data-integrity defect, not evidence that the present single demo tenant already contains multiple businesses.
+- Saved production-mode executions **4414** (product, 2026-11-07) and **4416** (service, 2026-11-07) show the exact active webhook path and Qdrant query/result. The test user marker in those requests was synthetic. Returned payload metadata had no Business_ID. No new execution or request was triggered in this audit.
+- The saved execution records carried Tailscale Serve identity headers, but the actual n8n Webhook nodes and validator Code did not authenticate or inspect them. Outer Tailnet ACL/Funnel exposure remains unverified; do not claim the endpoint is publicly reachable solely from `authentication=none`. Network-level access control, even if confirmed, does not replace per-tenant Qdrant scoping.
+
+This supersedes the earlier "receiver unknown" statement in Section 6.1. The receiver is known; its current data path is definitively not tenant-isolated.
+
+### Required design change before using shared collections for multiple businesses
+
+1. Bind every internal caller to a trusted server-side integration identity or verified channel-account mapping that resolves to exactly one enabled Business_ID. A body-supplied or LLM-supplied Business_ID is not authority.
+2. Authenticate the search and ingestion routes at the receiver (internal credential/signature and server-side integration-to-business mapping). Tailscale ACL may be an additional network defense only.
+3. Require Business_ID on every product/service source row under an owner-approved source mapping; write it to `payload.metadata.Business_ID`.
+4. Use a deterministic globally unique Qdrant point ID derived from `Business_ID + record_type + Product_ID/Service_ID`, while keeping the original local identifier in metadata. Update/delete must use the same tenant-bound composite identity.
+5. Attach `metadata.Business_ID=<trusted tenant>` as a mandatory Qdrant `must` predicate before caller filters; verify every returned point has the exact tenant before returning evidence.
+6. Keep untagged legacy points out of all tenant-scoped searches. Do not silently assign existing points to A001 from an old workflow constant. Rebuild a versioned tenant-aware collection only after approved source mapping, count/hash reconciliation, exact read-back and rollback design.
+7. Give product and service ingestion separate authenticated source permissions. The current product ingest webhook must not imply authority to write service records.
+8. Replace CRM Lookup's legacy `User_ID`-only lookup with the verified PostgreSQL identity/state APIs as part of the main integration. Keep Customer_State and CRM_Final sheets read-only.
+
+Do not edit or deactivate the currently active Product Indexer as part of this audit. Prepare a parallel inactive candidate only after source permissions, identity mapping and owner-approved deployment/rollback boundaries are established.
+
+### Acceptance coverage — existing register only
+
+Map same-ID/two-business collision, missing/forged tenant, empty-filter isolation, legacy untagged-point rejection, tenant-bound index/update/delete and CRM identity-only lookup into the already frozen F01/F02/F03 and dependent persistence/integration acceptance. Do not add test IDs or rerun the old no-I/O route suites. The finite register remains 45 scenarios.
 
 ## 7. Migrations, secret boundary and deployment prerequisites
 
