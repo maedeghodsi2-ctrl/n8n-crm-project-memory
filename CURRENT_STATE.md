@@ -1,3 +1,15 @@
+# LATEST PHASE 1 CHECKPOINT — 2026-11-10 (host-matched Tailscale gate closed; Catalog Search design complete)
+
+- Exact n8n host matched: user ran `tailscale funnel status` → `No serve config`, and `Self.DNSName` → `desktop-60tp8ff.tail10f800.ts.net.`. Current Tailscale Funnel/Serve handler gate is closed for the n8n host; this does not prove the absence of other reverse proxies/port forwards.
+- Historical public Funnel writes remain evidenced by saved executions 3437/3438 (2026-10-29); no current Funnel exposure is inferred from those old runs.
+- Product/Service Gateway receiver is active Product Indexer (`HWl3w4iMas70Owsq`), no n8n auth at search/ingestion Webhooks, no mandatory Business_ID predicate, no Business_ID in indexed payload, and local IDs only as Qdrant point IDs. Keep the workflow unchanged until an approved migration/rollback.
+- New main-graph audit found the LLM query builders drop the trusted context: hard-coded A001 survives Build Final Tasks, but the agent outputs only query/filter/domain/user_id fields. Trusted context must be kept out of the prompt and reattached after LLM using verified task correlation.
+- Internal Catalog Search design is documented in [PHASE1_CATALOG_SEARCH_INTERNAL_WORKFLOW_DESIGN_2026-11-10.md](PHASE1_CATALOG_SEARCH_INTERNAL_WORKFLOW_DESIGN_2026-11-10.md). Its typed trigger, caller allowlist and PostgreSQL identity/lease lookup are specified; no workflow shell was created because migration/runtime-role, source mapping and tenant-aware Qdrant prerequisites are not ready.
+- Product Indexer remains active and unchanged. Main `bale_crm 2` remains inactive/unpublished. No n8n workflow, SQL, Docker, Qdrant or Sheet data changed.
+- Register remains 45 = 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN. No test IDs or statuses changed; T-500 remains frozen.
+
+---
+
 # CURRENT TAILSCALE FUNNEL CHECK — 2026-11-10
 
 The user ran `tailscale funnel status` on Windows (`PS C:\Users\Eren>`). Result: `# Funnel on:` / `No serve config`. Therefore the checked device has no active Serve/Funnel handler now. Its `Self.DNSName` subsequently matched `desktop-60tp8ff.tail10f800.ts.net` exactly, so the current Tailscale Funnel/Serve handler check is closed for the n8n host. Historical product-ingest executions 3437/3438 still prove public Funnel access at 2026-10-29; they do not prove current exposure.
