@@ -6,6 +6,8 @@
 
 ## 1. Decision
 
+Do not reuse the existing Phase 4 Business Knowledge Retrieval subworkflow `83sE08vRyxU28A8n` as this Catalog Search worker. That module targets `phase4_business_knowledge`, accepts passthrough input and uses its separate Phase 4 `metadata.Business_ID` payload convention. Phase 1 Product/Service Catalog Search requires a caller-restricted internal workflow, a PostgreSQL-derived tenant and the root-level Qdrant `Business_ID` field proven by T-491/T-492. Keep the Phase 4 module separate and unchanged.
+
 Replace customer-facing Product/Service HTTP search webhooks with one private internal n8n subworkflow:
 
 - New worker name: `Catalog Search — Internal`.
@@ -52,16 +54,29 @@ No caller-supplied `business_id`, `customer_id`, `channel_account_id`, `user_id`
 
 Reject arrays, unknown fields, wrong domain, empty query, invalid range objects, collection overrides, tenant overrides, extra URLs, and any attempt to include trusted identity fields inside the LLM request. A `task_id` may be echoed by the model for correlation, but it is checked against the original parent task and never grants access.
 
-## 4. Safe parent handoff after the LLM
+## 4. Safe parent handoff after the LLM — verified n8n item-link contract
 
-1. Before the query-builder Agent, assign each approved product/service task a deterministic execution-local `task_id` and preserve the trusted context sidecar outside the prompt.
-2. The Agent receives only the task/user text and approved catalog filters. It does not receive the trusted runtime envelope.
-3. The Agent returns the query request plus the correlation `task_id`.
-4. A deterministic post-Agent validator checks the response shape and exact task correlation. The parent reattaches the original trusted context sidecar through the n8n paired-item/merge contract. Never reconstruct the context from model output, bare User_ID or message text.
-5. If task correlation is missing, duplicated, changed, reordered without an unambiguous pair, or mismatched, fail closed and do not invoke Catalog Search.
-6. Use the same mechanism for direct Product/Service calls and CRM-assisted resolution calls.
+A read-only inspection of saved main execution **4412** (2026-11-07) shows this existing chain:
 
-The exact n8n item-linking implementation must be checked in the SDK/node reference during candidate build; do not guess a pairing API. A positional Merge is acceptable only if the candidate proves a strict one-input/one-output count and exact task-correlation checks before reattachment.
+- `Build Final Tasks` emitted one parent batch item containing trusted workflow fields and `planner_tasks[]`.
+- `Split Out` emitted separate Product, Service and CRM task items, each retaining the parent-item link.
+- Product/Service Query Builder Agent outputs each carried `pairedItem: { item: 0 }` pointing to that branch's single task input.
+- The corresponding `Call 'Product Lookup'` / `Call 'Service Lookup'` output also retained the link to its caller input.
+
+This is the standard n8n paired-item chain. n8n's item-linking documentation explains that each programmatic node output must identify the input item it came from; when it cannot infer the relation, the node must return `pairedItem` explicitly. See [n8n item linking for node creators](https://docs.n8n.io/data/data-mapping/data-item-linking/item-linking-node-building/).
+
+### Required implementation
+
+1. Keep the full trusted runtime sidecar on the parent task/batch before `Split Out` (in the target PostgreSQL-backed flow this includes accepted `inbound_message_id`, `response_batch_id`, `worker_id` and `lease_generation`). It must not be included in the LLM prompt.
+2. Query Builder is a query/filter generator only. It receives the customer request and its one approved task; it must not create Business_ID, Customer_ID, inbound/batch/lease references, collection names, credential references or source locators.
+3. After the Agent, use the paired-item reference to recover the exact `Split Out` task and parent `Build Final Tasks` envelope with n8n's linked-item expression (for example, `$('Split Out').item.json` and `$('Build Final Tasks').item.json`). Do not index `.all()[0]`, join on `User_ID`, or ask the model to echo an identity or task token.
+4. Deterministically validate that the recovered parent task and the actual Execute Workflow caller branch agree: Product branch → `domain=product`; Service branch → `domain=service`; query is non-empty; filters are allowlisted and narrowing-only. The caller branch, not the model, fixes domain and collection.
+5. Reattach the recovered trusted sidecar and validated request into the typed Execute Workflow input. If the paired link is missing/ambiguous, the task differs from the branch, or the trusted sidecar is absent, stop before calling Lookup/Catalog Search.
+6. Preserve the same mechanism on the CRM-assisted resolution branches. Their Product/Service subcalls must recover the same parent batch context; CRM User_ID alone is not a substitute.
+7. The worker still independently resolves the tenant through PostgreSQL and validates the lease generation. Item linking preserves provenance inside one n8n execution; it is not itself an authentication or authorization boundary.
+
+A `task_id` can remain a diagnostic/correlation field generated by deterministic parent code, but it is not necessary for identity restoration and must not be a model-generated security token. If a later node intentionally fans out, aggregates or reorders items, explicitly preserve/validate its paired-item contract; if an unambiguous link cannot be proven, fail closed. Do not use a positional Merge for unequal, reordered or many-to-one branches.
+
 
 ## 5. Internal worker node sequence
 
