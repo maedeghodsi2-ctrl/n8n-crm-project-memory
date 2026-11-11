@@ -270,6 +270,12 @@ A further read-only inspection of the live `bale_crm 2` graph and its current ch
 
 Therefore, adding `Business_ID` to a query-builder prompt or asking the LLM to repeat it is the wrong repair. The model must never be authority for tenant identity.
 
+### Verified n8n paired-item restoration — execution 4412
+
+Saved execution **4412** confirms that the current parent path is already linked at the item level: `Build Final Tasks` emits the batch; `Split Out` separates the individual Product/Service/CRM tasks; Product and Service Query Builder Agents emit one output item with `pairedItem` pointing to their branch task; the corresponding Execute Workflow caller outputs retain the pair link. This matches n8n's documented paired-item model (a programmatic node must provide `pairedItem` where n8n cannot infer the input/output relationship).
+
+Therefore, do **not** add Business_ID or a trusted task token to the LLM output. Keep the trusted sidecar on the parent item; after each Query Builder, recover the exact Split Out task and parent item via linked-item references (e.g. `$('Split Out').item` / `$('Build Final Tasks').item`), validate the caller branch/domain and reattach the parent sidecar to the typed Execute Workflow request. Missing or ambiguous links fail closed. The PostgreSQL identity resolver still independently validates canonical tenant identity and batch lease; item linking is only intra-execution provenance.
+
 ### Required envelope handoff
 
 The target main worker must retain a separate non-LLM execution envelope with the trusted identity references resolved from PostgreSQL:
@@ -293,7 +299,7 @@ llm_lookup_request:
 Implementation rule:
 
 - Keep `trusted_runtime_context` out of the model prompt and model-editable JSON.
-- After each query-builder output, reattach the original trusted context using deterministic paired-item/task correlation (not a guessed array index, not a User_ID join, and not a model-returned Business_ID).
+- After each query-builder output, recover the original parent context through the verified n8n paired-item link (not a guessed array index, not a User_ID join, and not a model-returned Business_ID).
 - Validate the paired task identity and reject a missing, duplicate or mismatched correlation key.
 - Pass only the trusted context reference (inbound/batch/worker/lease references) plus query/domain/narrowing filters to the Product/Service Lookup child.
 - The internal Catalog Search worker calls the PostgreSQL context/identity API using those references, validates lease generation/current identity, and derives Business_ID. It ignores or rejects any Business_ID supplied inside `llm_lookup_request`.
