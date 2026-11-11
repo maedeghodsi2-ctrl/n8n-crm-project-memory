@@ -108,6 +108,24 @@ The read-only execution history of the active Product Indexer contained prior pr
 
 Both inbound execution records included Tailscale identity headers, indicating an outer Tailscale path. The n8n webhook itself did not require Header Auth and neither the validation Code nodes nor the loader checked those headers. This audit does not decide whether the Tailnet ACL/Funnel setup excludes all untrusted callers; verify it separately before changing network exposure. Even a restricted Tailnet is not a substitute for tenant isolation in the data model.
 
+### 3.3 Product ingestion — historical Funnel exposure
+
+Read-only saved execution inspection also found:
+
+**Execution 3438**
+- Workflow: `Product Indexer`; started 2026-10-29 04:07:08Z; webhook / success.
+- Trigger node: `Webhook` (the UUID product-ingestion path).
+- Incoming request user-agent identifies Google Apps Script.
+- Saved headers include `tailscale-funnel-request: ?1` and an external `x-forwarded-for` address. The request contains no `tailscale-user-login` / `tailscale-user-name` Serve identity headers.
+- The body contains Product_ID 1001, product fields, `action=update`, `sheet=product`, row number and timestamp; it contains no Business_ID and no signature/token field.
+- The validator accepted the body, converted it to `operation=index`, and the Qdrant PUT returned `status=ok` / `acknowledged`.
+
+**Execution 3437** shows the same Funnel header/user-agent pattern and the same unauthenticated product-ingestion route; it also completed a Qdrant PUT successfully.
+
+Tailscale's official docs distinguish the two paths: Funnel lets anyone on the broader internet reach the shared local service, while Serve is tailnet-only and supplies identity headers. The saved headers identify these ingestion requests as Funnel traffic at the time. The current status of the Funnel handler is not established here. No new webhook call was issued.
+
+**Security implication:** the UUID webhook path was functioning as an obscurity-only barrier, not an authenticated principal. At those execution times, a caller who knew the URL could invoke an unauthenticated Qdrant write path. This is evidence of exposure, not evidence that an unauthorized party actually used it. Do not reveal or reprint the UUID path in logs or diagnostics.
+
 ## 4. Separate CRM lookup finding
 
 The current `CRM Lookup` child workflow (`gYngKOS3UiiGj9l2`) reads `Bale_CRM_Test/CRM_Final` using a single `User_ID` filter. It does not include Business_ID in the lookup key or reject an ambiguous cross-business match. The main `bale_crm 2` Customer_State lookup similarly uses legacy first-match `User_ID` behavior and a workflow constant `A001`.
@@ -120,7 +138,8 @@ This remains a separate persistence/identity blocker. Product/Service Qdrant iso
 
 - Resolve the business through an authenticated server-side integration identity mapped to one enabled/verified `business_id`, or through the verified `channel + channel_account_id` mapping for an inbound customer conversation.
 - Do not trust Business_ID/Customer_ID supplied by an LLM, a request body, a Sheet row with unapproved read permission, or a bare platform/user/conversation ID.
-- Authenticate internal search and ingest calls at the receiver. Use an owner-approved internal credential/signature and enforce the trusted mapping in server code. Tailscale ACL may be an additional network boundary, not the only tenant/authorization mechanism.
+- Search: prefer the internal caller-restricted Execute Workflow Catalog Search path. Ingestion: replace UUID-only Funnel access with a verified HMAC/signature or owner-approved Header Auth credential, enforce timestamp/replay protection, and map the authenticated source principal to one Business_ID server-side. Tailscale ACL may be an additional network boundary, not the only tenant/authorization mechanism.
+- First verify current Funnel status on the specific host behind the observed `.ts.net` hostname. If the product-ingestion handler is still exposed through Funnel, do not continue to rely on the UUID path; protect it before accepting further source updates. Do not run the status command on a different Tailscale device and assume it is the same host.
 - Fail closed for absent, invalid, disabled, ambiguous or revoked caller-to-business mapping.
 
 ### 5.2 Tenant-scoped Qdrant index
@@ -177,11 +196,12 @@ The existing register remains **45 scenarios: 32 PASS_CANDIDATE / 11 BLOCKED / 2
 
 ## 7. Immediate safe next actions
 
-1. Preserve Product Indexer as-is for now; do not edit or deactivate it through this audit.
-2. Read the authoritative source permissions and current indexer projection contract. Determine the approved Business_ID source for product/service rows.
-3. Decide the tenant authentication model and Tailnet boundary with an explicit owner review. Keep the production webhook receiver unchanged until a parallel inactive candidate is ready.
-4. Design a versioned tenant-aware Qdrant projection and deterministic composite point identity; do not mutate or migrate current collections in place without a reconciliation/rollback plan.
-5. Update the shared Phase 1 architecture and frozen acceptance trace; only then build an inactive candidate and synthetic Qdrant tests.
+1. Verify `tailscale funnel status` on the exact host that owns the observed `.ts.net` service. Historical saved executions 3437/3438 show that the product-ingestion endpoint was reached through Funnel on 2026-10-29; the current handler state is unknown.
+2. Keep the current route unchanged only until the owner has a safe replacement; do not issue a probe or another request to the write-capable webhook. Before further use, require a verified HMAC/Header Auth identity and source-to-business mapping, or move ingestion to a private/internal worker.
+3. Read the authoritative source permissions and current indexer projection contract. Determine the approved Business_ID source for product/service rows.
+4. Build an inactive internal caller-restricted Catalog Search worker, plus a separately authenticated ingestion adapter. Keep the active Product Indexer untouched until a complete migration/rollback plan is approved.
+5. Design a versioned tenant-aware Qdrant projection and deterministic composite point identity; do not mutate or migrate current collections in place without a reconciliation/rollback plan.
+6. Update the shared Phase 1 architecture and frozen acceptance trace; only then build candidate synthetic Qdrant tests.
 
 ## 8. Explicit non-actions
 
