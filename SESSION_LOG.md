@@ -5163,3 +5163,12 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - This is vendor-SDK confirmation of the generic single-message report endpoint shape. It does not prove Sandbox report storage or key-specific authorization. Keep Sandbox report hard-lock.
 - Vendor SDK source files checked do not define delivery-state numeric meanings; codes 1–8 remain provisional pending provider-owned mapping or written confirmation.
 - Phase 4 must validate a positive numeric Provider_Message_ID before any future Production report lookup. No API call was sent.
+
+
+### 2026-11-11 — Integrated Due Worker main-branch acceptance contract prepared
+
+- Prepared, but did not execute, a one-run/two-branch integration test of the main parent Due Scan → Message Template Resolver → preflight/claim path.
+- Positive case: unique exact Template Registry match should resolve and pass preflight; synthetic sender line is deliberately not fully provider-ready, so it can only finish as no-send finalization, with an Attempt readback and no Provider I/O.
+- Negative case: a distinct missing Template Registry key should return unverified and be blocked before claim/Attempt.
+- Planned fixture set: two synthetic queue candidates, two current synthetic consent/permission rows, one valid-but-no-send Business Config row, one synthetic sender-line row with one runtime approval intentionally absent, one exact positive template row and no row for the negative resolver class. Cleanup/readback must cover Queue, Contact Permissions, Business Config Registry, Outbound Line Registry, Message Template Registry and Attempts.
+- This is not yet an executable fixture because n8n MCP failed twice with UNAVAILABLE. Do not insert rows until n8n returns and the existing cleanup nodes are fully re-read. No Provider POST/GET, no SMS, no Workflow activation.
