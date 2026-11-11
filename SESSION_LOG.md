@@ -5197,3 +5197,14 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Detailed provider requirements: [PHASE4_SMSIR_OFFICIAL_PROVIDER_REQUIREMENTS_2026-11-11.md](PHASE4_SMSIR_OFFICIAL_PROVIDER_REQUIREMENTS_2026-11-11.md).
 - Due Worker integrated acceptance remains PASS at execution **5064**, cleanup **5070**, with zero residual fixture rows in all seven table scopes. Full evidence: [PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md](PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md).
 - All Phase 4 workflows remain inactive; Sandbox/Production POST and GET nodes remain disabled; Poller caller policy remains Sender Adapter only.
+
+
+### 2026-11-11 — SMS.ir message-policy scope enforcement added; execution 5071 awaiting cleanup readback
+
+- Added Outbound Line Registry field `Message_Policy_Scope_JSON`.
+- Main Due Worker now fails closed unless the structured policy scope is versioned/approved, its approval reference matches `Message_Policy_Approval_Reference`, audience/content-purpose are explicitly described, and the exact queue `Provider_Message_Class`, `Event_Type`, and channel are allowed.
+- Static owner send release remains false. A no-send finalization can be reached only when the approved policy scope and other business/line requirements are valid; an out-of-scope item is blocked before Claim/Attempt.
+- Execution **5071** of the inactive main parent completed successfully using three synthetic cases. Observed classifications: allowed class = no-send-finalization eligible; exact template but out-of-scope class = `eligible_to_claim=false` with `sms_message_class_outside_approved_provider_scope`; missing-template class = Resolver `blocked_template_not_found` / zero exact matches. Only one Claim and one Attempt were observed, for the allowed positive class.
+- The execution-detail read and one retry failed with n8n MCP `UNAVAILABLE`. Do not claim final assertions/cleanup complete yet. The synthetic run used the existing exact-prefix cleanup workflow; execute it when n8n reconnects and verify zero matching rows in Queue, Attempts, Contact Permissions, Business Config, Outbound Line Registry, Message Template Registry and Receipts.
+- Detailed updates are appended to [PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md](PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md) and [PHASE4_SMSIR_OFFICIAL_PROVIDER_REQUIREMENTS_2026-11-11.md](PHASE4_SMSIR_OFFICIAL_PROVIDER_REQUIREMENTS_2026-11-11.md).
+- No Provider HTTP call or real SMS was performed. All workflows remain inactive, all four Provider POST/GET nodes remain disabled and Poller caller policy remains Sender Adapter only.
