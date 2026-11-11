@@ -76,12 +76,14 @@ Names/signatures below are design placeholders, not SQL promises.
 | `heartbeat_provider_poll_lease` | `crm_runtime` | Extend only the exact owner + generation lease |
 | `advance_provider_poll_safe_ack` | `crm_runtime` | Verify exact owner + generation and every numeric ID in the contiguous prefix has a durable journal row; if `last_error_code='provider_update_id_payload_conflict'`, require the matching immutable conflict row. Worker-created `review_required` for another reason is eligible because the canonical payload is already durable. Then atomically advance the local safe-to-ack watermark |
 | `record_provider_poll_failure` | `crm_runtime` | Require current unexpired lease owner/generation and request_offset=safe_ack+1; append/increment sanitized failure; set poll_status=review_hold, clear/invalidate lease and generation-fence the poller; never advance safe-ack |
-| `resolve_provider_poll_failure` | `crm_migrator` | After inspecting protected evidence and confirming an adapter/parser correction, mark the exact failure `retry_same_offset`, return poll cursor to `ready`, and keep safe_ack unchanged. It cannot skip or advance an Update ID |
-| `resolve_provider_poll_failure` | `crm_migrator` | Resolve one exact unresolved failure with action `retry_same_offset`, actor/reason/approval evidence; require no active lease, retain safe_ack unchanged, set poll_status=ready and append audit. It cannot skip or advance an Update ID |
+| `resolve_provider_poll_failure` | `crm_migrator` | Resolve one exact unresolved failure row with action `retry_same_offset`, actor/reason/approval evidence, and no active poll lease; clear `review_hold` only after every unresolved failure at that same request offset is resolved; retain `safe_ack_update_id` unchanged, append the operation audit and never skip/advance an Update ID |
 | `release_provider_poll_lease` | `crm_runtime` | Release only the exact owner + generation lease; a failure API may already have invalidated it, in which case release returns stale/no-op |
 | `resolve_provider_poll_review_event` | `crm_migrator` | Wrapper for M003 `ignore_review_event` / `accept_original_conflict`; calls the existing audited M003 action without granting direct access to its combined gap API |
 | `resolve_provider_ingress_gap` | `crm_migrator` | One-transaction audited adjudication of a missing range across both poll and M003 cursors |
-| `resolve_provider_poll_failure` | `crm_migrator` | Resolve an exact failure row with `retry_same_offset`; clears hold only after all failures at the same offset are resolved; cannot advance safe-ack |
+
+
+
+The M006 API surface lists each function once. In particular, `resolve_provider_poll_failure` resolves one exact row, preserves the safe-ack watermark, and clears the account-level review hold only when no unresolved failure remains at the same request offset. It is not a numeric gap/skip API; any verified numeric gap must use the coordinated M003+M006 `resolve_provider_ingress_gap` transaction.
 
 Every mutating API must reject NULL required inputs before mutation, use fixed `search_path`, be idempotent where replay is possible, and fence stale owners by generation. Runtime must receive EXECUTE only; no direct table DML/DDL.
 
