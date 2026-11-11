@@ -1,3 +1,15 @@
+## 2026-11-11 — n8n SQLite / Queue Mode runtime preflight
+
+Read-only owner-run evidence confirms the live container is `n8n_core`, image `docker.n8n.io/n8nio/n8n:2.45.7`; running Docker containers were `n8n_core`, `crm-postgres` and `qdrant`. Compose declares `crm-postgres` and `n8n`. No Redis service/container or separate worker was present. Main n8n persistent volume is mounted at `/home/node/.n8n`; its `config` file exists with an encryption key stored, and `database.sqlite` exists. Environment variables DB_TYPE, EXECUTIONS_MODE, DB_POSTGRESDB_*, and QUEUE_BULL_REDIS_* were unset. Thus the internal n8n DB defaults to SQLite and current execution mode is not Queue Mode. Do not confuse this with separate application DB `crm_state`.
+
+n8n official docs confirm SQLite is the self-hosted default; Queue Mode requires Redis and shared persistent database, and distributed Queue Mode over SQLite is unsupported. CLI `export:entities` / `import:entities` supports migration between SQLite and an empty PostgreSQL DB. The saved config key must be preserved and shared with workers. Queue Mode cannot use filesystem binary-data storage; unset current binary-mode variable means n8n's documented default mode is memory. Attachment/binary requirements still need an explicit decision.
+
+Recommended deployment: reuse the existing PostgreSQL server but create a separate logical database and restricted n8n database role; preserve `crm_state`. Add Redis + worker(s) at current n8n image version only after Compose/env inspection, verified backup, entity export/import rehearsal and rollback plan. No Docker, PostgreSQL, n8n, Redis, Qdrant or workflow state was changed.
+
+Next: inspect the current Compose structure with secret lines redacted and env-file names only; prepare an exact staged migration patch. Test register remains 45 = 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN; T-500 frozen.
+
+---
+
 ## 2026-11-11 — minimum business workflow bundle specified
 
 The initial design target per Business_ID is a 7–8 role bundle: Ingress, Conversation Orchestrator, Answer Core, private Catalog Search, Outbox Dispatcher, Source Sync Controller, Source Snapshot Reader, and Error/Recovery. Keep the existing six-role answer pipeline together inside Answer Core initially; it is already a coherent tested response stage, and splitting each agent into a separate workflow is not automatically beneficial. Provider ingress, sender, and source sync remain separate because of their independent trust/credential/side-effect boundaries. PostgreSQL persistence may initially use least-privilege database functions directly from the orchestrator.
