@@ -97,3 +97,15 @@ No user credential, API key, live mobile number, or private account secret is re
 
 The integrated acceptance report is:
 https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/blob/main/PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md
+
+
+## Message-policy scope gate added after the official service-line review
+
+The Outbound Line Registry now includes `Message_Policy_Scope_JSON`. The main Due Worker requires a valid versioned scope object, matching approval reference, non-empty audience and content-purpose descriptions, and exact inclusion of each queue item's `Provider_Message_Class`, `Event_Type`, and channel. An out-of-scope message class is stopped before Claim/Attempt even if a technical template exists.
+
+Synthetic main-parent execution **5071** exercised:
+- allowed class + exact template → the no-send-only path under static owner lock;
+- exact template but out-of-scope class → blocked before claim;
+- missing exact template → Resolver unverified and blocked.
+
+Execution 5071 ended successfully, but the subsequent n8n detail read and one retry were unavailable. Final assertion payload and independent cleanup/readback are therefore pending. Do not treat 5071 as a fully closed acceptance until cleanup workflow `ck8X79cZQWV8FbLp` is executed for exact prefix `TEST-DW-INTEGRATION-20261111-1141-A-` and all seven table scopes are verified empty.
