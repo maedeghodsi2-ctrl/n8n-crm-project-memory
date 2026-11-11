@@ -1,3 +1,17 @@
+# N8N MIGRATION PRE-FLIGHT VALIDATION — 2026-11-11 (archive + binary + importer risks)
+
+- Cold volume archive validation: `tar -tzf` returned 207 entries, including `./config` and `./database.sqlite`; SHA-256 `4BF9D37AAB137225F61E433588BA4103AC0737D331EEE4DCCDEBB738C61BE07B`; 82.62 MB.
+- Entity archive validation: `tar -tf entities.zip` returned 75 entries; SHA-256 `80CA4CA529387B65E9FCC6F160E70E08B5E1E08AA88752FF06F89F4F29441CD3`.
+- Post-backup status/read-back: n8n `running`; live API confirms `bale_crm 2` remains at version `29891f5a-6702-43e5-a485-e6567da7a465`, 79 nodes, inactive/unpublished. No workflow edit/execution.
+- Current PostgreSQL inventory: DBs `crm_state`, `postgres`; only custom role `crm_app` and it is superuser. No n8n DB/login role exists. Do not use `crm_app` as n8n runtime credential.
+- Binary mode: official docs say unset `N8N_DEFAULT_BINARY_DATA_MODE` means `default` (memory). `N8N_AVAILABLE_BINARY_DATA_MODES=filesystem` is the available-mode list, not selected mode. Cold volume has no `binaryData/` entries and export `binary_data` entity count is 0. Live read-only review of active workflow `aliagha` confirms its enabled path downloads image output as HTTP Request `responseFormat=file` and submits it using multipart/form-data. Do not change this unrelated active workflow. Queue Mode forbids filesystem mode; test `database` binary mode for shared/persistent image handling. It has a documented default max single file size of 512 MiB (configurable up to 1024 MiB).
+- Importer risk: n8n officially documents cross-database `export:entities` / `import:entities` for SQLite/Postgres, but it prints an under-development warning. Public reports include migration-name/ID mismatches even at matching n8n versions, and a Data Table dynamic-table restoration issue. This installation export has 36 Data Tables / 797 rows, so the target must be an isolated rehearsal DB and all 36 physical row tables/797 rows must be verified before production cutover.
+- Postgres 17.11 is already available in `crm-postgres`; recommended target is a new isolated DB `n8n_migration_test` owned by a new NO-SUPERUSER login (candidate `n8n_runtime`), while leaving `crm_state` untouched. After successful import and validation, the same tested DB can be renamed to `n8n` for production, avoiding a second import.
+- No database/role creation, Import, Compose edit, Redis, Worker, or n8n runtime migration has yet occurred.
+
+Next: create only the staging DB/least-privilege login and test `import:entities` using exact image `2.45.7`. Check migration validation output and verify workflow=260, credential=41, executions=1,368, Data Tables=36, Data Table columns=535, dynamic Data Table rows=797. If any mismatch, do not cut over; keep SQLite and archive as source of truth.
+
+
 # N8N COLD BACKUP — OWNER-RUN RESULT + POST-BACKUP LIVE READ-BACK — 2026-11-11
 
 Owner ran the cold backup script. Terminal output was visually interleaved/mangled, but the decisive results were present:
