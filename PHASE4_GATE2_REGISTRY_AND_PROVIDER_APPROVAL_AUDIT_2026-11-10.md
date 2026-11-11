@@ -1,3 +1,5 @@
+> **SUPERSEDED CONTINUATION NOTICE — 2026-11-11:** This was the first-pass Gate 2 audit. The authoritative expanded audit and continuation evidence are now in [PHASE4_SMSIR_REGISTRY_SOURCE_CROSSWALK_AUDIT_2026-11-10.md](PHASE4_SMSIR_REGISTRY_SOURCE_CROSSWALK_AUDIT_2026-11-10.md), including executions 5025 (Resolver → Attempt), 5032 (Sandbox report hard lock), and 5034 (Poller → Receipt 10/10 regression), plus remaining live-readback caveats. Do not use this file's earlier "next action" as current status.
+
 # Phase 4 — Gate 2 Registry, Source Permission and SMS.ir Approval Audit (2026-11-10)
 
 ## Result
