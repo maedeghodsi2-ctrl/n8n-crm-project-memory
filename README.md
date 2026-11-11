@@ -246,8 +246,8 @@ Use [OWNER_PRIORITY_AND_REMAINING_WORK_2026-10-29.md](OWNER_PRIORITY_AND_REMAINI
 
 ## فایل‌های کلیدی
 - [CURRENT_STATE.md](CURRENT_STATE.md): وضعیت اکنون و checkpoint.
-- [Phase 4 — SMS.ir Poller-to-Receipt Integration Checkpoint (2026-11-10)](PHASE4_SMSIR_POLL_RECEIPT_INTEGRATION_2026-11-10.md): اجرای مصنوعی ۱۰/۱۰، hard lock گزارش Sandbox، regression اجرای ۵۰۳۴ و کارهای باز readback.
-- [Phase 4 — Business / SMS.ir Registry Source Crosswalk Audit (2026-11-10)](PHASE4_SMSIR_REGISTRY_SOURCE_CROSSWALK_AUDIT_2026-11-10.md): وضعیت Crosswalk/Registry، PASSهای ۵۰۲۵ و ۵۰۳۲ و ۵۰۳۴، شکاف اتصال والد و شواهد لازم برای Provider.
+- [Phase 4 — SMS.ir Poller-to-Receipt Integration Checkpoint (2026-11-10)](PHASE4_SMSIR_POLL_RECEIPT_INTEGRATION_2026-11-10.md): اجرای مصنوعی ۱۰/۱۰، hard lock گزارش Sandbox، اصلاح هم‌بستگی Attempt در اجرای ۵۰۳۶، قفل caller allow-list و کارهای باز.
+- [Phase 4 — Business / SMS.ir Registry Source Crosswalk Audit (2026-11-10)](PHASE4_SMSIR_REGISTRY_SOURCE_CROSSWALK_AUDIT_2026-11-10.md): وضعیت Crosswalk/Registry، PASSهای ۵۰۲۵، ۵۰۳۲، ۵۰۳۴ و ۵۰۳۶، شکاف اتصال Resolver به Due Worker و شواهد لازم برای Provider.
 - [TEST_INDEX.md](TEST_INDEX.md): دفتر شماره‌گذاری تست‌ها و نگاشتشان به execution ID.
 - [NEXT_ACTION.md](NEXT_ACTION.md): دقیقاً یک اقدام بعدی.
 - [SESSION_LOG.md](SESSION_LOG.md): تاریخچهٔ کامل تغییرات و شواهد.
