@@ -132,3 +132,22 @@ A final n8n workflow/table readback was attempted after execution 5034 but the n
 5. Continue the Due Worker → Template Resolver integration design without changing the 501-node parent until the planner's Template_ID/message-class semantics have an approved mapping to the provider Message Template Registry.
 
 The Sandbox behavior above is supported by a community-maintained guide that explicitly labels itself unofficial. It states that Sandbox simulates responses, sends no real SMS, stores no delivery reports and uses default Verify template ID `123456` with the parameter `Code`. Obtain direct SMS.ir panel/support confirmation before any Production report acceptance: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+
+
+## Continuation — 2026-11-11 (execution 5036)
+
+- Fixed the fail-closed Poller response to echo the exact persisted `Attempt_ID` on blocked preflight results and added `attempt_identity_verified`; Sandbox hard-lock harness now asserts both.
+- Manual execution **5036** passed **1/1** with exact Attempt-ID correlation, Sandbox block reason, zero provider/queue/Attempt mutation, no send, no signature claim, no raw PII, and verified cleanup (zero Attempt rows remain).
+- Removed temporary harness `6hIu91LvVbcWpP1J` from Poller's allow-list; only Sender Adapter `zYwfMU6WC4HgqDc2` remains under `workflowsFromAList`.
+- Fresh readback confirms Poller and Sender Adapter inactive; Sandbox/Production GET report nodes and POST send nodes are still disabled. Parent, receipt reconciler, Resolver and test harness also remain inactive.
+- Business Config, Outbound Line Registry and Message Template Registry are currently empty. Attempts, Queue and Receipts are empty after fixture cleanup.
+- Duplicate acceptance-ledger issue remains: two successful 10/10 rows share `PH4-SMSIR-POLL-RECEIPT-INTEGRATION-2026-11-10-02` (row IDs 4 and 7). Exact cleanup is pending; keep the failed 5029 diagnostic row.
+- Crucial parent gap confirmed: the 501-node Due Worker does not call Template Resolver. It still takes planner-side `Template_ID` / `Message_Purpose` from Business Config/Queue; Resolver expects a typed key including `Message_Class` and `Trigger_Event_Type`, plus channel, locale and provider environment. No guessed field equivalence is permitted.
+- No activation, Provider I/O, or real SMS send occurred.
+
+### Next actions
+
+1. Exact duplicate acceptance-row cleanup/readback (retain one successful 10/10 record).
+2. Approve typed Due Worker → Resolver field mapping and wire/test the real parent path synthetically.
+3. Populate Business/Provider registries from authorized source evidence; retain fail-closed behavior while empty.
+4. Obtain Production template and sender/report approvals; perform owner-authorized single-number live acceptance only at final release review.
