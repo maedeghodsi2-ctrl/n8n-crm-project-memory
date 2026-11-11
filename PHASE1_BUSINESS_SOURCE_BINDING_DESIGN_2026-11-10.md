@@ -107,16 +107,16 @@ The canonical Migration 002 function `crm_runtime.read_customer_state_for_inboun
 
 This function is the correct authority for a **customer Catalog Search** request because that request originates from a claimed inbound message. It is not a source spreadsheet locator and must not be used to retrieve Google Sheets connection metadata.
 
-The source ingestion path requires a separate additive read API, tentatively `crm_runtime.resolve_business_source_binding(p_business_id text, p_domain text, p_source_principal_id uuid DEFAULT NULL)`. The proposed namespace/signature and privilege contract are defined in §4.4; treat that section as the sole canonical signature and do not create a duplicate `crm_control` resolver.
+The source-ingestion path has two distinct trust paths and must not collapse them into a Business_ID-based generic resolver:
 
-- `read_customer_state_for_inbound` remains the customer/conversation identity and active-lease resolver.
-- `resolve_business_source_binding` is the source-resource authorization API. It requires exactly one enabled/verified Business_ID + domain binding and a matching source connection.
-- For incremental events, `source_principal_id` must come from an authenticated HMAC/Header Auth mapping and must match the Business_ID, domain and source connection. It must never be accepted directly from an untrusted body or Sheet row.
-- For scheduled/manual snapshots, use a distinct owner-authorized source-reader capability; do not bypass source-principal policy by accepting arbitrary Business_ID.
-- Return only non-secret resource locators, exact tab binding, schema version, record-ID field, source revision policy and opaque connection/profile reference. Never return raw OAuth tokens, HMAC secrets or n8n credential contents.
+- For the first **scheduled snapshot** mode, a PostgreSQL-owned source-sync job links to one source binding. `crm_runtime.resolve_source_sync_job(p_sync_job_id uuid, p_worker_id uuid, p_lease_generation bigint)` derives Business_ID/domain/source locators from the locked job and verified registry rows. It accepts no Business_ID, domain, source_binding_id or sync_mode argument from n8n. The exact job/lease contract is in [PHASE1_SOURCE_SYNC_JOB_AND_RESOLVER_CONTRACT_2026-11-11.md](PHASE1_SOURCE_SYNC_JOB_AND_RESOLVER_CONTRACT_2026-11-11.md).
+- `read_customer_state_for_inbound` remains the customer/conversation identity and active-lease resolver for customer-triggered Catalog Search.
+- Scheduled source snapshots require a dedicated `crm_source_reader` database capability/credential, an active claimed job and matching lease generation. They do not impersonate an Apps Script source principal.
+- For a later incremental event path, authenticate HMAC/Header Auth first, resolve the verified source principal/event receipt server-side, and derive its Business_ID/domain/connection/binding from those records. Never accept a source principal or tenant claim directly from an untrusted event body.
+- Both paths return only non-secret resource locators, exact tab binding, schema version, record-ID field and allowlisted field map. Never return raw OAuth tokens, HMAC secrets or n8n credential contents.
 - Fetch the authoritative source row from the registered workbook and compare its stable source record ID/revision before projection. A webhook body is only a change hint, not the authoritative product/service row.
 
-Do not use `read_customer_state_for_inbound` as a substitute for this source resolver, or use the source resolver as proof of a customer's current conversation identity.
+Do not use `read_customer_state_for_inbound` as a substitute for source authorization, or use a source-sync job/principal resolver as proof of a customer's current conversation identity.
 
 ## 3.6 n8n Google Sheets credential and resource-locator constraints
 
@@ -199,19 +199,23 @@ Migration 002 already defines `crm_runtime.read_customer_state_for_inbound(uuid,
 
 This is the right tenant authority for **customer-triggered Catalog Search**: Catalog Search receives the accepted Inbound_Message_ID + Response_Batch_ID + Worker_ID + Lease_Generation references from the trusted parent sidecar, calls this function, then builds its Qdrant tenant filter from the returned Business_ID. It does not need a caller-supplied tenant ID, and it must not run under the current `crm_app` superuser/bootstrap credential.
 
-However, this function does **not** resolve Google Sheets connections or external source principals. The later source-registry migration needs its own narrow read API, conceptually:
+However, this function does **not** resolve Google Sheets connections or external source principals. The additive source-registry migration needs a separate, mode-specific resolver:
 
-`crm_runtime.resolve_business_source_binding(p_business_id text, p_domain text, p_source_principal_id uuid DEFAULT NULL)`
+**First-mode scheduled snapshot resolver:**
 
-The actual signature and authorization must be finalized with the additive source-registry migration. Its rules should be:
-- require exactly one enabled/verified binding for the Business_ID + domain;
-- require a verified source-connection row whose Business_ID matches the binding;
-- for incremental Apps Script events, require a currently enabled source principal whose Business_ID, domain and connection match exactly; reject body-supplied source IDs/credentials;
-- for scheduled/manual snapshot indexing, require a distinct owner-authorized worker identity/capability rather than bypassing source-principal checks with an arbitrary Business_ID;
-- return only `source_connection_id`, the non-secret resource locator, exact tab binding, schema version, record-ID field, allowlisted source mapping, and a non-secret `credential_binding_mode/profile_key` for audit/routing; do not return a raw n8n credential ID for expression-based selection, OAuth tokens, HMAC keys or source rows. The actual Google Sheets credential is already statically bound to the Source Reader adapter (or to one explicitly selected static adapter branch).
-- grant EXECUTE only to the appropriate least-privilege ingestion worker role. The customer retrieval worker should not inherit source-write privileges.
+`crm_runtime.resolve_source_sync_job(p_sync_job_id uuid, p_worker_id uuid, p_lease_generation bigint)`
 
-The customer-state resolver and source-binding resolver have intentionally different scopes and must not be collapsed into one generic "tenant resolver". The former proves who owns the current claimed customer conversation; the latter proves which source resource the business is authorized to read/index.
+It must:
+- require the dedicated `crm_source_reader` database role;
+- verify one currently claimed `source_sync_jobs` row, matching worker ID, unexpired lease and exact lease generation;
+- join the job's stored source_binding_id to exactly one enabled/verified Business_ID + domain binding and matching verified source connection;
+- derive Business_ID/domain/resource locators/schema/record-ID field/allowlisted field-map from those rows, never from caller arguments;
+- return only non-secret workbook/document ID, exact tab ID, schema/record metadata and bounded sync policy; no raw credential, n8n credential ID, HMAC secret, raw Sheet row or caller-selected Qdrant collection;
+- be granted only to the dedicated source-reader role, not the customer retrieval/runtime role. Direct table access remains revoked.
+
+**Future authenticated incremental-event resolver:** resolve an already authenticated source-event receipt/principal, then derive Business_ID/domain/connection/binding from the verified principal registry. This API is not needed for the first scheduled snapshot mode and must not accept caller-supplied Business_ID as authority. Its exact signature should be fixed only when the optional signed notification adapter is approved.
+
+The source-sync job table, claim/lease APIs and state contract are specified in [PHASE1_SOURCE_SYNC_JOB_AND_RESOLVER_CONTRACT_2026-11-11.md](PHASE1_SOURCE_SYNC_JOB_AND_RESOLVER_CONTRACT_2026-11-11.md). The customer-state resolver and source-sync resolver have intentionally different scopes: the former proves who owns a claimed customer conversation; the latter proves which approved source resource a leased sync job may read.
 
 Deployment note: Migration 002's grant is only part of the proposed design until migrations 001–004 are applied to an explicitly approved disposable database and a non-superuser login/member of `crm_runtime` is provisioned. The owner's existing `crm_state` has not yet been migrated. Passing ephemeral CI is not local transaction rehearsal or live runtime-role proof.
 
@@ -241,6 +245,10 @@ For an authenticated incremental event, processing order is:
 5. The worker applies the canonical source projection and records read-back fingerprint/outcome. A stale revision or duplicate nonce cannot overwrite the current point.
 
 Scheduled snapshots use a separate owner-authorized worker capability and the same exact source-binding checks; they must not impersonate an Apps Script principal or bypass tenant ownership validation.
+### 4.6 Source sync job ledger
+
+The snapshot worker must not invent a `sync_job_id` or accept a caller-selected source binding. The additive registry must define `crm_control.source_sync_jobs` with one job-bound source_binding_id, server-stored mode, bounded status, worker lease, fencing generation, attempts, timestamps and sanitized result summary. Only one nonterminal job per binding may be claimed at a time. The source worker receives `sync_job_id + worker_id + lease_generation`; the database derives tenant/domain/binding/locators and fails closed on stale or missing leases. See the 2026-11-11 source-sync resolver contract for the state machine and function boundaries. Add a separate `source_sync_job` retention class to M005; do not treat operational job records as source-binding lifecycle audit.
+
 ## 5. Projection and indexing contract
 
 For each accepted source row:
