@@ -360,6 +360,13 @@ Map same-ID/two-business collision, missing/forged tenant, empty-filter isolatio
 - M006's reviewed permission rule remains required: revoke direct migrator access to M003's gap-advance operation and expose only reviewed wrappers, with one combined transaction for resolving both poll and processing gaps.
 
 ### Business source binding — additional control-plane prerequisite
+The two PostgreSQL resolvers have intentionally separate security contracts:
+
+- Customer Catalog Search calls `crm_runtime.read_customer_state_for_inbound(inbound_message_id, response_batch_id, worker_id, lease_generation)` to validate the currently verified customer identity and exact active batch lease, then derives Business_ID for the Qdrant search. It must use the `crm_runtime` function-only role, never `crm_app`.
+- Source indexing uses a separate additive `crm_runtime.resolve_business_source_binding(business_id, domain, source_principal_id)` API, as specified in [PHASE1_BUSINESS_SOURCE_BINDING_DESIGN_2026-11-10.md](PHASE1_BUSINESS_SOURCE_BINDING_DESIGN_2026-11-10.md). It resolves the exact verified workbook/tab and source principal. It is not called by customer Catalog Search and must not replace the customer identity/lease resolver.
+
+The current n8n instance's project discovery showed one personal project and `teamProjectsEnabled=false`. Strict `workflowsFromAList` caller allowlisting is the preferred shared deployment profile only if the exact instance and license enforce it. A `workflowsFromSameOwner` policy is not a two-caller allowlist; it can be considered only as an explicitly owner-approved single-owner pilot, with the worker Execute-Workflow-only, not exposed through Webhook or MCP, and PostgreSQL independently validating every request. No `any` fallback is allowed. Before creating the candidate, read back its actual workflow settings and prove an unauthorized caller is rejected.
+
 
 The source review shows that `Business_Config_Master.data_sources` currently contains only logical labels (`google_sheets + Product/Service/CRM_Final`). In saved main execution 4412, the physical workbook and tab IDs were supplied by hard-coded Google Sheets nodes, not resolved from a verified tenant source binding. Product's physical tab is `product`, while Service's physical tab is `Services`; the logical aliases are `Product` / `Service`.
 
