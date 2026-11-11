@@ -398,3 +398,25 @@ No live due-scan test was started because it would have no due candidate. A vali
 
 ### Remaining next action
 Create a one-off, exact-ID synthetic due fixture and cleanup path; invoke only the inactive parent's `Schedule Trigger — Phase 4 Due Scan` in manual mode after confirming the queue contains no unrelated queued actions. Assert the Resolver is called, valid/missing-key cases take the correct preflight branch, no Provider I/O occurs, and the queue/Attempt lease and all fixtures are read back clean. Do not activate the parent or enable sender/report HTTP nodes.
+## 2026-11-11 independent SMS.ir SDK and Sandbox documentation cross-check
+
+### Source classification
+- **Vendor-maintained SDK evidence:** `IPeCompany/SmsPanelV2.TypeScript` describes itself as the official SMS.ir TypeScript/JavaScript SDK. Its README documents `sendVerifyCode(mobile, templateId, parameters)`, `reportMessage(messageId)` for a single-message delivery report, report-pack methods, daily/live/archive report methods, and `getLineNumbers()`. It does not document Sandbox behavior in the README. Source: https://github.com/IPeCompany/SmsPanelV2.TypeScript
+- **Vendor-maintained .NET SDK evidence:** `IPeCompany/SmsPanelV2.DotNet` demonstrates `GetReportAsync(messageId)` and exposes `MessageId`, `Mobile`, `MessageText`, `SendDateTime`, `LineNumber`, nullable `DeliveryState`, nullable `DeliveryDateTime`, and `Cost`. Its example documents the response shape, not account-specific Sandbox entitlement or delivery-state ownership. Source: https://github.com/IPeCompany/SmsPanelV2.DotNet
+- **Unofficial/community-maintained API guide:** `marsxx2/sms-ir-api` says Sandbox uses a Sandbox API key, simulates requests and responses, sends no actual SMS, deducts no credit, stores no delivery reports, and exposes a default Verify template ID `123456` with parameter `Code`. This is useful corroborating implementation guidance only, **not provider-authoritative account policy**. Source: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+
+### Delivery-state map cross-check (unofficial guide only)
+The community guide gives: 1 delivered, 2 not delivered to handset, 3 delivered to telecom, 4 not delivered to telecom, 5 delivered to operator, 6 failed, 7 blacklist, 8 unknown. The existing Phase 4 internal mapping (1 delivered; 2/4/6/7 failed/not delivered; 3/5 pending; 8/unknown fail closed) is conservative and consistent with those labels, but the code-to-state table has **not** been verified against a provider-owned current specification or provider support confirmation. Do not promote these codes to provider-authoritative mapping until that confirmation exists.
+
+### Consequence for the current design
+- Keep the Sandbox report hard-lock in Delivery Report Poller. Do not infer delivery from the synthetic Verify response or from a returned message ID.
+- Keep `signature_verified=false` for authenticated report lookup; the single-message report method is documented by the vendor SDK, but neither the SDK README nor the sample proves a cryptographic signature exists on this polling response.
+- Keep delivery-state transitions gated by a source-approved mapping reference. The current table mapping is acceptable only as an internal provisional/test contract, not as an approved production mapping.
+- Production release still needs provider confirmation of the exact account's report lookup availability, report retention/latency, rate limits, line-specific entitlement, and the authoritative delivery-state map.
+
+### Evidence URLs
+- Vendor TypeScript SDK README: https://github.com/IPeCompany/SmsPanelV2.TypeScript
+- Vendor .NET SDK README: https://github.com/IPeCompany/SmsPanelV2.DotNet
+- Community Sandbox/API guide: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+
+No API calls were made to SMS.ir, no keys were used, no n8n workflows were changed, and no SMS was sent during this documentation cross-check.
