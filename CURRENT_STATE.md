@@ -1,3 +1,21 @@
+# N8N RUNTIME / QUEUE-MODE PREFLIGHT — 2026-11-11
+
+Owner-provided read-only PowerShell evidence:
+- Compose services: `crm-postgres`, `n8n`; running containers: `n8n_core` (`docker.n8n.io/n8nio/n8n:2.45.7`), `crm-postgres` (`postgres:17-alpine`, previously verified server 17.11), and `qdrant`.
+- No Redis container/service and no separate n8n worker container were present in Docker at inspection time.
+- `n8n_core` has a persistent Docker volume mounted at `/home/node/.n8n`.
+- `EXECUTIONS_MODE`, `DB_TYPE`, PostgreSQL connection variables, and Redis connection variables were unset in the container environment.
+- `/home/node/.n8n/config` exists and stores an encryption key; only presence was verified, never its value.
+- `/home/node/.n8n/database.sqlite` exists. With no DB_TYPE configured, self-hosted n8n defaults to SQLite. Therefore current n8n internal database is SQLite; this is distinct from application database `crm_state`.
+- `N8N_DEFAULT_BINARY_DATA_MODE` is unset. Current n8n docs define unset/default as memory mode; do not infer filesystem mode from `N8N_AVAILABLE_BINARY_DATA_MODES` defaults. Queue Mode specifically does not support filesystem binary data mode. Confirm actual workflow attachment needs before changing binary storage policy.
+- n8n official CLI supports `export:entities` from SQLite and `import:entities` into an empty Postgres DB. This is the intended data-preserving migration path; include execution-history data tables deliberately if required. Keep the current encryption key unchanged across migration and share it with all Main/Worker processes.
+- Recommended target: use existing PostgreSQL server/container, create a separate logical database and least-privilege role for n8n; leave `crm_state` and its credential untouched. Add Redis and n8n worker service(s) only after the Compose file, env-file references, backups, export/import rehearsal, and binary-data requirements are verified.
+- No Docker, workflow, database, Redis, Qdrant, credential, or provider changes occurred during this inspection. Current architecture design and frozen Phase 1 test register are unchanged: 45 = 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN; T-500 frozen.
+
+Next: inspect the full Compose structure with secrets redacted and env-file names only; then prepare a staged rollback-capable SQLite→Postgres migration and Queue Mode Compose patch. Do not apply changes or restart services until the complete patch, backup path, and rollback are validated.
+
+---
+
 # MINIMUM PHASE 1 BUSINESS WORKFLOW BUNDLE — 2026-11-11
 
 Defined the minimum recommended dedicated bundle per Business_ID in [Business Template and Scaling Design](PHASE1_BUSINESS_TEMPLATE_INSTANCE_AND_SCALING_DESIGN_2026-11-11.md), Section 13. Initial roles: channel Ingress; Conversation Orchestrator; Answer Core; private Catalog Search; Outbox Dispatcher; Source Sync Controller; Source Snapshot Reader; and Error/Recovery handler (which may be centrally managed). This is a 7–8 role bundle, not a mandatory workflow count.
