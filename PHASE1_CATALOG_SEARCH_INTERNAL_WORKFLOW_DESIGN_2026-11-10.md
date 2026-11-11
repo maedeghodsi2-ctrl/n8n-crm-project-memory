@@ -21,6 +21,11 @@ Replace customer-facing Product/Service HTTP search webhooks with one private in
 
 The `callerPolicy` and `callerIds` fields are workflow-level settings, not Execute Workflow Trigger node parameters. The installed n8n schema confirms that Execute Workflow Trigger v1.3 supports `workflowInputs`; Execute Workflow v1.4 accepts the corresponding declared input mapping.
 
+The official n8n workflow-settings schema lists `callerPolicy` values `any`, `none`, `workflowsFromAList` and `workflowsFromSameOwner`; `callerIds` is a comma-separated list used with `workflowsFromAList`. The `any` option is deprecated/removed in newer n8n versions. n8n's hosting documentation says the default is `workflowsFromSameOwner` and the allowlist feature requires workflow sharing. See [workflow settings schema](https://github.com/n8n-io/n8n/blob/master/packages/cli/src/public-api/v1/handlers/workflows/spec/schemas/workflowSettings.yml) and [workflow configuration](https://docs.n8n.io/hosting/configuration/environment-variables/workflows/).
+
+Before creating the candidate, verify on this exact n8n instance that workflow sharing is available and that it accepts the two explicit caller IDs. Validate the saved workflow settings after creation. If the instance cannot enforce `workflowsFromAList`, stop the candidate; do not fall back to `any`, `workflowsFromSameOwner` or a public HTTP webhook. This is a deployment compatibility gate, not an owner decision about business data.
+
+
 ## 2. Critical caller-context finding
 
 Current live `bale_crm 2` has a constant deployment-level `business_id=A001` from `Identify Business`, and `Build Final Tasks` preserves it. But Product/Service Query Builder agents receive only selected customer/task context and emit a narrow JSON request:
@@ -69,7 +74,7 @@ This is the standard n8n paired-item chain. n8n's item-linking documentation exp
 
 1. Keep the full trusted runtime sidecar on the parent task/batch before `Split Out` (in the target PostgreSQL-backed flow this includes accepted `inbound_message_id`, `response_batch_id`, `worker_id` and `lease_generation`). It must not be included in the LLM prompt.
 2. Query Builder is a query/filter generator only. It receives the customer request and its one approved task; it must not create Business_ID, Customer_ID, inbound/batch/lease references, collection names, credential references or source locators.
-3. After the Agent, use the paired-item reference to recover the exact `Split Out` task and parent `Build Final Tasks` envelope with n8n's linked-item expression (for example, `$('Split Out').item.json` and `$('Build Final Tasks').item.json`). Do not index `.all()[0]`, join on `User_ID`, or ask the model to echo an identity or task token.
+3. After the Agent, use the paired-item thread to recover the exact task from its matching `Switch` branch (which itself links to the `Split Out` task) and the parent `Build Final Tasks` envelope. n8n's `.item` reference follows the linked-item thread to the matching prior item; it errors when the thread is broken or ambiguous. Do not index `.all()[0]`, join on `User_ID`, or ask the model to echo an identity or task token. See [item-linking errors](https://docs.n8n.io/data/data-mapping/data-item-linking/item-linking-errors/).
 4. Deterministically validate that the recovered parent task and the actual Execute Workflow caller branch agree: Product branch → `domain=product`; Service branch → `domain=service`; query is non-empty; filters are allowlisted and narrowing-only. The caller branch, not the model, fixes domain and collection.
 5. Reattach the recovered trusted sidecar and validated request into the typed Execute Workflow input. If the paired link is missing/ambiguous, the task differs from the branch, or the trusted sidecar is absent, stop before calling Lookup/Catalog Search.
 6. Preserve the same mechanism on the CRM-assisted resolution branches. Their Product/Service subcalls must recover the same parent batch context; CRM User_ID alone is not a substitute.
