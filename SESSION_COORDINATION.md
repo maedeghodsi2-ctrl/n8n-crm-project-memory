@@ -1,3 +1,11 @@
+## 2026-11-11 — A001 live graph mapped to reusable template roles
+
+Read-only n8n inspection mapped the 79-node inactive/unpublished `bale_crm 2` graph to business configuration, Bale ingress, planning/orchestration, CRM retrieval/analysis, Product/Service lookup, the existing six-role answer path, Guard and outbound delivery. Product/Service/CRM Lookup children exist; Product/Service currently call HTTP gateways. Product Indexer is still active and unsuitable as a new-business template until authenticated and tenant-aware replacement/cutover/rollback. Existing answer logic should be preserved rather than rebuilt; splitting every agent into an individual workflow is not automatically beneficial.
+
+Updated target design: [PHASE1_BUSINESS_TEMPLATE_INSTANCE_AND_SCALING_DESIGN_2026-11-11.md](PHASE1_BUSINESS_TEMPLATE_INSTANCE_AND_SCALING_DESIGN_2026-11-11.md), including Section 12 live mapping. Next: Business Deployment Configuration registry contract, minimum business bundle contracts, and read-only Docker/n8n queue-mode verification. No runtime or external data changes; test register unchanged 45 = 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN.
+
+---
+
 ## 2026-11-11 owner clarification — reusable templates, dedicated business bundles, horizontal capacity
 
 Owner requirement: each business gets a dedicated set of workflows, but a new business must be provisioned from reusable templates rather than a manual graph rebuild. One business may need multiple workflows and high concurrent throughput.
