@@ -5105,3 +5105,18 @@ Next: owner-approved Business_Profile row(s), authenticated source-to-webhook te
 3. Obtain actual authorized Business Config rows and SMS.ir account/line/plan/sender/opt-out/report approval evidence. Do not seed operational registries from synthetic fixtures.
 4. Register approved Production template ID/version, sender binding, parameter schema and approval reference.
 5. After explicit owner authorization, run one controlled Production send/report acceptance to the owner's own number. Keep all workflows inactive until then.
+
+
+## Phase 4 continuation — final evidence cleanup and live readback (2026-11-11 10:25 UTC)
+
+- Reconnected successfully to n8n after prior timeouts.
+- Removed duplicate report acceptance row ID 4 using exact row ID, exact Test_Run_ID and 10/10 PASS signature. Verified exactly one canonical row remains: ID 7, execution 5034 regression, PASS 10/10. Preserved failed diagnostic row 5029.
+- Poller caller policy remains `workflowsFromAList` and final caller IDs are Sender Adapter only (`zYwfMU6WC4HgqDc2`). Temporary Sandbox harness ID removed after the exact-correlation acceptance run.
+- Sandbox report hard-lock acceptance execution **5042** passed 1/1. Exact Attempt_ID echo and `attempt_identity_verified=true` persisted in evidence row ID 9; block reason `smsir_sandbox_delivery_reports_not_stored`; no Provider call or send; exact fixture cleanup verified.
+- Due Worker → Template Resolver → Attempt synthetic candidate execution **5044** passed 1/1. Attempt now writes runtime canonical `Provider_Name=SMS.ir` while the resolver key remains lowercase `sms.ir`; persisted Attempt readback explicitly verifies uppercase runtime value. Template ID and sender identity still come only from `selected_template`; stale config copy ignored; fixtures clean. Acceptance row ID 6.
+- Evidence deduplication and the previous one-time cleanup nodes were removed from the template candidate, leaving one Manual Trigger and the 17-node synthetic integration path.
+- The temporary recovery-only Sandbox fixture cleanup nodes were removed from its test harness after the orphaned 5027 attempt was verified absent. The harness now has a single Manual Trigger and 11 nodes.
+- Fresh live readback: zero rows in Attempts, Queue, Receipts, Outbound Line Registry, Message Template Registry and Business Config Registry. Acceptance ledger counts: Poller report acceptance 8 rows; Template Resolver acceptance 6 rows.
+- Fresh workflow readback: lifecycle parent, sender, poller, receipt reconciler and both synthetic harnesses all inactive. Sandbox/Production GET report and POST send nodes disabled.
+- No Provider HTTP call, no real SMS, no workflow activation/publish.
+- Remaining blocker: define and approve the typed mapping from planner `Template_ID` / `Message_Purpose` / Rule/Event into resolver `Message_Class` / `Trigger_Event_Type`, channel, locale, provider, environment, plus safe parameter values. Only then wire the Resolver into an inactive candidate of the real parent. Gate 2 also remains blocked by missing authorized source rows and provider approvals.
