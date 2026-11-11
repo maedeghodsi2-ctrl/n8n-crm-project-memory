@@ -151,3 +151,15 @@ The Sandbox behavior above is supported by a community-maintained guide that exp
 2. Approve typed Due Worker → Resolver field mapping and wire/test the real parent path synthetically.
 3. Populate Business/Provider registries from authorized source evidence; retain fail-closed behavior while empty.
 4. Obtain Production template and sender/report approvals; perform owner-authorized single-number live acceptance only at final release review.
+
+
+## Final live readback addendum — 2026-11-11 10:25 UTC
+
+- Duplicate delivery-report acceptance row **ID 4** was deleted by exact row-ID and exact Test_Run_ID / PASS 10/10 filters. The later regression evidence row **ID 7** is the sole remaining record for `PH4-SMSIR-POLL-RECEIPT-INTEGRATION-2026-11-10-02`; the failed 5029 diagnostic remains preserved.
+- Sandbox report block now has exact Attempt_ID echo and `attempt_identity_verified=true` asserted and persisted. Execution **5042** passed 1/1; accepted row ID **9** includes Attempt_ID `TEST-PH4-SANDBOX-REPORT-ATTEMPT-5042` and identity flag true. The request stopped before Provider I/O with `smsir_sandbox_delivery_reports_not_stored`.
+- Due Worker → Template Resolver → Attempt candidate now writes exact runtime `Provider_Name=SMS.ir` (not Resolver lookup key `sms.ir`). Execution **5044** passed 1/1; accepted row ID **6**. Provider template ID and sender identity still come only from `selected_template`; stale config snapshot ignored; fixtures clean.
+- Poller caller allow-list was restored to Sender Adapter only (`zYwfMU6WC4HgqDc2`); the manual Sandbox test harness is no longer an authorized caller.
+- Fresh live readback confirmed all six operational/test tables have zero rows: Attempts, Queue, Receipts, Outbound Line Registry, Message Template Registry, Business Config Registry.
+- Fresh workflow readback confirmed the lifecycle parent, Sender Adapter, Poller, Receipt Reconciler, and both synthetic harnesses are inactive; both GET report nodes and both POST send nodes remain disabled.
+- The synthetic Resolver-to-Attempt candidate remains **isolated**. The 501-node parent has not yet been modified to call the Resolver. The unresolved typed mapping is planner `Template_ID` / `Message_Purpose` → provider `Message_Class` / `Trigger_Event_Type` plus locale/channel/provider/environment and safe parameter binding.
+- No Provider GET/POST or real SMS was performed.
