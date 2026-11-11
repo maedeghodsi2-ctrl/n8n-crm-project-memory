@@ -5023,3 +5023,39 @@ Next: owner-approved Business_Profile row(s), authenticated source-to-webhook te
 5. Implement inbox acceptance and outbox state machine; only acknowledge after inbox commit.
 6. Run only currently registered dependent cases and then owner-controlled provider smoke tests.
 
+
+
+## Phase 4 SMS.ir continuation — Template Resolver, Sandbox report hard lock and Poller regression (2026-11-11)
+
+### Work performed
+
+- Read and extended the canonical Phase 4 Gate 2 audit: `PHASE4_SMSIR_REGISTRY_SOURCE_CROSSWALK_AUDIT_2026-11-10.md`. It is the current expanded reference; the earlier first-pass `PHASE4_GATE2_REGISTRY_AND_PROVIDER_APPROVAL_AUDIT_2026-11-10.md` is marked superseded.
+- Created inactive synthetic-only candidate `Phase 4 — Due Worker → Template Resolver → Attempt Contract (Synthetic No I/O)` (`2ZGRIdpeutlr7k4K`). Execution **5025** passed 1/1. Resolver returned exactly one verified template; Attempt provider template ID/sender identity came only from `selected_template`; a deliberately stale unverified Config_JSON copy was ignored; Attempt/template fixtures were deleted/read back absent. No Provider call or real send.
+- Added operational Sandbox report hard-lock condition in Poller `2rlMlzo1YZHG0Swq`: non-synthetic Sandbox Attempts fail closed with `smsir_sandbox_delivery_reports_not_stored`. Production/Sandbox GET nodes were not enabled.
+- Created inactive manual acceptance harness `Phase 4 — SMS.ir Sandbox Report Poll Hard Lock Acceptance` (`6hIu91LvVbcWpP1J`). Execution **5032** passed 1/1 and deleted its fake Attempt. The first attempt (5027) failed due the restricted caller allow-list; its exact residual Attempt was later removed/read back absent. Execution 5029 was a retained failed harness attempt; execution 5031 performed only the one-time cleanup.
+- Poller caller policy remained `workflowsFromAList`; the test harness ID was temporarily added along with the Sender Adapter. It must be removed from callerIds after live readback; do not change to `any`.
+- Poller graph was corrected so operational blocked/reconciled/unreconciled outputs no longer flow into synthetic cleanup nodes; those cleanup branches now require `synthetic_test=true`.
+- Obsolete disconnected historical Sandbox report GET node in `SMS.ir — Sandbox API Diagnostics` (`XHP7v96Yap1klDGw`) was disabled.
+- Poller → Reconciler synthetic integration was rerun after the graph routing changes: execution **5034**, **10/10 PASS**, including exact Attempt/Message_ID correlation, status 1 → delivered, Receipt persistence, Queue/Attempt readback and zero test-fixture leftovers. Provider was not called, no real send occurred, no raw PII exposed, callback signature remains false for authenticated GET. Execution 5034 reused the existing acceptance Test_Run_ID, so duplicate evidence-row readback is pending.
+- A limitation remains in execution 5032: the blocked Poller result preserved the Sandbox block reason but returned `attempt_id=null` / `test_scenario=missing_attempt`. Exact blocked Attempt ID propagation and the caller input mapping still need correction and a dedicated assertion.
+
+### Provider documentation check
+
+- The IPeCompany SMS.ir TypeScript SDK repository describes itself as the official SDK and includes `reportMessage(messageId)` and `getLineNumbers()`: https://github.com/IPeCompany/SmsPanelV2.TypeScript
+- The separate `marsxx2/sms-ir-api` guide identifies itself as independent and unofficial. It says Sandbox is simulated, does not send a real SMS or deduct credit, does not store reports, and provides only default Verify template ID `123456` with named parameter `Code`: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+- These are not substitutes for direct account/panel or support confirmation of the user's report entitlement, service-line status, plan, template approval or Production message class.
+
+### Limits / current service outage
+
+- The final n8n MCP table/workflow readback attempts timed out / returned internal errors after execution 5034. The workflow node execution outputs are available, but latest global table counts, duplicate acceptance-row count, active flags and caller allow-list cleanup have not been re-read after those executions.
+- No Production POST or GET was enabled. No workflow was activated or published. No live SMS.ir request was made in this continuation.
+- The finite Phase 1 TEST_INDEX register was not changed; no global T-number was added for these separate Phase 4 acceptance runs.
+
+### Next steps on Phase 4
+
+1. Reconnect to n8n; reconcile duplicate `Test_Run_ID` evidence rows from execution 5034 by exact Data Table row ID.
+2. Correct Sandbox blocked-result Attempt_ID propagation and assert exact request/Attempt correlation.
+3. Remove the temporary Sandbox test harness ID from the Poller's caller allow-list; keep Sender Adapter only.
+4. Read back zero leftovers from Attempts, Queue, Receipts, Outbound Line Registry and Template Registry, and verify inactive workflows plus disabled GET/POST nodes.
+5. Complete the actual lifecycle Due Worker → Message Template Resolver mapping only after agreeing how planner `Template_ID` / `Message_Purpose` map to provider `Message_Class` / `Trigger_Event_Type`; do not equate them by label.
+6. Gate 2 remains blocked by the absence of authorized Business source rows and provider-owned account/line/plan/message/report approvals. Do not populate operational registries from synthetic fixtures.
