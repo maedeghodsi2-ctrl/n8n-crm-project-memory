@@ -1,3 +1,9 @@
+# CURRENT TAILSCALE FUNNEL CHECK — 2026-11-10
+
+The user ran `tailscale funnel status` on Windows (`PS C:\Users\Eren>`). Result: `# Funnel on:` / `No serve config`. Therefore the checked device has no active Serve/Funnel handler now. The only remaining verification is matching its `Self.DNSName` to `desktop-60tp8ff.tail10f800.ts.net`, the host seen in historical n8n executions. Historical product-ingest executions 3437/3438 still prove public Funnel access at 2026-10-29; they do not prove current exposure.
+
+---
+
 # LATEST PHASE 1 CHECKPOINT — 2026-11-10 (retrieval Gateway receiver identified; multi-tenant isolation gap confirmed)
 
 - Product/Service receiver is active n8n workflow `Product Indexer` (`HWl3w4iMas70Owsq`; 13 nodes; active version equals current draft). Search and product-ingestion Webhooks have no n8n auth configured.
