@@ -97,6 +97,36 @@ Reuse these saved candidate results; do not repeat them without a changed depend
 
 These results prove that tenant-aware Qdrant projection is technically feasible. They do **not** establish who owns each current Sheet row or provide an approved source-principal → Business_ID mapping.
 
+## 3.5 Important separation: customer identity resolver vs source-binding resolver
+
+The canonical Migration 002 function `crm_runtime.read_customer_state_for_inbound(uuid, uuid, text, bigint)` is a **customer/conversation identity resolver**. Source review confirms it is `SECURITY DEFINER`, has a fixed safe search_path, validates the currently verified composite channel identity and the active conversation/batch/worker/lease_generation, and returns canonical Business_ID/Customer_ID/state version/document. Its EXECUTE grant is limited to the least-privilege `crm_runtime` role; direct table access is revoked.
+
+This function is the correct authority for a **customer Catalog Search** request because that request originates from a claimed inbound message. It is not a source spreadsheet locator and must not be used to retrieve Google Sheets connection metadata.
+
+The source ingestion path requires a separate additive control-plane API, tentatively:
+
+`crm_control.resolve_business_source_binding(p_source_principal_id uuid, p_domain text, p_operation text, p_source_event_id uuid)`
+
+The exact signature is provisional, but its authorization contract is fixed:
+
+- `source_principal_id` must come from a verified HMAC/Header Auth principal mapping, never directly from an untrusted body or Apps Script row.
+- `domain` and `operation` are checked against the principal's allowlist.
+- The function returns exactly one enabled/verified `business_id + source_connection + domain binding`; missing, duplicate, revoked or ambiguous mapping fails closed.
+- Return only non-secret resource locator fields, exact tab locator, schema version, allowed record-ID field, source revision policy and an opaque connection/profile reference. Never return a raw OAuth token, HMAC secret or n8n credential contents.
+- The source adapter then fetches the authoritative row from the registered workbook and compares its stable source record ID/revision before projection. The webhook body is a change hint, not the authoritative product/service row.
+
+Do not attempt to use `read_customer_state_for_inbound` as a substitute for this source resolver.
+
+## 3.6 n8n Google Sheets credential and resource-locator constraints
+
+The source registry must not assume a credential ID returned by PostgreSQL can be assigned dynamically to a single Google Sheets node.
+
+- n8n nodes reference a particular saved credential object. Current n8n credential-selection behavior does not provide a native expression that swaps the node's saved credential object to an arbitrary different credential ID at runtime. See the n8n community clarification (Jan 2026): [credential expression vs saved credential selection](https://community.n8n.io/t/clarification-n8n-expression-credential-evaluation/255820/4). Credential fields may be expression-backed; that is different from choosing a different stored credential object.
+- Google Sheets Document and Sheet fields are resource locators supporting By ID / By URL / By Name. The current node implementation resolves these parameters with item index 0 for the operation. A live per-item source loop must therefore process **one source binding per execution iteration** (Split in Batches / Loop Over Items with batch size 1), then read the selected workbook/tab. Do not feed multiple tenants' workbook IDs into one node operation and assume it resolves a separate document for each item. See [Google Sheets node parameters](https://github.com/n8n-io/n8n-docs/blob/main/docs/integrations/builtin/app-nodes/n8n-nodes-base.googlesheets/sheet-operations.md) and the implementation behavior documented in [n8n issue #39784](https://github.com/n8n-io/n8n/issues/39784).
+- Recommended scalable starting profile: one dedicated, static, read-only Google service-account credential attached to the source-reader worker, shared only with the exact registered source workbooks. Registry controls which spreadsheet ID/tab the worker may read; the source account should not have broad Drive access. This reduces workflow-per-business duplication while keeping the credential static. The trade-off is that this one source-reader principal has read capability across all workbooks shared with it; mitigate with Drive file-level sharing, database binding checks, no write scopes, and restricted workflow sharing.
+- If businesses require different OAuth principals or stronger credential isolation, route each connection profile to a statically credential-bound adapter branch/workflow. Do not build a runtime credential-ID switch that assumes n8n supports it. This increases adapter/workflow count and should be chosen only when the tenant's security requirement justifies that operational overhead.
+- Never let the LLM see spreadsheet IDs, tab IDs, credential names/references, source-principal IDs or source authorization results.
+
 ## 4. Recommended control-plane registry (additive migration; conceptual contract only)
 
 Do not add source locators or credentials to LLM-visible Business_Profile content. Keep business profile/configuration (tone, domains, fields, relations) distinct from source authorization and connection metadata.
@@ -105,7 +135,7 @@ A later additive migration should introduce two control-plane entities, after th
 
 ### 4.1 `crm_control.source_connections`
 
-One verified connection to a source resource, scoped to a Business_ID:
+One verified connection to a source resource, scoped to a Business_ID and a statically configured n8n credential profile (not a runtime-selectable saved credential ID):
 
 - `source_connection_id` UUID primary key.
 - `business_id` text, immutable after activation.
