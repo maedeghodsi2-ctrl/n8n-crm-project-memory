@@ -12,7 +12,7 @@ The live draft is the active version (`activeVersion.sameAsDraft=true`), with 13
 
 The workflow does validate search mode, fixed product/service domain, non-empty query and field-filter shape. It does **not** bind a trusted tenant identity, require `Business_ID`, attach a server-mandatory tenant predicate, or verify tenant scope on returned points.
 
-This is no longer an unknown receiver. The current Product/Service path is confirmed **not multi-tenant isolated at the n8n/Qdrant contract**. The evidence does not establish that the host is publicly reachable; request executions carried Tailscale Serve identity headers, so the exact outer Tailnet ACL/Funnel boundary remains a separate network-level question. That outer boundary does not provide per-business data isolation inside a shared Qdrant collection.
+This is no longer an unknown receiver. The current Product/Service path is confirmed **not multi-tenant isolated at the n8n/Qdrant contract**. The user has since matched the host DNS name to the exact n8n device and confirmed `tailscale funnel status` returns `No serve config`; the current Tailscale Serve/Funnel handler gate is closed on this host. The old search executions carried Serve identity headers, while the separate 2026-10-29 product-ingestion executions 3437/3438 prove historical public Funnel exposure. Other reverse proxies or port-forward paths have not been audited. That outer boundary does not provide per-business data isolation inside a shared Qdrant collection.
 
 ## 2. Exact live workflow topology
 
@@ -125,6 +125,12 @@ Read-only saved execution inspection also found:
 Tailscale's official docs distinguish the two paths: Funnel lets anyone on the broader internet reach the shared local service, while Serve is tailnet-only and supplies identity headers. The saved headers identify these ingestion requests as Funnel traffic at the time. The user subsequently ran `(tailscale status --json | ConvertFrom-Json).Self.DNSName` on that same Windows device and it returned `desktop-60tp8ff.tail10f800.ts.net.`, exactly matching the hostname in the historical n8n executions. Together with `tailscale funnel status` returning `No serve config`, this closes the current Tailscale Funnel/Serve handler check for this specific n8n host: no Tailscale Serve/Funnel handler is configured as of 2026-11-10. This does not audit other reverse proxies, direct port-forwarding or alternate ingress mechanisms. No new webhook call was issued.
 
 **Security implication:** the UUID webhook path was functioning as an obscurity-only barrier, not an authenticated principal. At those execution times, a caller who knew the URL could invoke an unauthenticated Qdrant write path. This is evidence of exposure, not evidence that an unauthorized party actually used it. Do not reveal or reprint the UUID path in logs or diagnostics.
+
+### 3.4 Trusted context is also dropped by the main Query Builder handoff
+
+Inspection of the current `bale_crm 2` live draft confirms that `Identify Business` assigns a constant `A001` and `Build Final Tasks` retains it, but the Product/Service Query Builder agents return only `user_id`, `domain`, `task_role`, `task_type`, `query` and `filters`. Their Execute Workflow calls pass those model outputs directly to the Lookup workflows. The child workflows' Prepare nodes also return only query, filters, bare user_id and lookup_type.
+
+Thus tenant context and the PostgreSQL batch/lease identity are lost before the current HTTP search Gateway. The repair must not add Business_ID to the LLM prompt/output as an authority. Retain a separate trusted envelope in the parent, reattach it after the LLM using deterministic paired task correlation, and pass only trusted inbound/batch/worker/lease references plus the generated query/domain/filters to an internal caller-restricted Catalog Search worker. That worker must derive Business_ID from the PostgreSQL identity/context API. Apply the same rule to CRM-assisted Product/Service resolution calls.
 
 ## 4. Separate CRM lookup finding
 
