@@ -6,7 +6,7 @@
 
 ## 1. Decision
 
-Do not reuse the existing Phase 4 Business Knowledge Retrieval subworkflow `83sE08vRyxU28A8n` as this Catalog Search worker. That module targets `phase4_business_knowledge`, accepts passthrough input and uses its separate Phase 4 `metadata.Business_ID` payload convention. Phase 1 Product/Service Catalog Search requires a caller-restricted internal workflow, a PostgreSQL-derived tenant and the root-level Qdrant `Business_ID` field proven by T-491/T-492. Keep the Phase 4 module separate and unchanged.
+Do not reuse the existing Phase 4 Business Knowledge Retrieval subworkflow `83sE08vRyxU28A8n` as this Catalog Search worker. That module targets `phase4_business_knowledge`, accepts passthrough input and uses its separate Phase 4 `Business_ID` payload convention. Phase 1 Product/Service Catalog Search requires a caller-restricted internal workflow, a PostgreSQL-derived tenant and the root-level Qdrant `Business_ID` field proven by T-491/T-492. Keep the Phase 4 module separate and unchanged.
 
 Replace customer-facing Product/Service HTTP search webhooks with one private internal n8n subworkflow:
 
@@ -26,6 +26,12 @@ The official n8n workflow-settings schema lists `callerPolicy` values `any`, `no
 
 The current n8n project tool reports one personal project only and `teamProjectsEnabled=false`. n8n's workflow-sharing documentation lists Workflow Sharing as available on Pro/Enterprise Cloud and Enterprise self-hosted. The current instance's exact license entitlement was not exposed by the available read-only tools. At candidate build time, verify whether `workflowsFromAList` is actually available. If not, use the explicitly scoped single-owner profile above only for this personal pilot, not as a claim of strict caller allowlisting; a multi-user deployment must obtain Workflow Sharing/allowlist capability or use a separate execution boundary. Do not fall back to `any` or expose a public HTTP/MCP trigger.
 
+
+## 1.1 Existing internal retrieval module is not the catalog worker
+
+Workflow `83sE08vRyxU28A8n` is a separate inactive **Phase 4 Business Knowledge retriever**, not a Product/Service Catalog Search worker. It searches `phase4_business_knowledge`, uses a PUBLIC-only/privacy/document embedding profile and expects its Business_ID under `payload.metadata.Business_ID`. Its Execute Workflow Trigger uses unrestricted passthrough and validates only a non-empty caller-supplied business ID.
+
+Do not reuse it unchanged for Phase 1 Product/Service retrieval. The passing T-491/T-492 Product/Service candidate contract is different: Qdrant tenant is root-level `payload.Business_ID`, payload index/filter key is `Business_ID`, while source attributes live under `payload.metadata`. The Phase 4 module is useful only as a pattern for embedding → Qdrant search → post-result validation, not as a tenant authority or drop-in search workflow. Phase 4 remains out of scope.
 
 ## 2. Critical caller-context finding
 
@@ -110,7 +116,7 @@ The source-to-tenant authority for any index build is not the LLM or the current
 
 The worker above cannot return safe results until the index is tenant-aware:
 
-- Every product/service point must include exact root-level `payload.Business_ID` (not nested inside the business field metadata object).
+- Every product/service point must include exact root-level `payload.Business_ID`; Qdrant tenant index/filter key is `Business_ID`. Source fields remain under `payload.metadata`.
 - Point ID must be deterministic and globally unique from `Business_ID + record_type + local Product_ID/Service_ID`; local IDs remain metadata and user-facing catalog IDs.
 - Search always requires Qdrant filter key `Business_ID=<server-derived tenant>` and verifies each returned `payload.Business_ID` after Qdrant responds.
 - Same local Product_ID or Service_ID may exist in two businesses without overwriting.
