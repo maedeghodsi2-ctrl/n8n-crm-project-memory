@@ -1,3 +1,5 @@
+> **QDRANT TENANT FIELD CONTRACT — 2026-11-10:** Rechecked the actual successful T-491/T-492 Product/Service candidate node code. The canonical tenant field is root-level `payload.Business_ID`, and the Qdrant payload index/filter key is `Business_ID` (`is_tenant=true`). It is **not** `payload.metadata.Business_ID`. Keep domain source fields under `payload.metadata`; keep `Business_ID`, `Source_Domain`, `Source_Record_ID`, provenance and technical attributes at their documented root/namespaces. The four Phase 1 design/audit docs have been aligned. Do not copy the older Phase 4/internal retrieval module's field convention into this catalog path.
+
 # LATEST PHASE 1 CHECKPOINT — 2026-11-10 (source-binding registry designed; owner ownership model remains open)
 
 - Saved main execution 4412 confirms A001 → current Business_Config_Master config row. Its data_sources are logical aliases only; physical workbook/tab and credentials are hard-coded in Google Sheets nodes.
