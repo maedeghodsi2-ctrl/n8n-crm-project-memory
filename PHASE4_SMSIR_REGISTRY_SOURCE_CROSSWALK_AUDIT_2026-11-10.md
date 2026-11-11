@@ -368,3 +368,33 @@ Acceptance tables contain evidence only. Delivery Report Poll Acceptance has 8 r
 2. Agree the owner-approved typed mapping (rule/event/message purpose → business message class/provider trigger type, channel, locale, provider and environment) and define approved template parameter-value mapping. Only then integrate the Resolver into the real Due Worker path in an inactive candidate/draft.
 3. Gate 2 remains blocked by zero authorized Business Config source rows and zero approved operational Business/Line/Template Registry records, plus absent owner/provider references for line/service status, plan, message class, opt-out policy and report entitlement.
 4. Keep all workflows inactive and all HTTP GET/POST nodes disabled until a separately authorized Production test is prepared.
+## 2026-11-11 live Due Worker Resolver wiring addendum
+
+This section supersedes the older remaining-work statement in §12 that the lifecycle parent did not call the Message Template Resolver. A fresh full-graph readback of the current parent workflow shows the Resolver is already connected in the operational due-scan branch.
+
+### Current parent graph
+- Parent workflow: `n8n crm phase 4`, ID `4WbjLyw6AWo229Ym`, inactive; latest observed update `2026-11-11T13:40:00.055Z`.
+- Live path: `Read Pending Follow-up Actions` → parallel Business Config / current Contact Permission / SMS.ir Outbound Line reads → `Attach Live Contact Permission Snapshot` → `Classify Due Actions — Dispatch Safety Gate` → `IF Any Due Actions?` → `Build Exact Template Resolver Request for Due Actions` → `Call Message Template Resolver for Due Action` → `Attach and Verify Resolved Template for Due Action` → `IF Live Dispatch Preflight Verified?`.
+- Resolver request mapping is explicit: queue `Provider_Message_Class` → Resolver `Message_Class`; queue `Event_Type` → `Trigger_Event_Type`; plus `Business_ID`, `Channel`, `Locale`, `Provider_Name`, `Provider_Environment`. `Template_ID` and free-text `Message_Purpose` are not substituted for provider class or event type.
+- The attach/verification node checks exact request-key correlation, Resolver verification, selected provider/environment/method against the dispatch adapter, sender-line identity, provider template identity for Verify, and supplied parameter names/required values against the selected template schema.
+- The preflight IF requires both `template_resolution.verified === true` and `dispatch_guard.eligible_to_claim === true`. The false branch goes to the fail-closed queue block; only the true branch can claim. Contact permission is rechecked again after claim before the pre-send Attempt gate.
+
+### Evidence separated by scope
+- Execution **5051** (2026-11-11 12:13 UTC) ran the main synthetic phone-purchase lifecycle path before the parent graph's 13:40 UTC update. `Build Follow-up Plan Proposal` produced three typed candidates:
+  - `phone_purchase_day_1_thanks` → `lifecycle_post_purchase_thanks`
+  - `phone_purchase_week_1_care` → `lifecycle_product_care_guidance`
+  - `phone_purchase_month_1_checkin` → `lifecycle_post_purchase_checkin`
+  Each carried `Provider_Name=SMS.ir`, `Provider_Environment=sandbox`, `Locale=en`. Queue persistence readback passed **3/3**, with zero provider-message-class or resolver-key errors. All three synthetic queue rows were then deleted; cleanup readback was zero.
+- Execution **5054** passed **1/1** in the separate synthetic Due-Worker-to-Template-Resolver-to-Attempt candidate. Resolver match was unique and verified; Attempt template ID and sender identity came from `selected_template`; a stale unverified config snapshot was ignored; Attempt, template, and queue fixtures were cleaned. No Provider call or real send occurred. This candidate is not a runtime execution of the newly wired parent due-scan branch.
+- Therefore the Planner→Queue field propagation and Resolver→Attempt contract each have evidence, and the current parent graph contains the live Resolver call. The newly wired parent due-scan→Resolver→preflight/claim path still needs one integrated synthetic execution.
+
+### Current safe-test eligibility
+A fresh table read found:
+- `Phase4_Followup_Action_Queue`: **0** rows with `Action_Status=queued_pending_scheduler`.
+- `Phase4_Business_Config_Registry`: **0** rows.
+- `Phase4_Outbound_Line_Registry`: **0** rows.
+
+No live due-scan test was started because it would have no due candidate. A valid integrated synthetic run requires an isolated due queue row, matching synthetic contact permission, a valid synthetic Business Config row, a synthetic sender-line identity (deliberately not provider-ready so the flow can only take the no-send path), and a matching verified synthetic template. The cleanup must cover every fixture table, and all provider GET/POST nodes must remain disabled.
+
+### Remaining next action
+Create a one-off, exact-ID synthetic due fixture and cleanup path; invoke only the inactive parent's `Schedule Trigger — Phase 4 Due Scan` in manual mode after confirming the queue contains no unrelated queued actions. Assert the Resolver is called, valid/missing-key cases take the correct preflight branch, no Provider I/O occurs, and the queue/Attempt lease and all fixtures are read back clean. Do not activate the parent or enable sender/report HTTP nodes.
