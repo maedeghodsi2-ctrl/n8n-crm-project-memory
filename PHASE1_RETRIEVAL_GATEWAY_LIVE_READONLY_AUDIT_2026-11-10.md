@@ -122,7 +122,7 @@ Read-only saved execution inspection also found:
 
 **Execution 3437** shows the same Funnel header/user-agent pattern and the same unauthenticated product-ingestion route; it also completed a Qdrant PUT successfully.
 
-Tailscale's official docs distinguish the two paths: Funnel lets anyone on the broader internet reach the shared local service, while Serve is tailnet-only and supplies identity headers. The saved headers identify these ingestion requests as Funnel traffic at the time. The current status of the Funnel handler is not established here. No new webhook call was issued.
+Tailscale's official docs distinguish the two paths: Funnel lets anyone on the broader internet reach the shared local service, while Serve is tailnet-only and supplies identity headers. The saved headers identify these ingestion requests as Funnel traffic at the time. The checked Windows device currently reports no serve config; exact hostname-to-device correspondence remains to be verified. No new webhook call was issued.
 
 **Security implication:** the UUID webhook path was functioning as an obscurity-only barrier, not an authenticated principal. At those execution times, a caller who knew the URL could invoke an unauthenticated Qdrant write path. This is evidence of exposure, not evidence that an unauthorized party actually used it. Do not reveal or reprint the UUID path in logs or diagnostics.
 
@@ -196,7 +196,7 @@ The existing register remains **45 scenarios: 32 PASS_CANDIDATE / 11 BLOCKED / 2
 
 ## 7. Immediate safe next actions
 
-1. Verify `tailscale funnel status` on the exact host that owns the observed `.ts.net` service. Historical saved executions 3437/3438 show that the product-ingestion endpoint was reached through Funnel on 2026-10-29; the current handler state is unknown.
+1. Match the checked Windows device's `Self.DNSName` from `tailscale status --json` to `desktop-60tp8ff.tail10f800.ts.net`. The checked device's `tailscale funnel status` currently returns `No serve config`; if the DNS name matches, the historical Funnel exposure is no longer active on this host. If it does not match, run the same status check on the actual n8n host.
 2. Keep the current route unchanged only until the owner has a safe replacement; do not issue a probe or another request to the write-capable webhook. Before further use, require a verified HMAC/Header Auth identity and source-to-business mapping, or move ingestion to a private/internal worker.
 3. Read the authoritative source permissions and current indexer projection contract. Determine the approved Business_ID source for product/service rows.
 4. Build an inactive internal caller-restricted Catalog Search worker, plus a separately authenticated ingestion adapter. Keep the active Product Indexer untouched until a complete migration/rollback plan is approved.
