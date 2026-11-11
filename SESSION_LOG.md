@@ -1,3 +1,27 @@
+## Session continuation — Phase 1 source authorization + M005/M006 architecture consistency review (2026-11-11)
+
+### Work completed
+
+- Read the canonical Phase 1 checkpoint/design files and performed a cross-document consistency review of Source Sync, Business Source Binding, Source Snapshot, Catalog Search, M005 retention, M006 Bale polling, token proxy and runtime integration.
+- Live n8n state from the immediately preceding continuation remains the verified baseline: main `bale_crm 2` is inactive/unpublished with immediate unauthenticated webhook, no PostgreSQL node and direct sender secret in the URL; Product Indexer remains active, with its three Webhook triggers unauthenticated and its tenant filter/payload gap still open. No live workflow was edited or executed in this continuation.
+- Closed the Source Snapshot authorization gap: `crm_source_scheduler` can enqueue jobs only for enabled/verified source bindings; `crm_source_reader` claims/resolves/finishes under a worker ID mapped to its authenticated PostgreSQL login. Worker input is only `sync_job_id + worker_id + lease_generation`; DB derives Business_ID/domain/binding/locators from the claimed `source_sync_jobs` row. Worker ID cannot be selected/impersonated through workflow JSON. Customer `crm_runtime` remains a separate privilege boundary.
+- Updated the Source Sync Job/Resolver contract, Source Snapshot workflow design, Business Source Binding design, M005 retention matrix, runtime architecture reconciliation, Spec 119 addendum, live checkpoint, CURRENT_STATE, NEXT_ACTION, TEST_INDEX and SESSION_COORDINATION.
+- Fixed the M006 poll API table: duplicate `resolve_provider_poll_failure` entries were consolidated to one exact migrator-only contract. It resolves one exact failure, leaves `safe_ack_update_id` unchanged and clears the offset-level review hold only after all failures at that offset are resolved; numeric skips still require the combined M003+M006 gap transaction.
+- Recorded a dependency-safe migration recommendation: M005 retention first → M006 poll acknowledgement → later source registry/source-sync ledger. This remains an unapproved recommendation. M005 record-class keys are logical policy identifiers, not foreign keys to future tables. M005 now lists 20 record classes, including `source_sync_job`; all duration/clock/disposition/legal-hold decisions remain owner-controlled.
+- Removed obsolete Business_ID-based source resolver wording from current NEXT_ACTION history where it could mislead a future session.
+
+### Validation and non-actions
+
+- Targeted GitHub read-back confirms no current design uses the obsolete `resolve_business_source_binding` signature as the first snapshot contract.
+- M005 decision matrix still has exactly 20 record-class rows. Spec 119 remains frozen at 45 scenarios: 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN. No test IDs/statuses changed; T-500 remains frozen.
+- No n8n workflow/node/credential change, no workflow execution, no activation/publication, no PostgreSQL DDL/role/table/function/row, no Docker change, no Google Sheets/Apps Script read/write, no Qdrant mutation, and no Bale API call or real message occurred.
+
+### Next action
+
+Complete the final static consistency/read-back of the updated source roles, migration dependencies and poller API. Then stop at owner gates: source ownership model + A001 workbook/tab/service principal; M005 policy values and M005/M006 order; approved disposable PostgreSQL 17 rehearsal target and least-privilege roles; verified Bale account/baseline and managed-secret boundary; F01/F03 acceptance re-scope. Do not create workflow shells or apply migrations until approval.
+ 
+---
+
 ## Session continuation — multi-channel direction and first Bale POC plan (2026-11-08)
 
 - Owner decision: use the legacy Bale bot/account as the first test target; longer-term channels may include Telegram, SMS and Instagram.
