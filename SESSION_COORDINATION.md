@@ -1,3 +1,11 @@
+# N8N DEPLOYMENT INPUTS — ENV CONTRACT READ-BACK — 2026-11-11
+
+Owner-provided redacted read-only output confirms the only variable name defined in `D:\automation_project\.env` is `CRM_POSTGRES_PASSWORD`; the only `${...}` reference in the Compose text is the same variable. Its value was not read or recorded. n8n does not currently use this .env value for its own DB or Redis settings.
+
+This means new n8n-specific secrets can be introduced separately (for example, a dedicated n8n PostgreSQL role password and a Redis password) without reusing or changing the CRM bootstrap password. Continue to keep `crm_state` untouched.
+
+Next safe step is a read-only CLI entity export from current n8n to a host backup directory, including execution-history data tables if disk capacity permits, plus a separate verified copy/backup of the persistent n8n volume and Compose/.env. Do not start the migration, alter Compose, create DBs/roles, stop/recreate containers, or change execution mode until the exports and rollback point are validated. Exported entity files contain sensitive encrypted credential data; keep them local, private, and out of GitHub/chat.
+
 ## 2026-11-11 — n8n SQLite / Queue Mode runtime preflight
 
 Read-only owner-run evidence confirms the live container is `n8n_core`, image `docker.n8n.io/n8nio/n8n:2.45.7`; running Docker containers were `n8n_core`, `crm-postgres` and `qdrant`. Compose declares `crm-postgres` and `n8n`. No Redis service/container or separate worker was present. Main n8n persistent volume is mounted at `/home/node/.n8n`; its `config` file exists with an encryption key stored, and `database.sqlite` exists. Environment variables DB_TYPE, EXECUTIONS_MODE, DB_POSTGRESDB_*, and QUEUE_BULL_REDIS_* were unset. Thus the internal n8n DB defaults to SQLite and current execution mode is not Queue Mode. Do not confuse this with separate application DB `crm_state`.
