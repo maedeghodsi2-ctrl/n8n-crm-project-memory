@@ -12,9 +12,10 @@ Replace customer-facing Product/Service HTTP search webhooks with one private in
 
 - New worker name: `Catalog Search — Internal`.
 - Trigger: `Execute Workflow Trigger` v1.3 with typed `workflowInputs`, not unrestricted passthrough.
-- Workflow settings: `callerPolicy=workflowsFromAList`.
-- Initial caller allowlist: `callerIds=Sos2bwKzNFh1Bnoq,gONgzHHGqdCHDDge` (Product Lookup and Service Lookup only).
-- No `callerPolicy=any`, no same-owner default, and no public HTTP search endpoint for the new customer retrieval path.
+- Workflow settings must never use `callerPolicy=any`.
+- **Strict/shared deployment profile:** when this exact n8n instance has licensed Workflow Sharing, set workflow-level `callerPolicy=workflowsFromAList` and exact `callerIds=Sos2bwKzNFh1Bnoq,gONgzHHGqdCHDDge` (Product Lookup and Service Lookup only).
+- **Current instance profile:** n8n project discovery returned only one personal project and `teamProjectsEnabled=false`. If Workflow Sharing/allowlist is not licensed on this Docker instance, the only supported internal policy may be `workflowsFromSameOwner` (for a personal project, workflows created by the same user). That is a single-owner execution boundary, **not** a strict two-caller allowlist. It is acceptable only for this single-owner pilot when the worker remains Execute-Workflow-only (no Webhook, no MCP exposure) and PostgreSQL independently validates every trusted inbound/batch/lease context. Re-evaluate before any multi-user/team deployment.
+- Do not silently claim same-owner policy is an allowlist. Verify the actual saved setting and caller behavior before acceptance. If neither the strict allowlist nor the explicitly approved single-owner profile is enforceable, do not create/enable the worker.
 - Product and Service are two domains of the same worker; the worker selects the fixed collection from a validated domain enum. The caller/LLM cannot choose arbitrary Qdrant collection names or HTTP URLs.
 - Existing `Product Indexer` stays active/unchanged while this candidate is prepared. Existing search Webhooks are retired only after every caller is migrated, a safe cutover and rollback exist, and the owner approves it.
 - Catalog ingestion remains a separate capability and authorization boundary. The product-ingestion webhook must not become an implicit service-ingestion permission.
@@ -23,7 +24,7 @@ The `callerPolicy` and `callerIds` fields are workflow-level settings, not Execu
 
 The official n8n workflow-settings schema lists `callerPolicy` values `any`, `none`, `workflowsFromAList` and `workflowsFromSameOwner`; `callerIds` is a comma-separated list used with `workflowsFromAList`. The `any` option is deprecated/removed in newer n8n versions. n8n's hosting documentation says the default is `workflowsFromSameOwner` and the allowlist feature requires workflow sharing. See [workflow settings schema](https://github.com/n8n-io/n8n/blob/master/packages/cli/src/public-api/v1/handlers/workflows/spec/schemas/workflowSettings.yml) and [workflow configuration](https://docs.n8n.io/hosting/configuration/environment-variables/workflows/).
 
-Before creating the candidate, verify on this exact n8n instance that workflow sharing is available and that it accepts the two explicit caller IDs. Validate the saved workflow settings after creation. If the instance cannot enforce `workflowsFromAList`, stop the candidate; do not fall back to `any`, `workflowsFromSameOwner` or a public HTTP webhook. This is a deployment compatibility gate, not an owner decision about business data.
+The current n8n project tool reports one personal project only and `teamProjectsEnabled=false`. n8n's workflow-sharing documentation lists Workflow Sharing as available on Pro/Enterprise Cloud and Enterprise self-hosted. The current instance's exact license entitlement was not exposed by the available read-only tools. At candidate build time, verify whether `workflowsFromAList` is actually available. If not, use the explicitly scoped single-owner profile above only for this personal pilot, not as a claim of strict caller allowlisting; a multi-user deployment must obtain Workflow Sharing/allowlist capability or use a separate execution boundary. Do not fall back to `any` or expose a public HTTP/MCP trigger.
 
 
 ## 2. Critical caller-context finding
