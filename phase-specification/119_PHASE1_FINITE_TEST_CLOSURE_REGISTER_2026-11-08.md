@@ -1,3 +1,13 @@
+## Latest integration design update — 2026-11-10 (no register expansion)
+
+The exact host-specific Tailscale check is now closed: the user's `tailscale funnel status` returned `No serve config`, and `Self.DNSName` matched `desktop-60tp8ff.tail10f800.ts.net.`. Historical Funnel access at executions 3437/3438 on 2026-10-29 remains an audit fact, not evidence of present exposure.
+
+The main workflow source review found the LLM Query Builders drop trusted Business_ID and batch/lease context. The model must not be asked to generate tenant identity; parent execution context must be kept in a separate sidecar, reattached after query generation using verified task correlation, and checked by an internal Catalog Search worker using the PostgreSQL lease/identity function. Full design: [PHASE1_CATALOG_SEARCH_INTERNAL_WORKFLOW_DESIGN_2026-11-10.md](PHASE1_CATALOG_SEARCH_INTERNAL_WORKFLOW_DESIGN_2026-11-10.md). No candidate workflow created; database and source mapping prerequisites remain.
+
+No IDs or statuses changed. Frozen register remains 45 scenarios: 32 PASS_CANDIDATE / 11 BLOCKED / 2 NOT RUN.
+
+---
+
 ## Current Funnel status update — 2026-11-10
 
 The user ran `tailscale funnel status` on Windows (`PS C:\Users\Eren>`), and the output was `# Funnel on:` / `No serve config`. The checked device currently has no handler. Its `Self.DNSName` has now been matched exactly to the historical `desktop-60tp8ff.tail10f800.ts.net` host, closing the specific-host Tailscale handler gate. This does not erase the historical public Funnel exposure evidence from saved executions 3437/3438 on 2026-10-29. No new request or test was run.
