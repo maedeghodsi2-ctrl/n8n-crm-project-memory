@@ -18,7 +18,7 @@
 
 ### Next action
 
-Complete the final static consistency/read-back of the updated source roles, migration dependencies and poller API. Then stop at owner gates: source ownership model + A001 workbook/tab/service principal; M005 policy values and M005/M006 order; approved disposable PostgreSQL 17 rehearsal target and least-privilege roles; verified Bale account/baseline and managed-secret boundary; F01/F03 acceptance re-scope. Do not create workflow shells or apply migrations until approval.
+The final static consistency/read-back of source roles, migration dependencies, poller API, one-job/one-binding Source Snapshot topology and internal Execute Workflow caller boundary is complete. Next work is limited to owner gates: source ownership model + A001 workbook/tab/service principal; M005 policy values and M005/M006 order; approved disposable PostgreSQL 17 rehearsal target and least-privilege scheduler/reader/runtime roles; verified Bale account/baseline and managed-secret boundary; F01/F03 acceptance re-scope. Do not repeat the architecture audit, create workflow shells or apply migrations until approval.
  
 ---
 
