@@ -62,7 +62,7 @@ The `Default Data Loader1` Code node's search branch returns only:
 
 It never adds `Business_ID` to the filter. The accepted product filter fields are Product_ID, brand, car, category, price and inventory ranges. The service equivalents are Service_ID, category, car, related_product, brand, specification and availability. `Business_ID` is not part of either allowlist.
 
-The live `HTTP Qdrant Product Search` node sends the Qdrant request with `filter: $json.qdrant_filter`. Therefore the only Qdrant `must` predicates are caller/LLM-derived product or service attributes. There is no mandatory `metadata.Business_ID` predicate.
+The live `HTTP Qdrant Product Search` node sends the Qdrant request with `filter: $json.qdrant_filter`. Therefore the only Qdrant `must` predicates are caller/LLM-derived product or service attributes. There is no mandatory root-level `Business_ID` predicate.
 
 The response parser extracts records from returned points and does not reject a point whose tenant is absent or mismatched.
 
@@ -72,7 +72,7 @@ The same active workflow has a separate unauthenticated product-ingestion webhoo
 
 - Qdrant point ID = numeric `Product_ID`;
 - metadata containing product fields only;
-- no `metadata.Business_ID`.
+- no root-level `payload.Business_ID`.
 
 The currently inactive `Service Indexer` (`mEad1xwhDxR63Mmg`) writes point ID = `Service_ID`, with service metadata only and no Business_ID. The active search workflow nevertheless searches the shared `services` collection.
 
@@ -147,6 +147,8 @@ Read-only source evidence:
 - Services Source Audit execution **4503** read 50 rows from the actual `Services` tab, with twelve headers and no Business_ID field; Specification exists.
 - The actual Product and Service sheets therefore contain local IDs only. A whole-workbook-to-one-tenant binding is possible, but the current schema cannot safely share a workbook between multiple businesses without an authoritative row-level Business_ID mapping.
 
+The successful T-491/T-492 Product and Service projection candidates establish the exact Qdrant contract: `payload.Business_ID` is a root-level payload property and the Qdrant tenant index/filter key is `Business_ID`. Do not nest this field under `payload.metadata`; keep source-record attributes in `payload.metadata`.
+
 The ingestion modes also differ: active Product Indexer is a webhook-driven row update path, while inactive Service Indexer performs a manual full-sheet read and has no saved executions. Do not treat them as one existing live source pipeline.
 
 Candidate evidence is not equivalent across domains:
@@ -176,15 +178,15 @@ This remains a separate persistence/identity blocker. Product/Service Qdrant iso
 
 For both product and service records:
 - require a trusted Business_ID during indexing;
-- store it as `payload.metadata.Business_ID`;
+- store it as root-level `payload.Business_ID` (the candidate payload keeps the business scope separate from the nested source-field `metadata` object);
 - derive a deterministic globally unique Qdrant point ID from `Business_ID + record type + Product_ID/Service_ID` (UUIDv5 or another collision-resistant deterministic encoding), rather than using the local record ID as the global point ID;
 - preserve local Product_ID/Service_ID as metadata and as the user-facing catalog key;
 - ensure update/delete use the exact composite point ID and exact tenant scope.
 
 For search:
-- add `metadata.Business_ID = <server-resolved business_id>` as a mandatory Qdrant `must` predicate in the receiver/loader, independent of caller filters;
+- add Qdrant filter key `Business_ID = <server-resolved business_id>` as a mandatory `must` predicate in the receiver/loader, independent of caller filters;
 - allow LLM filters only to narrow the already tenant-scoped query; reject attempts to override tenant scope or collection;
-- after retrieval, verify every returned point has the exact expected Business_ID; fail closed on a missing/mismatched tenant tag rather than passing it to Answer Core.
+- after retrieval, verify every returned point has exact root-level `payload.Business_ID`; fail closed on a missing/mismatched tenant tag rather than passing it to Answer Core.
 
 ### 5.3 Legacy data cutover
 
