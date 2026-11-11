@@ -5059,3 +5059,25 @@ Next: owner-approved Business_Profile row(s), authenticated source-to-webhook te
 4. Read back zero leftovers from Attempts, Queue, Receipts, Outbound Line Registry and Template Registry, and verify inactive workflows plus disabled GET/POST nodes.
 5. Complete the actual lifecycle Due Worker → Message Template Resolver mapping only after agreeing how planner `Template_ID` / `Message_Purpose` map to provider `Message_Class` / `Trigger_Event_Type`; do not equate them by label.
 6. Gate 2 remains blocked by the absence of authorized Business source rows and provider-owned account/line/plan/message/report approvals. Do not populate operational registries from synthetic fixtures.
+
+
+---
+
+## Phase 4 continuation — 2026-11-11 (Attempt correlation / caller allow-list / parent gap)
+
+- Read n8n user preferences successfully (none saved) and restored live workflow/table inspection.
+- Poller `2rlMlzo1YZHG0Swq`: changed blocked-result output to preserve exact persisted `Attempt_ID` independently of eligibility and to return `attempt_identity_verified`. Fail-closed return forwards this proof.
+- Sandbox report hard-lock harness `6hIu91LvVbcWpP1J`: added exact correlation assertions. Execution **5036** completed successfully: 1/1 PASS; `blocked_no_provider_call`; reason `smsir_sandbox_delivery_reports_not_stored`; Attempt ID echoed exactly; persisted identity proof true; no Provider/Queue/Attempt/send side effects; fixture exact-deleted and readback zero.
+- Removed temporary harness from Poller `callerIds`; retained only Sender Adapter `zYwfMU6WC4HgqDc2`, still `workflowsFromAList`.
+- Verified current inactive state for parent Due Worker, Sender Adapter, Poller, Receipt Reconciler, Resolver and hard-lock harness. Sender Adapter Sandbox/Production POST and Poller Sandbox/Production GET nodes remain disabled.
+- Read operational data tables: Business Config 0, Outbound Line Registry 0, Message Template Registry 0, Attempts 0, Queue 0, Receipts 0. Acceptance ledger: 8 rows; duplicate 10/10 integration Test_Run_ID appears on row IDs 4 and 7. Duplicate cleanup pending; failed 5029 test row retained as evidence.
+- Structural audit of parent 501-node Due Worker: no Message Template Resolver subworkflow call exists. It consumes planner/config template references and queue `Template_ID` / `Message_Purpose`; Resolver requires a typed key with `Message_Class`, `Trigger_Event_Type`, channel, locale, provider and environment. Do not map these fields by name or assume `Template_ID` is Provider_Template_ID.
+- No real SMS.ir API calls, POST/GET enablement, workflow activation, or publish operation was performed.
+
+### Remaining Phase 4 actions
+
+1. Remove only the duplicate acceptance row by exact identity and verify exactly one retained 10/10 record; preserve failed run 5029.
+2. Obtain/approve typed field mapping for Due Worker → Template Resolver, then connect the actual 501-node parent and run synthetic regression tests.
+3. Obtain actual authorized Business Config rows and SMS.ir account/line/plan/sender/opt-out/report approval evidence. Do not seed operational registries from synthetic fixtures.
+4. Register approved Production template ID/version, sender binding, parameter schema and approval reference.
+5. After explicit owner authorization, run one controlled Production send/report acceptance to the owner's own number. Keep all workflows inactive until then.
