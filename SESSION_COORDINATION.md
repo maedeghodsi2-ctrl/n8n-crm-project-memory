@@ -1,3 +1,11 @@
+## 2026-11-11 — Business Deployment Configuration contract
+
+Added [PHASE1_BUSINESS_DEPLOYMENT_CONFIGURATION_CONTRACT_2026-11-11.md](PHASE1_BUSINESS_DEPLOYMENT_CONFIGURATION_CONTRACT_2026-11-11.md). Separate the LLM-safe business behavior/config layer from trusted channel/source/credential authorization and from the workflow deployment manifest. Existing Business_Config_Master groups remain behavior configuration; its data_sources logical labels are not source authority. Model policy, Groq key references and execution capacity are separately governed; credentials stay statically attached to fixed n8n nodes/adapters, not selected dynamically from customer/config JSON.
+
+Next: freeze minimum workflow roles/contracts; define which existing A001 boundaries should become child workflows; inspect current Docker Compose/n8n queue prerequisites read-only. No runtime or external data changes. No new tests/statuses.
+
+---
+
 ## 2026-11-11 — A001 live graph mapped to reusable template roles
 
 Read-only n8n inspection mapped the 79-node inactive/unpublished `bale_crm 2` graph to business configuration, Bale ingress, planning/orchestration, CRM retrieval/analysis, Product/Service lookup, the existing six-role answer path, Guard and outbound delivery. Product/Service/CRM Lookup children exist; Product/Service currently call HTTP gateways. Product Indexer is still active and unsuitable as a new-business template until authenticated and tenant-aware replacement/cutover/rollback. Existing answer logic should be preserved rather than rebuilt; splitting every agent into an individual workflow is not automatically beneficial.
