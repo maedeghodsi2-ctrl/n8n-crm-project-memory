@@ -317,3 +317,54 @@ Execution `5020` was an earlier read-only diagnostic that used the previous broa
 3. Supply authorized Business Config and provider-owned sender-line / plan / service eligibility / opt-out / report-permission evidence; populate operational registries only from those sources.
 4. Add approved Production template ID/version, sender identity binding, parameter schema and approval reference.
 5. Run one controlled Production send/report acceptance only after explicit owner authorization for a message to the owner's own number. Keep all workflows inactive until then.
+
+
+## 13. Latest live n8n reconciliation and canonical Attempt contract (2026-11-11 10:25 UTC)
+
+### Evidence ledger de-duplication — complete
+
+- The duplicate row with system Data Table ID **4** was removed by exact filters (`id=4`, the canonical `Test_Run_ID`, PASS status, Test_Count=10, Passed=10, Failed=0).
+- The post-delete readback returned exactly one row for `PH4-SMSIR-POLL-RECEIPT-INTEGRATION-2026-11-10-02`: system row ID **7**, PASS **10/10**, no Provider call and no real send. Row ID 7 is the later regression run 5034. The earlier duplicate row ID 4 is absent. The failed 5029 diagnostic row was preserved.
+- The temporary cleanup nodes and extra Manual Trigger were removed from the template integration candidate after cleanup. It is back to a single manual trigger.
+
+### Sandbox hard-lock exact Attempt correlation — complete
+
+- Poller `2rlMlzo1YZHG0Swq` current validator returns the exact persisted Attempt_ID whenever one exact row is found, even when other eligibility gates (such as Sandbox report availability) block polling. It includes `attempt_identity_verified=true`.
+- The Sandbox harness verifier now asserts both exact Attempt_ID echo and `attempt_identity_verified=true`; its acceptance Results_JSON records those two facts.
+- Execution **5042**: **1/1 PASS**. Attempt `TEST-PH4-SANDBOX-REPORT-ATTEMPT-5042` was correlated exactly, then stopped with `smsir_sandbox_delivery_reports_not_stored`; zero Provider calls, mutations, real sends or PII exposure. Cleanup and acceptance readback passed; evidence row ID **9** is present in `Phase4_Delivery_Report_Poll_Acceptance`.
+- Execution 5040 was an intermediate harness attempt: the Poller returned the correct Attempt_ID and identity flag, and the fixture was deleted; an acceptance-builder field pass-through assertion initially failed. The verifier pass-through was corrected and 5042 is the accepted evidence.
+
+### Caller security / workflow state — confirmed by fresh live readback
+
+- Poller caller policy remains `workflowsFromAList`, and the final `callerIds` is exactly `zYwfMU6WC4HgqDc2` (the Sender Adapter). The temporary Sandbox harness ID `6hIu91LvVbcWpP1J` was removed again after execution 5042.
+- Poller is inactive; both Sandbox and Production report GET nodes remain disabled.
+- Sender Adapter is inactive; both Sandbox and Production send POST nodes remain disabled.
+- Lifecycle parent (501 nodes), Receipt Reconciler (72 nodes), and both synthetic test harnesses are inactive.
+- No workflow activation/publish or Provider request occurred.
+
+### Canonical Provider name in resolved Attempt — corrected
+
+- Resolver emits provider key `sms.ir` as a lowercase canonical lookup value. The runtime Attempt contract requires `Provider_Name=SMS.ir` exactly.
+- The synthetic candidate now normalizes the resolver key to the exact runtime value and explicitly asserts `Provider_Name === "SMS.ir"` after persisted Attempt readback.
+- Execution **5044**: **1/1 PASS**. Exact one verified template resolution, stale unverified Config_JSON snapshot ignored, canonical provider name persisted, Attempt readback passed, and Template/Attempt fixtures cleaned/read back. No Provider call or send.
+- Durable acceptance row `PH4-DUE-WORKER-TEMPLATE-ATTEMPT-5044` is row ID **6** in `Phase4_Message_Template_Resolver_Acceptance`.
+
+### Current operational table counts — fresh live readback
+
+All six following tables were confirmed at **zero rows**:
+
+- `Phase4_Message_Attempts`
+- `Phase4_Followup_Action_Queue`
+- `Phase4_Delivery_Receipts`
+- `Phase4_Outbound_Line_Registry`
+- `Phase4_Message_Template_Registry`
+- `Phase4_Business_Config_Registry`
+
+Acceptance tables contain evidence only. Delivery Report Poll Acceptance has 8 rows after the duplicate removal; Message Template Resolver Acceptance has 6 rows after execution 5044.
+
+### Remaining work
+
+1. **Actual lifecycle Due Worker mapping is still unresolved.** The current synthetic candidate proves that a typed resolver key can produce a durable canonical Attempt, but the real 501-node parent still does not call the Template Resolver. The parent planner's `Template_ID` / `Message_Purpose` are not automatically equivalent to provider `Message_Class` / `Trigger_Event_Type`.
+2. Agree the owner-approved typed mapping (rule/event/message purpose → business message class/provider trigger type, channel, locale, provider and environment) and define approved template parameter-value mapping. Only then integrate the Resolver into the real Due Worker path in an inactive candidate/draft.
+3. Gate 2 remains blocked by zero authorized Business Config source rows and zero approved operational Business/Line/Template Registry records, plus absent owner/provider references for line/service status, plan, message class, opt-out policy and report entitlement.
+4. Keep all workflows inactive and all HTTP GET/POST nodes disabled until a separately authorized Production test is prepared.
