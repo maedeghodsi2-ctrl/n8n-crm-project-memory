@@ -5120,3 +5120,20 @@ Next: owner-approved Business_Profile row(s), authenticated source-to-webhook te
 - Fresh workflow readback: lifecycle parent, sender, poller, receipt reconciler and both synthetic harnesses all inactive. Sandbox/Production GET report and POST send nodes disabled.
 - No Provider HTTP call, no real SMS, no workflow activation/publish.
 - Remaining blocker: define and approve the typed mapping from planner `Template_ID` / `Message_Purpose` / Rule/Event into resolver `Message_Class` / `Trigger_Event_Type`, channel, locale, provider, environment, plus safe parameter values. Only then wire the Resolver into an inactive candidate of the real parent. Gate 2 also remains blocked by missing authorized source rows and provider approvals.
+
+
+### 2026-11-11 — Due Worker Resolver graph correction and Planner-to-Queue evidence
+
+Fresh readback of parent workflow `4WbjLyw6AWo229Ym` (inactive; updated 13:40 UTC) found that Message Template Resolver is now wired in the actual due-scan branch. The typed request maps queue `Provider_Message_Class` to Resolver `Message_Class`, queue `Event_Type` to `Trigger_Event_Type`, and carries Business_ID, Channel, Locale, Provider_Name, and Provider_Environment. The result is attached and verified before the preflight/claim gate. Resolver failure branches to the fail-closed block.
+
+Execution **5051** of the main synthetic phone-purchase lifecycle path proved Planner-to-Queue propagation for three actions:
+- post-purchase thank-you → `lifecycle_post_purchase_thanks`
+- product-care follow-up → `lifecycle_product_care_guidance`
+- post-purchase check-in → `lifecycle_post_purchase_checkin`
+All three carried SMS.ir / sandbox / en metadata. Queue persistence and exact readback passed 3/3; provider-class and resolver-key error arrays were empty; all three synthetic rows were deleted and read-back count was zero.
+
+Execution **5054** separately proved the synthetic Resolver-to-Attempt candidate 1/1: a unique verified template was selected; provider template ID and sender identity came only from the Resolver result; stale config snapshot was ignored; fixtures were cleaned; no Provider call or real send.
+
+These are distinct proofs: 5051 predates the parent graph's 13:40 UTC Resolver wiring update, and 5054 used the separate candidate workflow. The newly wired main Due Scan → Resolver → preflight/claim path still requires an integrated synthetic run.
+
+Current readiness check: zero queue rows with `queued_pending_scheduler`, zero Business Config Registry rows, and zero Outbound Line Registry rows. No live Due Scan was started. n8n MCP returned 404/NOT_FOUND on the next schema/detail read, so no additional fixture was inserted. Keep workflows inactive and Provider GET/POST nodes disabled until the integrated run and release gates are complete.
