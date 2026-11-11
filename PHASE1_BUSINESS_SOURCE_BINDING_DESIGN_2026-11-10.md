@@ -72,6 +72,12 @@ The current `Service Indexer` is inactive, has a Manual Trigger for full-sheet r
 
 Therefore Product and Service source ingestion must be normalized behind one tenant-aware projection contract, but their source adapters must remain independently authorized.
 
+### 2.5 Separate Phase 4 business profile/config workbook is not a current source authority
+
+The read-only Phase 4 source-readiness executions **5021** (2026-11-10) and **4980** (2026-11-10) inspected a separate 29-tab workbook containing `Business_Profile`, `Pilot_Business_Config`, `Data_Dictionary`, and pilot customer/purchase tabs. The two business master tabs each returned **0 data rows**; the audit emitted only headers/field metadata and explicitly did not read customer or purchase rows or write Qdrant. The Pilot Business Config range audit **4475** also returned headers only, with `dataRows=0` and `activeRows=0`.
+
+Do not treat that separate empty Phase 4 workbook as an alternative operational tenant/source registry for current Phase 1 A001. Its presence supplies schema concepts, not an active Business_ID mapping, a verified source binding, or permission to read/index its customer/purchase tabs. The current Phase 1 configuration authority remains the active A001 row in `Bale_CRM_Test/Business_Config_Master`, which itself currently defines logical source aliases only.
+
 ## 3. Existing T-491/T-492 evidence — precise limits
 
 Reuse these saved candidate results; do not repeat them without a changed dependency:
