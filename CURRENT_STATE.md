@@ -1,3 +1,17 @@
+# N8N COLD BACKUP — OWNER-RUN RESULT + POST-BACKUP LIVE READ-BACK — 2026-11-11
+
+Owner ran the cold backup script. Terminal output was visually interleaved/mangled, but the decisive results were present:
+- Entity archive SHA-256: `80CA4CA529387B65E9FCC6F160E70E08B5E1E08AA88752FF06F89F4F29441CD3`; Windows `tar -tf` listed 75 entries.
+- Cold persistent-volume archive: `D:\automation_project\backups\n8n_cold_20261111_091744\n8n_storage.tar.gz`; `tar -tzf` listed 207 entries; size 82.62 MB; SHA-256 `4BF9D37AAB137225F61E433588BA4103AC0737D331EEE4DCCDEBB738C61BE07B`.
+- Local backup folder: `D:\automation_project\backups\n8n_cold_20261111_091744`; it also contains copied `docker-compose.yml` and private `.env`.
+- Script printed `N8N_STATUS=running` and `BACKUP_STATUS=SUCCESS`. Though the terminal rendering interleaved portions of the finally/restart block, PowerShell returned to the prompt. Do not infer script syntax failure from the display alone.
+- Post-backup live n8n API read succeeded: `bale_crm 2` ID `5JoiNHqrA5YFLnYS`, current version `29891f5a-6702-43e5-a485-e6567da7a465`, 79 nodes, inactive, activeVersionId null, triggerCount 0. No workflow change occurred.
+
+The export archive and cold volume backup have not been independently restore-tested. They are now two independent local recovery artifacts but are not yet a fully proven restore. No n8n DB migration, PostgreSQL DB/role creation, Redis deployment, Compose edit, worker deployment, Qdrant/CRM mutation or workflow execution occurred.
+
+Next safe action: run a small read-only local verification of both archives and confirm `database.sqlite` and `config` are present in `n8n_storage.tar.gz`; optionally compare source SQLite DB bytes/size against tar metadata without exposing content. Then prepare, but do not yet apply, a complete migration sequence: maintenance window → consistent final export → create separate n8n PostgreSQL database/least-privilege role → empty target schema → import supported entities → validate workflows/credentials/executions/settings → switch DB and Queue Mode with Redis + same versioned Main/Worker + preserved encryption key → start one worker and test → scale. Preserve old SQLite volume for immediate rollback. Keep `crm_state` entirely untouched.
+
+
 # N8N 2.x BINARY DATA MODE CORRECTION — 2026-11-11
 
 Corrected from current official n8n 2.x documentation/source: with `N8N_DEFAULT_BINARY_DATA_MODE` unset, n8n 2.x uses `filesystem` in regular mode; Queue Mode defaults to `database`. Queue Mode does not support filesystem binary mode. The current n8n 2.45.7 installation is regular mode, so its unset binary mode should be treated as filesystem, not the pre-2.0 in-memory default. Target Queue Mode should set `N8N_DEFAULT_BINARY_DATA_MODE=database` explicitly on Main and Workers. Review the default 512 MiB per-binary DB limit against actual image/file workloads; can be configured up to 1024 MiB. No binary mode was changed.
