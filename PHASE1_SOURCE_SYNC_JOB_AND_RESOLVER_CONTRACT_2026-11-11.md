@@ -38,6 +38,20 @@ Minimum fields:
 
 Only one nonterminal job per source binding should be eligible/claimed at a time. Claim/reclaim uses a row lock and monotonically increasing lease generation. A stale worker cannot resolve, complete or reconcile under an old generation. A transient read/transport failure is `retryable`; schema drift, duplicate/missing IDs, wrong binding or ambiguous readback is `review_required`. Neither state authorizes deletes.
 
+### 3.1 Authenticated worker identity mapping
+
+The registry must define a server-controlled `crm_control.source_reader_workers` mapping:
+
+- `worker_id uuid PRIMARY KEY`;
+- `db_login_name name UNIQUE NOT NULL` — the dedicated PostgreSQL login used by one n8n Source Reader credential;
+- `status`: `enabled | disabled | revoked`;
+- `credential_reference` — opaque administrative reference only, never a password/token;
+- `approved_by`, `approved_at`, `approval_reference`, `created_at`, `updated_at`.
+
+The group role `crm_source_reader` should be NOLOGIN; each active reader uses a separate LOGIN role that is a member of that group and has exactly one enabled worker mapping. Claim derives worker_id from `session_user`; resolver verifies the supplied worker_id against that same `session_user` mapping on every call. A shared login cannot impersonate multiple workers by changing workflow input. Revoke/disable must fence future claims and active leases.
+
+The scheduler uses a separate NOLOGIN `crm_source_scheduler` group role and dedicated login/credential. It cannot inherit `crm_source_reader` or customer `crm_runtime` grants. Worker-login mapping lifecycle and revocation evidence belong in the approved source-binding/credential lifecycle audit.
+
 ## 4. Canonical database API
 
 The proposed first-mode API is:
