@@ -1,3 +1,11 @@
+## 2026-11-11 — minimum business workflow bundle specified
+
+The initial design target per Business_ID is a 7–8 role bundle: Ingress, Conversation Orchestrator, Answer Core, private Catalog Search, Outbox Dispatcher, Source Sync Controller, Source Snapshot Reader, and Error/Recovery. Keep the existing six-role answer pipeline together inside Answer Core initially; it is already a coherent tested response stage, and splitting each agent into a separate workflow is not automatically beneficial. Provider ingress, sender, and source sync remain separate because of their independent trust/credential/side-effect boundaries. PostgreSQL persistence may initially use least-privilege database functions directly from the orchestrator.
+
+See Section 13 of [Business Template and Scaling Design](PHASE1_BUSINESS_TEMPLATE_INSTANCE_AND_SCALING_DESIGN_2026-11-11.md). Next step is read-only Docker Compose / n8n version / DB / Redis / EXECUTIONS_MODE verification; current graph APIs do not expose the host compose file. No runtime changes or tests.
+
+---
+
 ## 2026-11-11 — Business Deployment Configuration contract
 
 Added [PHASE1_BUSINESS_DEPLOYMENT_CONFIGURATION_CONTRACT_2026-11-11.md](PHASE1_BUSINESS_DEPLOYMENT_CONFIGURATION_CONTRACT_2026-11-11.md). Separate the LLM-safe business behavior/config layer from trusted channel/source/credential authorization and from the workflow deployment manifest. Existing Business_Config_Master groups remain behavior configuration; its data_sources logical labels are not source authority. Model policy, Groq key references and execution capacity are separately governed; credentials stay statically attached to fixed n8n nodes/adapters, not selected dynamically from customer/config JSON.
