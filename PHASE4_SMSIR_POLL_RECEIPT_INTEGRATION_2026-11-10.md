@@ -167,7 +167,7 @@ The Sandbox behavior above is supported by a community-maintained guide that exp
 
 A current full-graph readback supersedes the earlier statement in this document that the lifecycle parent had not yet been modified to call the Message Template Resolver. Parent workflow `4WbjLyw6AWo229Ym` is still inactive, but its updated due-scan branch now calls `4l2JbTOmHPWlC0hV` after exact resolver-key construction and before dispatch preflight/claim.
 
-The mapping is typed and explicit: `Provider_Message_Class` → `Message_Class`; `Event_Type` → `Trigger_Event_Type`; and the key also includes Business_ID, Channel, Locale, Provider_Name, and Provider_Environment. The Resolver/attach gate must verify the selected template and sender identity before claim; failure goes to the fail-closed block branch.
+The mapping is typed and explicit in the graph: `Provider_Message_Class` → `Message_Class`; `Event_Type` → `Trigger_Event_Type`; and the request also includes Business_ID, Channel, Locale, Provider_Name, and Provider_Environment. The Resolver call is wired before the attach/verify node and preflight decision. Exact code-level predicates and positive/negative branch behavior remain unverified until an integrated execution is available.
 
 Evidence must be kept distinct:
 - Main synthetic phone-purchase execution **5051** proved Planner output and Queue persistence **3/3** for three actions, including provider class/name/environment/locale. Queue readback had no provider-message-class or resolver-key errors, and all three fixture rows were deleted/read back absent. This execution predates the parent graph update at 13:40 UTC; it does not prove the new Resolver call.
