@@ -110,3 +110,46 @@ The execution details/readback call then encountered an n8n MCP connection outag
 ### Required next action
 
 When n8n MCP is available again, run the exact-prefix cleanup branch in `ck8X79cZQWV8FbLp` (manual trigger `Manual Trigger — Cleanup Synthetic Due Worker Registry Test`, run prefix `TEST-DW-INTEGRATION-20261111-1141-A-`), then independently verify zero matching rows in Queue, Attempts, Contact Permissions, Business Config, Outbound Line Registry, Message Template Registry and Receipts. Preserve the successful execution 5064 acceptance evidence; do not repeat it.
+
+
+## Message-policy scope isolated regression and final cleanup — execution 5080 (2026-11-12 UTC)
+
+Execution 5071 proved the new scope gate but its missing-template case was also outside the approved class list. To isolate the missing-template cause, a controlled follow-up execution **5080** reused the same unique cleanup prefix after the prior prefix scope had been fully read back at zero.
+
+### Scope fixture
+
+The synthetic `Message_Policy_Scope_JSON` was changed to explicitly include both:
+- `lifecycle_post_purchase_thanks`
+- `lifecycle_template_missing_test`
+
+It deliberately excluded `lifecycle_scope_rejected_test`. The Template Registry contained exact templates for the positive and out-of-scope classes, and intentionally contained no template for `lifecycle_template_missing_test`.
+
+### Results — execution 5080
+
+- **Positive, in-scope class:** scope verified; Resolver `verified` / 1 match; eligible only for no-send finalization; exact Claim and one Attempt persisted; Attempt readback finalized `blocked_before_send`; Queue finalized `blocked_dispatch_dependencies_missing` / `not_sent` with claim released. Both no-send verifiers passed.
+- **Out-of-scope class:** Resolver found an exact template (1 match), but scope verification was false with `sms_message_class_outside_approved_provider_scope`; `eligible_to_claim=false`; no Claim and no Attempt.
+- **Missing-template but in-scope class:** `message_policy_scope_verified=true`; Resolver returned `blocked_template_not_found`, `match_count=0`, and only `no_exact_message_template_match`; the item was blocked before Claim/Attempt. This isolates the missing-template behavior from the policy-scope gate.
+- Main execution status `success`; final safety-block verifier passed with 2 blocked IDs and zero verification errors. The Claim node and Attempt insertion each processed exactly one item (the positive branch only).
+- Pre-cleanup readback: exactly 3 Queue rows (all blocked, `not_sent`; positive lease released), exactly 1 synthetic Attempt (`blocked_before_send`; blank Provider_Message_ID and request timestamps), zero Receipts.
+
+### Cleanup — execution 5088
+
+- Before cleanup, the Attempts cleanup filter had been narrowed to exact prefix `TEST-DW-INTEGRATION-20261111-1141-A-%` plus `Is_Synthetic_Test=true`; no day-wide deletion selector remains for this test.
+- Cleanup execution **5088** succeeded with all six delete branches executed and no node errors.
+- Independent post-cleanup readback returned zero rows in all seven scopes:
+  - Queue: 0
+  - Attempts: 0
+  - Contact Permissions: 0
+  - Business Config Registry: 0
+  - Outbound Line Registry: 0
+  - Message Template Registry: 0
+  - Delivery Receipts: 0
+
+### Closed interpretation
+
+The policy-scope control is now covered separately from Resolver exact-template availability:
+1. allowed scope + exact template → one no-send-only Claim/Attempt and safely released Queue;
+2. out-of-scope message class + exact template → block before Claim;
+3. in-scope message class + missing template → block only on Resolver exact-match failure before Claim.
+
+Neither execution 5071 nor 5080 called the Provider Sender Adapter. No SMS.ir HTTP request, actual SMS, report lookup, activation or publish occurred. The main parent, Sender Adapter and Poller remain inactive; four Sandbox/Production POST/GET nodes remain disabled; Poller caller allow-list remains Sender Adapter only.
