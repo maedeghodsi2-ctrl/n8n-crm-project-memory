@@ -5208,3 +5208,17 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - The execution-detail read and one retry failed with n8n MCP `UNAVAILABLE`. Do not claim final assertions/cleanup complete yet. The synthetic run used the existing exact-prefix cleanup workflow; execute it when n8n reconnects and verify zero matching rows in Queue, Attempts, Contact Permissions, Business Config, Outbound Line Registry, Message Template Registry and Receipts.
 - Detailed updates are appended to [PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md](PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md) and [PHASE4_SMSIR_OFFICIAL_PROVIDER_REQUIREMENTS_2026-11-11.md](PHASE4_SMSIR_OFFICIAL_PROVIDER_REQUIREMENTS_2026-11-11.md).
 - No Provider HTTP call or real SMS was performed. All workflows remain inactive, all four Provider POST/GET nodes remain disabled and Poller caller policy remains Sender Adapter only.
+
+
+### 2026-11-12 — Message-policy scope isolated regression and cleanup closed (execution 5080)
+
+- Reconnected n8n; execution **5071** was confirmed `success`. Cleanup workflow `ck8X79cZQWV8FbLp` selectors were inspected. The Attempts deletion filter was narrowed from a day-wide prefix to exact run prefix `TEST-DW-INTEGRATION-20261111-1141-A-%` and retained `Is_Synthetic_Test=true`.
+- Cleanup **5079** for execution 5071 succeeded; independent readback returned zero rows in Queue, Attempts, Contact Permissions, Business Config, Outbound Line, Template Registry and Receipts.
+- Re-ran a clean three-branch synthetic test as execution **5080**. Policy scope included `lifecycle_post_purchase_thanks` and `lifecycle_template_missing_test`, but excluded `lifecycle_scope_rejected_test`. Template Registry had exact templates for the positive/out-of-scope classes and no row for the in-scope missing-template class.
+- **Positive:** allowed scope + exact template → one Claim, one Attempt, no-send finalization; Attempt `blocked_before_send`; Queue `blocked_dispatch_dependencies_missing` / `not_sent`, lease released; both finalization verifiers passed.
+- **Out-of-scope:** exact template existed, but class absent from policy scope → `sms_message_class_outside_approved_provider_scope`, blocked before Claim/Attempt.
+- **Isolated missing-template:** `message_policy_scope_verified=true`; Resolver returned `blocked_template_not_found`, `match_count=0`, and `no_exact_message_template_match`; blocked before Claim/Attempt. Final safety-block verifier passed with two blocked IDs and zero errors.
+- Pre-cleanup readback confirmed exactly 3 Queue rows (all blocked/not_sent), 1 synthetic Attempt (blocked_before_send; no Provider_Message_ID/request timestamps), 0 Receipts.
+- Cleanup **5088** passed. Independent post-cleanup readback: Queue 0, Attempts 0, Contact Permissions 0, Business Config 0, Outbound Line 0, Message Template Registry 0, Receipts 0.
+- No Provider HTTP/GET/POST, SMS, report lookup, activation or publish. Main parent, Sender Adapter, Poller inactive; all four Provider HTTP nodes disabled; Poller caller policy still Sender Adapter only.
+- Updated evidence: [PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md](PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md).
