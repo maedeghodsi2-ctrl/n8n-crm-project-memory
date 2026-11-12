@@ -109,3 +109,15 @@ Synthetic main-parent execution **5071** exercised:
 - missing exact template → Resolver unverified and blocked.
 
 Execution 5071 ended successfully, but the subsequent n8n detail read and one retry were unavailable. Final assertion payload and independent cleanup/readback are therefore pending. Do not treat 5071 as a fully closed acceptance until cleanup workflow `ck8X79cZQWV8FbLp` is executed for exact prefix `TEST-DW-INTEGRATION-20261111-1141-A-` and all seven table scopes are verified empty.
+
+
+## Message-policy scope regression — isolated missing-template proof completed (2026-11-12)
+
+Execution **5080** is the isolated follow-up to scope-gate execution 5071. The policy scope explicitly allowed `lifecycle_template_missing_test` while no template row existed for that class. Results:
+- The missing-template item had `message_policy_scope_verified=true` and Resolver `blocked_template_not_found` / `match_count=0` with `no_exact_message_template_match`; it was blocked before Claim/Attempt.
+- A separate class with an exact Registry template but omitted from the allowed scope failed with `sms_message_class_outside_approved_provider_scope` before Claim.
+- The one in-scope exact-template positive item was allowed only to no-send finalization; its single Attempt was read back as `blocked_before_send`, and the Queue claim was released.
+- Main safety-block verification passed (two blocked items, zero verification errors). Cleanup execution **5088** passed and independent reads found zero rows in Queue, Attempts, Contact Permissions, Business Config, Outbound Line, Template Registry and Receipts.
+- No Provider HTTP, actual SMS, report lookup, activation or publish occurred.
+
+Full trace: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/blob/main/PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md
