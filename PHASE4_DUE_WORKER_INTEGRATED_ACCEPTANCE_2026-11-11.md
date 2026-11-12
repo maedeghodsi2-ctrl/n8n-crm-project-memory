@@ -153,3 +153,37 @@ The policy-scope control is now covered separately from Resolver exact-template 
 3. in-scope message class + missing template → block only on Resolver exact-match failure before Claim.
 
 Neither execution 5071 nor 5080 called the Provider Sender Adapter. No SMS.ir HTTP request, actual SMS, report lookup, activation or publish occurred. The main parent, Sender Adapter and Poller remain inactive; four Sandbox/Production POST/GET nodes remain disabled; Poller caller allow-list remains Sender Adapter only.
+
+
+## Message-policy scope schema v1.1 — provider/line/evidence identity binding (execution 5089)
+
+A final provenance-binding hardening was applied to the main parent node `Attach Live Contact Permission Snapshot`.
+
+### Required schema 1.1 fields and checks
+
+In addition to the v1.0 class/event/channel allow-list, a policy scope must now:
+- Bind exact `business_id` to the Queue Business_ID.
+- Bind `provider_name=SMS.ir` and exact `provider_environment`.
+- Bind `provider_line_reference` to the selected Outbound Line Registry row.
+- Bind `evidence_source_system` and `evidence_source_record_id` to the same Outbound Line Registry row's source identity.
+- Declare `evidence_verified=true`, `evidence_verification_status=verified`, a non-empty `evidence_document_reference`, and a non-empty `evidence_verified_by`.
+- Carry a valid non-future `evidence_verified_at`, valid non-future `approved_at`, and (when supplied) a future `expires_at`.
+- Continue to match `approval_reference` to `Message_Policy_Approval_Reference`, and provide explicit audience, content purpose, approved Message_Class list, Trigger_Event_Type list and channels.
+
+These are fail-closed metadata/provenance checks. They do not cryptographically authenticate a provider document or replace human review of the referenced approval. Real approval source records must still be verified before production release.
+
+### Execution 5089
+
+Three synthetic businesses, lines, templates, contacts and due actions were created. All three Resolver lookups had an exact verified template match, isolating policy-scope identity checks:
+
+1. **Valid binding:** exact Business_ID / SMS.ir / Sandbox / line reference / evidence source identity. Scope verified; only no-send finalization was eligible. Exactly one Claim and one Attempt; Attempt finalized `blocked_before_send`; Queue finalized `not_sent` / claim released. Both no-send verifiers passed.
+2. **Wrong line reference:** exact template existed, but `provider_line_reference` in the policy scope did not match the selected line. Block reason: `sms_message_policy_scope_line_reference_mismatch`; no Claim/Attempt.
+3. **Wrong source record:** exact template existed, but `evidence_source_record_id` did not match the line row's `Source_Record_ID`. Block reason: `sms_message_policy_scope_evidence_source_record_mismatch`; no Claim/Attempt.
+
+Main execution **5089** completed with status `success`; final safety-block verifier passed with two blocked items and zero verification errors. Pre-cleanup readback showed three Queue rows (all blocked and `not_sent`), one synthetic Attempt (`blocked_before_send`, empty Provider_Message_ID/request timestamps), and zero Receipts.
+
+### Cleanup 5097 and final state
+
+Cleanup execution **5097** succeeded; all six delete branches executed without error. Independent readback verified zero rows in Queue, Attempts, Contact Permissions, Business Config Registry, Outbound Line Registry, Message Template Registry and Receipts.
+
+The Outbound Line Registry schema still has the `Message_Policy_Scope_JSON` column, but no operational or synthetic row remains from this test. All Provider I/O and workflow activation locks remain unchanged.
