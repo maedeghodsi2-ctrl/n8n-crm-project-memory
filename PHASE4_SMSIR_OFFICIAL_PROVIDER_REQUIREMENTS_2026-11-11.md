@@ -121,3 +121,17 @@ Execution **5080** is the isolated follow-up to scope-gate execution 5071. The p
 - No Provider HTTP, actual SMS, report lookup, activation or publish occurred.
 
 Full trace: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/blob/main/PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md
+
+
+## Message-policy scope schema v1.1 — identity and evidence provenance binding (2026-11-12)
+
+The parent Due Worker now requires `Message_Policy_Scope_JSON.schema_version=1.1`. In addition to exact approved Message_Class, Trigger_Event_Type and channel membership, the scope must bind to the same Business_ID, SMS.ir provider, environment and exact Outbound Line Registry Provider_Line_Reference. Its `evidence_source_system` / `evidence_source_record_id` must match that line row's source identity. It also requires `evidence_verified=true`, verification status, evidence-document reference, verifier, valid verification/approval timestamps, and a non-expired expiry when one is supplied.
+
+Synthetic execution **5089** passed:
+- correctly bound scope → Claim/Attempt allowed only for no-send finalization; Attempt `blocked_before_send`, Queue claim released;
+- wrong line reference → `sms_message_policy_scope_line_reference_mismatch`, blocked before Claim;
+- wrong evidence source record → `sms_message_policy_scope_evidence_source_record_mismatch`, blocked before Claim.
+
+All three had exact Resolver template matches, isolating policy-scope checks. Cleanup **5097** passed and independent readback confirmed zero rows in Queue, Attempts, Contact Permissions, Business Config, Outbound Line, Template Registry and Receipts.
+
+This is an identity/provenance consistency guard, **not cryptographic authentication** of a Provider approval. The actual referenced SMS.ir/operator evidence still requires human/source verification before production release. The main parent/Sender/Poller remain inactive and all four Sandbox/Production POST/GET nodes remain disabled.
