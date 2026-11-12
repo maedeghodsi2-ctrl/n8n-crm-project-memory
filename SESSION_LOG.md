@@ -5222,3 +5222,14 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Cleanup **5088** passed. Independent post-cleanup readback: Queue 0, Attempts 0, Contact Permissions 0, Business Config 0, Outbound Line 0, Message Template Registry 0, Receipts 0.
 - No Provider HTTP/GET/POST, SMS, report lookup, activation or publish. Main parent, Sender Adapter, Poller inactive; all four Provider HTTP nodes disabled; Poller caller policy still Sender Adapter only.
 - Updated evidence: [PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md](PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md).
+
+
+### 2026-11-12 — Message-policy scope schema v1.1 identity/evidence binding passed (execution 5089)
+
+- Hardened `Attach Live Contact Permission Snapshot` to require policy scope schema `1.1`: exact Business_ID, SMS.ir provider, environment and Outbound Line Provider_Line_Reference; evidence source system and record ID equal the selected line Registry row; `evidence_verified=true`, status verified, evidence document reference, verifier, valid verification/approval timestamps, and non-expired expiry if supplied. Class/event/channel allow-list checks remain.
+- This is metadata/provenance consistency, not cryptographic Provider-document authentication. Actual approval source documents still require authorized human/source verification.
+- Execution **5089** passed with three synthetic businesses and all three exact Resolver template matches: valid scope reached only the no-send finalization path (one Claim, one Attempt, `blocked_before_send`, Queue claim released); wrong line reference blocked before Claim with `sms_message_policy_scope_line_reference_mismatch`; wrong evidence source record blocked before Claim with `sms_message_policy_scope_evidence_source_record_mismatch`. Final safety-block verifier passed with two blocked items and zero errors.
+- Pre-cleanup readback: three Queue rows, one synthetic Attempt, zero Receipts. Cleanup execution **5097** succeeded.
+- Independent post-cleanup readback returned zero in Queue, Attempts, Contact Permissions, Business Config Registry, Outbound Line Registry, Message Template Registry and Receipts.
+- No SMS.ir API request, SMS, report lookup, workflow activation or publish. Main parent, Sender Adapter and Poller remain inactive; all four Sandbox/Production POST/GET nodes disabled; Poller caller allow-list remains Sender Adapter only.
+- Latest acceptance detail: [PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md](PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md).
