@@ -492,3 +492,56 @@ Detailed addendum: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/b
 
 Release posture remains unchanged: only real, authorized provider/business records may populate operational registries; provider I/O and workflow activation stay locked pending account-specific approval and explicit owner release authorization.
 
+
+
+## 2026-11-13 — Static Crosswalk workbook forensic re-read and Gate 0 correction
+
+### Evidence source and live-refresh limitation
+
+Read-only inspection of Library file `Phase4_Metadata_Import(2).xlsx` (modified 2026-11-08 07:24 UTC) found:
+- `Schema_Crosswalk`: 149 worksheet rows, 148 data rows, columns A:O.
+- `Data_Dictionary`: 277 worksheet rows, 276 data rows, columns A:P.
+
+This is a stored workbook snapshot, **not a fresh read of the live Google Sheet**. Two executions of the existing read-only `Phase 4 — Metadata Contract Summary (Read Only)` workflow failed at `Read All Data Dictionary Fields` with Google Sheets DNS error `The DNS server returned an error, perhaps the server is offline` (executions 5098 and 5099). No Sheet or n8n mutation was performed. Use the following figures as snapshot evidence until a live refresh succeeds.
+
+### Exact Crosswalk snapshot distribution
+
+- Permission counts: 110 rows `Read_Allowed=false / Write_Allowed=false / Mapping_Status=OPEN`; 38 rows `false / false / MAPPED`. Therefore **all 148 rows still deny reads and writes**.
+- Confidence: 110 `OPEN/LOW`; 36 `MAPPED/HIGH`; 2 `MAPPED/MEDIUM`.
+- Source-tab inventory: `CRM_Final` 49; `Customer_State` 58; `product` 8; `Services` 11; `Business_Config_Master` 20; `Business Profile` 2.
+- The Crosswalk contains **zero** source rows whose `Source_Tab` is exactly `Business_Profile` or `Pilot_Business_Config`.
+- It contains **zero** canonical targets in the `Phase4_*_Registry` namespace.
+- The 2 `Business Profile` rows are legacy key/value mappings (`Key` and `Value`) to `Business_Profile.Notes`, both `OPEN/LOW` and requiring an explicit row-to-column pivot contract.
+
+### Exact Business_Config_Master findings
+
+20 legacy source columns:
+- 14 `MAPPED/HIGH`, 6 `OPEN/LOW`.
+- The 14 mapped source headers are `business_id`, `business_name`, `business_category`, `business_summary`, `business_areas`, `supported_domains`, `response_tone`, `domain_configs`, `field_mappings`, `relation_rules`, `data_sources`, `config_version`, `config_status`, `config_updated_at`.
+- The 6 kept-open columns are `business_type`, `business_goals`, `greeting_enabled`, `emoji_enabled`, `offer_help`, and `indexer_configs`. The reasons are material: business type is not business category; goals are not general Notes; the three flags do not define the JSON schema for Response_Style; and `indexer_configs` is not `domain_configs`.
+- Of the 14 `MAPPED` rows, **7 target fields are still `OPEN` in Data_Dictionary**: `Business_Profile.Business_Description`, `Business_Profile.Service_Area`, `Pilot_Business_Config.Enabled_Domains_JSON`, `Pilot_Business_Config.Domain_Configs_JSON`, `Pilot_Business_Config.Field_Mappings_JSON`, `Pilot_Business_Config.Relation_Rules_JSON`, and `Pilot_Business_Config.Data_Sources_JSON`. Do not project these seven until their field contracts and owners are activated.
+- `response_tone` maps to `Business_Profile.Brand_Tone`, which Data_Dictionary classifies as `INTERNAL`. Its MAPPED status does not authorize external-AI retrieval/indexing.
+- None of the 148 Crosswalk rows maps to a Phase 4 operational Registry target. The legacy source-to-canonical mapping and the canonical-to-Registry projection are separate contracts; both must be explicit.
+
+### Data_Dictionary snapshot (49 Business fields)
+
+- `Business_Profile`: 29 fields; 7 `ACTIVE`, 22 `OPEN`. Privacy: 2 `PUBLIC`, 25 `INTERNAL`, 2 `CONFIDENTIAL`.
+- `Pilot_Business_Config`: 20 fields; 8 `ACTIVE`, 12 `OPEN`. All 20 are `INTERNAL`.
+- A field being `ACTIVE` describes a schema contract only. It does not grant source read/write permission or external retrieval permission.
+- `Legal_Business_Name` and `Prohibited_Claims_JSON` are `CONFIDENTIAL`; do not expose them to external AI. `Brand_Tone`, `Business_ID`, and Pilot config fields are `INTERNAL`; they require separate purpose/consumer approval even if the workflow needs them operationally.
+- The only two PUBLIC fields in the Business_Profile dictionary are `Public_Business_Name` and `Business_Category`; this still does not grant the Crosswalk or Registry write permissions.
+
+### Gate 0 consequence
+
+Do **not** bulk-enable the 14 legacy `MAPPED` rows and do not flip all 148 permissions. Gate 0 requires a narrow, owner-approved reconstruction:
+
+1. Choose the canonical authority for `Business_ID`, business profile facts, and operational config: either identify a current approved source tab/record or deliberately authorize a legacy source. The current `Business_Profile` and `Pilot_Business_Config` tabs had headers but zero Business_ID records in the last live audit (execution 5021); the current snapshot's Crosswalk does not contain these exact source-tab names.
+2. Authorize `Read_Allowed` and `Write_Allowed` independently per exact source field and purpose. A source needed only for read must not automatically receive write permission.
+3. Activate/resolve the 7 OPEN target field contracts before considering their old MAPPED source candidates.
+4. Keep INTERNAL/CONFIDENTIAL data outside external retrieval unless separately authorized at field and purpose level.
+5. Add separate, deterministic field-level mappings from approved canonical business/config fields into the actual Phase 4 operational Registry columns. None exists in the current Crosswalk snapshot.
+6. Record owner, approver, purpose, transformation, source identity, target field, privacy class, permission decision, version and timestamp.
+
+Current direct read of Phase 4 operational registries on 2026-11-13 still returned 0 rows each for Business Config, Outbound Line and Message Template. The main parent, Sender Adapter, Poller and cleanup workflow remain inactive; POST/GET nodes remain disabled; manual send authorization remains false.
+
+This audit used the stored workbook and live n8n metadata only. It did not edit the workbook or Google Sheet, alter Crosswalk permissions, write an operational Registry row, or call SMS.ir.
