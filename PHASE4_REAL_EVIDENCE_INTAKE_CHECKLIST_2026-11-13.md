@@ -235,3 +235,18 @@ Do not bulk-enable legacy rows. The owner must decide the canonical source for B
 The last direct live audit found zero Business_ID rows in Business_Profile and Pilot_Business_Config, while the latest direct reads still show 0 operational rows in each of the three Phase 4 registries. The live metadata summary could not be refreshed due to Google Sheets DNS failure, so re-read the live sheet before any eventual mutation.
 
 No workbook, Sheet, Crosswalk permission, Registry row, workflow activation or Provider I/O was changed in this review.
+
+
+## Recommended Gate 0 decision path (proposal only; no live change)
+
+**Recommended default:** use the named canonical tabs `Business_Profile` and `Pilot_Business_Config` as the authoritative business profile/config sources once the owner confirms this choice. Do not use legacy `Business_Config_Master` as a production source only because its old rows say MAPPED.
+
+Create a new 49-field Crosswalk slice matching the 29 + 20 current canonical headers, initially all `OPEN` with `Read_Allowed=false` and `Write_Allowed=false`. This is schema documentation only; it grants no permission. Then:
+- approve exact field-level read and write separately;
+- approve purpose and privacy separately (only two Business_Profile fields are PUBLIC; the rest are INTERNAL/CONFIDENTIAL);
+- resolve Data_Dictionary contracts before mapping any OPEN target;
+- define the three separate projections to Business Config, Outbound Line and Message Template Registries.
+
+Keep the legacy 14 MAPPED / 6 OPEN Business_Config_Master rows disabled unless the owner explicitly reconfirms the legacy tab as canonical. The 7 MAPPED source fields whose Data_Dictionary targets remain OPEN stay blocked regardless.
+
+**Single owner decision needed to proceed:** confirm whether the official source of truth should be the two canonical tabs `Business_Profile` + `Pilot_Business_Config` (recommended), or whether `Business_Config_Master` is still authoritative. No live Sheet or Registry changes will be made before this is decided and permission scope is approved.
