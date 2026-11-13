@@ -206,3 +206,32 @@ A fresh n8n read-only inspection on 2026-11-13 confirmed:
 - Direct table reads returned 0 rows in Business Config Registry, Outbound Line Registry and Message Template Registry.
 
 This was read-only. No workflow was executed or activated, no HTTP node was enabled, no table row was inserted/updated/deleted, and no SMS.ir API request was sent.
+
+
+## 2026-11-13 — Gate 0 static workbook forensic findings (live refresh unavailable)
+
+The stored Library workbook `Phase4_Metadata_Import(2).xlsx` (modified 2026-11-08 07:24 UTC) was inspected read-only. Its sheets contain 148 Crosswalk data rows and 276 Data_Dictionary rows. This is a stored snapshot, not a live Sheet refresh. Two runs of the read-only n8n metadata-summary workflow (executions 5098 and 5099) failed at the first Google Sheets read with DNS error; no Sheet data was changed.
+
+### Crosswalk facts from the stored snapshot
+
+- All 148 rows have `Read_Allowed=false` and `Write_Allowed=false`: 110 `OPEN/LOW`, 38 `MAPPED` (36 HIGH, 2 MEDIUM).
+- Source tabs: `CRM_Final` 49, `Customer_State` 58, `product` 8, `Services` 11, `Business_Config_Master` 20, `Business Profile` 2.
+- Zero rows have source tab exactly `Business_Profile` or `Pilot_Business_Config`; zero rows target a `Phase4_*_Registry`.
+- `Business_Config_Master` has 20 fields: 14 MAPPED/HIGH and 6 OPEN/LOW. The two `Business Profile` rows (`Key`, `Value`) remain OPEN because they require a deliberate pivot.
+- Seven of those 14 MAPPED Business_Config_Master fields target OPEN Data_Dictionary fields: `Business_Description`, `Service_Area`, `Enabled_Domains_JSON`, `Domain_Configs_JSON`, `Field_Mappings_JSON`, `Relation_Rules_JSON`, `Data_Sources_JSON`.
+- `response_tone` maps to INTERNAL `Brand_Tone`; it is not an external-AI allowlist. `business_type`, `business_goals`, the greeting/emoji/offer flags and `indexer_configs` remain OPEN for distinct schema reasons.
+
+### Data_Dictionary facts
+
+- 49 business fields: Business_Profile 7 ACTIVE / 22 OPEN; Pilot_Business_Config 8 ACTIVE / 12 OPEN.
+- Business_Profile privacy: 2 PUBLIC, 25 INTERNAL, 2 CONFIDENTIAL. Pilot_Business_Config: all 20 INTERNAL.
+- ACTIVE means a field contract exists; it does not grant read/write access or external retrieval permission.
+- Only Public_Business_Name and Business_Category are PUBLIC in Business_Profile. Legal_Business_Name and Prohibited_Claims_JSON are CONFIDENTIAL.
+
+### Required owner decision — minimum Gate 0 scope
+
+Do not bulk-enable legacy rows. The owner must decide the canonical source for Business_ID, current business profile and Pilot config; approve exact field-level read/write permissions separately; resolve the seven OPEN destination contracts; approve privacy/use purposes; and approve a separate deterministic projection into the three Phase 4 operational registries. The old Crosswalk currently contains no such Registry projection.
+
+The last direct live audit found zero Business_ID rows in Business_Profile and Pilot_Business_Config, while the latest direct reads still show 0 operational rows in each of the three Phase 4 registries. The live metadata summary could not be refreshed due to Google Sheets DNS failure, so re-read the live sheet before any eventual mutation.
+
+No workbook, Sheet, Crosswalk permission, Registry row, workflow activation or Provider I/O was changed in this review.
