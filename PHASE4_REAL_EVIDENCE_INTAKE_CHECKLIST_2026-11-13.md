@@ -269,3 +269,14 @@ The owner directed the source choice to follow Phase 1 and to apply one common r
 This resolves the earlier owner-choice question for the design. It does **not** enable source permissions or authorize writes. Live Google Sheets re-read remains blocked by DNS errors; retry only after connectivity recovers. No sheet, Crosswalk, registry, workflow or provider state was changed.
 
 Full governance contract: [PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11-13.md](PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11-13.md).
+
+
+## Addendum — Phase 1 authority alignment correction (2026-11-13)
+
+- Phase 1 spec 109/111 treats Business_Config_Master as the logical configuration-source candidate; Business_Profile Key/Value authority was unresolved. Spec 115's 10-key parity finding was limited to the supplied comparison and treated Business_Profile as a read-only legacy projection. It does not prove a 29-field live profile source.
+- Phase 4 keeps identical governance rules for Business_Profile and Pilot_Business_Config, but distinct intended roles. Pilot_Business_Config is the normalized successor target for the Phase 1 config concept; it is not yet a verified live source. No parallel BCM/Pilot source, dual writer or automatic fallback.
+- 49 fields (29 + 20) are staged from the 2026-11-08 Data_Dictionary snapshot only. Do not import them into the live Crosswalk until exact live headers, workbook/tab binding and physical column positions are freshly read.
+- All 49 candidate fields remain OPEN; Read=false; Write=false; External-AI=false. Data_Dictionary ACTIVE is not permission.
+- Read-only n8n schema check found Business Config Registry timestamp columns are string-typed while Data_Dictionary defines TIMESTAMP; explicit RFC3339 serialization is required. Business Config, Outbound Line and Message Template registries each currently have 0 rows.
+- Current live Google Sheet source row counts remain UNKNOWN because DNS blocked reads. No Sheet, Crosswalk, Registry, workflow or provider state was mutated.
+- Corrected contract: [PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_1_2026-11-13.md](PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_1_2026-11-13.md). Field matrix: [PHASE4_BUSINESS_FIELD_AUTHORITY_MATRIX_DRAFT_2026-11-13.md](PHASE4_BUSINESS_FIELD_AUTHORITY_MATRIX_DRAFT_2026-11-13.md).
