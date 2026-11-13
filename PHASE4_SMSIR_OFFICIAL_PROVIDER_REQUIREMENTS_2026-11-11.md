@@ -37,11 +37,11 @@ Official REST documentation describes:
 - `messageId` is an integer.
 - The response includes `MessageId`, mobile number, message text, send timestamp, line number, cost, nullable-byte `DeliveryState`, and nullable delivery timestamp.
 
-The official page does **not** define the meaning of the numeric `DeliveryState` codes in the checked section. An example response containing a numeric state is an example value, not a code dictionary.
+The same official REST page includes a dedicated delivery-state table, rechecked on 2026-11-13. It documents: 1 = delivered to handset; 2 = not delivered to handset; 3 = processing at telecom; 4 = not reached telecom; 5 = reached telecom; 6 = error; 7 = blacklist.
 
-**Phase 4 consequence:** validate `Provider_Message_ID` as a positive integer before a future report lookup; continue removing mobile and message text from normalized operational evidence; do not infer a delivery state from an example. Keep the code-to-state map provisional until SMS.ir publishes a current mapping or supplies written confirmation for the relevant account/API version.
+**Phase 4 consequence:** the existing synthetic-tested classification for codes 1–7 is now supported by the provider's published table: 1=delivered; 3/5=pending; 2/4/6/7=failed. Code 5 means reached the telecom operator, not the handset, so it must remain pending. `DeliveryState=null`, code 8 and every unlisted value remain unknown/fail-closed; code 8 is not in the official table. Validate `Provider_Message_ID` as a positive integer before any future report lookup, and do not retain Mobile or MessageText in normalized operational evidence.
 
-Official source: https://sms.ir/rest-api/ (per-message report section)
+Official source: https://sms.ir/rest-api/ (per-message report lines 649–667; delivery-state table lines 1211–1221).
 
 ## Official service-line / content-purpose requirements
 
@@ -68,10 +68,10 @@ Official source: https://sms.ir/خدماتی-سازی-خطوط/ (service-ization
 | Provider template ID type | Official documentation: integer | Use positive numeric ID; actual account template still requires registration |
 | Verify parameter keys | Official documentation: exact panel template keys, without surrounding `#` | Validate exact names and values from actual panel template |
 | Single-message report endpoint | Official documentation: GET by integer MessageId | Endpoint documented; actual account entitlement and report retention not confirmed |
-| DeliveryState code meanings | Not defined in checked official page | Provisional; provider-owned mapping/written confirmation required |
+| DeliveryState code meanings | Official REST page publishes codes 1–7 | Existing 1–7 mapping confirmed; null/unlisted values fail closed |
 | Service-line eligibility | Official service-ization process and obligations | Account/line-specific approval evidence required |
 | Approved business message scope | Applicant must declare audience and message purpose/content | Actual scope approval required; do not infer from Verify support |
-| Sandbox report retention | Not confirmed in checked official REST page | Keep Sandbox report hard-lock; third-party claims remain secondary evidence |
+| Sandbox report retention | Official REST page says Sandbox reports are not recorded | Sandbox report polling is unsupported by the documented design; keep Sandbox GET locked |
 | Production sender, plan, line and content approvals | Public docs cannot establish the user's private account status | Obtain from the authenticated panel/provider support before release |
 
 ## Required release evidence in Phase 4 registries
@@ -82,7 +82,7 @@ Before any production release, require:
 3. Provider approval reference and an evidence record that explicitly covers the intended audience and message-purpose/classes.
 4. Verified opt-out policy and operational suppression handling consistent with SMS.ir's stated line obligations.
 5. A panel-created template ID/version, exact parameter schema and sender binding for each approved Message_Class / Trigger_Event_Type / channel / locale / provider / environment key.
-6. Provider-owned report availability, retention/latency/rate-limit evidence and an authoritative DeliveryState map before enabling report polling.
+6. Account-specific Production report entitlement, retention/latency and polling/rate-limit evidence before enabling report polling. The public DeliveryState table is now confirmed; a provider-written code dictionary is no longer required unless the account/API version differs.
 
 No user credential, API key, live mobile number, or private account secret is recorded in this document.
 
@@ -135,3 +135,22 @@ Synthetic execution **5089** passed:
 All three had exact Resolver template matches, isolating policy-scope checks. Cleanup **5097** passed and independent readback confirmed zero rows in Queue, Attempts, Contact Permissions, Business Config, Outbound Line, Template Registry and Receipts.
 
 This is an identity/provenance consistency guard, **not cryptographic authentication** of a Provider approval. The actual referenced SMS.ir/operator evidence still requires human/source verification before production release. The main parent/Sender/Poller remain inactive and all four Sandbox/Production POST/GET nodes remain disabled.
+
+
+## Official REST documentation recheck — 2026-11-13 (supersedes earlier report uncertainty)
+
+The official SMS.ir REST API page was re-opened and checked directly on 2026-11-13:
+
+1. Per-message report: `GET /v1/send/{messageId}`, with an integer MessageId. The response includes Mobile, MessageText, nullable DeliveryState and nullable DeliveryDateTime. Keep Mobile and MessageText out of normalized operational evidence.
+2. Official delivery states: 1 = delivered to handset; 2 = not delivered to handset; 3 = processing at telecom; 4 = not reached telecom; 5 = reached telecom; 6 = error; 7 = blacklist. Phase 4 mapping remains 1=delivered, 3/5=pending, 2/4/6/7=failed. Null, 8 and unlisted values remain unknown/fail-closed.
+3. Sandbox: responses are simulated, no real SMS is sent or charged, and no send reports are stored; only the immediate response is displayed. The documented default Sandbox Verify template is ID `123456` with parameter `Code`. Do not attempt Sandbox report polling.
+4. Verify method inconsistency: the general Verify contract specifies `POST /v1/send/verify`; the Sandbox sample labels its method `GET` despite displaying a JSON request body. Keep POST as the canonical Verify method; do not copy the apparent Sandbox sample typo.
+5. Plan entitlement ambiguity: the public pricing page lists the Basic/free tier with one API key and two Fast Send templates, while the REST status table includes code `119` stating an upgrade is needed for personalized templates. These official statements are not fully harmonized. Check the authenticated panel and exact account behavior before assuming custom Verify template access or purchasing an upgrade.
+6. Remaining report blocker: account-specific Production GET entitlement, retention/latency and approved polling/rate limits. The published DeliveryState table and Sandbox no-report behavior are no longer blockers.
+
+Official references:
+- REST API: https://sms.ir/rest-api/
+- Pricing: https://sms.ir/pricing/
+- Service-line requirements: https://sms.ir/خدماتی-سازی-خطوط/
+
+No API key was used; no Provider request, SMS, report lookup, n8n execution, workflow activation or operational-registry write occurred during this documentation recheck.
