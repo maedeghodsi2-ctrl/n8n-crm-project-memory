@@ -210,7 +210,7 @@ This was read-only. No workflow was executed or activated, no HTTP node was enab
 
 ## 2026-11-13 — Gate 0 static workbook forensic findings (live refresh unavailable)
 
-The stored Library workbook `Phase4_Metadata_Import(2).xlsx` (modified 2026-11-08 07:24 UTC) was inspected read-only. Its sheets contain 148 Crosswalk data rows and 276 Data_Dictionary rows. This is a stored snapshot, not a live Sheet refresh. Two runs of the read-only n8n metadata-summary workflow (executions 5098 and 5099) failed at the first Google Sheets read with DNS error; no Sheet data was changed.
+The stored Library workbook `Phase4_Metadata_Import(2).xlsx` (modified 2026-11-08 07:24 UTC) was inspected read-only. Its sheets contain 148 Crosswalk data rows and 276 Data_Dictionary rows. This is a stored snapshot, not a live Sheet refresh. The metadata-summary workflow failed at the first Google Sheets read on executions 5098 and 5099, and the separate Business Knowledge Source Audit failed at `Read Business_Profile Only` on execution 5100; all three returned the same DNS error. No Sheet data was changed.
 
 ### Crosswalk facts from the stored snapshot
 
