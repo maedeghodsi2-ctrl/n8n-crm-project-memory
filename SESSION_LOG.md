@@ -5247,3 +5247,16 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - No API key usage, Provider HTTP, SMS, report lookup, n8n execution, workflow activation, HTTP-node enablement or operational registry write occurred during this documentation pass.
 - Checklist: PHASE4_REAL_EVIDENCE_INTAKE_CHECKLIST_2026-11-13.md
 - Updated Provider Requirements and Poller/Receipt Integration documents to supersede earlier provisional report-state and Sandbox statements.
+
+
+### 2026-11-13 — Gate 0 Crosswalk forensic re-read from stored workbook
+
+- Located Library file `Phase4_Metadata_Import(2).xlsx` (modified 2026-11-08 07:24 UTC) and inspected with artifact_tool read-only. `Schema_Crosswalk` contains 148 rows; `Data_Dictionary` contains 276 rows.
+- Snapshot permissions: 110 OPEN / 38 MAPPED; **all 148 deny both Read_Allowed and Write_Allowed**. Confidence distribution: 36 MAPPED/HIGH, 2 MAPPED/MEDIUM, 110 OPEN/LOW.
+- Source tabs: CRM_Final 49, Customer_State 58, product 8, Services 11, Business_Config_Master 20, Business Profile 2. No exact Business_Profile or Pilot_Business_Config source-tab rows and no Phase4 operational Registry target rows.
+- Business_Config_Master: 14 MAPPED/HIGH, 6 OPEN/LOW. Seven MAPPED destinations are still OPEN in Data_Dictionary: Business_Description, Service_Area, Enabled_Domains_JSON, Domain_Configs_JSON, Field_Mappings_JSON, Relation_Rules_JSON, Data_Sources_JSON. `response_tone` points to INTERNAL Brand_Tone; business_type/business_category, goals/Notes, three style flags/JSON, and indexer_configs/domain_configs must not be silently conflated. Two legacy `Business Profile` key/value rows remain OPEN due to pivot requirement.
+- Data_Dictionary business fields: Business_Profile 7 ACTIVE / 22 OPEN; Pilot_Business_Config 8 ACTIVE / 12 OPEN. Business_Profile privacy: 2 PUBLIC, 25 INTERNAL, 2 CONFIDENTIAL; Pilot_Business_Config all 20 INTERNAL. ACTIVE does not confer Crosswalk permissions or external retrieval rights.
+- Live Google Sheets refresh was retried using read-only metadata summary executions **5098** and **5099**; both failed with DNS error at `Read All Data Dictionary Fields`. No source row values were emitted and no data mutated. The snapshot counts match the prior audit, but are not claimed as a fresh live read.
+- Current live Phase 4 operational registry reads still show Business Config 0, Outbound Line 0, Message Template 0. Main, Sender, Poller and cleanup workflows remain inactive; all four provider POST/GET nodes remain disabled; static send release remains false.
+- Gate 0 should be solved by narrow owner-approved reconstruction: designate canonical source for Business_ID/profile/config; authorize read and write separately per exact field; resolve the seven OPEN target contracts; preserve privacy/use purpose; then define separate deterministic projections into the three Phase4 Registry tables. Do not bulk-enable 148 rows or promote the legacy 14 mappings.
+- No workbook/Sheet/Crosswalk write, operational Registry write, workflow activation or SMS.ir request occurred.
