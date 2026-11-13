@@ -187,3 +187,18 @@ Evidence must be kept distinct:
 The vendor-maintained TypeScript SDK source `src/report/reportMessage.ts` confirms a single-message report call using numeric `messageId`, HTTP `GET`, and path `/v1/send/{messageId}`. The response model carries `deliveryState` and `deliveryDateTime`. This confirms the generic report-method shape, not Sandbox report storage or authorization for the user's key. Keep Sandbox report hard-lock. Validate Message_ID as a positive numeric integer before any Production report lookup. The numeric delivery-state mapping remains provisional because the checked vendor SDK files do not define code meanings.
 
 Source: https://github.com/IPeCompany/SmsPanelV2.TypeScript/blob/main/src/report/reportMessage.ts
+
+
+## Official provider documentation supersedes the earlier provisional report note — 2026-11-13
+
+The earlier 2026-11-11 notes in this file recorded the DeliveryState mapping as provisional and Sandbox report retention as supported only by a community guide. A direct recheck of SMS.ir's own REST API page supersedes those statements:
+
+- Per-message report: `GET /v1/send/{messageId}`; integer MessageId; nullable `DeliveryState` and `DeliveryDateTime`.
+- Official delivery-state values: 1 delivered to handset; 2 not delivered to handset; 3 processing at telecom; 4 not reached telecom; 5 reached telecom; 6 error; 7 blacklist. Phase 4 classification: 1=delivered; 3/5=pending; 2/4/6/7=failed; null, 8 and unlisted values=unknown/fail-closed.
+- Sandbox responses are simulated and SMS.ir explicitly says no sending reports are stored. Do not test report GET in Sandbox; keep Sandbox GET disabled.
+- The general Verify contract says POST. The Sandbox example labels its method GET despite including a JSON body; retain POST for Verify.
+- Remaining report approval is account-specific Production GET entitlement, retention/latency and polling/rate-limit limits. A provider-written DeliveryState dictionary is no longer required unless the account/API version differs.
+
+Sources: https://sms.ir/rest-api/ (report lines 649–667; Sandbox lines 1075–1118; state table lines 1211–1221).
+
+No API request or SMS was made, and no workflow or HTTP-node setting was changed by this documentation update.
