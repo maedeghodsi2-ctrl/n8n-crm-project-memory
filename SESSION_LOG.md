@@ -5282,3 +5282,13 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Three projections into Business Config, Outbound Line and Message Template registries remain distinct explicit contracts.
 - Created [PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11-13.md](PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11-13.md); updated [source Crosswalk audit](PHASE4_SMSIR_REGISTRY_SOURCE_CROSSWALK_AUDIT_2026-11-10.md) and [real-evidence checklist](PHASE4_REAL_EVIDENCE_INTAKE_CHECKLIST_2026-11-13.md).
 - No Google Sheet/Crosswalk permission, Data_Dictionary, Registry row, n8n workflow or Provider state was changed. DNS remains a blocker for fresh live Google Sheets reads. Main/Sender/Poller/Cleanup remain inactive; Provider HTTP nodes remain disabled; manual send remains false; no SMS.ir request occurred.
+
+
+## 2026-11-13 — Phase 1 alignment correction and Registry projection design
+
+- Re-read Phase 1 specs 109, 111 and 115. Phase 1's logical configuration source candidate is Business_Config_Master; the legacy Business_Profile Key/Value tab's authority was unresolved. The ten-key parity review treated Business_Profile as read-only legacy projection for that scoped comparison, not a fully approved 29-field source.
+- Corrected Phase 4 target boundary: one common governance/permission policy for both tabs; Business_Profile is intended profile-fact domain; Pilot_Business_Config is intended normalized successor target for the Phase 1 configuration concept. No dual source, dual writer or automatic fallback; cutover remains unproven.
+- Prepared 49-field metadata staging matrix from the 2026-11-08 Data_Dictionary snapshot only (29 + 20). This is not a live Crosswalk import: exact current workbook/tab/header positions and source rows remain unknown due DNS failures.
+- Read-only n8n Data Table schema inspection confirmed Business Config Registry columns: Business_ID, Config_Version, Config_JSON, Enabled, Verified, Source_System, Source_Record_ID, Effective_At, Expires_At, Updated_At, Verification_Status. Actual timestamp fields are strings while Data_Dictionary uses TIMESTAMP; require explicit RFC3339 serialization.
+- Fresh read-only counts: Business Config Registry 0 rows; Outbound Line Registry 0 rows; Message Template Registry 0 rows. Provider line/template evidence remains separate from business-source data.
+- No n8n user preference change, workflow edit, Sheet/Crosswalk write, Registry row write, Provider HTTP call, activation, publish or SMSir request occurred. Existing Phase 4 safety locks remain as previously verified.
