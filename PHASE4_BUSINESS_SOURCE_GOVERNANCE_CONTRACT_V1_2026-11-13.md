@@ -1,3 +1,7 @@
+> **SUPERSEDED:** For the corrected Phase 1 authority and transition model, use [Governance Contract v1.1](PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_1_2026-11-13.md). This v1 text is retained as historical decision context; the 2026-11-13 alignment correction means the legacy Business_Profile Key/Value authority was unresolved in Phase 1, and Pilot_Business_Config is a target successor rather than a verified live source. No implementation permissions are granted by this historical file.
+
+---
+
 # Phase 4 Business Source Governance Contract — v1
 
 **Date:** 2026-11-13  
