@@ -545,3 +545,17 @@ Do **not** bulk-enable the 14 legacy `MAPPED` rows and do not flip all 148 permi
 Current direct read of Phase 4 operational registries on 2026-11-13 still returned 0 rows each for Business Config, Outbound Line and Message Template. The main parent, Sender Adapter, Poller and cleanup workflow remain inactive; POST/GET nodes remain disabled; manual send authorization remains false.
 
 This audit used the stored workbook and live n8n metadata only. It did not edit the workbook or Google Sheet, alter Crosswalk permissions, write an operational Registry row, or call SMS.ir.
+
+
+## Recommended Gate 0 decision path (proposal; not owner-approved)
+
+Based on the intended canonical tab names and the Data_Dictionary source-of-truth definitions, the least ambiguous default is:
+
+1. Treat `Business_Profile` as the canonical business-profile source tab and `Pilot_Business_Config` as the canonical operational-config source tab, once the owner confirms these are the intended authoritative records.
+2. Do **not** reuse `Business_Config_Master` as a production source merely because 14 legacy mappings are marked MAPPED. Keep those rows denied and treat them as historical candidates until the owner confirms that the legacy tab is still authoritative.
+3. Add a new, exact 49-field Crosswalk slice for the 29 Business_Profile and 20 Pilot_Business_Config headers, initially all `Read_Allowed=false`, `Write_Allowed=false`, and `Mapping_Status=OPEN`. This records the actual current schema without granting access.
+4. Approve only the field/purpose pairs needed by Phase 4, separately for source read and Registry projection. The two PUBLIC Business_Profile fields are possible external knowledge candidates; all INTERNAL/CONFIDENTIAL fields need narrower operational handling and must not inherit external-AI permission.
+5. Before authorizing a mapped field whose Data_Dictionary status is OPEN, first resolve the field contract and its owner. In particular, the seven OPEN targets in the legacy Business_Config_Master MAPPED set must remain blocked.
+6. Create three additional projection maps (canonical business/config → Business Config Registry; provider evidence → Outbound Line Registry; verified panel template → Message Template Registry). These are distinct from source-tab Crosswalk rows and must never be inferred from similar field names.
+
+This proposal deliberately preserves fail-closed defaults. It is not permission to alter the live Sheet or create operational rows; the business owner/data authority must approve the canonical-source choice and exact scope.
