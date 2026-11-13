@@ -559,3 +559,21 @@ Based on the intended canonical tab names and the Data_Dictionary source-of-trut
 6. Create three additional projection maps (canonical business/config → Business Config Registry; provider evidence → Outbound Line Registry; verified panel template → Message Template Registry). These are distinct from source-tab Crosswalk rows and must never be inferred from similar field names.
 
 This proposal deliberately preserves fail-closed defaults. It is not permission to alter the live Sheet or create operational rows; the business owner/data authority must approve the canonical-source choice and exact scope.
+
+
+## 2026-11-13 — Owner-directed Business source governance decision (Phase 1 aligned)
+
+The owner directed that the Business_Profile / Pilot_Business_Config source decision follow Phase 1 and use the same rules for both tabs. Decision is now recorded:
+
+- The canonical Phase 4 source pair is `Business_Profile` + `Pilot_Business_Config`, with distinct field ownership: Business_Profile owns descriptive/profile fields; Pilot_Business_Config owns structured operational configuration and config lifecycle/version fields.
+- This is one common governance envelope for both tabs: trusted Business_ID/source binding; deny-by-default; field-level, purpose-specific and separate read/write grants; exact schema/type/privacy/provenance; explicit transformations; version/conflict controls; no implicit cross-tab writes; fail-closed behavior.
+- Business_ID is supplied by the trusted tenant/source binding. Values stored in the two tabs are consistency checks only; missing/mismatched identity blocks.
+- The Phase 1 rule remains: exactly one active operational configuration per Business_ID; do not use first-match. Profile duplicates are also rejected as ambiguous rather than first-match.
+- If a field is duplicated, the Crosswalk must assign one owner and make the other location a read-only projection or reject it. No two writers. Similar names or old MAPPED labels do not establish equivalence.
+- Legacy Business_Config_Master is migration/history evidence, not an operational Phase 4 source. Its 14 historical MAPPED entries remain denied unless a later explicit owner decision reopens it.
+- The exact 49 canonical headers (29 + 20) are to be represented in a new Crosswalk slice, initially all OPEN / Read=false / Write=false. ACTIVE Data_Dictionary status does not itself grant permission. External-AI access is separate from source-read permission.
+- Registry projections are three separate contracts (Business Config, Outbound Line, Message Template), not implicit Crosswalk mappings.
+
+This design decision supersedes the earlier “await owner confirmation whether to use the two named tabs” wording. It does **not** authorize live Sheet edits, Crosswalk permission changes, Registry writes, workflow activation, Provider I/O or SMS.ir calls. Google Sheets DNS failure still blocks fresh live re-read; the existing workbook remains a stored snapshot only.
+
+Detailed contract: [PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11-13.md](PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11-13.md).
