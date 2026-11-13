@@ -1,3 +1,17 @@
+# STAGING IMPORT PRECHECK — POWERSHELL ARRAY FALSE POSITIVE — 2026-11-13
+
+Owner re-ran the guarded staging-import script several days after the initial setup. Current output:
+- Staging connection succeeded as `n8n_runtime` to `n8n_migration_test`.
+- PostgreSQL returned `PUBLIC_TABLES|0`.
+- The script nevertheless threw `Staging target is not empty` and exited before copying the ZIP or calling `n8n import:entities`.
+
+Root cause: PowerShell's `-notmatch` operator on an array returns the non-matching elements, so the first `CONNECTION|...` line caused the `if` to evaluate true even though the second line correctly reported `PUBLIC_TABLES|0`. This is a precheck false positive, not a PostgreSQL failure. The current re-run made no import attempt and no DB mutation. Since an earlier run was attempted days ago but its output was not shared, inspect all non-system schemas/tables read-only before any retry; do not assume the earlier attempt did or did not import.
+
+Fresh live n8n API read on 2026-11-13: `bale_crm 2` remains version `29891f5a-6702-43e5-a485-e6567da7a465`, 79 nodes, inactive, no activeVersionId, triggerCount 0.
+
+Next: read-only query `pg_tables` in all non-system schemas and relations for `n8n_migration_test`; then use a scalar numeric count, not array `-notmatch`, for emptiness check. If target is empty, retry only the exact staging import. If any user tables or migration rows exist, stop and inspect; never clear/recreate the staging DB without a fresh backup and deliberate recovery plan. `crm_state` remains out of scope.
+
+
 # N8N MIGRATION PRE-FLIGHT VALIDATION — 2026-11-11 (archive + binary + importer risks)
 
 - Cold volume archive validation: `tar -tzf` returned 207 entries, including `./config` and `./database.sqlite`; SHA-256 `4BF9D37AAB137225F61E433588BA4103AC0737D331EEE4DCCDEBB738C61BE07B`; 82.62 MB.
