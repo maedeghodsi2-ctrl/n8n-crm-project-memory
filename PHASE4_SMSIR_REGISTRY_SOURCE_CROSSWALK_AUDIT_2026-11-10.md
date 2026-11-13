@@ -577,3 +577,18 @@ The owner directed that the Business_Profile / Pilot_Business_Config source deci
 This design decision supersedes the earlier “await owner confirmation whether to use the two named tabs” wording. It does **not** authorize live Sheet edits, Crosswalk permission changes, Registry writes, workflow activation, Provider I/O or SMS.ir calls. Google Sheets DNS failure still blocks fresh live re-read; the existing workbook remains a stored snapshot only.
 
 Detailed contract: [PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11-13.md](PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11-13.md).
+
+
+## Phase 1 alignment correction — 2026-11-13
+
+A stricter re-read of Phase 1 specifications 109, 111 and 115 refined the earlier wording. Phase 1's logical configuration source candidate was Business_Config_Master; the old Business_Profile Key/Value tab's authority was unresolved, and its ten-key parity review treated it as a read-only legacy projection for that limited comparison. Therefore Phase 4 must not imply that the old Business_Profile tab has already been migrated into the 29-field profile schema or that Pilot_Business_Config is already a verified live successor source.
+
+The common permission policy for both Phase 4 tabs remains exactly the same. The domain split is an intended target design only: Business_Profile for profile facts; Pilot_Business_Config as the normalized successor target for Business_Config_Master configuration. No dual source, dual writer or automatic fallback is allowed. A source is not released until live bindings and the Phase 1-to-Phase 4 cutover are verified.
+
+The 49-field inventory is now explicitly a staging list derived from the 2026-11-08 Data_Dictionary snapshot, not a live physical Crosswalk. Current live headers, source workbook IDs, column positions and Business_ID row counts remain unknown because the 2026-11-13 Google Sheets probes failed at DNS. All candidate permissions remain denied.
+
+See:
+- [Corrected governance contract v1.1](PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_1_2026-11-13.md)
+- [49-field staging and authority matrix](PHASE4_BUSINESS_FIELD_AUTHORITY_MATRIX_DRAFT_2026-11-13.md)
+
+No Sheets/Crosswalk/Registry/workflow changes or provider calls were made by this correction.
