@@ -5269,3 +5269,16 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - This remains a proposal only. No Crosswalk, Data_Dictionary, source Sheet, Registry or workflow was modified.
 - Live Sheets refresh failed in executions 5098/5099 (metadata summary) and 5100 (Business Source Audit) with DNS error at the first Google Sheets read; current source-row counts remain unknown until the live refresh works. The stored workbook matches the previous 148/276 snapshot counts.
 - Latest live reads still show 0 rows in Business Config Registry, Outbound Line Registry and Message Template Registry; all Phase 4 workflow/Provider locks remain unchanged.
+
+
+### 2026-11-13 — Owner-directed Phase 1-aligned Business source governance decision
+
+- The owner asked us to choose the Phase 4 source policy based on Phase 1 and make the rules common to both business tabs.
+- Decision: `Business_Profile` is canonical for descriptive/profile fields; `Pilot_Business_Config` is canonical for structured operational configuration and its version/lifecycle fields. Same governance envelope for both; distinct field ownership, not two independent authorities for the same field.
+- Shared controls: trusted Business_ID/source binding, deny-by-default, field-level and purpose-specific permissions, separate read/write approvals, exact Data_Dictionary/type/privacy validation, provenance, field-specific transformations, version/conflict checks, no implicit cross-tab sync, and fail-closed behavior.
+- Exactly one active Pilot_Business_Config per Business_ID; profile duplicates are rejected as ambiguous rather than first-match. Business_ID must come from the trusted tenant binding and match both tabs.
+- `Business_Config_Master` remains legacy migration/history evidence, not a Phase 4 operational source. Its historical MAPPED labels do not grant permission.
+- New 49-field Crosswalk slice (29 + 20) is only a future schema inventory and starts all OPEN/read=false/write=false. OPEN Data_Dictionary targets remain blocked; ACTIVE is not an access grant; external-AI permission is separate from source read.
+- Three projections into Business Config, Outbound Line and Message Template registries remain distinct explicit contracts.
+- Created [PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11-13.md](PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11-13.md); updated [source Crosswalk audit](PHASE4_SMSIR_REGISTRY_SOURCE_CROSSWALK_AUDIT_2026-11-10.md) and [real-evidence checklist](PHASE4_REAL_EVIDENCE_INTAKE_CHECKLIST_2026-11-13.md).
+- No Google Sheet/Crosswalk permission, Data_Dictionary, Registry row, n8n workflow or Provider state was changed. DNS remains a blocker for fresh live Google Sheets reads. Main/Sender/Poller/Cleanup remain inactive; Provider HTTP nodes remain disabled; manual send remains false; no SMS.ir request occurred.
