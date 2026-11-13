@@ -1,0 +1,191 @@
+# Phase 4 — Real Evidence Intake Checklist (2026-11-13)
+
+## Purpose and release posture
+
+This is the controlled hand-off from completed synthetic workflow tests to real, source-authorized configuration. It is **not** an import instruction and does not authorize provider requests, SMS, report lookup, production testing, workflow activation or HTTP-node enablement.
+
+The internal tests prove the covered no-send workflow contracts. They do not establish real business/provider authorization.
+
+### Known baseline
+
+- Operational rows at the last direct audit: Business Config Registry 0; Outbound Line Registry 0; Message Template Registry 0.
+- The last Crosswalk audit found 148 rows and all 148 denied both reads and writes. `MAPPED` is not an authorization.
+- `Business_Profile` and `Pilot_Business_Config` had headers but no business records in that audit.
+- Policy-scope schema v1.1 passed synthetic provenance checks in execution 5089; cleanup 5097 returned zero rows across the seven affected tables.
+- Main parent, Sender Adapter, Poller and cleanup workflow were last confirmed inactive; all four Sandbox/Production send/report HTTP nodes were last confirmed disabled. This document changes none of those settings.
+
+## Gate 0 — Source authority and Crosswalk (first; hard blocker)
+
+Do not copy Sheet data into an operational registry until all items below are satisfied.
+
+- Identify the owner-approved canonical source row for the exact Business_ID.
+- Add explicit current-source Crosswalk records for `Business_Profile` and `Pilot_Business_Config`.
+- Add explicit projection mappings to `Phase4_Business_Config_Registry`, `Phase4_Outbound_Line_Registry` and `Phase4_Message_Template_Registry`.
+- Obtain owner authorization for each required `Read_Allowed` and `Write_Allowed`. A legacy mapping, `Mapping_Status=MAPPED`, or Data_Dictionary `ACTIVE` status does not grant permission.
+- Freeze source of truth, exact field-level purpose, transformations, approver and update procedure.
+- Keep unresolved/OPEN fields OPEN; do not coerce similarly named fields or infer values.
+
+Evidence package: owner approval for each mapping; source tab/record IDs; approved source/target field list; versioned schema and deterministic conversion rules; named owner and approval timestamp.
+
+**Gate 0 remains blocked** while any required permission is false, absent or ambiguous.
+
+## Gate 1 — Business Config Registry
+
+Target: `Phase4_Business_Config_Registry` — ID `0nH231oWMq0blXVe`.
+
+Required registry envelope:
+- Exactly one row for the exact `Business_ID`.
+- `Enabled=true`, `Verified=true`, `Verification_Status=verified`.
+- Non-empty `Config_Version`, `Source_System`, `Source_Record_ID`.
+- `Config_JSON` parses as one object and has `enabled=true`.
+- `Config_JSON.config_version` exactly matches registry `Config_Version`.
+- Valid `Effective_At` / `Expires_At`; current and not expired.
+
+The current runtime consumes these configuration concepts:
+- `enabled`, `config_version`, `locale`, `timezone`;
+- `message_drafting_enabled`, `require_human_review`, `semantic_review_enabled`;
+- `message_policy` (tone, maximum characters, required content, prohibited claims/phrases);
+- `templates[]`, `followup_rules[]`, `max_actions_per_event`;
+- `quiet_hours`, `frequency_cap`, `limits`, `lifecycle_management`.
+
+This is a runtime-key inventory, not a claim that every nested production field schema is already owner-approved. Freeze requiredness, types/defaults, timezone format, scheduling semantics, quiet hours, frequency caps and versioning before import. Do not copy synthetic test JSON to the operational registry.
+
+Source evidence: owner-approved Business_Profile and Pilot_Business_Config records; approved locale/timezone and business hours; explicit lifecycle purposes, timings, caps and quiet-hour policy; immutable source IDs; verifier and verification time. Do not project confidential/internal fields into external retrieval without separate field permission.
+
+## Gate 2 — SMS.ir Outbound Line Registry
+
+Target: `Phase4_Outbound_Line_Registry` — ID `uByqzTGQxja9NmVl`.
+
+### Identity and method eligibility
+
+Evidence must establish:
+- `Business_ID`, `Provider_Name=sms.ir`, exact `Provider_Environment`, `Provider_Account_Reference`;
+- `Channel=sms`, `Line_Purpose=outbound_sms`, `Provider_Line_Reference`;
+- actual line number/reference and current line status;
+- `Enabled`, `Verified`, `Verification_Status`, effective/expiry;
+- either bulk: `Bulk_Eligible` plus exact `Provider_Line_Number`; or Verify/pattern: `Pattern_Eligible` plus verified sender identity matching the line reference;
+- `Source_System` and `Source_Record_ID` pointing to the actual verified source record.
+
+Sandbox and Production are distinct environments; never project one environment's evidence as the other.
+
+### Commercial and policy evidence
+
+Obtain actual evidence for:
+- `Provider_Plan_Approved` / `Plan_Reference`;
+- `Provider_Approval_Reference`;
+- `Message_Policy_Approved` / `Message_Policy_Approval_Reference`;
+- `Optout_Policy_Verified` / `Optout_Policy_Reference`;
+- `Report_Lookup_Approved` / `Report_Approval_Reference`;
+- `Delivery_State_Map_Verified` / `Delivery_State_Map_Reference`;
+- `Report_Poll_Interval_Seconds` and `Report_Rate_Limit_Per_Minute`, only after account-specific limits are confirmed.
+
+An account line inventory proves line presence only. It does not prove plan, service-line eligibility, permitted message scope, opt-out approval or report entitlement.
+
+### Required Message_Policy_Scope_JSON v1.1 contract
+
+The object must be backed by a real approval and exact evidence record:
+- `schema_version="1.1"`, `approval_status="approved"`;
+- `approval_reference` exactly equals `Message_Policy_Approval_Reference`;
+- exact `business_id`, `provider_name="sms.ir"`, `provider_environment`;
+- `provider_line_reference` exactly equals the selected row's `Provider_Line_Reference`;
+- `evidence_source_system` and `evidence_source_record_id` exactly equal that row's `Source_System` and `Source_Record_ID`;
+- `evidence_verified=true`, `evidence_verification_status="verified"`, non-empty `evidence_document_reference`, non-empty `evidence_verified_by`;
+- valid non-future `evidence_verified_at` and `approved_at`; if `expires_at` is supplied it must be valid and future;
+- non-empty `approved_audience` and `approved_content_purpose`;
+- `approved_message_classes[]`, `approved_trigger_event_types[]`, `approved_channels[]` listing only explicitly approved values.
+
+Every Queue item's `Provider_Message_Class`, `Event_Type` and `Channel` must match its allow-lists. Generic phrases such as “notifications” or “customer updates” do not substitute for an explicit audience and purpose. The v1.1 check proves metadata/provenance consistency, not cryptographic document authenticity. A human must inspect the original source evidence and confirm its real scope.
+
+Provider evidence package: authenticated panel evidence for account/environment, API-key type label (never the secret), actual line reference/number and status; plan/Verify entitlement; actual service-line/operator approval and line-class terms if required; exact permitted audience and message purposes/classes; opt-out/suppression process; account-level Production report permission and poll constraints.
+
+SMS.ir's published service-line requirements differ by line class and operator. Do not generalize one operator's document list, guarantee, eligibility or timeline to another line.
+
+## Gate 3 — Message Template Registry
+
+Target: `Phase4_Message_Template_Registry` — ID `0zoXTkcnglyQoQNK`.
+
+Require one exact row per approved message variant across:
+`Business_ID`, `Message_Class`, `Trigger_Event_Type`, `Channel`, `Locale`, `Provider_Name`, `Provider_Environment`.
+
+The Resolver contract also requires:
+- exactly one match; no duplicate/ambiguous exact keys;
+- `Enabled=true`, `Verified=true`, `Verification_Status=verified`;
+- `Approval_Status=approved`, non-empty `Approval_Reference`;
+- `Message_Template_Key`, `Config_Version`, `Source_System`, `Source_Record_ID`;
+- valid effective/expiry timestamps;
+- supported `Content_Mode` and `Provider_Method`;
+- valid `Parameter_Schema_JSON` with unique names and required values; valid `Provider_Constraints_JSON`;
+- for approved provider templates: positive numeric `Provider_Template_ID`, actual provider template/version and sender-identity binding;
+- exact sender line reference where required;
+- SMS opt-out reference and `Fallback_Policy=do_not_fallback`.
+
+Keep business catalogue `Template_ID` distinct from provider numeric `Provider_Template_ID`. Get the actual provider ID and version from the authenticated panel. Parameter names must exactly match the panel pattern keys without surrounding `#`.
+
+### Plan entitlement ambiguity
+
+The public pricing page lists the Basic/free tier with one API key and two Fast Send templates; the REST status table includes code 119 saying an upgrade is needed for personalized templates. These official statements are not fully harmonized. Verify exact account entitlement in the authenticated panel before assuming custom Verify template access or buying an upgrade.
+
+## Gate 4 — Contact Permission and inbound opt-out
+
+- Permission must be explicit, current, valid for the exact business/channel and traceable to a consent/source record.
+- Unknown, missing, pending, expired, revoked or ambiguous permission fails closed.
+- Re-read permission immediately before any future send.
+- Finalized inbound keywords remain **«شروع» = opt-in/join** and **«توقف» = opt-out/stop**. Do not revert to previous test words.
+- «توقف» suppresses eligible future messages before queue/dispatch. A later «شروع» is a new consent event and must not erase prior history.
+- Verify suppression-list behavior and reconciliation from opt-out events to current contact permission.
+
+## Gate 5 — Delivery report contract
+
+Official SMS.ir REST documentation confirms `GET /v1/send/{messageId}`, integer MessageId and nullable `DeliveryState` / `DeliveryDateTime`. Its official state table maps:
+- 1 delivered to handset;
+- 2 not delivered to handset;
+- 3 processing at telecom;
+- 4 not reached telecom;
+- 5 reached telecom;
+- 6 error;
+- 7 blacklist.
+
+Phase 4 mapping: 1=delivered; 3/5=pending; 2/4/6/7=failed; null, 8 and unlisted values=unknown/fail-closed. Do not retain raw Mobile or MessageText.
+
+The official Sandbox section says responses are simulated and sending reports are not stored. Sandbox report polling is not a viable acceptance test and remains locked. It does not prove Production report access.
+
+Still obtain account-specific Production GET entitlement, retention/availability, expected report latency, polling interval and per-minute rate. The official Verify contract says POST; the Sandbox example labels its method GET despite including a JSON body, so keep POST canonical.
+
+## Gate 6 — Controlled release authorization
+
+Only after Gates 0–5 have evidence and registry readbacks:
+1. Reconcile exact IDs and confirm one unique eligible row for each required key.
+2. Run only necessary non-sending validation; do not repeat synthetic tests already passed unless a changed graph/schema creates a new hypothesis.
+3. Show the owner the exact planned Production request, destination, template, body/parameters and data exposure.
+4. Obtain explicit owner approval for the exact Production test using only the owner's own number.
+5. Only then consider one controlled send/report test. This does not authorize broader rollout.
+6. Keep all workflows inactive and provider POST/GET nodes disabled until explicit release authorization.
+
+## Evidence that can be shared safely
+
+Redacted exports/screenshots or document references: approved Business_Profile and Pilot_Business_Config rows; Crosswalk owner/permission decisions; plan/entitlement and sender-line detail; service-line/operator approval and message-purpose scope; Fast Send pattern page showing ID/text/parameter names; opt-out and Production report permission/limits.
+
+Never share API keys, passwords, auth cookies, private tokens or unredacted customer phone lists in chat/GitHub. Redact personal IDs, phone numbers and unrelated business secrets.
+
+## Fastest safe execution order
+
+1. Clear Gate 0 (Crosswalk/source authority).
+2. Freeze schema and populate Business Config from an authorized business source.
+3. Verify SMS.ir account, plan, actual line and exact service/message scope; then prepare Outbound Line Registry v1.1.
+4. Verify actual Fast Send template entitlement, capture provider templates, then populate exact Message Template Registry rows.
+5. Verify active contact consent and «شروع»/«توقف» handling.
+6. Confirm Production report access/rate limits and obtain explicit owner authorization for one final controlled test.
+
+No placeholder or synthetic-looking operational rows should be added to make the system appear complete. A missing evidence field remains a legitimate fail-closed blocker.
+
+## References
+
+- SMS.ir REST API: https://sms.ir/rest-api/
+- SMS.ir pricing: https://sms.ir/pricing/
+- SMS.ir service-line requirements: https://sms.ir/خدماتی-سازی-خطوط/
+- Integrated Due Worker acceptance: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/blob/main/PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md
+- Source/registry crosswalk audit: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/blob/main/PHASE4_SMSIR_REGISTRY_SOURCE_CROSSWALK_AUDIT_2026-11-10.md
+
+## Current release posture
+
+Internal synthetic workflow checks are complete for covered contracts; real evidence intake is not. Keep the three operational registries empty until source authority and business/provider evidence exist. Keep workflows inactive, all four SMS.ir POST/GET nodes disabled, the Poller caller allow-list restricted to the Sender Adapter, and static manual-send authorization false.
