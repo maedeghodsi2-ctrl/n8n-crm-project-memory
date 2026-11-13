@@ -56,3 +56,12 @@ The owner successfully ran n8n 2.45.7 `export:entities` with execution-history d
 Next: verify `entities.zip` can be read and record its SHA-256; then make a consistent cold copy of the entire `/home/node/.n8n` mounted volume by briefly stopping only n8n, copying from the stopped container, and always starting n8n again in a finally block. Back up the redacted Compose source and private local `.env` alongside it. Only after that independent rollback point exists should we validate target Postgres and prepare the SQLite→Postgres import rehearsal. Never modify `crm_state`.
 
 
+
+
+# 2026-11-13 — ZERO-DOWNTIME DUAL-ENVIRONMENT REQUIREMENT (HARD GATE)
+
+Owner clarified that the intended result is two parallel environments with synchronization and an alternate/failover route, while the currently running agent must not be interrupted even briefly. Local host resources are limited. This supersedes the previous one-way SQLite→PostgreSQL cutover-first assumption. No production migration, n8n stop/restart, Compose edit, Redis/Worker deployment, workflow change, or production DB mutation is authorized. The 2026-11-11 cold backup did briefly stop/restart n8n; its post-check was running, but we cannot claim the other agent was unaffected.
+
+Current production A remains authoritative and untouched. The n8n_migration_test import attempts so far failed at PostgreSQL authentication before DB initialization; no successful import is evidenced. The latest PowerShell failure came from stripping the wrong number of prefix characters (Substring(21) rather than $prefix.Length). Before any retry, inspect staging non-system schemas read-only. Never touch crm_state.
+
+Architecture distinction: n8n Queue Mode is one logical deployment (Main + Redis + Workers, one shared PostgreSQL database); distributed mode over SQLite is unsupported. Multi-main leader-election HA is Enterprise-only. SQLite→Postgres Export/Import is a migration snapshot, not continuous bidirectional replication. Two independent production copies with duplicate active webhooks/schedules risk duplicate side effects and split-brain. See N8N_ZERO_DOWNTIME_DUAL_ENVIRONMENT_REQUIREMENTS_2026-11-13.md.
