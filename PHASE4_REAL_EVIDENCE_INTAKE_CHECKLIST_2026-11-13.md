@@ -189,3 +189,20 @@ No placeholder or synthetic-looking operational rows should be added to make the
 ## Current release posture
 
 Internal synthetic workflow checks are complete for covered contracts; real evidence intake is not. Keep the three operational registries empty until source authority and business/provider evidence exist. Keep workflows inactive, all four SMS.ir POST/GET nodes disabled, the Poller caller allow-list restricted to the Sender Adapter, and static manual-send authorization false.
+
+
+## Live read-only lock and registry check — 2026-11-13
+
+A fresh n8n read-only inspection on 2026-11-13 confirmed:
+
+- Main parent `4WbjLyw6AWo229Ym`: inactive.
+- Sender Adapter `zYwfMU6WC4HgqDc2`: inactive.
+- Delivery Report Poller `2rlMlzo1YZHG0Swq`: inactive.
+- Synthetic cleanup `ck8X79cZQWV8FbLp`: inactive.
+- Sender Sandbox POST and Production POST HTTP nodes: both disabled.
+- Poller Sandbox GET and Production GET HTTP nodes: both disabled.
+- Poller `callerPolicy=workflowsFromAList`; `callerIds` contains only Sender Adapter `zYwfMU6WC4HgqDc2`.
+- Main parent's live code still contains `manual_send_authorized=false`.
+- Direct table reads returned 0 rows in Business Config Registry, Outbound Line Registry and Message Template Registry.
+
+This was read-only. No workflow was executed or activated, no HTTP node was enabled, no table row was inserted/updated/deleted, and no SMS.ir API request was sent.
