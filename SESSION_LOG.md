@@ -5260,3 +5260,12 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Current live Phase 4 operational registry reads still show Business Config 0, Outbound Line 0, Message Template 0. Main, Sender, Poller and cleanup workflows remain inactive; all four provider POST/GET nodes remain disabled; static send release remains false.
 - Gate 0 should be solved by narrow owner-approved reconstruction: designate canonical source for Business_ID/profile/config; authorize read and write separately per exact field; resolve the seven OPEN target contracts; preserve privacy/use purpose; then define separate deterministic projections into the three Phase4 Registry tables. Do not bulk-enable 148 rows or promote the legacy 14 mappings.
 - No workbook/Sheet/Crosswalk write, operational Registry write, workflow activation or SMS.ir request occurred.
+
+
+### 2026-11-13 — Gate 0 recommended canonical source decision prepared
+
+- Static crosswalk workbook confirms no rows use exact source tabs `Business_Profile` or `Pilot_Business_Config`; no mappings target the three Phase 4 operational registries.
+- Recommendation: make the named canonical tabs `Business_Profile` and `Pilot_Business_Config` the source of truth after owner confirmation; keep legacy `Business_Config_Master` rows denied unless owner explicitly reconfirms the legacy tab. Build a new 49-field Crosswalk slice for the 29 + 20 canonical headers, starting all OPEN/read=false/write=false; then authorize exact field/purpose pairs and separately define registry projections.
+- This remains a proposal only. No Crosswalk, Data_Dictionary, source Sheet, Registry or workflow was modified.
+- Live Sheets refresh failed in executions 5098/5099 (metadata summary) and 5100 (Business Source Audit) with DNS error at the first Google Sheets read; current source-row counts remain unknown until the live refresh works. The stored workbook matches the previous 148/276 snapshot counts.
+- Latest live reads still show 0 rows in Business Config Registry, Outbound Line Registry and Message Template Registry; all Phase 4 workflow/Provider locks remain unchanged.
