@@ -5233,3 +5233,17 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Independent post-cleanup readback returned zero in Queue, Attempts, Contact Permissions, Business Config Registry, Outbound Line Registry, Message Template Registry and Receipts.
 - No SMS.ir API request, SMS, report lookup, workflow activation or publish. Main parent, Sender Adapter and Poller remain inactive; all four Sandbox/Production POST/GET nodes disabled; Poller caller allow-list remains Sender Adapter only.
 - Latest acceptance detail: [PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md](PHASE4_DUE_WORKER_INTEGRATED_ACCEPTANCE_2026-11-11.md).
+
+
+### 2026-11-13 — Official SMS.ir report/Sandbox recheck and real-evidence checklist
+
+- Re-opened SMS.ir's official REST API page and found the published DeliveryState table missed in the prior 2026-11-11 review. Values: 1 delivered to handset; 2 not delivered to handset; 3 processing at telecom; 4 not reached telecom; 5 reached telecom; 6 error; 7 blacklist. Existing Phase 4 mapping (1=delivered, 3/5=pending, 2/4/6/7=failed) is supported by the official table. Null, code 8 and unlisted values remain unknown/fail-closed.
+- Official REST docs explicitly state Sandbox uses simulated responses and stores no sending reports; only immediate responses are displayed. No Sandbox report GET test is warranted.
+- General Verify contract specifies POST. The Sandbox example labels the request GET while showing a JSON body; keep POST canonical.
+- Public pricing lists the Basic/free panel with one API key and two Fast Send templates, while REST response code 119 says an upgrade is required for personalized templates. Since these statements are not fully harmonized, verify account entitlement in the authenticated panel before upgrading or registering a custom Verify template.
+- Remaining provider report blocker: account-specific Production GET entitlement, retention/latency and rate/poll limits; not the published DeliveryState map or Sandbox behavior.
+- Added source-authority-first evidence intake checklist; it requires Crosswalk permission approval before any source-to-registry write and covers Business Config, Outbound Line Registry plus Message_Policy_Scope_JSON v1.1, Message Template Registry, Contact Permission and report evidence.
+- Latest source audit baseline: all 148 Crosswalk rows denied read/write; Business source tabs and operational registries had no live business rows in that audit. Synthetic data must not be promoted into operational records.
+- No API key usage, Provider HTTP, SMS, report lookup, n8n execution, workflow activation, HTTP-node enablement or operational registry write occurred during this documentation pass.
+- Checklist: PHASE4_REAL_EVIDENCE_INTAKE_CHECKLIST_2026-11-13.md
+- Updated Provider Requirements and Poller/Receipt Integration documents to supersede earlier provisional report-state and Sandbox statements.
