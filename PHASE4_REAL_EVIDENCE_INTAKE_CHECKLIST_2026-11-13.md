@@ -280,3 +280,13 @@ Full governance contract: [PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11
 - Read-only n8n schema check found Business Config Registry timestamp columns are string-typed while Data_Dictionary defines TIMESTAMP; explicit RFC3339 serialization is required. Business Config, Outbound Line and Message Template registries each currently have 0 rows.
 - Current live Google Sheet source row counts remain UNKNOWN because DNS blocked reads. No Sheet, Crosswalk, Registry, workflow or provider state was mutated.
 - Corrected contract: [PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_1_2026-11-13.md](PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_1_2026-11-13.md). Field matrix: [PHASE4_BUSINESS_FIELD_AUTHORITY_MATRIX_DRAFT_2026-11-13.md](PHASE4_BUSINESS_FIELD_AUTHORITY_MATRIX_DRAFT_2026-11-13.md).
+
+
+## Addendum — Business Config Registry projection map (2026-11-13)
+
+- Read-only live schema: 11 columns (Business_ID, Config_Version, Config_JSON, Enabled, Verified, Source_System, Source_Record_ID, Effective_At, Expires_At, Updated_At, Verification_Status).
+- The 3 timestamp fields are n8n string columns although Data_Dictionary defines TIMESTAMP; RFC3339 serialization/parser contract and read-back proof are mandatory.
+- Config_JSON must be a fixed allowlisted projection with field-level approvals; never dump the source row, include credentials, or parse arbitrary JSON-looking text.
+- Enabled and Verified are derived under separate deterministic gates; do not cast Status or Source_Verified directly.
+- The Business Config Registry currently has 0 rows. No projection or write was executed.
+- Detailed draft: [PHASE4_BUSINESS_CONFIG_REGISTRY_PROJECTION_MAP_DRAFT_2026-11-13.md](PHASE4_BUSINESS_CONFIG_REGISTRY_PROJECTION_MAP_DRAFT_2026-11-13.md).
