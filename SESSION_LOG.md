@@ -5292,3 +5292,10 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Read-only n8n Data Table schema inspection confirmed Business Config Registry columns: Business_ID, Config_Version, Config_JSON, Enabled, Verified, Source_System, Source_Record_ID, Effective_At, Expires_At, Updated_At, Verification_Status. Actual timestamp fields are strings while Data_Dictionary uses TIMESTAMP; require explicit RFC3339 serialization.
 - Fresh read-only counts: Business Config Registry 0 rows; Outbound Line Registry 0 rows; Message Template Registry 0 rows. Provider line/template evidence remains separate from business-source data.
 - No n8n user preference change, workflow edit, Sheet/Crosswalk write, Registry row write, Provider HTTP call, activation, publish or SMSir request occurred. Existing Phase 4 safety locks remain as previously verified.
+
+
+## 2026-11-13 — Business Config Registry projection map
+
+- Created [PHASE4_BUSINESS_CONFIG_REGISTRY_PROJECTION_MAP_DRAFT_2026-11-13.md](PHASE4_BUSINESS_CONFIG_REGISTRY_PROJECTION_MAP_DRAFT_2026-11-13.md) from live n8n destination schema only; no target rows were written.
+- Exact destination columns recorded. Config_JSON is a fixed allowlist projection; Enabled/Verified are derived from separate explicit gates; timestamps require validated RFC3339 serialization because the target columns are strings.
+- Registry counts remain zero for Business Config, Outbound Line and Message Template. No provider or send action occurred.
