@@ -250,3 +250,22 @@ Create a new 49-field Crosswalk slice matching the 29 + 20 current canonical hea
 Keep the legacy 14 MAPPED / 6 OPEN Business_Config_Master rows disabled unless the owner explicitly reconfirms the legacy tab as canonical. The 7 MAPPED source fields whose Data_Dictionary targets remain OPEN stay blocked regardless.
 
 **Single owner decision needed to proceed:** confirm whether the official source of truth should be the two canonical tabs `Business_Profile` + `Pilot_Business_Config` (recommended), or whether `Business_Config_Master` is still authoritative. No live Sheet or Registry changes will be made before this is decided and permission scope is approved.
+
+
+## 2026-11-13 — Business source authority decision resolved by owner direction
+
+The owner directed the source choice to follow Phase 1 and to apply one common rule set to both tabs. The design decision is therefore:
+
+- `Business_Profile` is canonical for descriptive/profile facts.
+- `Pilot_Business_Config` is canonical for structured operational configuration and its lifecycle/version fields.
+- Both use the same tenant-bound, deny-by-default, field-level governance: exact Business_ID/source binding; separate read/write permissions; separate purpose/consumer approval; Data_Dictionary/privacy checks; exact headers/types; provenance; explicit transformations; version/conflict handling; and fail-closed behavior.
+- Business_ID comes from the trusted source/tenant binding, not either tab or an LLM/body value. Both tabs must agree with the binding.
+- There must be exactly one active Pilot_Business_Config per Business_ID. Ambiguous profile duplicates are rejected, never resolved by first-match.
+- Any exact duplicate field has one canonical owner only; the other tab may be a read-only projection. No implicit bidirectional sync and no dual writers.
+- Legacy Business_Config_Master remains migration/history only, with all legacy Crosswalk permissions denied.
+- A new 49-field Crosswalk slice will be prepared from the exact live headers, all OPEN/read=false/write=false initially. Data_Dictionary ACTIVE does not grant access. External-AI permission remains separate.
+- The Business Config, Outbound Line and Message Template Registry projections remain three distinct explicit contracts.
+
+This resolves the earlier owner-choice question for the design. It does **not** enable source permissions or authorize writes. Live Google Sheets re-read remains blocked by DNS errors; retry only after connectivity recovers. No sheet, Crosswalk, registry, workflow or provider state was changed.
+
+Full governance contract: [PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11-13.md](PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11-13.md).
