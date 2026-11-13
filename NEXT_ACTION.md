@@ -3385,3 +3385,16 @@ The provider smoke fixture exercises attempt-limit dead-letter, conflicting repl
 Current normalized Migration 003 SHA-256: `2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295`.
 
 No PostgreSQL parser/apply/runtime/rollback/concurrency execution has occurred. No container, real database, n8n workflow/credential, Bale webhook, Sheet, Qdrant or real message state changed. `crm_state` and `bale_crm 2` remain untouched; the latter stays inactive/unpublished.
+
+
+# NEXT ACTION — dual-environment zero-downtime architecture gate (2026-11-13)
+
+Do NOT continue the previous staging Import script or proceed to production migration yet. User requires parallel/synchronized environments and a fallback route with no interruption to the current running agent; local resources are limited. Current production A (n8n_core + SQLite) is protected and remains authoritative. No stop/restart/compose edit/workflow or production DB mutation.
+
+1. Present/complete the dual-environment architecture: distinguish n8n Queue Mode (Main + Redis + Workers, one logical deployment) from Multi-main HA (Enterprise-only) and from two separate synced databases.
+2. Define configuration sync vs application-state sync, single authoritative writer, durable inbox/outbox, idempotency/fencing, and webhook/schedule failover to prevent duplicate execution.
+3. Prefer secondary on a separate host/VPS for real hardware resilience; do not run a second full stack on the constrained same PC unless a resource budget proves it safe.
+4. Confirm edition/license and available second-host resources before selecting active/passive vs Enterprise multi-main.
+5. Only then resume a read-only audit of n8n_migration_test; the last import failed password authentication before DB initialization. Correct prefix handling with $prefix.Length if later retrying, but do not retry until the architecture gate is settled.
+
+The 2026-11-11 export and cold backup are snapshots, not live synchronization. Existing snapshots remain local and sensitive. crm_state, Qdrant, active agent and current SQLite production are out of scope.
