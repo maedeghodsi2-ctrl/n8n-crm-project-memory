@@ -502,7 +502,7 @@ Read-only inspection of Library file `Phase4_Metadata_Import(2).xlsx` (modified 
 - `Schema_Crosswalk`: 149 worksheet rows, 148 data rows, columns A:O.
 - `Data_Dictionary`: 277 worksheet rows, 276 data rows, columns A:P.
 
-This is a stored workbook snapshot, **not a fresh read of the live Google Sheet**. Two executions of the existing read-only `Phase 4 — Metadata Contract Summary (Read Only)` workflow failed at `Read All Data Dictionary Fields` with Google Sheets DNS error `The DNS server returned an error, perhaps the server is offline` (executions 5098 and 5099). No Sheet or n8n mutation was performed. Use the following figures as snapshot evidence until a live refresh succeeds.
+This is a stored workbook snapshot, **not a fresh read of the live Google Sheet**. The existing read-only `Phase 4 — Metadata Contract Summary (Read Only)` failed at `Read All Data Dictionary Fields` with Google Sheets DNS error `The DNS server returned an error, perhaps the server is offline` on executions 5098 and 5099. The separate read-only `Phase 4 — Business Knowledge Source Audit (Read Only)` also failed at `Read Business_Profile Only` with the same DNS error on execution 5100. No Sheet or n8n mutation was performed. Use the following figures as snapshot evidence until a live refresh succeeds.
 
 ### Exact Crosswalk snapshot distribution
 
