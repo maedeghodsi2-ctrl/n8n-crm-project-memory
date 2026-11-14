@@ -3413,3 +3413,24 @@ Recommended design (not an implementation authorization):
 - Exact n8n plan/license, separate-host resources, ingress/DNS control, and RPO/RTO remain owner/environment gates. The current n8n_migration_test target must be inventoried read-only across all non-system schemas/relations before any import retry.
 
 Next bounded action: confirm whether a separate VPS/host is available for B. Then confirm n8n plan/license and perform the read-only staging inventory. No live implementation until the architecture and safety gates are approved.
+
+
+# OWNER CONSTRAINT UPDATE — NO VPS / SECOND SYSTEM (2026-11-14)
+
+This entry supersedes the instruction to confirm a separate VPS/host before proceeding. Owner confirmed no VPS is available and the second computer/system is currently inaccessible.
+
+Resolved action:
+- Treat deployment as single-host / single-active n8n instance for now.
+- Do not provision a second full n8n/Redis stack on the constrained current PC; it would not provide host-level resilience and could affect the active agent.
+- Defer physical failover implementation until a second host is available. Keep the future architecture documented, but do not block Phase 4 on it.
+- Keep A untouched: no restart, Compose edit, runtime migration, DB mutation, credential/trigger/workflow change, or production cutover.
+- Owner-provided 2026-11-14 read-only Docker output confirms n8n_core on n8n 2.45.7, PostgreSQL 17 healthy, Qdrant up, and the local n8n config's encryptionKey property exists. The secret itself was not read or copied. This is point-in-time evidence only; backup/restore and actual credential decryptability remain unproven.
+- Project work returns to Phase 4/SMS.ir independent synthetic and real-evidence gates. No provider POST/GET or SMS is authorized.
+
+# NEXT ACTION — Phase 4 SMS.ir contract acceptance (2026-11-14)
+
+The Delivery Report Contract Acceptance workflow Ck6RX5Os7v9DNNYE is inactive, manual-only, synthetic-only, has no external HTTP node, and currently has no recorded executions. Its normalizer defines 18 deterministic test cases and writes one evidence row to Phase4_SMSir_Delivery_Report_Contract_Acceptance.
+
+Next bounded step: read the acceptance table and confirm exact Test_Run_ID PH4-SMSIR-DELIVERY-REPORT-CONTRACT-2026-11-10-02 is not already present; execute this manual synthetic contract workflow once; inspect all 18 case results and persisted evidence; verify no Provider call, real send, or PII exposure. Do not repeat earlier successful poller hard-lock tests (execution 5042) or poller integration checks (execution 5034). No Sandbox/Production GET or SMS.ir request is involved.
+
+After this test, return to PHASE4_REAL_EVIDENCE_INTAKE_CHECKLIST_2026-11-13.md. Gate 0 remains blocked until Google Sheets connectivity is restored and exact current source bindings/headers and field permissions can be read. Keep all three operational registries empty rather than inventing rows. Remaining business/provider evidence gates still require actual account/line/template/consent/Production report proof; do not mark them complete from synthetic evidence.
