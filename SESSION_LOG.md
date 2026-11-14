@@ -5329,3 +5329,13 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Owner-supplied local runtime observation: n8n 2.45.7 up 15h, Postgres 17 healthy, Qdrant up, config encryptionKey property exists; secret value not read.
 - No n8n runtime, workflow, credential, Sheet, Registry, Provider, Docker or database configuration was changed.
 - Next: owner reauthenticates the existing Google Sheets account credential, then run a single read-only metadata/source audit. Keep Gate 0 blocked and operational registries empty until live evidence returns.
+
+
+## 2026-11-14 — Phase 4 read-only state check and connector interruption
+
+- Search found 34 Phase4 Data Tables and 95 Phase 4 workflows. Main (504 nodes), Sender Adapter (48), Delivery Report Poller (46), and Cleanup (14) are all inactive; sender POST and report GET HTTP nodes remain disabled.
+- Read-only counts were 0 for Business Config Registry, Outbound Line Registry, Message Template Registry, Contact Permissions, Followup Action Queue, Message Attempts, Delivery Receipts and Manual Recovery Queue.
+- Reading 11 acceptance/evidence Data Tables failed twice with n8n MCP UNAVAILABLE / Connection failed, including after the prescribed one retry. No records were changed and no further MCP calls should be made until connectivity recovers.
+- Source audit execution 5101 is separately blocked by Google Sheets OAuth credential-invalid; reconnect existing Google Sheets account before the next read-only audit.
+- Existing delivery report contract acceptance is already PASS 18/18; no rerun.
+- No runtime, workflow, credential, Sheets, Registry, provider, Docker or DB mutation occurred.
