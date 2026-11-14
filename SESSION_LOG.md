@@ -5299,3 +5299,13 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Created [PHASE4_BUSINESS_CONFIG_REGISTRY_PROJECTION_MAP_DRAFT_2026-11-13.md](PHASE4_BUSINESS_CONFIG_REGISTRY_PROJECTION_MAP_DRAFT_2026-11-13.md) from live n8n destination schema only; no target rows were written.
 - Exact destination columns recorded. Config_JSON is a fixed allowlist projection; Enabled/Verified are derived from separate explicit gates; timestamps require validated RFC3339 serialization because the target columns are strings.
 - Registry counts remain zero for Business Config, Outbound Line and Message Template. No provider or send action occurred.
+
+
+## 2026-11-14 — Dual-environment failover architecture drafted
+
+- Read latest `NEXT_ACTION.md`, `CURRENT_STATE.md`, Phase 4 source-governance/evidence gates, and the most recent repository commits before continuing.
+- Created `N8N_DUAL_ENVIRONMENT_ZERO_DOWNTIME_DESIGN_DRAFT_2026-11-14.md` as a design-only recommendation.
+- Draft separates workflow/config release, credential secrets, n8n internal instance state, and business/CRM transactional state; recommends a separate-host standby, one active ingress/scheduler/sender owner, a shared durable business inbox/outbox + Attempt/idempotency ledger, lease fencing, and fail-closed handling of ambiguous provider outcomes.
+- Recorded that Queue Mode is one logical deployment, not two-database replication; Multi-main is Enterprise-only; entity export/import is a snapshot. Current production A, `crm_state`, Qdrant, Phase 4 workflows, Google Sheets and SMS.ir provider state were not modified.
+- Phase 4 safety remains unchanged: all workflows inactive, all four SMS.ir POST/GET nodes disabled, manual send authorization false, no provider API request or real SMS.
+- Next: owner confirms availability of a separate VPS/host; then confirm n8n plan/license and perform only the read-only `n8n_migration_test` inventory before considering any import rehearsal.
