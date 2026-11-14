@@ -3398,3 +3398,18 @@ Do NOT continue the previous staging Import script or proceed to production migr
 5. Only then resume a read-only audit of n8n_migration_test; the last import failed password authentication before DB initialization. Correct prefix handling with $prefix.Length if later retrying, but do not retry until the architecture gate is settled.
 
 The 2026-11-11 export and cold backup are snapshots, not live synchronization. Existing snapshots remain local and sensitive. crm_state, Qdrant, active agent and current SQLite production are out of scope.
+
+# 2026-11-14 — Dual-environment architecture draft saved
+
+Created `N8N_DUAL_ENVIRONMENT_ZERO_DOWNTIME_DESIGN_DRAFT_2026-11-14.md`.
+
+Recommended design (not an implementation authorization):
+- Protect current production A (`n8n_core` + SQLite) and leave it as the sole active/authoritative n8n environment while B is prepared. No stop/restart, Compose edit, workflow/credential change, DB mutation, trigger change, or production migration.
+- Put B on a physically separate host/VPS; keep its production ingress, schedules, provider sends and report polling disabled during preparation.
+- Treat workflow/config release, secrets, n8n internal instance state, and business/CRM operational state as four separate synchronization planes. GitHub is the reviewable workflow/documentation release source; secrets stay outside Git. n8n export/import is a snapshot, not live replication.
+- Do not treat Queue Mode as two-site replication. Queue Mode is one logical deployment using Main + Redis + Workers + shared PostgreSQL; distributed Queue Mode over SQLite is unsupported. Multi-main HA is Enterprise-only and still one logical shared-state deployment.
+- For cross-environment business continuity, design a separate, durable operational inbox/outbox + Attempt/idempotency ledger with one current writer lease and monotonic fencing generation. It must not reuse or modify `crm_state`. Keep Qdrant derived and Google Sheets governed source/config rather than transactional send ledger.
+- One ingress and one scheduler/dispatcher owner at a time. Ambiguous provider outcomes remain unknown and are reconciled; no blind resend. If state/fencing/consent/provider proof is unavailable, fail closed.
+- Exact n8n plan/license, separate-host resources, ingress/DNS control, and RPO/RTO remain owner/environment gates. The current n8n_migration_test target must be inventoried read-only across all non-system schemas/relations before any import retry.
+
+Next bounded action: confirm whether a separate VPS/host is available for B. Then confirm n8n plan/license and perform the read-only staging inventory. No live implementation until the architecture and safety gates are approved.
