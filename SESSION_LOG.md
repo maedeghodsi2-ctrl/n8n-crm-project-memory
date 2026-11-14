@@ -5309,3 +5309,13 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Recorded that Queue Mode is one logical deployment, not two-database replication; Multi-main is Enterprise-only; entity export/import is a snapshot. Current production A, `crm_state`, Qdrant, Phase 4 workflows, Google Sheets and SMS.ir provider state were not modified.
 - Phase 4 safety remains unchanged: all workflows inactive, all four SMS.ir POST/GET nodes disabled, manual send authorization false, no provider API request or real SMS.
 - Next: owner confirms availability of a separate VPS/host; then confirm n8n plan/license and perform only the read-only `n8n_migration_test` inventory before considering any import rehearsal.
+
+
+## 2026-11-14 — Owner confirmed no second host; current runtime read-back
+
+- Owner clarified no VPS is available and the second system is inaccessible. Secondary environment/failover implementation is deferred; single-host/single-active-instance is the honest current posture.
+- Owner supplied read-only PowerShell output showing n8n_core on image docker.n8n.io/n8nio/n8n:2.45.7 Up 15 hours, crm-postgres postgres:17-alpine Up 15 hours (healthy), and qdrant qdrant/qdrant Up 15 hours.
+- Owner verified /home/node/.n8n/config exists and contains an encryptionKey property. The key value was not read, copied, or recorded. This does not establish backup integrity or restore success.
+- No VPS, second host, second local n8n stack, Queue Mode/Redis/Worker deployment, Compose edit, container restart, SQLite migration, or production database operation was performed.
+- Resume Phase 4/SMS.ir work independently of future HA.
+- Next bounded test: run existing inactive manual synthetic-only workflow Ck6RX5Os7v9DNNYE once for the 18-case SMS.ir delivery-report normalizer contract after confirming its exact acceptance ID is not already recorded. No provider HTTP, real SMS, or customer data.
