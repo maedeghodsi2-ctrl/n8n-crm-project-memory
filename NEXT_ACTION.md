@@ -3445,3 +3445,15 @@ After this test, return to PHASE4_REAL_EVIDENCE_INTAKE_CHECKLIST_2026-11-13.md. 
 - Current architecture remains single-host/single-active-instance. No VPS/second system. Do not modify runtime or claim HA.
 
 Next action: owner reconnects the existing Google Sheets account credential in n8n (open credential 'Google Sheets account' and complete OAuth reconnect). After reconnection, run one metadata summary/source audit read-only and verify the Data_Dictionary, Crosswalk, Business_Profile and Pilot_Business_Config reads. Only then continue Gate 0; no permissions or registry writes before exact live evidence is reviewed. Other independent Phase 4 work can continue synthetically without Provider I/O.
+
+
+# 2026-11-14 — Current read-only state confirmed; n8n MCP connector unavailable on retry
+
+- Read-only search returned 34 Phase4 tables and 95 Phase 4 workflows. Live details confirm Main `n8n crm phase 4` (504 nodes), Sender Adapter (48 nodes), Delivery Report Poller (46 nodes), and Cleanup (14 nodes) are inactive. Sender POST nodes and Poller GET nodes are disabled.
+- Read-only count queries returned zero rows for eight operational tables: Business Config Registry, Outbound Line Registry, Message Template Registry, Contact Permissions, Follow-up Action Queue, Message Attempts, Delivery Receipts, and Manual Recovery Queue.
+- A subsequent read of 11 acceptance/evidence tables failed twice with MCP `UNAVAILABLE / Connection failed`, including after one wait-and-retry. No query/write result was returned. Stop n8n MCP calls until connectivity recovers; do not infer data loss or workflow failure from a connector transport error.
+- Google Sheets source audit execution 5101 remains blocked at the first node by credential-invalid; the existing Google Sheets account OAuth must be reconnected before read-only source audit can continue.
+- Previously persisted SMS.ir Delivery Report Contract acceptance remains PASS 18/18; no repeat.
+- No workflow, credential, Data Table, Sheet, Registry, provider, Docker, container, or database state was changed in this read-only pass.
+
+Next: restore n8n MCP connectivity, reconnect existing Google Sheets account OAuth, then resume one read-only source/metadata audit. Keep all three operational registries empty and all provider HTTP nodes locked until live source/provider evidence is verified.
