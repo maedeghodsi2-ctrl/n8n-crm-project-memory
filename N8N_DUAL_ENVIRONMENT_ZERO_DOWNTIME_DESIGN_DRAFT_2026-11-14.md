@@ -198,3 +198,38 @@ Requires explicit owner approval after all prior gates have evidence. Treat prod
 - Database configuration: https://docs.n8n.io/hosting/configuration/supported-databases-settings/
 
 These references describe n8n product capabilities; they do not establish the owner's current plan entitlement, provider account permissions, or the health of the local deployment.
+
+
+## Owner constraint update — no VPS or second machine available (2026-11-14)
+
+The owner clarified that no VPS is available now and the second computer/system is not accessible. This supersedes separate-host provisioning as an immediate implementation step.
+
+### Current operating decision
+
+- Keep Environment A as the only active environment and sole live n8n installation.
+- Defer building/provisioning Environment B until a second host becomes available. Do not block Phase 4/SMS.ir work on that future resource.
+- Do not create a second full n8n stack, Redis, or another database-backed runtime on the same constrained local PC merely to claim two environments exist. It would compete with the running agent and would not protect against host failure.
+- Do not enable duplicate production webhooks, schedules, SMS sending, or report polling.
+- Preserve the future two-environment design as a later release target, not a current implementation claim.
+
+### Owner-provided live runtime observation (2026-11-14)
+
+Read-only PowerShell output supplied by the owner:
+- n8n_core — docker.n8n.io/n8nio/n8n:2.45.7, status Up 15 hours;
+- crm-postgres — postgres:17-alpine, status Up 15 hours (healthy);
+- qdrant — qdrant/qdrant, status Up 15 hours;
+- /home/node/.n8n/config exists and contains an encryptionKey property.
+
+The secret value was not read, copied, or recorded. This confirms the key property exists in the current config; it does not verify the actual key value, credential decryption, backup integrity, or restore success. This is a point-in-time observation only.
+
+### What is feasible now
+
+1. Continue Phase 4 independent synthetic/no-send validation and provider-evidence preparation on the current n8n instance.
+2. Keep all Provider HTTP nodes and production paths locked; no real SMS or Production report lookup is authorized by this update.
+3. Preserve workflow definitions, contracts, test evidence, and runbooks in the canonical GitHub repository.
+4. Protect existing local backups and plan a non-disruptive, consistency-verified backup/restore exercise. The 2026-11-11 snapshots are not live synchronization and remain unverified as restore points.
+5. Do not stop/restart n8n, edit Compose, migrate SQLite, touch crm_state, or deploy Queue Mode/Redis/Workers under this constraint.
+
+### Current architecture label
+
+The honest current state is single-host / single-active-instance with documented recovery design, not high availability and not dual-environment failover. Future second-host deployment remains deferred, not cancelled.
