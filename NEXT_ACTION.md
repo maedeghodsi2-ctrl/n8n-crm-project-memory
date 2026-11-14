@@ -3434,3 +3434,14 @@ The Delivery Report Contract Acceptance workflow Ck6RX5Os7v9DNNYE is inactive, m
 Next bounded step: read the acceptance table and confirm exact Test_Run_ID PH4-SMSIR-DELIVERY-REPORT-CONTRACT-2026-11-10-02 is not already present; execute this manual synthetic contract workflow once; inspect all 18 case results and persisted evidence; verify no Provider call, real send, or PII exposure. Do not repeat earlier successful poller hard-lock tests (execution 5042) or poller integration checks (execution 5034). No Sandbox/Production GET or SMS.ir request is involved.
 
 After this test, return to PHASE4_REAL_EVIDENCE_INTAKE_CHECKLIST_2026-11-13.md. Gate 0 remains blocked until Google Sheets connectivity is restored and exact current source bindings/headers and field permissions can be read. Keep all three operational registries empty rather than inventing rows. Remaining business/provider evidence gates still require actual account/line/template/consent/Production report proof; do not mark them complete from synthetic evidence.
+
+
+# 2026-11-14 — Phase 4 resume: duplicate acceptance avoided; Google OAuth reconnect is the current blocker
+
+- Found existing Data Table row for Test_Run_ID PH4-SMSIR-DELIVERY-REPORT-CONTRACT-2026-11-10-02: Status=passed, Test_Count=18, Passed=18, Failed=0, Delivered_Only_Code_1=true, All_Delivery_States_Covered=true, Pii_Fields_Excluded=true, Real_Provider_Called=false, Real_Send_Performed=false. Do not rerun or create duplicate evidence.
+- Executed the existing manual read-only Business Knowledge Source Audit once: workflow QH3UpAIMnbA5EB6m, execution 5101. It failed immediately at Read Business_Profile Only with n8n error credential-invalid / 'The credential Google Sheets account needs to be reconnected.' It did not reach Pilot_Business_Config or Data_Dictionary and performed no Sheet write or Qdrant write.
+- This is a Google OAuth credential reconnect blocker, not evidence of a fresh DNS failure. Do not retry metadata/source audits using the same stale credential until it is reconnected.
+- Owner's Docker output confirms n8n_core 2.45.7, crm-postgres healthy, Qdrant up, config file present and encryptionKey property present; key value was not accessed.
+- Current architecture remains single-host/single-active-instance. No VPS/second system. Do not modify runtime or claim HA.
+
+Next action: owner reconnects the existing Google Sheets account credential in n8n (open credential 'Google Sheets account' and complete OAuth reconnect). After reconnection, run one metadata summary/source audit read-only and verify the Data_Dictionary, Crosswalk, Business_Profile and Pilot_Business_Config reads. Only then continue Gate 0; no permissions or registry writes before exact live evidence is reviewed. Other independent Phase 4 work can continue synthetically without Provider I/O.
