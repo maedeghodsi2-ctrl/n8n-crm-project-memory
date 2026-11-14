@@ -65,3 +65,10 @@ Owner clarified that the intended result is two parallel environments with synch
 Current production A remains authoritative and untouched. The n8n_migration_test import attempts so far failed at PostgreSQL authentication before DB initialization; no successful import is evidenced. The latest PowerShell failure came from stripping the wrong number of prefix characters (Substring(21) rather than $prefix.Length). Before any retry, inspect staging non-system schemas read-only. Never touch crm_state.
 
 Architecture distinction: n8n Queue Mode is one logical deployment (Main + Redis + Workers, one shared PostgreSQL database); distributed mode over SQLite is unsupported. Multi-main leader-election HA is Enterprise-only. SQLite→Postgres Export/Import is a migration snapshot, not continuous bidirectional replication. Two independent production copies with duplicate active webhooks/schedules risk duplicate side effects and split-brain. See N8N_ZERO_DOWNTIME_DUAL_ENVIRONMENT_REQUIREMENTS_2026-11-13.md.
+
+## 2026-11-14 — Owner-provided runtime observation
+
+- Read-only Docker output supplied by owner: n8n_core uses docker.n8n.io/n8nio/n8n:2.45.7 and was Up 15 hours; crm-postgres uses postgres:17-alpine and was Up 15 hours (healthy); qdrant was Up 15 hours.
+- Owner checked that /home/node/.n8n/config exists and that an encryptionKey property is present. The value was not accessed or retained.
+- Point-in-time process status and presence of the key property do not prove durable backup/restore or decryptability of every stored credential.
+- No live runtime/database/config/credential mutation was made by this documentation update.
