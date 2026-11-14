@@ -72,3 +72,12 @@ Architecture distinction: n8n Queue Mode is one logical deployment (Main + Redis
 - Owner checked that /home/node/.n8n/config exists and that an encryptionKey property is present. The value was not accessed or retained.
 - Point-in-time process status and presence of the key property do not prove durable backup/restore or decryptability of every stored credential.
 - No live runtime/database/config/credential mutation was made by this documentation update.
+
+
+# 2026-11-14 — Current Phase 4 blocker: Google Sheets credential reconnect
+
+Owner-provided runtime output: n8n 2.45.7 container up 15 hours, PostgreSQL healthy, Qdrant up; /home/node/.n8n/config exists and contains the encryptionKey property (secret not read).
+
+Phase 4 acceptance check: Test_Run_ID PH4-SMSIR-DELIVERY-REPORT-CONTRACT-2026-11-10-02 was already present and passed 18/18. No duplicate rerun.
+
+Fresh read-only source audit execution 5101 failed at Read Business_Profile Only with credential-invalid: the Google Sheets account credential must be reconnected. The audit did not read other tabs and made no write. Treat current blocker as OAuth reauthorization, not DNS. Do not repeat source/metadata read until the owner reconnects credential Google Sheets account. No Sheets, Registry, provider, workflow, runtime or database state was mutated.
