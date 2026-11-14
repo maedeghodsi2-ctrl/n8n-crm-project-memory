@@ -300,3 +300,13 @@ Full governance contract: [PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11
 - Workflow did not reach Pilot_Business_Config or Data_Dictionary. No source values or rows were written; no Registry or Qdrant operation was reached.
 - Current gate: reconnect the existing Google Sheets account credential in n8n, then rerun one read-only source/metadata audit. Do not treat this failure as a new DNS result and do not keep retrying the stale credential.
 - Separate acceptance evidence remains PASS: PH4-SMSIR-DELIVERY-REPORT-CONTRACT-2026-11-10-02, 18/18, no Provider call or real SMS; do not rerun it.
+
+
+## 2026-11-14 — Current live checks
+
+- Workflow states verified: main Phase4 parent, sender adapter, delivery report poller and cleanup are all inactive. Sender Sandbox/Production POST and Poller Sandbox/Production GET nodes are disabled.
+- Operational tables read by exact ID returned count 0: Business Config Registry, Outbound Line Registry, Message Template Registry, Contact Permissions, Followup Action Queue, Message Attempts, Delivery Receipts and Manual Recovery Queue.
+- Acceptance/evidence Data Table reads failed twice with MCP UNAVAILABLE / Connection failed (one retry after wait). No data mutation occurred. Treat contents of those evidence tables as unverified in this pass.
+- Existing SMS.ir report contract acceptance Test_Run_ID PH4-SMSIR-DELIVERY-REPORT-CONTRACT-2026-11-10-02 was independently read earlier and is PASS 18/18; it remains closed and should not be repeated.
+- Separate blocker: execution 5101 of Business Knowledge Source Audit failed on Google Sheets OAuth credential-invalid before reading the first source sheet.
+- Next: wait for n8n MCP connectivity recovery and reconnect Google Sheets account OAuth; then perform one read-only metadata/source audit. No provider call, real send, activation or registry write.
