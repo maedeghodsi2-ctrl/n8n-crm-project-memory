@@ -5319,3 +5319,13 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - No VPS, second host, second local n8n stack, Queue Mode/Redis/Worker deployment, Compose edit, container restart, SQLite migration, or production database operation was performed.
 - Resume Phase 4/SMS.ir work independently of future HA.
 - Next bounded test: run existing inactive manual synthetic-only workflow Ck6RX5Os7v9DNNYE once for the 18-case SMS.ir delivery-report normalizer contract after confirming its exact acceptance ID is not already recorded. No provider HTTP, real SMS, or customer data.
+
+
+## 2026-11-14 — Existing report contract acceptance found; Google Sheets OAuth blocked source audit
+
+- Read-only Data Table lookup found Test_Run_ID PH4-SMSIR-DELIVERY-REPORT-CONTRACT-2026-11-10-02 already persisted: PASS, 18/18, no failed cases, all delivery states covered, delivered only on code 1, PII excluded, no Provider call or real send. Avoided a duplicate execution.
+- Ran read-only Business Knowledge Source Audit workflow QH3UpAIMnbA5EB6m once as execution 5101. It failed at the first Google Sheets node (Read Business_Profile Only) with credential-invalid and an explicit reconnect requirement for credential Google Sheets account. The run never reached Pilot_Business_Config or Data_Dictionary; no Sheet or Qdrant mutation occurred.
+- Current Google Sheets blocker is credential reauthorization, not a confirmed DNS error. No repeat audit until OAuth is reconnected.
+- Owner-supplied local runtime observation: n8n 2.45.7 up 15h, Postgres 17 healthy, Qdrant up, config encryptionKey property exists; secret value not read.
+- No n8n runtime, workflow, credential, Sheet, Registry, Provider, Docker or database configuration was changed.
+- Next: owner reauthenticates the existing Google Sheets account credential, then run a single read-only metadata/source audit. Keep Gate 0 blocked and operational registries empty until live evidence returns.
