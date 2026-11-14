@@ -290,3 +290,13 @@ Full governance contract: [PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11
 - Enabled and Verified are derived under separate deterministic gates; do not cast Status or Source_Verified directly.
 - The Business Config Registry currently has 0 rows. No projection or write was executed.
 - Detailed draft: [PHASE4_BUSINESS_CONFIG_REGISTRY_PROJECTION_MAP_DRAFT_2026-11-13.md](PHASE4_BUSINESS_CONFIG_REGISTRY_PROJECTION_MAP_DRAFT_2026-11-13.md).
+
+
+## Live read-only source-audit retry — 2026-11-14 (execution 5101)
+
+- Workflow: Phase 4 — Business Knowledge Source Audit (Read Only), ID QH3UpAIMnbA5EB6m.
+- Trigger: manual; intended range reads only for Business_Profile, Pilot_Business_Config and Data_Dictionary; no Qdrant writes.
+- Result: ERROR at first Google Sheets node, Read Business_Profile Only. n8n reported credential-invalid and: "The credential Google Sheets account needs to be reconnected." This explicitly indicates OAuth access could not be refreshed because access may have been revoked, refresh token expired, or account password/permissions changed.
+- Workflow did not reach Pilot_Business_Config or Data_Dictionary. No source values or rows were written; no Registry or Qdrant operation was reached.
+- Current gate: reconnect the existing Google Sheets account credential in n8n, then rerun one read-only source/metadata audit. Do not treat this failure as a new DNS result and do not keep retrying the stale credential.
+- Separate acceptance evidence remains PASS: PH4-SMSIR-DELIVERY-REPORT-CONTRACT-2026-11-10-02, 18/18, no Provider call or real SMS; do not rerun it.
