@@ -81,3 +81,13 @@ Owner-provided runtime output: n8n 2.45.7 container up 15 hours, PostgreSQL heal
 Phase 4 acceptance check: Test_Run_ID PH4-SMSIR-DELIVERY-REPORT-CONTRACT-2026-11-10-02 was already present and passed 18/18. No duplicate rerun.
 
 Fresh read-only source audit execution 5101 failed at Read Business_Profile Only with credential-invalid: the Google Sheets account credential must be reconnected. The audit did not read other tabs and made no write. Treat current blocker as OAuth reauthorization, not DNS. Do not repeat source/metadata read until the owner reconnects credential Google Sheets account. No Sheets, Registry, provider, workflow, runtime or database state was mutated.
+
+
+# 2026-11-14 — Operational tables and workflow locks rechecked
+
+- Read-only live search returned 34 Phase4 Data Tables and 95 Phase 4 workflows.
+- Main n8n crm phase 4 is inactive (504 nodes); Sender Adapter inactive (48 nodes); Delivery Report Poller inactive (46 nodes); Cleanup inactive (14 nodes). All sender POST and report GET HTTP nodes remain disabled.
+- Exact read-only count queries returned zero rows for Business Config Registry, Outbound Line Registry, Message Template Registry, Contact Permissions, Followup Action Queue, Message Attempts, Delivery Receipts, and Manual Recovery Queue.
+- Acceptance evidence table reads were attempted twice and failed at MCP transport with UNAVAILABLE / Connection failed. This is an access failure, not a finding about table contents; no write occurred.
+- Google Sheets audit execution 5101 remains blocked because existing Google Sheets account OAuth needs reconnection.
+- Preserve no-send/no-activation posture. Do not repeat successful 18/18 report-contract test.
