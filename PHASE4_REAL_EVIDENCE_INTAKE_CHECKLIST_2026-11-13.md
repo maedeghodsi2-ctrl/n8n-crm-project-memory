@@ -348,3 +348,11 @@ Additional interpretation:
 - Production report GET entitlement, report retention/latency and rate/poll limits remain unverified. Poller remains locked.
 
 No test workflow was rerun during this review. Preserve all provider POST/GET nodes disabled and all workflows inactive. Proceed only through the Gate 0–6 evidence sequence in NEXT_ACTION.md.
+
+## External AI permission gap confirmed from live metadata schema — 2026-11-14
+
+- Data_Dictionary has no explicit External_AI_Allowed field (17 columns total). Schema_Crosswalk has Read_Allowed and Write_Allowed but no dedicated external-model/purpose approval field (16 columns total). Consumer and Notes are not a permission grant.
+- Treat source read, source write and external-model processing as three separate permissions. PUBLIC / ACTIVE / MAPPED never means external LLM or embedding is allowed.
+- Before Qdrant indexing, retrieval, or external LLM/embedding, require a separately governed exact field allowlist and purpose/recipient/processor approval including tenant, provider/destination, retention/region, effective/expiry, approver and evidence reference.
+- Apply the exact same policy envelope to Business_Profile and Pilot_Business_Config; preserve their distinct field ownership and no-dual-writer rule.
+- Do not populate Source_Header_Exact, Source_Column_Index or Source_Column_Letter from assumed names. The existing batch-read execution 5103 is not persisted; require independently retrievable header evidence before mapping the 49 fields.
