@@ -5360,3 +5360,10 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Production SMS.ir diagnostics show HTTP 200/API status 1 but no recent records; owner inbound live probe reports 0 records, owner-number field not recognized, and no raw message/phone storage. No live inbound proof/consent yet. These reads do not establish outbound line, template or report-GET entitlement.
 - Inbound Line and Inbound Invitation registries are empty. Production report GET entitlement, retention/latency and rate/poll limits remain open. Do not infer report permission from another diagnostic endpoint.
 - No test was repeated and no workflow, provider, operational table, Sheet, Qdrant, runtime or database was changed. Keep all workflow and Provider HTTP safety locks unchanged.
+
+## 2026-11-14 — Live metadata schema inspected for external-AI authorization
+
+- Read execution 5104's saved node headers only (no business/customer source values). Data_Dictionary has 17 fields; no External_AI_Allowed or equivalent explicit external-model authorization field.
+- Schema_Crosswalk has 16 fields, including Source_Header_Exact, source column index/letter, Canonical_Table/Field, Mapping_Status, Consumer, Read_Allowed and Write_Allowed. It has no separate purpose/recipient or External-AI approval column.
+- Decision: PUBLIC, ACTIVE, MAPPED, Consumer text and Notes never imply permission to send data to external LLMs/embeddings. Require a separately governed exact field allowlist + purpose/consumer/processor approval (tenant, destination/provider, retention/region, validity, approver and evidence reference) before external processing. Apply the same permission envelope to both canonical business tabs; retain distinct field ownership.
+- Exact source physical header positions are still not accepted from the unpersisted batch execution 5103. The 49-field Crosswalk slice remains OPEN/read=false/write=false until headers and approvals are evidenced.
