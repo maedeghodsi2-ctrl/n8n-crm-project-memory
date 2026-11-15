@@ -3457,3 +3457,17 @@ Next action: owner reconnects the existing Google Sheets account credential in n
 - No workflow, credential, Data Table, Sheet, Registry, provider, Docker, container, or database state was changed in this read-only pass.
 
 Next: restore n8n MCP connectivity, reconnect existing Google Sheets account OAuth, then resume one read-only source/metadata audit. Keep all three operational registries empty and all provider HTTP nodes locked until live source/provider evidence is verified.
+
+
+# NEXT ACTION — Phase 4 live source audit restored (2026-11-14)
+
+Owner reports the Google Sheets issue fixed. n8n MCP read-only access is also restored. Two live read-only audits completed:
+
+- Business Knowledge Source Audit (QH3UpAIMnbA5EB6m), execution 5102, completed successfully. It read Business_Profile, Pilot_Business_Config and Data_Dictionary. Both business source tabs returned 0 data rows. No customer sheets were read and Qdrant was not written.
+- Data_Dictionary / Schema_Crosswalk Metadata Contract Summary (uplBvYZyrXXwZJsw), execution 5104, completed successfully: 276 dictionary rows and 148 Crosswalk rows. Live permissions remain 110 OPEN + 38 MAPPED, with Read_Allowed=false and Write_Allowed=false on all 148 rows.
+- Live Data_Dictionary scope: Business_Profile 29 fields = 7 ACTIVE / 22 OPEN (2 PUBLIC, 25 INTERNAL, 2 CONFIDENTIAL); Pilot_Business_Config 20 fields = 8 ACTIVE / 12 OPEN (all 20 INTERNAL). ACTIVE does not grant read, write, or external-AI permission.
+- The existing Business Source Readiness Batch Read workflow (cgGWU0eF0EGAxGMz) has saveManualExecutions=false, so its manual execution result could not be retrieved. Do not treat the start response as evidence and do not rerun blindly. No settings were changed.
+
+Current Gate 0 blockers are now data/governance, not OAuth: the two canonical source tabs have no business rows; Crosswalk denies all read/write permissions; all OPEN Data_Dictionary fields remain blocked. Keep the 49-field scope staged only. Do not bulk-enable Crosswalk rows, infer permission from ACTIVE/MAPPED, import synthetic records, or write any Phase 4 Registry.
+
+Next bounded action: use the agreed Phase 1-aligned split (Business_Profile for descriptive profile facts; Pilot_Business_Config for structured configuration), obtain actual owner-approved source rows and exact field-level read/write/purpose approval, then build a new 49-field Crosswalk slice starting OPEN/false/false from current live headers. Verify physical headers before any mutation. Keep Business Config, Outbound Line and Message Template registries empty until their independent evidence gates are satisfied. Do not rerun completed SMS.ir 18/18 acceptance; keep all provider HTTP disabled and workflows inactive.
