@@ -3471,3 +3471,36 @@ Owner reports the Google Sheets issue fixed. n8n MCP read-only access is also re
 Current Gate 0 blockers are now data/governance, not OAuth: the two canonical source tabs have no business rows; Crosswalk denies all read/write permissions; all OPEN Data_Dictionary fields remain blocked. Keep the 49-field scope staged only. Do not bulk-enable Crosswalk rows, infer permission from ACTIVE/MAPPED, import synthetic records, or write any Phase 4 Registry.
 
 Next bounded action: use the agreed Phase 1-aligned split (Business_Profile for descriptive profile facts; Pilot_Business_Config for structured configuration), obtain actual owner-approved source rows and exact field-level read/write/purpose approval, then build a new 49-field Crosswalk slice starting OPEN/false/false from current live headers. Verify physical headers before any mutation. Keep Business Config, Outbound Line and Message Template registries empty until their independent evidence gates are satisfied. Do not rerun completed SMS.ir 18/18 acceptance; keep all provider HTTP disabled and workflows inactive.
+
+# NEXT ACTION — Phase 4 acceptance evidence audit (2026-11-14)
+
+Read-only review of the previously populated evidence tables completed after n8n MCP recovery. No workflows or tests were re-executed.
+
+Latest persisted synthetic acceptance evidence:
+- Outbound sender: 10/10 passed; Provider_Called=false; Real_Send_Performed=false. Negative gates for invalid recipient, missing consent, opt-out, stale consent, unapproved template and unverified line are recorded as blocked.
+- Message template resolver: latest 1/1 pass and earlier 5/5 pass; real send false.
+- Delivery report normalizer contract: 18/18 pass; all delivery states covered; only code 1 is delivered; PII excluded; no Provider call or real send.
+- Delivery report poll acceptance: 10/10 synthetic integration pass; latest hard-lock run 5042 pass 1/1; no Provider call or real send. Production GET entitlement remains unproven.
+- Inbound command acceptance: 25/25 pass; no real provider, contact or send.
+- Inbound processor: latest 8/8 pass, including START/STOP confirmation states and no raw PII stored.
+- Inbound sender resolver: latest 15/15 pass; no real contacts, Provider call, or raw message/phone persistence.
+- Inbound line routing: 5/5 pass; large receive-ID precision: 4/4 pass.
+- PostgreSQL claim lease evidence: first claim claimed; repeat before expiry not claimed; reclaim after expiry claimed at attempt 2. Raw PII not stored.
+- PostgreSQL idempotency acceptance has evidence for sequential replay, concurrent/synchronized race, cross-endpoint replay and atomic single-winner claim (one claimed, one not_claimed).
+- Inbox ledger setup/final audit passed: schema/table/PK/processing index/lease fields present; raw message and phone columns absent; final ledger row count and synthetic fixture count are zero. Latest cleanup is verified_clean with zero remaining target rows. One older failed cleanup record is superseded by later clean evidence.
+- Receipt dedup conflict acceptance passed with no Queue mutation, no real send and verified cleanup.
+
+Provider evidence still does not close the real gates:
+- Outbound Line Registry, Message Template Registry, Inbound Line Registry, Inbound Invitation Registry, Business Config Registry and Contact Permissions are empty; previously verified outbound operational tables remain empty.
+- Existing production diagnostic evidence shows HTTP 200 / API status 1 and no recent records, with message content and phone numbers not exposed. Owner inbound live probe also found 0 inbound records and did not recognize/match the owner's number. This is not proof of outbound permission, service-line approval, personalized-template entitlement or Production report-lookup permission.
+- Production report GET entitlement, retention/availability/latency, and rate/poll limits remain open. Poller HTTP nodes stay disabled.
+- No live inbound message record/consent exists in the evidence tables. The finalized commands remain «شروع» for opt-in and «توقف» for opt-out.
+
+Priority sequence to close Phase 4:
+1. Gate 0: populate the two canonical source tabs with actual owner-approved business rows; authorize read/write/purpose per exact field; keep all 148 current Crosswalk permissions denied until a new 49-field mapping is reviewed.
+2. Gate 2/3: verify the authenticated SMS.ir account environment, approved sender line, service-line/purpose permission, plan/limits and exact template IDs/versions/parameters; then populate the Outbound Line and Message Template registries only from that evidence.
+3. Gate 4: verify contact-level opt-in and process one real inbound «شروع» / «توقف» test on an approved line; keep fail-closed for missing/unknown/pending/expired/revoked/ambiguous consent.
+4. Gate 5: obtain explicit Production report GET entitlement, retention window, latency and rate/poll limits; do not infer this from HTTP 200 on a different diagnostic endpoint.
+5. Gate 6: after Gates 0–5, present exact line, destination, template, message body/parameters and data exposure, then obtain separate approval for one test send to the owner's own number.
+
+All synthetic acceptance evidence above is already persisted; do not repeat those tests. Keep Main, Sender Adapter, Poller and Cleanup inactive, all four SMS.ir POST/GET nodes disabled, manual send authorization false, and operational registries unpopulated until real evidence gates pass.
