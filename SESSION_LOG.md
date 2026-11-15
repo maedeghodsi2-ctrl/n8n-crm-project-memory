@@ -5339,3 +5339,13 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Source audit execution 5101 is separately blocked by Google Sheets OAuth credential-invalid; reconnect existing Google Sheets account before the next read-only audit.
 - Existing delivery report contract acceptance is already PASS 18/18; no rerun.
 - No runtime, workflow, credential, Sheets, Registry, provider, Docker or DB mutation occurred.
+
+
+## 2026-11-14 — Google Sheets OAuth recovery and live Gate 0 audit
+
+- Owner said the Sheet was fixed. The existing Google Sheets credential now works: read-only Business Knowledge Source Audit (QH3UpAIMnbA5EB6m), execution 5102, finished SUCCESS. It read the Business_Profile and Pilot_Business_Config tabs plus Data_Dictionary metadata. Business_Profile and Pilot_Business_Config both returned 0 data rows. No customer sheets were read; Qdrant and Sheets were not written.
+- Read-only Metadata Contract Summary (uplBvYZyrXXwZJsw), execution 5104, finished SUCCESS: Data_Dictionary 276 rows; Schema_Crosswalk 148 rows. Permission counts are 110 OPEN and 38 MAPPED, but all 148 records still have Read_Allowed=false and Write_Allowed=false.
+- Live business field counts: Business_Profile 29 = 7 ACTIVE/22 OPEN (2 PUBLIC, 25 INTERNAL, 2 CONFIDENTIAL); Pilot_Business_Config 20 = 8 ACTIVE/12 OPEN (all INTERNAL). No ACTIVE status is treated as permission.
+- Inspected Business Source Readiness Batch Read workflow (cgGWU0eF0EGAxGMz); it explicitly disables saving manual executions (saveManualExecutions=false). Execution request 5103 returned started but could not be found in persisted execution history; its output is unverified and was not used. No workflow setting changed and no duplicate execution launched.
+- Gate 0 has shifted from OAuth connectivity to the actual source/governance prerequisites: source tabs are empty and Crosswalk read/write is denied for all fields. Preserve the Phase 1-aligned source split and common deny-by-default rules. No Crosswalk permissions, source rows, operational registry rows, workflow, provider, Qdrant, Docker or database state changed.
+- Next: owner-approved actual business source rows and exact per-field read/write/purpose approvals; then build/review the new 49-field Crosswalk slice from exact live headers, initially all OPEN/false/false. Keep all three operational registries empty until independent evidence gates pass. No provider POST/GET or real SMS.
