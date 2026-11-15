@@ -129,3 +129,9 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Business_ID must be identical across both tabs. Exactly one active Pilot_Business_Config row per Business_ID.
 - Status's description names active/suspended/expired but no exact enum is defined; do not invent values. Optional confidential fields are not needed for the first valid record.
 - These seven values are data prerequisites only; all source permissions remain denied until exact field/purpose approval.
+
+# PHASE 4 — MINIMUM SAFE-SOURCE RECHECK — 2026-11-15
+
+- Saved execution 5102 re-read: Business_Profile dataRows=0; Pilot_Business_Config dataRows=0; activeStatusRows=0; sourceRowsExposed=false; customerSheetsRead=false; qdrantWritten=false.
+- Public_Business_Name and Business_Category are PUBLIC/ACTIVE but haveExplicitIndexPermission=false. They are not yet eligible for Qdrant or external LLM processing. INTERNAL and OPEN fields remain blocked.
+- No nodes/tests are needed now. Next step is owner-provided seven required source values and then one read-only validation. Do not write Crosswalk or Registry before exact field-level permissions; no Qdrant write, Provider call, SMS or activation.
