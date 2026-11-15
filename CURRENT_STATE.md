@@ -91,3 +91,14 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Acceptance evidence table reads were attempted twice and failed at MCP transport with UNAVAILABLE / Connection failed. This is an access failure, not a finding about table contents; no write occurred.
 - Google Sheets audit execution 5101 remains blocked because existing Google Sheets account OAuth needs reconnection.
 - Preserve no-send/no-activation posture. Do not repeat successful 18/18 report-contract test.
+
+
+# PHASE 4 — LIVE GOOGLE SHEETS SOURCE AUDIT — 2026-11-14
+
+- Owner reports Google Sheets fixed; the existing read-only audit now executes successfully. n8n MCP read-only access is available again.
+- Business Knowledge Source Audit (QH3UpAIMnbA5EB6m), execution 5102: success. Business_Profile data rows = 0; Pilot_Business_Config data rows = 0; Data_Dictionary was read. No customer data was read; no Qdrant or Sheet write occurred.
+- Metadata Contract Summary (uplBvYZyrXXwZJsw), execution 5104: success; 276 Data_Dictionary rows, 148 Schema_Crosswalk rows. Permissions: 110 OPEN + 38 MAPPED, and all 148 have Read_Allowed=false and Write_Allowed=false.
+- Business_Profile: 29 fields, 7 ACTIVE / 22 OPEN; privacy 2 PUBLIC, 25 INTERNAL, 2 CONFIDENTIAL. Pilot_Business_Config: 20 fields, 8 ACTIVE / 12 OPEN; all INTERNAL. ACTIVE status does not grant access or external-AI permission.
+- Existing Business Source Readiness Batch Read workflow has saveManualExecutions=false; its execution 5103 could not be retrieved from execution history. No setting was changed and its result is not used as evidence.
+- Gate 0 is now blocked on missing source rows and explicit field-level permissions, not OAuth. Keep all Crosswalk permission flags false, all 49 fields staged only, and all three Phase 4 operational registries empty pending evidence/approval.
+- No Sheet/Crosswalk/Registry mutation, workflow setting/edit, Qdrant write, Provider API call, SMS, activation, publish, Docker/runtime change or database mutation occurred in this audit.
