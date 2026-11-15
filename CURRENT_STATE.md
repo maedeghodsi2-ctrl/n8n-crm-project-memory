@@ -102,3 +102,15 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Existing Business Source Readiness Batch Read workflow has saveManualExecutions=false; its execution 5103 could not be retrieved from execution history. No setting was changed and its result is not used as evidence.
 - Gate 0 is now blocked on missing source rows and explicit field-level permissions, not OAuth. Keep all Crosswalk permission flags false, all 49 fields staged only, and all three Phase 4 operational registries empty pending evidence/approval.
 - No Sheet/Crosswalk/Registry mutation, workflow setting/edit, Qdrant write, Provider API call, SMS, activation, publish, Docker/runtime change or database mutation occurred in this audit.
+
+# PHASE 4 — ACCEPTANCE EVIDENCE RECONCILIATION — 2026-11-14
+
+- Outbound sender synthetic acceptance: latest 10/10 pass; no Provider call or real send. Invalid recipient, missing consent, STOP, stale consent, unapproved template and unverified line blocks are represented.
+- Template resolver: latest pass; delivery report normalizer 18/18; delivery report poller integration 10/10 and hard-lock test 5042 1/1; inbound command 25/25; inbound processor latest 8/8; inbound sender resolver latest 15/15; line routing 5/5; receive ID precision 4/4. These are previously persisted test results, not re-executed in this pass.
+- PostgreSQL claim/lease cases: first claim claimed, repeat before expiry not claimed, reclaim after expiry claimed at attempt 2. Idempotency records cover sequential replay, concurrent/synchronized races, cross-endpoint replay and atomic single-winner claim.
+- Inbox ledger setup and final audit passed. Required schema/table/primary key/processing index/lease columns exist; raw message/phone columns do not; final ledger and synthetic fixture counts are zero. Latest cleanup is verified_clean with zero remaining rows; one earlier failed cleanup row is historical and superseded.
+- Initial PostgreSQL schema probe at 2026-11-09 12:15Z found Phase4_Schema_Exists=false before the ledger setup. Later setup at 2026-11-09 19:31Z and final audits passed; the earlier probe is not a current blocker.
+- Owner inbound live probe evidence: HTTP 200 / API status 1 but total records = 0, owner number field not recognized and no owner-number matches; raw message and phone not stored. Separate production diagnostic history reports endpoint accessible/no recent records. This does not prove outbound entitlement or report GET permission.
+- Inbound Line Registry and Inbound Invitation Registry currently contain 0 rows. Business source tabs are empty and all 148 Crosswalk rows still deny read/write. Business Config, outbound line, message template, contact permission and other operational tables remain empty under prior exact count reads.
+- Production report GET entitlement, retention/latency and rate/poll limits remain unverified. Keep Poller GET nodes disabled.
+- No acceptance test rerun, source or Registry write, Provider send, SMS, workflow activation/publish, Qdrant mutation, runtime/container or database change occurred during this evidence review.
