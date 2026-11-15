@@ -3504,3 +3504,13 @@ Priority sequence to close Phase 4:
 5. Gate 6: after Gates 0–5, present exact line, destination, template, message body/parameters and data exposure, then obtain separate approval for one test send to the owner's own number.
 
 All synthetic acceptance evidence above is already persisted; do not repeat those tests. Keep Main, Sender Adapter, Poller and Cleanup inactive, all four SMS.ir POST/GET nodes disabled, manual send authorization false, and operational registries unpopulated until real evidence gates pass.
+
+# GATE 0 POLICY SCHEMA GAP — EXTERNAL AI EXPOSURE IS NOT REPRESENTED (2026-11-14)
+
+Read-only inspection of the saved metadata summary execution 5104 confirmed the live Data_Dictionary header set: row_number, Table_Name, Field_Name, Persian_Label, Description, Data_Type, Required, Nullable, Uniqueness_Rule, Scope_Rule, Source_Of_Truth, Update_Method, Privacy_Class, Used_By_Phase, Example_Value, Schema_Version, Status. There is no External_AI_Allowed or equivalent explicit external-model permission field.
+
+Schema_Crosswalk headers are row_number, Source_Workbook, Source_Tab, Source_Column_Index, Source_Column_Letter, Source_Header_Exact, Canonical_Table, Canonical_Field, Mapping_Status, Transformation_Rule, Confidence, Evidence_Type, Consumer, Read_Allowed, Write_Allowed, Notes. Read_Allowed and Write_Allowed are separate, but there is no dedicated purpose/recipient approval or External-AI grant field.
+
+Therefore PUBLIC, ACTIVE, MAPPED, Consumer text or Notes cannot be interpreted as consent for external LLM/embedding processing. Before indexing/retrieval or sending any field to an external model, require a separately governed purpose/consumer/external-processing approval with exact field allowlist, tenant, destination/provider, retention/region, effective/expiry, approver and evidence reference. Apply the identical policy envelope to Business_Profile and Pilot_Business_Config while preserving their distinct field ownership. Do not overload Read_Allowed, Write_Allowed, or Consumer to imply external-AI permission.
+
+The 49-field Crosswalk slice still starts OPEN/read=false/write=false. Populate Source_Header_Exact and source column index/letter only after exact live physical headers are independently verified. The current saved source-readiness workflow suppresses manual result persistence, so do not use execution 5103 for header proof.
