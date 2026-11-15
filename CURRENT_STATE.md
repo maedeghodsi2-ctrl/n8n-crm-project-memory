@@ -121,3 +121,11 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Live Schema_Crosswalk schema has 16 fields, including Read_Allowed, Write_Allowed, Consumer and Notes, but no independent purpose/recipient/external-AI approval field.
 - Therefore PUBLIC, ACTIVE, MAPPED, Consumer text or Notes are not external-AI authorization. Before Qdrant indexing or external LLM/embedding, require a separately governed field allowlist and purpose/recipient/processor approval with tenant, provider/destination, retention/region, validity, approver and evidence reference.
 - Apply the same deny-by-default governance envelope to Business_Profile and Pilot_Business_Config. Their field ownership remains separate. Keep read, write and external-model processing as three distinct permissions.
+
+# PHASE 4 — MINIMUM REQUIRED BUSINESS SOURCE FIELDS — 2026-11-14
+
+- Business_Profile minimum required fields: Business_ID (GLOBAL primary key), Public_Business_Name (PUBLIC), Business_Category (PUBLIC).
+- Pilot_Business_Config minimum required fields: same Business_ID (business-scoped primary key), Config_Version, Status, Price_Currency_Unit.
+- Business_ID must be identical across both tabs. Exactly one active Pilot_Business_Config row per Business_ID.
+- Status's description names active/suspended/expired but no exact enum is defined; do not invent values. Optional confidential fields are not needed for the first valid record.
+- These seven values are data prerequisites only; all source permissions remain denied until exact field/purpose approval.
