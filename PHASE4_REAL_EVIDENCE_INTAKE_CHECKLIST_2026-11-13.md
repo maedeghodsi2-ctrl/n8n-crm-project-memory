@@ -356,3 +356,11 @@ No test workflow was rerun during this review. Preserve all provider POST/GET no
 - Before Qdrant indexing, retrieval, or external LLM/embedding, require a separately governed exact field allowlist and purpose/recipient/processor approval including tenant, provider/destination, retention/region, effective/expiry, approver and evidence reference.
 - Apply the exact same policy envelope to Business_Profile and Pilot_Business_Config; preserve their distinct field ownership and no-dual-writer rule.
 - Do not populate Source_Header_Exact, Source_Column_Index or Source_Column_Letter from assumed names. The existing batch-read execution 5103 is not persisted; require independently retrievable header evidence before mapping the 49 fields.
+
+## Minimum required source data for first business record — 2026-11-14
+
+A minimum valid row needs seven required values across the two canonical tabs:
+- Business_Profile: Business_ID, Public_Business_Name, Business_Category.
+- Pilot_Business_Config: same Business_ID, Config_Version, Status, Price_Currency_Unit.
+
+Business_ID is the trusted tenant-bound identity and must be identical in both records. Pilot_Business_Config has a business-scoped primary key and exactly one active config per Business_ID. Status is described as active/suspended/expired but allowed enum values are not specified; do not guess. Optional/confidential fields are not needed in the first row. These values do not grant source read/write or external-AI use.
