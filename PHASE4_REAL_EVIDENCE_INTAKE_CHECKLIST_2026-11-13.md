@@ -310,3 +310,22 @@ Full governance contract: [PHASE4_BUSINESS_SOURCE_GOVERNANCE_CONTRACT_V1_2026-11
 - Existing SMS.ir report contract acceptance Test_Run_ID PH4-SMSIR-DELIVERY-REPORT-CONTRACT-2026-11-10-02 was independently read earlier and is PASS 18/18; it remains closed and should not be repeated.
 - Separate blocker: execution 5101 of Business Knowledge Source Audit failed on Google Sheets OAuth credential-invalid before reading the first source sheet.
 - Next: wait for n8n MCP connectivity recovery and reconnect Google Sheets account OAuth; then perform one read-only metadata/source audit. No provider call, real send, activation or registry write.
+
+
+## Live Gate 0 re-audit after Google Sheets recovery — 2026-11-14
+
+Connectivity is restored. The existing Google Sheets account credential successfully completed these read-only executions:
+
+- QH3UpAIMnbA5EB6m execution 5102 — Business_Profile and Pilot_Business_Config source audit: both tabs returned 0 business data rows; Data_Dictionary read succeeded; no customer tabs, Sheet writes or Qdrant writes.
+- uplBvYZyrXXwZJsw execution 5104 — live metadata summary: Data_Dictionary 276 rows; Schema_Crosswalk 148 rows.
+
+Live field contract:
+- Business_Profile: 29 fields; 7 ACTIVE, 22 OPEN; privacy 2 PUBLIC, 25 INTERNAL, 2 CONFIDENTIAL.
+- Pilot_Business_Config: 20 fields; 8 ACTIVE, 12 OPEN; all 20 INTERNAL.
+- Crosswalk: 110 OPEN and 38 MAPPED, but every one of 148 rows has Read_Allowed=false and Write_Allowed=false. MAPPED is not a grant. Data_Dictionary ACTIVE is not a grant. No external-AI permission is inferred.
+
+Gate 0 remains blocked for substantive reasons, not connectivity: there are no business rows in either canonical source tab and there is no field-level source permission. Keep both domains deny-by-default; do not bulk-enable old Crosswalk rows or import synthetic content. Obtain/confirm real source rows and exact field-level read/write/purpose approvals, then construct the 49-field Crosswalk slice from the exact live headers, initially OPEN/read=false/write=false. The agreed source split remains Business_Profile for profile facts and Pilot_Business_Config for structured configuration; no legacy fallback or dual writer.
+
+A secondary existing batch-read workflow disables manual execution persistence (saveManualExecutions=false), so its unpersisted execution 5103 is not used as evidence and was not retried. No workflow settings were changed.
+
+No Sheet/Crosswalk/Registry writes, Qdrant writes, Provider API calls, SMS, activation, publish or runtime/database changes occurred. Preserve the previous all-disabled Provider and workflow release gates.
