@@ -114,3 +114,10 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Inbound Line Registry and Inbound Invitation Registry currently contain 0 rows. Business source tabs are empty and all 148 Crosswalk rows still deny read/write. Business Config, outbound line, message template, contact permission and other operational tables remain empty under prior exact count reads.
 - Production report GET entitlement, retention/latency and rate/poll limits remain unverified. Keep Poller GET nodes disabled.
 - No acceptance test rerun, source or Registry write, Provider send, SMS, workflow activation/publish, Qdrant mutation, runtime/container or database change occurred during this evidence review.
+
+# GATE 0 — EXTERNAL AI PERMISSION SCHEMA GAP — 2026-11-14
+
+- Live Data_Dictionary schema has 17 fields and no External_AI_Allowed / explicit external-model processing permission column.
+- Live Schema_Crosswalk schema has 16 fields, including Read_Allowed, Write_Allowed, Consumer and Notes, but no independent purpose/recipient/external-AI approval field.
+- Therefore PUBLIC, ACTIVE, MAPPED, Consumer text or Notes are not external-AI authorization. Before Qdrant indexing or external LLM/embedding, require a separately governed field allowlist and purpose/recipient/processor approval with tenant, provider/destination, retention/region, validity, approver and evidence reference.
+- Apply the same deny-by-default governance envelope to Business_Profile and Pilot_Business_Config. Their field ownership remains separate. Keep read, write and external-model processing as three distinct permissions.
