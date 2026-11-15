@@ -329,3 +329,22 @@ Gate 0 remains blocked for substantive reasons, not connectivity: there are no b
 A secondary existing batch-read workflow disables manual execution persistence (saveManualExecutions=false), so its unpersisted execution 5103 is not used as evidence and was not retried. No workflow settings were changed.
 
 No Sheet/Crosswalk/Registry writes, Qdrant writes, Provider API calls, SMS, activation, publish or runtime/database changes occurred. Preserve the previous all-disabled Provider and workflow release gates.
+
+## Persisted acceptance evidence reconciliation — 2026-11-14
+
+Read-only inspection of existing evidence tables confirmed these synthetic suites already pass; do not rerun without a specific graph/schema change:
+- Outbound sender: 10/10.
+- Message template resolver: latest pass; the earlier 5/5 suite also passed.
+- Delivery report normalizer: 18/18; all states covered, code 1 alone means delivered, PII excluded.
+- Delivery report poll integration: 10/10; hard-lock run 5042: 1/1.
+- Inbound command: 25/25; inbound processor: latest 8/8; inbound sender resolver: latest 15/15.
+- Inbound line routing: 5/5; receive-ID precision: 4/4; receipt dedup conflict: pass.
+- PostgreSQL claim/lease, atomic idempotency, inbox ledger setup/final audit and cleanup all have persisted success evidence. Latest cleanup verified clean with zero remaining rows; raw message/phone columns are absent.
+
+Additional interpretation:
+- The initial PostgreSQL schema probe found the target schema absent at 12:15Z on 2026-11-09. The later ledger setup passed at 19:31Z and final audit passed on 2026-11-10; the earlier observation predates setup and is not a live blocker.
+- Production SMS.ir diagnostic records show endpoint access (HTTP 200/API status 1) and no recent records. Owner inbound live probe found 0 records and did not recognize/match the owner's number; raw message and phone were not stored. This is not evidence of outbound send entitlement, service-line approval, personalized template entitlement or report-GET authorization.
+- Inbound Line Registry and Inbound Invitation Registry are empty. No live inbound opt-in/STOP event is present in the evidence tables.
+- Production report GET entitlement, report retention/latency and rate/poll limits remain unverified. Poller remains locked.
+
+No test workflow was rerun during this review. Preserve all provider POST/GET nodes disabled and all workflows inactive. Proceed only through the Gate 0–6 evidence sequence in NEXT_ACTION.md.
