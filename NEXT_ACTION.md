@@ -3524,3 +3524,11 @@ The live Data_Dictionary identifies only seven required fields for a minimum val
 Business_ID must match exactly across both tabs and come from the trusted Business Admin tenant binding. Pilot_Business_Config must have exactly one active row per Business_ID. Data_Dictionary describes Status as active/suspended/expired but does not provide an exact enum; do not invent accepted codes. Config_Version and Status are UPSERT-managed; Profile fields and Price_Currency_Unit are manual; Effective_At / Expires_At / Updated_At are system timestamps.
 
 Optional ACTIVE fields (Legal_Business_Name, Brand_Tone, Approved_Facts_JSON, Prohibited_Claims_JSON, Business_Policies_JSON, Effective_At, Expires_At, Updated_At) are not needed for the minimal first row. Legal_Business_Name and Prohibited_Claims_JSON are CONFIDENTIAL; do not request or process them without a distinct need and approval. The minimum source row does not grant Crosswalk read/write or external-AI permission.
+
+# MINIMUM SAFE-SOURCE CHECK — execution 5102 (2026-11-15)
+
+Re-read the saved result of Business Knowledge Source Audit execution 5102. Business_Profile and Pilot_Business_Config both still have 0 data rows; activeStatusRows for Pilot config = 0. No customer sheets were read, no source rows were exposed, and Qdrant was not written.
+
+Business_Profile audit candidates Public_Business_Name and Business_Category are PUBLIC + ACTIVE, but hasExplicitIndexPermission=false for both. Brand_Tone and Approved_Facts_JSON are INTERNAL and have no explicit index permission. Other candidate fields are OPEN/INTERNAL and blocked. Thus even the two PUBLIC fields cannot be sent to Qdrant/external LLM until the separate field-level external-processing approval is defined and granted.
+
+Keep next work intentionally narrow: do not build more nodes, add more tests, or touch Qdrant. Wait for the minimum seven required source values (three Business_Profile + four Pilot_Business_Config with identical trusted Business_ID), then perform one read-only source validation and prepare the exact minimal Crosswalk/permission delta for review. No write until field-level approvals are explicit. Preserve no-send and no-activation.
