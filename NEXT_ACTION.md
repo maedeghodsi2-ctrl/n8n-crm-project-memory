@@ -3514,3 +3514,13 @@ Schema_Crosswalk headers are row_number, Source_Workbook, Source_Tab, Source_Col
 Therefore PUBLIC, ACTIVE, MAPPED, Consumer text or Notes cannot be interpreted as consent for external LLM/embedding processing. Before indexing/retrieval or sending any field to an external model, require a separately governed purpose/consumer/external-processing approval with exact field allowlist, tenant, destination/provider, retention/region, effective/expiry, approver and evidence reference. Apply the identical policy envelope to Business_Profile and Pilot_Business_Config while preserving their distinct field ownership. Do not overload Read_Allowed, Write_Allowed, or Consumer to imply external-AI permission.
 
 The 49-field Crosswalk slice still starts OPEN/read=false/write=false. Populate Source_Header_Exact and source column index/letter only after exact live physical headers are independently verified. The current saved source-readiness workflow suppresses manual result persistence, so do not use execution 5103 for header proof.
+
+# GATE 0 — MINIMUM REQUIRED SOURCE ROWS (2026-11-14)
+
+The live Data_Dictionary identifies only seven required fields for a minimum valid first business record:
+- Business_Profile: Business_ID (GLOBAL / PRIMARY_KEY / INTERNAL), Public_Business_Name (PUBLIC), Business_Category (PUBLIC).
+- Pilot_Business_Config: the same Business_ID (BUSINESS_SCOPED / PRIMARY_KEY / INTERNAL), Config_Version (STRING), Status (STRING), Price_Currency_Unit (STRING).
+
+Business_ID must match exactly across both tabs and come from the trusted Business Admin tenant binding. Pilot_Business_Config must have exactly one active row per Business_ID. Data_Dictionary describes Status as active/suspended/expired but does not provide an exact enum; do not invent accepted codes. Config_Version and Status are UPSERT-managed; Profile fields and Price_Currency_Unit are manual; Effective_At / Expires_At / Updated_At are system timestamps.
+
+Optional ACTIVE fields (Legal_Business_Name, Brand_Tone, Approved_Facts_JSON, Prohibited_Claims_JSON, Business_Policies_JSON, Effective_At, Expires_At, Updated_At) are not needed for the minimal first row. Legal_Business_Name and Prohibited_Claims_JSON are CONFIDENTIAL; do not request or process them without a distinct need and approval. The minimum source row does not grant Crosswalk read/write or external-AI permission.
