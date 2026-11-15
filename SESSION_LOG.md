@@ -5367,3 +5367,10 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Schema_Crosswalk has 16 fields, including Source_Header_Exact, source column index/letter, Canonical_Table/Field, Mapping_Status, Consumer, Read_Allowed and Write_Allowed. It has no separate purpose/recipient or External-AI approval column.
 - Decision: PUBLIC, ACTIVE, MAPPED, Consumer text and Notes never imply permission to send data to external LLMs/embeddings. Require a separately governed exact field allowlist + purpose/consumer/processor approval (tenant, destination/provider, retention/region, validity, approver and evidence reference) before external processing. Apply the same permission envelope to both canonical business tabs; retain distinct field ownership.
 - Exact source physical header positions are still not accepted from the unpersisted batch execution 5103. The 49-field Crosswalk slice remains OPEN/read=false/write=false until headers and approvals are evidenced.
+
+## 2026-11-14 — Minimum required source row fields extracted
+
+- Live Data_Dictionary metadata shows the minimum required Business_Profile fields are Business_ID, Public_Business_Name and Business_Category.
+- The minimum required Pilot_Business_Config fields are the same Business_ID, Config_Version, Status and Price_Currency_Unit.
+- Business_ID must match across both tabs and be tenant-bound; exactly one active Pilot config per Business_ID. Status description mentions active/suspended/expired but there is no exact enum; no value was guessed.
+- Optional confidential fields are not needed for the first valid record. These values do not grant source read/write or external-AI permission.
