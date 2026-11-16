@@ -1,3 +1,17 @@
+# NEXT ACTION — Business Config open decisions resolved as proposals — 2026-11-16
+
+- Added `PHASE4_BUSINESS_CONFIG_OPEN_DECISIONS_DRAFT_2026-11-16.md` as design-only recommendations.
+- Proposed single owner: `Pilot_Business_Config.Timezone` for operational scheduling; `Business_Profile.Timezone` remains OPEN/non-authoritative.
+- Proposed single owner: `Pilot_Business_Config.Price_Currency_Unit`; correct its Data_Dictionary source-owner label rather than adding a duplicate profile field.
+- Proposed Status enum: `ACTIVE`, `SUSPENDED`, `EXPIRED`; unknown/missing values block and Expires_At is independently enforced.
+- Proposed bounded Business_Policies_JSON v1 for message controls, scheduling and lifecycle settings; excludes credentials, templates, consent, source locators, external-AI permissions and provider/sending approvals.
+- Proposed one current config row per Business_ID plus a separate append-only history ledger keyed by (Business_ID, Config_Version). Physical ledger location and retention remain OPEN; no Sheet-only atomicity is assumed.
+- Verification flags remain unresolved: current STRING fields must not be cast; Boolean-vs-status-only schema revision requires approval.
+- No source rows, Data_Dictionary, Crosswalk, registries, workflows, Qdrant, provider or runtime were changed.
+- Next: owner approval of the proposed field ownership/enums/JSON/history decisions; then update schema metadata only, with all Read/Write/External-AI permissions false until separately granted.
+
+---
+
 # NEXT ACTION — Platform Profile and Product Roadmap contract drafted — 2026-11-16
 
 - Added design-only contract: `PHASE4_PLATFORM_PROFILE_AND_PRODUCT_ROADMAP_CONTRACT_DRAFT_2026-11-16.md`.
