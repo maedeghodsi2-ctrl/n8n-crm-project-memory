@@ -255,6 +255,15 @@ The field should be treated as documentation. Enforcement must live in the actua
 9. Unknown, missing, stale, conflicting or incomplete evidence is UNKNOWN/BLOCKED, never interpreted as permission.
 10. The current one-business deployment and future dedicated per-business workflow bundles remain the intended operating model.
 
+
+## 4.1 Feature-to-component relationship boundary
+
+The v1 `Product_Roadmap` schema intentionally has no direct `Component_Key` or business/tenant field. A product feature is not a platform component, and its domain/name does not prove that a particular component is installed or required.
+
+- Do not encode machine-readable component dependencies in `Notes` or infer them from `Capabilities_JSON` descriptions.
+- If release planning later needs explicit feature/component dependencies, define a separate normalized relation (for example `Product_Feature_Component_Map`) with stable `Feature_ID` and `Component_Key` references, a controlled dependency type and its own evidence/update rules. This additional tab is not part of v1 and is not authorized for creation.
+- Even a future dependency relationship is planning metadata only. It cannot install a component, connect credentials, select workflows, or grant data/provider permissions.
+
 ## 5. Data Dictionary and implementation plan
 
 No `Platform_Profile` or `Product_Roadmap` physical tab or Data_Dictionary table has been verified as existing in the current workbook. This contract is a proposal only.
