@@ -1,3 +1,47 @@
+# PHASE 4 CURRENT RESUME — 2026-11-16 (supersedes earlier uncertainty about live sheet headers)
+
+## Verified Google Sheets source structure
+- Used the existing `Google Sheets account` OAuth credential and n8n's actual spreadsheet/sheet selection lookups (not hand-entered tab names).
+- Exact workbook: `Phase4_Synthetic_Test_Data_Pack — Native Google Sheets`, ID `1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY`.
+- Verified tabs and Google sheet IDs: `Business_Profile` = `1413121223`; `Pilot_Business_Config` = `749750251`; `Data_Dictionary` = `1565046222`; `Gemini_Build_Prompt` = `48075964`.
+- The exact header sets returned by the selected-sheet header load-options match the Data_Dictionary field names for both business tabs: 29/29 for Business_Profile and 20/20 for Pilot_Business_Config. Header mismatch is no longer a blocker.
+- Data_Dictionary status counts remain Business_Profile 29 = 7 ACTIVE + 22 OPEN; Pilot_Business_Config 20 = 8 ACTIVE + 12 OPEN; total 49 = 15 ACTIVE + 34 OPEN.
+- Last actual business-row count evidence remains execution 5102 (2026-11-14): both business tabs returned zero data rows. Execution 5109 read Data_Dictionary and Gemini_Build_Prompt only; it did not refresh business-row counts.
+- Data_Dictionary / Schema_Crosswalk permissions remain unchanged: all 148 existing Crosswalk records deny both Read_Allowed and Write_Allowed. No External-AI permission is inferred from ACTIVE/PUBLIC/MAPPED.
+
+## Gemini prompt and temporary audit workflow status
+- The live `Gemini_Build_Prompt` tab begins with `ARCHIVED — Do not use this prompt`; it describes the older build request. Do not reuse it as the current instruction.
+- No Gemini action is required for this read-only reconciliation.
+- Temporary read-only workflows were archived: `ubNUZisDjeZhVWhG`, `ybNrEoXjruxgYxEp`, and `p2XftvsJ2RrEESk5`. Do not rerun them.
+- No Sheet/Crosswalk/Registry data was written; no production/customer rows were read in execution 5109; no Qdrant, Provider, SMS, Docker, PostgreSQL or main workflow mutation occurred.
+
+## Business-source contract findings that remain open
+- Business_Profile owns intended profile facts; Pilot_Business_Config is the intended normalized operational-config successor, but Phase 1 source cutover is not proven. Do not dual-write or fall back to Business_Config_Master.
+- Same deny-by-default governance applies to both tabs, but field ownership is distinct.
+- `Timezone` appears in both tabs and is OPEN in both; assign one owner before using it for scheduling.
+- `Price_Currency_Unit` is in Pilot_Business_Config, but its Data_Dictionary Source_Of_Truth says Business Profile and no matching Business_Profile header exists. Source lineage remains unresolved.
+- `Business_Profile.Verified` and `Pilot_Business_Config.Source_Verified` are STRING; never cast either directly to boolean.
+- Source_System, Source_Record_ID and Verification_Status appear in both schemas; provenance is record-specific, not a shared global value.
+- Business_ID is a primary key in both dictionaries but with different scope labels (GLOBAL vs BUSINESS_SCOPED); keep the trusted external tenant binding authoritative.
+- Pilot_Business_Config declares Business_ID as PRIMARY_KEY and Config_Version as NON_UNIQUE. Therefore this physical model stores at most one current config row per Business_ID. If version history is required, design a separate append-only history/audit record or deliberately revise the key contract; do not assume multiple versions can coexist in the current table.
+- Status has no approved exact enum; Business_Policies_JSON has no approved nested schema; OPEN fields remain blocked.
+
+## Metadata-sheet design review — not physically implemented
+- `Platform_Profile` and `Product_Roadmap` are proposals only; neither exists as a physical tab in this workbook or as an established Data_Dictionary table.
+- For Platform_Profile, one Component_Key can be referenced by multiple business-specific workflows. A singular Workflow_Reference is insufficient; prefer a multi-reference relation (e.g. Workflow_References_JSON or a separate component/workflow map). Usage state should be derived from live n8n references/active status, not manually asserted.
+- Separate installation/provisioning, technical connection test, workflow usage and production approval. A successful sandbox connection must never imply Production readiness or SMS.ir line/template permission. Keep credentials/secrets out of the sheet; Evidence_Reference should be a safe evidence pointer.
+- For Product_Roadmap, define a finite lifecycle for Status and a schema for Capabilities_JSON before using it operationally. Data_Isolation_Rule is a design statement, not a permission grant. AI Motion/Video remains a separately approved feature and gets no automatic customer-data, CRM, Qdrant, external-model or SMS access.
+- Creating metadata tabs is separate from SEC-01 and cannot grant customer-data, external-processor or provider permissions. No physical tab has been created.
+
+## Scope and next actions
+- Current working deployment is one business. Future businesses must have their own dedicated workflow set; do not assume multiple businesses share one live business workflow or shared tenant authority.
+- No completed synthetic acceptance test needs a rerun.
+- Next design-only tasks: (1) finalize Platform_Profile and Product_Roadmap contracts; (2) decide current-config versus version-history storage; (3) resolve Timezone and Price_Currency_Unit ownership; (4) prepare, but do not write, the 49-row Crosswalk slice with all permissions false.
+- Actual operational onboarding is blocked until the owner supplies the seven required values (Business_Profile: Business_ID, Public_Business_Name, Business_Category; Pilot_Business_Config: the same Business_ID, Config_Version, Status, Price_Currency_Unit) and approves exact field/purpose permissions. These values must not be fabricated. This is a later owner dependency, not a request for Gemini action.
+- Keep all Phase 4 workflows inactive, the four SMS.ir POST/GET HTTP nodes disabled, manual send authorization false, and all operational registries empty until their separate evidence gates pass.
+
+---
+
 # STAGING IMPORT PRECHECK — POWERSHELL ARRAY FALSE POSITIVE — 2026-11-13
 
 Owner re-ran the guarded staging-import script several days after the initial setup. Current output:
