@@ -1,0 +1,189 @@
+# Phase 4 Business Configuration — Open Decisions and Proposed Resolutions
+
+**Date:** 2026-11-16  
+**Status:** DESIGN PROPOSAL — NOT OWNER-APPROVED / NOT IMPLEMENTED  
+**Basis:** Live selected-sheet headers and Data_Dictionary metadata read on 2026-11-16; Phase 1 deployment/configuration contract; Phase 4 Business Source Governance Contract v1.1; Business Config Registry projection draft.
+
+This document turns known schema gaps into explicit proposals. It does not authorize Sheet/Data_Dictionary/Crosswalk/Registry writes, data migration, customer-data reads, Qdrant indexing, external-AI processing, SMS, or workflow activation.
+
+## 1. Canonical source boundary
+
+Keep the Phase 1 → Phase 4 configuration lineage explicit:
+
+- `Business_Profile` is the intended future owner of descriptive business/profile facts after its physical source binding and profile migration are verified.
+- `Pilot_Business_Config` is the intended normalized configuration successor/target for the Phase 1 `Business_Config_Master` logical configuration. The migration/cutover has not been proven.
+- `Business_Config_Master` remains historical/migration evidence. Do not dual-write, automatically fall back, or run it and `Pilot_Business_Config` as parallel runtime authorities.
+- The trusted control-plane tenant/source binding supplies Business_ID. Neither Sheet row nor caller/LLM content may establish or select tenant identity.
+
+Apply the same security/governance rules to both tabs, while preserving distinct ownership.
+
+## 2. Timezone — one operational owner
+
+**Observed gap:** `Timezone` exists in both tabs and both Data_Dictionary contracts are OPEN with no approved source owner/update method.
+
+**Proposal:**
+- Make `Pilot_Business_Config.Timezone` the sole canonical operational timezone for business scheduling, quiet hours, time-window checks and local-date interpretation.
+- Keep `Business_Profile.Timezone` OPEN and unused by runtime. It may be removed in a later schema revision or retained only as a non-authoritative legacy display field; it must not be a second writer or fallback.
+- Require an IANA timezone identifier (for example `Europe/Berlin`) and reject ambiguous abbreviations/offset-only values when civil-time rules are needed.
+- Store event/commit instants in UTC with explicit RFC3339 offsets. Convert to local time only at business-policy boundaries using the one canonical timezone.
+- Missing, invalid or ambiguous timezone blocks operations that require local scheduling; do not silently use server timezone.
+
+**Data_Dictionary follow-up:** define the exact data type/format, source owner, update method, validation rule, privacy class and consumer. Do not alter either existing field until approved.
+
+## 3. Price_Currency_Unit — reconcile source ownership
+
+**Observed gap:** `Pilot_Business_Config.Price_Currency_Unit` is required and present, but its Data_Dictionary `Source_Of_Truth` says `Business Profile`; there is no corresponding currency column in the 29-field `Business_Profile` schema.
+
+**Proposal:**
+- Keep `Pilot_Business_Config.Price_Currency_Unit` as the single canonical field for the configured currency unit used by the business's price interpretation/display rules.
+- Correct its Data_Dictionary source owner to the business configuration owner/admin (exact owner label to be standardized), not an absent Business_Profile field.
+- Do not add a second currency field to Business_Profile in this release. A future requirement for legal/registered currency facts must be separately modeled and distinguished from the configured price-display/computation unit.
+- Validate the unit against a controlled currency-code standard selected by the owner; do not infer a currency from locale, address, symbol or example values.
+- Preserve the exact unit code in data; display formatting is a separate presentation transformation.
+
+This is a proposal to correct metadata ownership, not a live schema change.
+
+## 4. Pilot_Business_Config.Status — finite lifecycle
+
+**Observed evidence:** the Data_Dictionary description says the field represents active, suspended or expired configuration state; the example value is `ACTIVE`. The exact enum is not separately recorded.
+
+**Proposed enum:**
+- `ACTIVE`
+- `SUSPENDED`
+- `EXPIRED`
+
+Rules:
+- Only exact `ACTIVE` can be considered for activation, and only after the independent verification, uniqueness, source-binding, effective-time and permission gates pass.
+- `SUSPENDED` and `EXPIRED` are non-operational.
+- Any missing, blank, misspelled or unknown value fails closed. Do not normalize arbitrary tokens into ACTIVE.
+- `Expires_At` is checked independently. An ACTIVE label never overrides an elapsed expiry instant.
+- Status does not grant a source read/write, external-AI, Qdrant, message-template, sender-line or SMS permission.
+
+Approval of this enum and its transitions is still required.
+
+## 5. Verification fields — do not cast strings
+
+**Observed gap:** `Business_Profile.Verified` and `Pilot_Business_Config.Source_Verified` are STRING in the current Data_Dictionary metadata. The tabs also contain `Verification_Status`, `Verified_By` / provenance fields, and verification timestamps.
+
+**Proposal:**
+- Do not cast current string values to Boolean or infer verification from a non-empty value.
+- Prefer a next schema revision in which the derived flag is BOOLEAN (or remove the redundant flag and use the explicit status only).
+- Keep `Verification_Status` as a separate finite state with explicit verifier, evidence reference and verification timestamp.
+- Verification must be produced by a trusted verifier, not by a row author, workflow caller, LLM, or a status copied from another tab.
+- A missing or stale verifier/evidence record is unverified and blocks the relevant projection.
+- The precise verification enum, freshness/expiry policy and whether both Boolean flags remain in the schema are still OPEN.
+
+Do not modify the current Data_Dictionary type until the next revision is approved.
+
+## 6. Business_Policies_JSON — bounded v1 proposal
+
+**Observed gap:** `Business_Policies_JSON` is marked ACTIVE as a JSON field, but its nested contract is not defined. The runtime/projection drafts expect policy controls, while `Response_Style_JSON` remains OPEN.
+
+**Proposed boundary:** Business_Policies_JSON contains operational communication and lifecycle policy only. It is not a free-form configuration dump and does not grant channel, provider, data-source, external-AI or customer-record permissions.
+
+### 6.1 Proposed v1 JSON shape
+
+```json
+{
+  "schema_version": "1.0",
+  "message_controls": {
+    "message_drafting_enabled": false,
+    "require_human_review": true,
+    "semantic_review_enabled": false,
+    "max_characters": null,
+    "required_content": []
+  },
+  "scheduling": {
+    "quiet_hours": {
+      "enabled": false,
+      "start_local": null,
+      "end_local": null
+    },
+    "frequency_cap": {
+      "enabled": false,
+      "max_messages": null,
+      "window_seconds": null
+    }
+  },
+  "lifecycle_management": {
+    "enabled": false,
+    "max_actions_per_event": 0
+  }
+}
+```
+
+### 6.2 Field rules
+
+- `schema_version` is mandatory and must match an explicitly supported schema.
+- `message_drafting_enabled` defaults FALSE; it controls draft generation only, not delivery.
+- `require_human_review` defaults TRUE. It must not be relaxed by a model or customer input.
+- `semantic_review_enabled` is a feature/configuration flag only; it does not authorize external AI or third-party data transfer.
+- `max_characters` must be null only when the applicable policy does not impose this cap; otherwise it must be a positive integer within provider/channel constraints. Exact maximum limits remain channel/template specific.
+- `required_content` is a bounded list of policy requirements, not a free-form prompt or message template.
+- If `quiet_hours.enabled=true`, both local start/end times and the approved `Pilot_Business_Config.Timezone` must be valid. Missing timezone blocks scheduling.
+- If `frequency_cap.enabled=true`, `max_messages` and `window_seconds` must both be positive integers. A cap must never be interpreted as permission to send.
+- If `lifecycle_management.enabled=false`, no lifecycle action is eligible. If true, the independent event/rule, consent, content, timing, provider and human-approval gates still apply.
+- `max_actions_per_event=0` means zero automated actions; positive values require a separately approved range and rule contract.
+
+### 6.3 Explicit exclusions
+
+Do not put the following in Business_Policies_JSON v1:
+- API keys, credentials, provider account IDs, source locators, workbook/tab IDs, n8n workflow IDs or credential IDs.
+- `templates[]`; use the independently governed Message Template Registry.
+- Provider sender-line eligibility, SMS.ir plan/line approval, report GET entitlement or sending permission; these require provider evidence and their own registries.
+- Customer consent or contact permissions; resolve them from the contact-level permission authority.
+- `Data_Sources_JSON` or source read/write authorization; logical source labels never grant resource access.
+- `Prohibited_Claims_JSON`; this is a separate Business_Profile field with a distinct compliance owner/privacy class.
+- Tone/style as an independent policy authority. Keep it out until `Response_Style_JSON` has its own approved schema and one-owner mapping.
+- `followup_rules[]` until an explicit lifecycle rule source/schema and event relation contract are approved. Do not create a second competing rule authority.
+
+This v1 JSON contract is a proposal. Existing ACTIVE status on the parent field does not approve the nested structure or any source/processor permission.
+
+## 7. Current config versus version history
+
+**Observed structure:** `Pilot_Business_Config.Business_ID` is declared PRIMARY_KEY and `Config_Version` is NON_UNIQUE. The current physical design therefore supports one current configuration row per Business_ID, not multiple historical versions side by side.
+
+**Proposal:**
+- Keep `Pilot_Business_Config` as the current-state snapshot: one authoritative current row per Business_ID.
+- Keep `Config_Version` as the version of that current snapshot; changes must advance the version and compare against an expected prior version.
+- Preserve prior versions in a separate append-only history/audit ledger with a unique key `(Business_ID, Config_Version)`, immutable serialized snapshot/fingerprint, recorded time, change reason, actor/approver reference and evidence reference.
+- Do not store prior revisions as duplicate rows in the current tab and do not change the Business_ID primary key simply to make history fit.
+- The physical location of the history ledger (separate protected Sheet tab versus approved PostgreSQL control-plane table) remains OPEN. Prefer the control-plane transaction/audit mechanism where atomic version checks and append-only guarantees can be proven; do not assume Google Sheets alone provides a transactional compare-and-swap.
+- No automated current-row write may occur until the history append, version conflict check, rollback and read-back are designed and tested together. There must be no half-completed "history saved but current row not changed" or the reverse.
+
+## 8. Cross-field validation contract
+
+A candidate current configuration is not usable unless all of the following are true:
+1. Trusted tenant/source binding resolves exactly one Business_ID.
+2. Exactly one current configuration row exists and its Business_ID matches the trusted binding.
+3. `Config_Version` is present and passes the approved version format; no stale writer can overwrite a newer version.
+4. `Status` is exactly `ACTIVE`.
+5. `Effective_At` is valid and not in the future; `Expires_At` is absent only where the approved policy allows it, otherwise it is valid and in the future.
+6. `Timezone` is valid for any operation that uses local schedules.
+7. `Price_Currency_Unit` is present and validates against the approved currency-code policy when price values are used.
+8. Every included JSON field parses against its own versioned schema; unknown keys and wrong types fail.
+9. Verification status, verifier identity, evidence reference and freshness pass the approved verifier contract.
+10. Field-level source-read permission, target-write permission and external-AI permission remain separate. No successful config resolution implies permission for those operations.
+
+## 9. Decisions still requiring owner approval
+
+- Approve `Pilot_Business_Config.Timezone` as canonical and leave `Business_Profile.Timezone` unused/OPEN.
+- Approve `Pilot_Business_Config.Price_Currency_Unit` as canonical and correct the Data_Dictionary source owner.
+- Approve the three-value `Status` enum and its lifecycle transitions.
+- Approve BOOLEAN vs status-only treatment of verification flags.
+- Approve Business_Policies_JSON v1 nested schema and exclusions.
+- Approve the append-only configuration-history model and its physical home/retention policy.
+- Approve the controlled currency-code validation policy and timezone format.
+
+## 10. Implementation posture
+
+No schema, source row, Data_Dictionary, Crosswalk, registry or workflow was changed by this proposal. Do not seed example business values or synthetic test values into operational records.
+
+After owner approval, the implementation sequence is:
+1. Update the Data_Dictionary contract/version only.
+2. Build/review the exact current-source field inventory and field-ownership mapping, all access flags initially false.
+3. Define the version-history location and write/recovery transaction.
+4. Complete isolated synthetic read/validation/rollback acceptance without provider calls.
+5. Only then consider narrowly scoped source/registry permissions.
+
+All Phase 4 workflows remain inactive; the four SMS.ir POST/GET nodes remain disabled; manual send authorization remains FALSE.
