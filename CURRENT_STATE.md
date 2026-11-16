@@ -1,3 +1,17 @@
+# PHASE 4 CURRENT STATE — 2026-11-16
+
+- Correct-sheet selection was verified through n8n Google Sheets resource pickers using the existing OAuth credential. Exact workbook: `Phase4_Synthetic_Test_Data_Pack — Native Google Sheets`.
+- Physical header names match Data_Dictionary exactly: Business_Profile 29/29; Pilot_Business_Config 20/20. Status counts: 7 ACTIVE/22 OPEN and 8 ACTIVE/12 OPEN respectively.
+- Last actual data-row read (execution 5102) returned 0 rows on both business tabs. The latest metadata inspection did not read those tabs' business values.
+- Crosswalk has 148 existing records and still denies all reads/writes. No external-AI permission is implied by schema status.
+- Gemini_Build_Prompt is explicitly archived. No Gemini task is pending. Three temporary read-only audit workflows are archived.
+- Important unresolved schema issues: Timezone owner collision; Price_Currency_Unit source owner mismatch; string verification flags; unclear Status enum; undefined Business_Policies_JSON nested schema; and Business_ID primary key means only one config row per business unless history is modeled separately.
+- Platform_Profile and Product_Roadmap remain proposals, not physical tabs/Data_Dictionary tables. Platform_Profile needs multi-workflow references and must distinguish connection from production approval. Product_Roadmap isolation wording is not an access grant.
+- Current scope: one business; every future business gets its own dedicated workflow set. No multi-tenant shared workflow assumption.
+- No Sheets, Crosswalk, Registry, Qdrant, Provider, SMS.ir, workflow activation, database, Docker or runtime changes were made.
+
+---
+
 # STAGING IMPORT PRECHECK — POWERSHELL ARRAY FALSE POSITIVE — 2026-11-13
 
 Owner re-ran the guarded staging-import script several days after the initial setup. Current output:
