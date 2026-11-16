@@ -1,3 +1,15 @@
+# NEXT ACTION — Platform/Product metadata registration plan drafted — 2026-11-16
+
+- Added `PHASE4_PLATFORM_PRODUCT_METADATA_REGISTRATION_PLAN_DRAFT_2026-11-16.md`.
+- The work package enumerates 23 proposed Data_Dictionary definitions: Platform_Profile=13 and Product_Roadmap=10. Each is proposed to start OPEN after owner review; no physical schema was changed.
+- It states that the live Data_Dictionary column contract must be re-read before any future write, and that no existing records may be overwritten or duplicated.
+- Crosswalk remains unchanged: all 148 existing Read_Allowed/Write_Allowed values remain FALSE. The current schema has no External_AI_Allowed field; no such authority is inferred or fabricated.
+- The plan preserves the separate business configuration decisions; Timezone ownership, Price_Currency_Unit source owner, Status enum, verification flags, Business_Policies_JSON and history-ledger location remain proposals/open.
+- No Sheet, Data_Dictionary, Crosswalk, Registry, workflow, credential, Qdrant, Provider, SMS.ir, database, Docker or runtime mutation occurred.
+- Next: continue design review for the remaining Phase 4 data contracts; before any physical metadata write, require owner approval and verify the exact live Data_Dictionary/Crosswalk headers and destination tabs.
+
+---
+
 # NEXT ACTION — Business Config open decisions resolved as proposals — 2026-11-16
 
 - Added `PHASE4_BUSINESS_CONFIG_OPEN_DECISIONS_DRAFT_2026-11-16.md` as design-only recommendations.
