@@ -1,3 +1,14 @@
+# PHASE 4 CURRENT STATE — Platform/roadmap catalog draft — 2026-11-16
+
+- Created design-only contract `PHASE4_PLATFORM_PROFILE_AND_PRODUCT_ROADMAP_CONTRACT_DRAFT_2026-11-16.md`.
+- Proposed `Platform_Profile`: 13 fields, including `Workflow_References_JSON` for multiple workflow relationships; readiness is evidence-derived/informational, not an authorization.
+- Proposed `Product_Roadmap`: 10 fields; Domain/Status enum and Capabilities_JSON remain draft, human approval required defaults TRUE, roadmap status never grants data/resource permission.
+- Neither physical tab exists as verified implementation; no Data_Dictionary/Crosswalk or Google Sheet was changed.
+- Open business-config decisions remain: Timezone ownership, Price_Currency_Unit source-of-truth mismatch, exact Status enum, Business_Policies_JSON nested schema, and version-history storage.
+- No workflow activation, provider request, SMS.ir call, Qdrant or customer-data processing, DB/Docker change, or operational registry write occurred.
+
+---
+
 # PHASE 4 CURRENT STATE — 2026-11-16
 
 - Correct-sheet selection was verified through n8n Google Sheets resource pickers using the existing OAuth credential. Exact workbook: `Phase4_Synthetic_Test_Data_Pack — Native Google Sheets`.
