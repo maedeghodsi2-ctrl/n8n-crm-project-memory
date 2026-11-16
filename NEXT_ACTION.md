@@ -1,3 +1,14 @@
+# NEXT ACTION — Platform Profile and Product Roadmap contract drafted — 2026-11-16
+
+- Added design-only contract: `PHASE4_PLATFORM_PROFILE_AND_PRODUCT_ROADMAP_CONTRACT_DRAFT_2026-11-16.md`.
+- `Platform_Profile` draft now has 13 fields, adding `Workflow_References_JSON` so one component can be referenced by multiple dedicated workflows. Readiness and workflow-use status are observational summaries, never permissions.
+- `Product_Roadmap` draft retains its 10 proposed fields. Proposed lifecycle/domain enums and `Capabilities_JSON` schema are explicitly unapproved. `Human_Approval_Required` defaults TRUE; roadmap status does not grant access or release authority.
+- Both catalogs remain platform/product metadata only; they do not replace Business Profile, Business Config, resource/authorization registry, deployment manifest, SMS.ir line/template registry, or source permissions.
+- All enum lists, JSON contracts, history model and controlled update method remain draft decisions. No physical tabs, Data_Dictionary rows or Crosswalk entries were created.
+- Next: resolve business configuration open decisions separately (one owner for Timezone; Price_Currency_Unit source mismatch; Status enum; Business_Policies_JSON schema; current config vs immutable version history). Keep all source permissions false and all Phase 4 operational/provider safety locks unchanged.
+
+---
+
 # PHASE 4 CURRENT RESUME — 2026-11-16 (supersedes earlier uncertainty about live sheet headers)
 
 ## Verified Google Sheets source structure
