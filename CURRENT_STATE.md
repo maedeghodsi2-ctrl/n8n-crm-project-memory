@@ -1,3 +1,16 @@
+# PHASE 4 CURRENT STATE — Business configuration proposals — 2026-11-16
+
+- Added `PHASE4_BUSINESS_CONFIG_OPEN_DECISIONS_DRAFT_2026-11-16.md` (design only, not approval/implementation).
+- Proposed operational timezone owner: `Pilot_Business_Config.Timezone`; `Business_Profile.Timezone` remains OPEN/non-authoritative.
+- Proposed currency owner: `Pilot_Business_Config.Price_Currency_Unit`, with Data_Dictionary source-owner metadata corrected rather than duplicating the field in Business_Profile.
+- Proposed config Status enum: `ACTIVE`, `SUSPENDED`, `EXPIRED`; unknown/missing values fail closed and expiry timestamp is independently checked.
+- Drafted a bounded Business_Policies_JSON v1: message controls, quiet-hours/frequency settings and lifecycle switch. Explicitly excludes send/provider approvals, consent, credentials, source locators, templates and external-AI permissions.
+- Config storage proposal: one current row per Business_ID plus separate append-only revision ledger keyed by Business_ID + Config_Version. Ledger location/retention remain undecided.
+- Verification fields are still OPEN: current STRING values must not be cast; Boolean vs status-only revision needs approval.
+- No physical Sheet/Data_Dictionary/Crosswalk/Registry/workflow or runtime changes. All Phase 4 no-send/no-activation controls remain unchanged.
+
+---
+
 # PHASE 4 CURRENT STATE — Platform/roadmap catalog draft — 2026-11-16
 
 - Created design-only contract `PHASE4_PLATFORM_PROFILE_AND_PRODUCT_ROADMAP_CONTRACT_DRAFT_2026-11-16.md`.
