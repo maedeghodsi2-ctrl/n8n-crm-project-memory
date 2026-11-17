@@ -93,3 +93,8 @@ This recommendation does not authorize creating SQL, choosing a migration ID, ap
 ## 7. Current state
 
 No database, Sheet, Data_Dictionary, Crosswalk, migration, SQL, role/grant, workflow, credential, provider/SMS, Qdrant, Docker or runtime state was changed. All recommendations remain drafts pending owner approval.
+
+
+## 8. Clarification — respondent questionnaire, not external owner approval
+
+The business owner is a questionnaire respondent only and receives no platform access. Business-specific facts/preferences are collected through `PHASE1_PHASE4_BUSINESS_INTAKE_QUESTIONNAIRE_AND_INTERNAL_DECISION_GOVERNANCE_FRAMEWORK_DRAFT_2026-11-17.md`, then validated and mapped by the platform operator. The owner does not approve role grants, source permissions, retention policy, consent rules, provider entitlements, schema/migration design or production release. Those are internal platform governance decisions. This clarification does not convert any recommendation into an approved technical implementation.
