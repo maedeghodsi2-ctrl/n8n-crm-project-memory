@@ -203,3 +203,12 @@ Earlier "owner decisions" are reclassified into Business Intake Inputs, Operator
 The canonical questionnaire and governance framework is `PHASE1_PHASE4_BUSINESS_INTAKE_QUESTIONNAIRE_AND_INTERNAL_DECISION_GOVERNANCE_FRAMEWORK_DRAFT_2026-11-17.md`. It defines the v1 question bank, no-secret/no-customer-data boundary, internal Decision Packet, immutable answer/change history, operator-led Sheet/provider setup sequence and internal release gates.
 
 DEC-16 records the platform's intended interaction model. It does not authorize a form/panel, data collection, persistent storage, source connection, Sheet/DB/workflow change or production release. Business-specific intake answers remain unavailable until the questionnaire is actually sent and returned.
+
+
+## 23. DEC-17 — Bounded-choice business intake V2 (2026-11-17)
+
+The respondent questionnaire is changed from open-ended V1 to a closed-choice/range-based V2. The current Persian draft is `BUSINESS_INTAKE_QUESTIONNAIRE_FA_V2_BOUNDED_2026-11-17.md`; the technical validation contract is `PHASE1_PHASE4_BOUNDED_BUSINESS_INTAKE_SCHEMA_AND_VALIDATION_RULES_DRAFT_2026-11-17.md`. V1 is retained as history only and is superseded for new intake.
+
+V2 uses allowlisted choices, multi-select ceilings, exact character limits, structured repeat limits, numeric ranges and time steps. There is no unlimited contact-frequency option. Business contact preferences remain subordinate to platform-approved windows, per-contact permissions, provider/country restrictions and internal policy. "Other" is review-only and never mutates catalogues or grants permissions.
+
+DEC-17 is a platform intake-design decision only. The actual option catalogues and platform ceilings must be internally approved before publishing a live questionnaire. No form/panel was created, no live workbook/metadata changed, and no business data was collected.
