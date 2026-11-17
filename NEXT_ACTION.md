@@ -1,3 +1,13 @@
+# NEXT ACTION — Prepare minimal metadata correction proposal — 2026-11-17
+
+- Full 20-column `Business_Config_Master` mapping inventory is documented in `PHASE1_BUSINESS_CONFIG_MASTER_CROSSWALK_REVIEW_2026-11-17.md` (14 MAPPED / 6 OPEN; access flags all FALSE).
+- Next prepare a precise, review-only metadata diff for the four material corrections: (1) `data_sources`/Data_Sources_JSON is logical alias metadata only; (2) separate config lifecycle (`active/draft/deprecated`) from business lifecycle in the control-plane; (3) Business_ID sheet fields are control-plane references; (4) Price_Currency_Unit is a new owner-supplied config setting and Timezone has no legacy mapping.
+- Keep existing `data_sources` MAPPED correspondence only as an alias transformation if owner approves; never make it source access authority. Keep the target Data_Dictionary field OPEN until its schema is approved.
+- Resolve exact source-owner label and status validation semantics before any physical Data_Dictionary/Crosswalk edits. No write yet.
+- Preserve all 148 Crosswalk Read/Write flags FALSE; no External-AI permission is implied. No Gemini action, source data entry, Qdrant change, provider request, SMS, workflow activation or runtime change is needed.
+
+---
+
 # NEXT ACTION — Correct Phase 1 source mapping and lifecycle contracts — 2026-11-17
 
 - Reconciliation evidence is in `PHASE1_PHASE4_CONFIG_OWNERSHIP_RECONCILIATION_2026-11-17.md`; updated Business Config decision draft includes superseding addenda.
