@@ -263,3 +263,12 @@ The M005 owner-review set is broader than the three initial new business/config 
 ## 16. Complete tenant-FK lineage map
 
 The table-by-table root/child FK inventory is now documented in `PHASE1_BUSINESS_ID_TENANT_FK_LINEAGE_MATRIX_DRAFT_2026-11-17.md`. The canonical registry prerequisite must cover direct Business_ID relationships on `channel_accounts`, `customer_state` and `identity_operations`; other M001/M003 children generally inherit tenant validity through existing composite FKs. M004 `identity_operations` also needs a separate review of tuple consistency between identity_id and its repeated tenant/account columns. M004 remains frozen.
+
+
+## 17. Business lifecycle integration with M002/M003/M006
+
+The Business Registry migration's suspension API should atomically transition the approved Business_Status and set all currently enabled channel-account rows to `enabled=false`. This leverages existing M002/M003 new-admission and send gates while preserving exact duplicate replay and provider outcome/receipt reconciliation. Existing active conversation batches may drain under current M002 semantics; this is graceful suspension, not a hard stop.
+
+M006 must be authored with the same operational gate: poll lease claim requires verified+enabled account; heartbeat and safe-ack cannot progress after disablement; exact release remains allowed. A network request already in flight may return, but no new M003 journal row or M006 safe-ack may commit after the account has been disabled.
+
+Reactivating Business_Status must not restore `enabled=true` automatically on any channel account. Explicit per-account enablement must re-check readiness and preserve accounts independently disabled before suspension.
