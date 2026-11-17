@@ -1,3 +1,16 @@
+# PHASE 4 CURRENT STATE — Complete legacy Business Config Crosswalk review — 2026-11-17
+
+- Added `PHASE1_BUSINESS_CONFIG_MASTER_CROSSWALK_REVIEW_2026-11-17.md`, documenting all 20 legacy `Bale_CRM_Test.Business_Config_Master` crosswalk rows (14 MAPPED / 6 OPEN).
+- Confirmed no legacy source field for `Price_Currency_Unit` or `Timezone`; the required Pilot currency field is a manually updated target with no verified legacy mapping.
+- Identified incorrect Crosswalk wording on `data_sources` → `Data_Sources_JSON`: it must remain logical aliases only, not an authoritative external-source registry. Target dictionary field is OPEN.
+- Identified lifecycle conflict on `config_status` → `Pilot_Business_Config.Status`: legacy values are `active/draft/deprecated`, while the Pilot Data_Dictionary description says `active/suspended/expired`. The prior assumed enum `ACTIVE/SUSPENDED/EXPIRED` is withdrawn as a migration assumption.
+- Reaffirmed Phase 1 control-plane owns canonical Business_ID and business lifecycle. Sheet values are controlled references only, not tenant authority.
+- The reconciliation docs contain exact field ownership, source lineage, Crosswalk mapping, conflict description and safe next steps.
+- Crosswalk execution 5104 read all 148 rows; every Read_Allowed/Write_Allowed remains FALSE. Data Dictionary execution 5106 read 276 rows. Business_Profile and Pilot_Business_Config each have zero data rows in that audit.
+- No Google Sheet, Data_Dictionary, Crosswalk, Registry, source row, workflow, credential, Qdrant, Provider, SMS.ir, PostgreSQL, Docker or runtime mutation occurred. Phase 4 no-send/no-activation gates remain.
+
+---
+
 # PHASE 4 CURRENT STATE — Phase 1 source and control-plane reconciliation — 2026-11-17
 
 - Extended the Phase 1 ↔ Phase 4 reconciliation using actual selected-sheet metadata and the existing read-only Crosswalk audit.
