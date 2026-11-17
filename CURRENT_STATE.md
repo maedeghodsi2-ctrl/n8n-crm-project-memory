@@ -443,3 +443,10 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Correctly separated requested channels (Q16) from Enabled_Domains; Q16 grants no channel/provider capability. Post-purchase trigger/timing and escalation remain separate schema requirements, not stuffed into the narrow Business_Policies_JSON.
 - Updated questionnaire Q11 to explicitly collect the customer-facing price currency and unit. Unknown currency/unit blocks price answers; the example IRR is not assumed.
 - No workbook/tab was selected or changed, no Data_Dictionary/Crosswalk row changed, and all current Crosswalk Read/Write flags remain FALSE.
+
+
+# CURRENT STATE ADDENDUM — Persian business intake questionnaire prepared — 2026-11-17
+
+- Added `BUSINESS_INTAKE_QUESTIONNAIRE_FA_V1_2026-11-17.md`, a Persian respondent-facing rendering of the 38-question intake v1 with stable Q01–Q38 IDs, required/conditional/optional labels, currency/unit clarification, and no-credentials/no-customer-data warnings.
+- It is a document template only. No form or panel was created and no business respondent was contacted.
+- The canonical governance framework and question-to-Sheets mapping remain the source for classification, field mapping, change history and operator-only setup.
