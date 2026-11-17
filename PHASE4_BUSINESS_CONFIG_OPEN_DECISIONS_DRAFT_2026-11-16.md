@@ -266,3 +266,16 @@ In particular:
 - `Data_Sources_JSON` is logical aliases only; actual source resource and authorization remains in the Phase 1 control-plane Source Binding / Resource Registry.
 - `Domain_Configs_JSON`, `Field_Mappings_JSON` and `Relation_Rules_JSON` each require their own versioned schema; arbitrary code, SQL, prompts or executable expressions are excluded.
 - Every nested schema remains a draft. Parent Data_Dictionary ACTIVE status for Business_Policies_JSON does not approve its nested schema; all other affected JSON target fields remain OPEN.
+
+
+## 15. Superseding configuration revision/history design — 2026-11-17
+
+See `PHASE4_BUSINESS_CONFIG_REVISION_LIFECYCLE_AND_HISTORY_DRAFT_2026-11-17.md`.
+
+- `Business_ID` is the current table primary key, so `Pilot_Business_Config` holds one current row per business; it cannot store multiple revisions in duplicate rows.
+- Separate business/deployment lifecycle (control-plane) from configuration revision lifecycle. The current `Status` description and legacy Crosswalk description conflict; no final enum is approved.
+- Candidate revision states are proposed only for a separate immutable revision ledger. Do not put DRAFT/APPROVED states into the current single-row projection without a separate staging/revision model.
+- Preferred design is a PostgreSQL control-plane transaction for immutable revision history + one current pointer, with Google Sheets as an admin staging/read-only projection. This is a design recommendation, not a choice of physical DB/schema or authorization to create tables.
+- A two-write Google Sheets history+current update is not proven atomic. Do not rely on it for version compare-and-swap or concurrent updates.
+- Preserve legacy `config_updated_at` as provenance/history; target `Updated_At` remains system-generated.
+- Retention, ledger schema/location, exact states, Config_Version format, rollback and approval model remain open. No M005 duration is inferred.
