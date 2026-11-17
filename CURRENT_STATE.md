@@ -1,3 +1,10 @@
+# CURRENT STATE ADDENDUM — Business Registry API contract drafted — 2026-11-17
+
+- Added `PHASE4_CANONICAL_BUSINESS_REGISTRY_API_AND_MIGRATION_PREFLIGHT_DRAFT_2026-11-17.md` with logical data model, lifecycle API boundaries, exact capability separation and additive migration preflight.
+- DEC-01 is decomposed into seven review sub-items; identifier format, lifecycle enum, physical table, FK, audit retention, role identities, API signatures and migration sequence remain unapproved.
+- Dedicated per-business workflow bundles remain the target. Central registry provides only canonical identity/lifecycle authority.
+- No DB/SQL/migration/FK/backfill/Sheet/metadata/role/grant/workflow/credential/Qdrant/Provider/SMS/Docker/runtime mutation occurred.
+
 # CURRENT STATE ADDENDUM — Business Registry and M005 ordering dependency — 2026-11-17
 
 - M005's proposed Business_ID-scoped retention policy registry has no finalized physical FK/authority-check design, while M001–M004 contain no canonical Business Registry table. This must be resolved before M005 SQL: registry-before-M005, co-introduce registry and retention registry, or an explicitly approved temporary trusted-API reference followed by a planned FK.
