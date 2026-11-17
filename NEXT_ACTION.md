@@ -3869,3 +3869,12 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Separate each answer into: stored business fact, Config field, operator-only setup, platform-locked rule, or unsupported/blocked requirement. Mark missing values and the exact feature they block; do not substitute guessed timezone, currency, permissions, retention or provider settings.
 - After the mapping pack is reviewed, prepare the per-business setup checklist: operator creates/connects the actual workbook/tabs using the resource picker, inspects real headers, maps fields with deny-by-default permissions, binds credentials securely, adds business rules and runs synthetic/no-send tests.
 - Future external business-owner panel remains out of scope. Any future internal operator panel is optional and must not become a prerequisite for the questionnaire-led workflow.
+
+
+# NEXT ACTION — Prepare bounded schema gap proposal, then operator sheet setup (2026-11-17)
+
+- Questionnaire v1 and the question-to-field mapping matrix are complete as design drafts.
+- Next design item: define the minimum versioned schema boundaries for currently unmapped business requirements (branch/business hours, supported languages, human escalation, post-purchase event/trigger/timing, messaging-purpose intent) without widening Business_Policies_JSON or treating requested channels/source operations as permissions.
+- Do not add columns/tabs to the live workbook in that design pass.
+- When the platform operator has selected/created the actual workbook, use the Google Sheets node resource picker to select the exact file and tabs, inspect all 29 Business_Profile and 20 Pilot_Business_Config headers plus the actual Data_Dictionary/Crosswalk definitions, then prepare an exact mapping and explicit permission review. Never guess a tab name or treat a mapping as access.
+- After exact sheet mapping: configure business rules; bind sources/credentials through operator-only secure paths; run synthetic/no-send tests; activate only after internal release gates. No business-owner panel or external credentials are needed.
