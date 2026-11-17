@@ -256,3 +256,22 @@ The earlier references to a protected page-failure record are represented by the
 ## 12. Retention dependency
 
 The proposed `provider_poll_failures` and `provider_poll_operations` are content/diagnostic and audit classes that must be included in Migration 005's owner-approved retention policy. The decision matrix `PHASE1_M005_RETENTION_OWNER_DECISION_MATRIX_2026-11-10.md` also covers M003 journal/conflict payloads, inbound, response, outbox, receipts, identity history and state deltas. No retention duration is assumed. Do not author M006 until the owner has approved the migration sequence and retention matrix.
+
+
+## 12. Business suspension / channel-account disabled interaction — 2026-11-17 review addendum
+
+The Phase 4 / Business Registry lifecycle review established that the existing M002/M003 channel-account `enabled` flag is the operational admission/send gate. M003 `record_provider_update` rejects a **new** Update when the verified channel account is disabled, while exact duplicate replay remains idempotent. M003 `claim_provider_update_batch` requires an enabled and verified account.
+
+To preserve the same behavior for M006 polling, the final M006 API contract must add these explicit checks:
+
+- `claim_provider_poll_lease`: require an exact `channel_accounts` row that is both `verification_status='verified'` and `enabled=true` before acquiring/renewing the singleton poll lease. A disabled business/channel must not start another provider getUpdates request.
+- `heartbeat_provider_poll_lease`: do not extend a poll lease after the account becomes disabled. Return a bounded disabled/stale outcome and leave the generation fenced or allow the lease to expire; do not keep polling a suspended account.
+- `advance_provider_poll_safe_ack`: do not advance the safe-ack watermark while the account is disabled. Previously durable journal rows remain safe and will be recognized as exact duplicates after reactivation; withholding the ack preserves unprocessed provider updates during suspension.
+- `release_provider_poll_lease`: must remain callable for the exact lease owner/generation after disablement because releasing a lease does not fetch or acknowledge provider data.
+- A poll execution that was already in flight when suspension commits may finish its HTTP request, but M003 `record_provider_update` will reject new Update IDs after the account is disabled, and M006 must not advance the ack watermark. The adapter must then stop and release/allow-expiry of the old lease; it must not issue another request.
+
+Do not make `record_provider_poll_failure` require the account to remain enabled if doing so would discard a sanitized failure for a request already issued under a valid lease. It must still enforce exact lease generation, request offset, idempotency and no-ack semantics. Whether failure diagnostics are accepted after a suspension fence is a narrowly scoped policy choice; no raw provider content may be stored.
+
+**Lock order:** preserve the existing M006 order account → poll cursor → M003 processing cursor. Business suspension already locks the channel-account row to set `enabled=false`; any future M006 lease invalidation must acquire the poll cursor after the account row, never the reverse. The Business Registry API must not introduce a poll-cursor → channel-account path.
+
+This is a source/design correction only. M006 remains provisional and has no SQL file; no poll API, provider request, cursor, workflow or account flag was changed.
