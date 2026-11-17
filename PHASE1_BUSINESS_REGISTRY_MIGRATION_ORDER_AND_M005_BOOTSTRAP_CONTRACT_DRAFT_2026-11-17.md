@@ -272,3 +272,10 @@ The Business Registry migration's suspension API should atomically transition th
 M006 must be authored with the same operational gate: poll lease claim requires verified+enabled account; heartbeat and safe-ack cannot progress after disablement; exact release remains allowed. A network request already in flight may return, but no new M003 journal row or M006 safe-ack may commit after the account has been disabled.
 
 Reactivating Business_Status must not restore `enabled=true` automatically on any channel account. Explicit per-account enablement must re-check readiness and preserve accounts independently disabled before suspension.
+
+
+## 18. Suspension race and consent separation
+
+A business suspension can prevent new send claims by disabling accounts, but any outbound intent already returned by `claim_outbound_intent` as `attempting` may still reach the provider after the suspension commits. It must not be reported as cancelled; uncertain outcomes remain unknown and provider outcome/receipt reconciliation stays available. A stronger hard-stop requires a separately coordinated sender/poller final dispatch fence and cannot recall a provider-accepted request.
+
+Business suspension is not customer opt-out and must not update `Phase4_Contact_Permissions` or START/STOP state. The contact-permission registry, business lifecycle, channel-account enablement and Provider/template gates are separate controls.
