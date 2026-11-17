@@ -397,3 +397,12 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Saved execution 5102 re-read: Business_Profile dataRows=0; Pilot_Business_Config dataRows=0; activeStatusRows=0; sourceRowsExposed=false; customerSheetsRead=false; qdrantWritten=false.
 - Public_Business_Name and Business_Category are PUBLIC/ACTIVE but haveExplicitIndexPermission=false. They are not yet eligible for Qdrant or external LLM processing. INTERNAL and OPEN fields remain blocked.
 - No nodes/tests are needed now. Next step is owner-provided seven required source values and then one read-only validation. Do not write Crosswalk or Registry before exact field-level permissions; no Qdrant write, Provider call, SMS or activation.
+
+# PHASE 1 / PHASE 4 — LEAST-PRIVILEGE CAPABILITY MATRIX UPDATE (2026-11-17)
+
+- Added `PHASE1_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_LEAST_PRIVILEGE_CAPABILITY_MATRIX_DRAFT_2026-11-17.md`.
+- Static review confirms existing principals: `crm_owner` (NOLOGIN object owner), `crm_migrator` (controlled migration identity with exact M003/M004 operator grants), and `crm_runtime` (exact M002/M003 runtime EXECUTE allowlist plus bounded M004 identity-review listing; no direct table DML/DDL).
+- Future Business Registry, channel-account admin, Config editor/approver/runtime reader, Business/Platform retention, and audit-reader capabilities have no approved physical roles or grants. They remain proposal-only and must not be assigned to `crm_migrator` or `crm_runtime` by convenience.
+- New release blocker: `database/migrations/005_phase1_provider_update_poll_state.sql` exists and contains an embedded 005 migration identifier/function grant, but the current migration README, sandbox and CI manifests enumerate only M001–M004. The planned M005 is retention and M006 is polling. The artifact's disposition must be decided before any migration runner/manifest update; it was not executed or altered.
+- Evidence source was static repository inspection only. No live DB query, SQL execution, role/grant/credential creation, workflow/Sheet/provider/Qdrant/Docker/runtime change or test rerun occurred.
+- DEC-14 added to the Decision Register and remains OPEN pending owner decisions about principal authority, separation of duties, role/grant shape and the unmanifested migration-005 file.
