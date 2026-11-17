@@ -1,3 +1,10 @@
+# NEXT ACTION — Freeze Business_ID tenant FK lineage checklist — 2026-11-17
+
+- Added `PHASE1_BUSINESS_ID_TENANT_FK_LINEAGE_MATRIX_DRAFT_2026-11-17.md`, mapping direct tenant roots and inherited FK chains across M001–M004.
+- Three existing tenant roots require direct Business Registry reference review: `channel_accounts`, `customer_state`, `identity_operations`. The latter also needs an additive composite consistency FK review tying identity_id to its business/channel/account tuple.
+- The M005 policy-class extension, registry/M005/M006 sequence, bootstrap transaction and exact sandbox manifest impact are already documented.
+- Remaining gates: owner decisions for Business_ID/lifecycle, first-business policy bootstrap, M005 durations/clock/holds, role/API separation and exact migration ID/order. Do not author or apply SQL yet.
+
 # NEXT ACTION — Consolidate M005 policy classes before SQL draft — 2026-11-17
 
 - Added `PHASE1_M005_POLICY_CLASS_EXTENSION_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_DRAFT_2026-11-17.md` with the missing M005 classes for business lifecycle audit, config revision snapshot/audit, conditional config projection and platform-scoped retention-governance audit.
