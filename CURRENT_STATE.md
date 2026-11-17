@@ -1,3 +1,10 @@
+# CURRENT STATE ADDENDUM — Additive migration release checklist prepared — 2026-11-17
+
+- Added `PHASE1_ADDITIVE_BUSINESS_REGISTRY_MIGRATION_RELEASE_ENGINEERING_CHECKLIST_DRAFT_2026-11-17.md`, verified against current Apply/Rollback/Smoke/Checksum PowerShell scripts, sandbox README and both PostgreSQL 17 CI jobs.
+- The current migration manifest is explicitly pinned to 001–004 and does not auto-discover new files. A future approved registry migration must update all Apply/Rollback/checksum/installed-ledger/smoke/CI/README lists together.
+- New targeted tests are planned for Business Registry/FKs, graceful suspension, M005 Business-vs-Platform policy separation and M006 polling suspension; existing accepted tests are not to be rerun without a specific invalidating change.
+- No source scripts, SQL, CI, README, Docker, DB, role/grant, Sheet, workflow, Provider/SMS or runtime state changed. No migration ID has been selected.
+
 # CURRENT STATE ADDENDUM — M005 policy scopes separated — 2026-11-17
 
 - M005 design now explicitly separates Business-scoped retention policies (Business_ID + record_class) from a distinct Platform-scoped governance-audit policy namespace/resolver.
