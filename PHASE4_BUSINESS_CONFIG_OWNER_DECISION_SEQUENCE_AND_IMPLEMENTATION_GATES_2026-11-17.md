@@ -161,3 +161,14 @@ Based on the latest verified state recorded in the canonical repository:
 - `PHASE1_PHASE4_CONFIG_OWNERSHIP_RECONCILIATION_2026-11-17.md`
 - `PHASE1_BUSINESS_CONFIG_MASTER_CROSSWALK_REVIEW_2026-11-17.md`
 
+
+
+
+## 9. Addendum — DEC-08 retention and privilege sub-gates (2026-11-17)
+
+The Phase 1 M005 owner matrix does not yet list the proposed Phase 4 business-configuration revision snapshot or its admin audit trail as separate retention classes. Therefore DEC-08 / Gate G-C also requires:
+- M005 policy coverage for `business_config_revision_snapshot` and `business_config_revision_audit` (plus a separate projection class only if the Sheet mirror stores retained payload); no duration/disposition is assumed.
+- Approved append-only-while-retained semantics, expiry redaction/archive behavior, legal-hold handling and rollback eligibility after redaction.
+- A config-specific least-privilege API/role matrix consistent with crm_owner, crm_migrator and crm_runtime: exact API grants, no runtime direct table DML/DDL, no blanket future-function grants.
+
+Until these pass, G-C is not complete even if a PostgreSQL table and CAS transaction are otherwise designed. Details are in `PHASE4_BUSINESS_CONFIG_HISTORY_M005_RETENTION_AND_ROLE_ALIGNMENT_DRAFT_2026-11-17.md`.
