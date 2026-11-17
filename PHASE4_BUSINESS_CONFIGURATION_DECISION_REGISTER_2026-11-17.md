@@ -151,3 +151,8 @@ The proposed `retention_governance_audit` is platform-scoped and must not be ins
 ## 18. Consolidated implementation reference
 
 The implementation-facing contracts have now been consolidated in `PHASE1_BUSINESS_REGISTRY_M005_M006_CONSOLIDATED_TECHNICAL_IMPLEMENTATION_SPEC_DRAFT_2026-11-17.md`. It is the single technical entry point for the proposed Business Registry migration, tenant-root FKs, business lifecycle enforcement, M005 Business/Platform policy scopes, composite policy-assignment FK, M006 suspension gates, role model, migration tooling and targeted tests. The detailed source documents remain supporting evidence. This does not close any owner decision or authorize SQL/DDL.
+
+
+## 19. DEC-01 candidate to reduce migration rework
+
+A compatible candidate recommends: retain Business_ID as immutable globally unique TEXT (M001–M004 already use TEXT; preserve approved existing identifiers such as A001), and use a minimal separate Business_Status state machine with REGISTERED, ACTIVE, SUSPENDED and terminal TERMINATED semantics. ACTIVE only permits separate readiness-checked channel enablement; it does not auto-enable accounts. SUSPENDED uses GRACEFUL_DRAIN unless the owner expressly requests HARD_STOP. A working migration identifier 004a_business_registry is suggested only to place the additive registry after M004 and before reserved M005/M006; it is not selected. Full definitions and targeted tests: `PHASE1_BUSINESS_ID_TEXT_FORMAT_AND_LIFECYCLE_STATE_MACHINE_CANDIDATE_DRAFT_2026-11-17.md`.
