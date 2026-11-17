@@ -215,3 +215,30 @@ Source reconciliation: see `PHASE1_PHASE4_CONFIG_OWNERSHIP_RECONCILIATION_2026-1
 ### 11.3 Status field distinction
 
 The Data_Dictionary row for `Pilot_Business_Config.Status` has its **field-definition** status set to ACTIVE. This does not approve its **runtime value enum**. The proposed `ACTIVE` / `SUSPENDED` / `EXPIRED` values remain candidates requiring owner approval; unknown/missing values fail closed and expiry is checked separately.
+
+
+## 12. Additional Phase 1 reconciliation — Crosswalk and control-plane boundaries (2026-11-17)
+
+See `PHASE1_PHASE4_CONFIG_OWNERSHIP_RECONCILIATION_2026-11-17.md`, Sections 8–11. This section supersedes any earlier assumption that all Pilot fields are migrated directly from `Business_Config_Master`.
+
+### 12.1 Price_Currency_Unit and Timezone are not legacy-mapped
+
+The inspected 20-row Crosswalk mapping for `Bale_CRM_Test.Business_Config_Master` contains no source column for `Price_Currency_Unit` or `Timezone`. Therefore:
+- `Pilot_Business_Config.Price_Currency_Unit` is currently a required, ACTIVE, manually updated target field, but it has no verified legacy source mapping. Treat it as a new owner-supplied Business Behavior Configuration setting unless a separate source is evidenced. The Data_Dictionary Source_Of_Truth label remains unresolved; do not silently map it to a missing Business_Profile column.
+- Timezone is absent from the reviewed Phase 1 contract and the inspected legacy Crosswalk. It is a new setting requiring a scoped owner decision, not a migrated legacy field.
+
+### 12.2 Data_Sources_JSON is not an authorization registry
+
+The Crosswalk row for legacy `data_sources` currently maps it to `Pilot_Business_Config.Data_Sources_JSON`, but its current transformation wording (“Authoritative external connection registry JSON”) conflicts with Phase 1. If retained, this field may contain only logical aliases for display/mapping. Exact workbooks, tabs, source principals, credential bindings, allowed fields and access grants belong in the separate Business Resource/Source Binding Registry. The target Data_Dictionary field is currently OPEN; no runtime use is authorized.
+
+### 12.3 Config_Status versus Business lifecycle
+
+The Crosswalk maps legacy `config_status` to `Pilot_Business_Config.Status` and defines legacy values as `active`, `draft`, `deprecated`. This conflicts with the current Data_Dictionary description of active/suspended/expired. The previous assumed migration enum `ACTIVE/SUSPENDED/EXPIRED` is withdrawn.
+
+Candidate configuration-lifecycle values preserving legacy semantics are `ACTIVE`, `DRAFT`, `DEPRECATED`. Do not equate `DRAFT` with `SUSPENDED` or `DEPRECATED` with `EXPIRED`. Business-level lifecycle (including suspension/expiry) is a separate control-plane registry concern under the Phase 1 contract. The exact target enum, transitions and any migration mapping remain OPEN and require approval.
+
+### 12.4 Business_ID is a control-plane reference, not Sheet authority
+
+Phase 1 assigns canonical Business_ID and business lifecycle status to the PostgreSQL control-plane registry. Sheet `Business_ID` columns are reference/foreign-key values only. The Business Admin may initiate onboarding, but the trusted control plane allocates/verifies the canonical identity. Do not let a sheet row, caller body or LLM establish tenant identity. Reconcile the current Data_Dictionary source-owner label `Business Admin` and the GLOBAL vs BUSINESS_SCOPED scope descriptions before using either sheet value operationally.
+
+No source rows, Data_Dictionary, Crosswalk, registry, workflow, permissions or runtime were changed by this addendum.
