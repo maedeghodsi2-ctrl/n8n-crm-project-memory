@@ -1,3 +1,11 @@
+# NEXT ACTION — Freeze M005 platform/business retention boundary — 2026-11-17
+
+- Added `PHASE1_M005_PLATFORM_VS_BUSINESS_RETENTION_SCOPE_AND_BOOTSTRAP_CONTRACT_DRAFT_2026-11-17.md`.
+- Corrected scope: per-Business retention policies cover tenant content/config/history/lifecycle/M006/source/catalog classes; platform governance audit has its own platform policy namespace/resolver. No fake Business_ID and no cross-scope fallback.
+- M005 bootstrap: seed the first platform policy only with explicit owner-approved values; first-business onboarding then atomically writes Business Registry + initial per-Business policy set + platform governance audit entries + initial Business lifecycle event.
+- Linked the correction into the M005 class matrix, migration-order/bootstrap, config-history, Business Registry and owner decision docs.
+- No SQL/table/policy value/duration/hold/role/grant or runtime change was made. Next: assemble one additive migration release checklist from the verified sandbox manifest and new lifecycle test cases.
+
 # NEXT ACTION — Close Business lifecycle suspension race contract — 2026-11-17
 
 - Completed static M002–M004 review of business suspension gates and amended the provisional M006 poll design.
