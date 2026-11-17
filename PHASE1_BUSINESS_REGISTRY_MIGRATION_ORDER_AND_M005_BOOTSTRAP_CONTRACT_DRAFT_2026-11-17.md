@@ -279,3 +279,10 @@ Reactivating Business_Status must not restore `enabled=true` automatically on an
 A business suspension can prevent new send claims by disabling accounts, but any outbound intent already returned by `claim_outbound_intent` as `attempting` may still reach the provider after the suspension commits. It must not be reported as cancelled; uncertain outcomes remain unknown and provider outcome/receipt reconciliation stays available. A stronger hard-stop requires a separately coordinated sender/poller final dispatch fence and cannot recall a provider-accepted request.
 
 Business suspension is not customer opt-out and must not update `Phase4_Contact_Permissions` or START/STOP state. The contact-permission registry, business lifecycle, channel-account enablement and Provider/template gates are separate controls.
+
+
+## 19. Platform vs Business M005 policy namespace correction
+
+M005 must not put `retention_governance_audit` into the per-Business `retention_policies` table using a fake Business_ID or ambiguous NULL. Keep business content/audit classes under Business_ID + record_class policies and use a separate platform policy namespace/resolver for platform governance audit. This avoids global fallback and makes platform purge access separable from tenant purge. See `PHASE1_M005_PLATFORM_VS_BUSINESS_RETENTION_SCOPE_AND_BOOTSTRAP_CONTRACT_DRAFT_2026-11-17.md`.
+
+For first-business onboarding, the platform governance event describing creation/activation of the initial Business retention-policy set can be written in the same transaction because the platform policy exists from the M005 migration bootstrap; the newly inserted Business_ID can be referenced once created. The initial `BUSINESS_REGISTERED` lifecycle event is written only after its own Business-scoped policy row is inserted. The registry row, initial business policy set, governance audit rows and initial lifecycle event commit atomically. A failed transaction creates no committed state-change event; failed-attempt security logging, if required, is a separate owner decision.
