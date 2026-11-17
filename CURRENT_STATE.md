@@ -1,3 +1,16 @@
+# PHASE 4 CURRENT STATE — Revision lifecycle and history design prepared — 2026-11-17
+
+- Added `PHASE4_BUSINESS_CONFIG_REVISION_LIFECYCLE_AND_HISTORY_DRAFT_2026-11-17.md`.
+- Confirmed `Business_ID` is the current `Pilot_Business_Config` primary key; this table is a one-current-row projection, not a multi-revision history table.
+- The design separates business/deployment lifecycle in the PostgreSQL control-plane from configuration revision lifecycle. Exact status codes remain unapproved; the prior active/suspended/expired assumption is not treated as a legacy migration enum.
+- Preferred architecture is an immutable revision ledger + one current pointer updated atomically in the approved PostgreSQL control-plane, with Google Sheets as an admin staging/read-only projection if retained. No physical database/schema is selected and no table is created.
+- A two-write Sheet history/current update has no proven transaction/CAS guarantee and is not accepted as an atomic update path.
+- `config_updated_at` is preserved as legacy provenance/history; target `Updated_At` remains system-generated.
+- Config Version format, history schema/location, state machine, approval and rollback, retention and M005 sequencing remain OPEN.
+- No Sheet, Data_Dictionary, Crosswalk, Registry, DB object/role, workflow, credential, Qdrant, provider/SMS, Docker or runtime was changed. Phase 4 no-send/no-activation locks remain.
+
+---
+
 # PHASE 4 CURRENT STATE — JSON contract boundaries drafted — 2026-11-17
 
 - Added `PHASE4_BUSINESS_CONFIG_JSON_CONTRACT_BOUNDARIES_DRAFT_2026-11-17.md`, defining separate boundaries for all seven Pilot_Business_Config JSON fields.
