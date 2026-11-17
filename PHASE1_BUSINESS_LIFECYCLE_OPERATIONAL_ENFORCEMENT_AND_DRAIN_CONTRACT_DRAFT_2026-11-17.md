@@ -210,3 +210,21 @@ The provisional M006 poll design must follow the same channel-account enabled ga
 - a getUpdates request already in flight may return after suspension, but new Update journal writes are rejected by M003 and no safe-ack may advance; the adapter then stops without issuing another request.
 
 This requirement is now recorded in the provisional M006 design addendum. No M006 SQL or API exists yet, so it must be implemented in its first approved version rather than patched into live code.
+
+
+## 14. Suspension race semantics — outbound and polling work already claimed
+
+The `claim_outbound_intent` API is the authorization boundary for one outbound attempt: it sets the outbox row to `attempting` and returns the payload to the sender. Its transaction finishes before the external HTTP request. Therefore a business suspension can serialize against the database claim, but it cannot retract an attempt that was already claimed before the suspension transaction committed. That worker may still issue the provider request after the business is marked suspended.
+
+The contract must say:
+- No new outbound claim may commit after suspension.
+- Any attempt already in `attempting` when suspension commits is an in-flight/previously authorized attempt. It may still reach the provider; do not describe it as cancelled or guarantee zero further sends at the instant of suspension.
+- Keep the attempt in its existing outcome path. A timeout or unclear result remains `unknown`; do not automatically resend or change it to `cancelled` because of business suspension.
+- Continue accepting the exact provider outcome and delivery/read receipt for that attempt while the account is disabled.
+- Pending (not yet attempting) intents remain held and cannot be claimed until a separately authorized channel re-enable.
+
+The M006 poll lease has the same pattern: a getUpdates request whose lease was claimed before suspension may still be in flight or may be issued by that already-authorized execution. After suspension, no new poll lease/heartbeat/safe-ack may proceed; a new Update journal write is rejected by M003, and the adapter must stop. An unacknowledged provider page can safely replay after reactivation.
+
+If the owner requires a stronger guarantee than GRACEFUL_DRAIN — e.g. no provider request may begin after the suspension commit — a simple account flag is insufficient. A separate sender/poller dispatch fence must coordinate the final pre-network authorization with the suspension transaction and define what happens when the external request is already sent or its outcome is unknown. Even then, a request already accepted by the provider cannot be recalled unless the provider offers a separately verified cancellation operation. Do not invent such an API.
+
+This race does not alter customer-level consent/opt-out state. Business suspension, channel-account enablement and individual contact permission remain separate controls.
