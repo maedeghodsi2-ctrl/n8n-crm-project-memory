@@ -1,3 +1,9 @@
+# CURRENT STATE ADDENDUM — Fast-track owner recommendations — 2026-11-17
+
+- Added `PHASE1_BUSINESS_REGISTRY_OWNER_DECISION_RECOMMENDATIONS_FAST_TRACK_DRAFT_2026-11-17.md` and linked it from the decision register.
+- Proposed defaults: immutable opaque TEXT Business_ID, trusted onboarding issuer, preserve verified legacy IDs, minimal independent Business lifecycle, GRACEFUL_DRAIN v1, no cascade deletion, and no automatic account enablement on reactivation.
+- All remain drafts. No SQL/migration/DB/role/Sheet/Crosswalk/workflow/provider/SMS/Qdrant/Docker/runtime changes occurred.
+
 # CURRENT STATE ADDENDUM — M005 canonical retention class catalog — 2026-11-17
 
 - Added `PHASE1_M005_CANONICAL_RETENTION_RECORD_CLASS_CATALOG_DRAFT_2026-11-17.md`, reconciling existing M005 classes and additional Business Registry/Phase 4/Platform classes.
