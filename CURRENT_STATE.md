@@ -1,3 +1,13 @@
+# PHASE 4 CURRENT STATE — Consolidated decision register prepared — 2026-11-17
+
+- Added `PHASE4_BUSINESS_CONFIGURATION_DECISION_REGISTER_2026-11-17.md`, consolidating 13 design decisions, evidence, recommendations, blocked actions and dependency order.
+- Register covers Business_ID authority, Status lifecycle semantics, business/contact Timezone, Locale, Price_Currency_Unit, Data_Sources aliases, seven JSON contracts, revision history/atomicity, Updated_At provenance, verification fields, legacy-source cutover, Effective/Expires timestamps and indexer config separation.
+- The register is a review artifact only; no owner approvals or live implementation are claimed.
+- Supporting design documents now include the 20-field Pilot lineage matrix, JSON boundaries, revision/history model, metadata correction diff and Phase 1 ↔ Phase 4 reconciliation.
+- No Google Sheet, Data_Dictionary, Crosswalk, source row, Registry, PostgreSQL object, n8n workflow/credential, Qdrant collection, Provider/SMS.ir endpoint, Docker file or runtime was changed. All Crosswalk Read/Write flags remain FALSE; Phase 4 no-send/no-activation locks remain.
+
+---
+
 # PHASE 4 CURRENT STATE — Revision lifecycle and history design prepared — 2026-11-17
 
 - Added `PHASE4_BUSINESS_CONFIG_REVISION_LIFECYCLE_AND_HISTORY_DRAFT_2026-11-17.md`.
