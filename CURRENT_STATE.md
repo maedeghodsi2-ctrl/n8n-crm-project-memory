@@ -450,3 +450,13 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Added `BUSINESS_INTAKE_QUESTIONNAIRE_FA_V1_2026-11-17.md`, a Persian respondent-facing rendering of the 38-question intake v1 with stable Q01–Q38 IDs, required/conditional/optional labels, currency/unit clarification, and no-credentials/no-customer-data warnings.
 - It is a document template only. No form or panel was created and no business respondent was contacted.
 - The canonical governance framework and question-to-Sheets mapping remain the source for classification, field mapping, change history and operator-only setup.
+
+
+# CURRENT STATE ADDENDUM — Bounded business intake V2 prepared — 2026-11-17
+
+- Added BUSINESS_INTAKE_QUESTIONNAIRE_FA_V2_BOUNDED_2026-11-17.md as the current Persian respondent questionnaire draft. It retains Q01–Q38 and changes answers to fixed choices, structured lists, explicit character/count limits, numeric ranges and time-picker steps.
+- Added PHASE1_PHASE4_BOUNDED_BUSINESS_INTAKE_SCHEMA_AND_VALIDATION_RULES_DRAFT_2026-11-17.md with the question-by-question validation matrix and platform-vs-business limit behavior.
+- V1 is marked superseded for new intake and retained only as design history.
+- Key proposed limits include: at most 3 goals/languages; up to 20 branches and 30 initial catalogue items; 5 offers/channels/post-purchase event types; 15 FAQs; 2 contact windows/day of 1–8 hours; follow-up offsets bounded to 1–365 days after purchase, 1–90 days before due date and 1–180 days after service; finite weekly contact preferences with no unlimited option.
+- "Other" is review-only. It cannot add catalogue entries, rules, channels, permissions or capabilities. Platform safety and consent rules cannot be removed by respondent choices.
+- No form/panel was created, no real business was contacted, no live Sheet/metadata/DB/role/grant/workflow/credential/provider/Qdrant/Docker/runtime changed, and no tests were executed.
