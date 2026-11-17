@@ -129,3 +129,10 @@ The M005 owner-review package must include the additional logical classes in `PH
 - platform-scoped `retention_governance_audit` for policy/hold/disposition/purge administration and bootstrap.
 
 The platform-scoped audit is not a default or fallback for any tenant content class. Per-business content writes remain blocked without the exact approved per-business policy. First-business onboarding must atomically create the canonical identity, the complete initial owner-approved policy set, and the initial lifecycle event under its now-active policy (or use a separately approved bootstrap audit route). No duration or expiry action is preselected.
+
+
+## 14. DEC-01 business suspension operational enforcement choice
+
+Owner review must choose GRACEFUL_DRAIN vs HARD_STOP. Static M002/M003 review shows that setting `channel_accounts.enabled=false` blocks new inbound/provider updates, new conversation/provider batch claims and new outbound claims, while existing active conversation batches may still be reclaimed/finished; provider outcomes and receipts remain reconcilable. This is a graceful admission/send stop, not a hard stop. The recommended GRACEFUL_DRAIN behavior and its exact M006 poll lease/heartbeat/safe-ack gates are defined in `PHASE1_BUSINESS_LIFECYCLE_OPERATIONAL_ENFORCEMENT_AND_DRAIN_CONTRACT_DRAFT_2026-11-17.md`.
+
+Reactivation must not auto-enable any account; each channel account is explicitly re-enabled only after readiness checks. Owner must also decide if identity admin actions remain available while the business is suspended. M006's first approved implementation must require verified+enabled account for poll lease claim, reject heartbeat/safe-ack after disablement, and permit exact lease release.
