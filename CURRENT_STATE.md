@@ -1,3 +1,13 @@
+# PHASE 4 CURRENT STATE — Metadata correction diff prepared — 2026-11-17
+
+- Added `PHASE4_METADATA_CORRECTION_DIFF_DRAFT_2026-11-17.md` as a precise, review-only row-change proposal for Data_Dictionary and Schema_Crosswalk.
+- The proposal covers Business_ID control-plane reference semantics, config-status vs business-lifecycle separation, logical-only Data_Sources_JSON, manually owner-supplied Price_Currency_Unit without legacy mapping, and distinct business/contact Timezone fields.
+- Exact legacy inventory: 20 Business_Config_Master fields (14 MAPPED / 6 OPEN). No Price_Currency_Unit or Timezone source field exists in the inspected mapping.
+- No metadata changes have been applied. All 148 Crosswalk Read/Write flags remain FALSE; no External-AI permission has been added.
+- No source rows, Sheet tabs, Data_Dictionary/Crosswalk rows, Registry, workflow, credential, Qdrant, Provider/SMS.ir endpoint, PostgreSQL, Docker or runtime was changed. No new tests were run.
+
+---
+
 # PHASE 4 CURRENT STATE — Complete legacy Business Config Crosswalk review — 2026-11-17
 
 - Added `PHASE1_BUSINESS_CONFIG_MASTER_CROSSWALK_REVIEW_2026-11-17.md`, documenting all 20 legacy `Bale_CRM_Test.Business_Config_Master` crosswalk rows (14 MAPPED / 6 OPEN).
