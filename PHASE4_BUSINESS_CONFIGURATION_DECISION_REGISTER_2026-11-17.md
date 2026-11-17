@@ -190,3 +190,16 @@ It defines trusted actor/Business_ID rules, atomic/idempotent operation outcomes
 The contract records that M006's current assignments (crm_runtime for poll execution and crm_migrator for selected provider-ingress operator actions) remain provisional and must not become grants by assumption. It preserves the existing exact M002/M003/M004 grants and denies direct runtime table access.
 
 DEC-15 remains OPEN. API labels are not SQL signatures; physical roles, actor mapping, lifecycle values, store selection, M005 policy values, poll baseline, migration ID and legacy migration-005 disposition remain owner decisions. No tests were run and no implementation was authorized.
+
+
+## 22. DEC-16 — Questionnaire-only business onboarding; no external owner access (2026-11-17)
+
+The business interaction model is now defined as **questionnaire-only**. A business owner/respondent supplies business facts and preferences through a versioned question list; the platform operator validates and personalizes a bounded Config for that business. The respondent receives no account, role, panel, API, n8n, PostgreSQL, Sheet, credential or provider access.
+
+The business respondent does not approve platform security, role/grant, tenant isolation, source Read/Write/External-AI, consent/STOP handling, retention framework, provider entitlement, workflow activation or production release. Confirmation of an intake summary validates business facts/preferences only.
+
+Earlier "owner decisions" are reclassified into Business Intake Inputs, Operator Setup Tasks, Platform Governance Decisions and Internal Architecture Decisions. Business Intake Inputs (such as business timezone, services, hours, language, goals, source-of-truth descriptions, preferred follow-ups and escalation rules) are collected using the versioned questionnaire and mapped within approved schemas. Platform and architecture decisions remain internal to the platform owner/operator and must not be delegated to a business respondent.
+
+The canonical questionnaire and governance framework is `PHASE1_PHASE4_BUSINESS_INTAKE_QUESTIONNAIRE_AND_INTERNAL_DECISION_GOVERNANCE_FRAMEWORK_DRAFT_2026-11-17.md`. It defines the v1 question bank, no-secret/no-customer-data boundary, internal Decision Packet, immutable answer/change history, operator-led Sheet/provider setup sequence and internal release gates.
+
+DEC-16 records the platform's intended interaction model. It does not authorize a form/panel, data collection, persistent storage, source connection, Sheet/DB/workflow change or production release. Business-specific intake answers remain unavailable until the questionnaire is actually sent and returned.
