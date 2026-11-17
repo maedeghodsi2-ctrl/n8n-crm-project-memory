@@ -286,3 +286,8 @@ Business suspension is not customer opt-out and must not update `Phase4_Contact_
 M005 must not put `retention_governance_audit` into the per-Business `retention_policies` table using a fake Business_ID or ambiguous NULL. Keep business content/audit classes under Business_ID + record_class policies and use a separate platform policy namespace/resolver for platform governance audit. This avoids global fallback and makes platform purge access separable from tenant purge. See `PHASE1_M005_PLATFORM_VS_BUSINESS_RETENTION_SCOPE_AND_BOOTSTRAP_CONTRACT_DRAFT_2026-11-17.md`.
 
 For first-business onboarding, the platform governance event describing creation/activation of the initial Business retention-policy set can be written in the same transaction because the platform policy exists from the M005 migration bootstrap; the newly inserted Business_ID can be referenced once created. The initial `BUSINESS_REGISTERED` lifecycle event is written only after its own Business-scoped policy row is inserted. The registry row, initial business policy set, governance audit rows and initial lifecycle event commit atomically. A failed transaction creates no committed state-change event; failed-attempt security logging, if required, is a separate owner decision.
+
+
+## 20. Consolidated technical implementation specification
+
+Use `PHASE1_BUSINESS_REGISTRY_M005_M006_CONSOLIDATED_TECHNICAL_IMPLEMENTATION_SPEC_DRAFT_2026-11-17.md` as the implementation-facing entry point. This migration-order document remains the detailed Business Registry/M005/M006 dependency and bootstrap source.
