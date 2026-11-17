@@ -187,3 +187,31 @@ After owner approval, the implementation sequence is:
 5. Only then consider narrowly scoped source/registry permissions.
 
 All Phase 4 workflows remain inactive; the four SMS.ir POST/GET nodes remain disabled; manual send authorization remains FALSE.
+
+
+---
+
+## 11. Phase 1 ownership reconciliation — 2026-11-17
+
+This section supersedes the earlier premature recommendations in Sections 2, 3 and 9 for immediately assigning physical field ownership.
+
+Source reconciliation: see `PHASE1_PHASE4_CONFIG_OWNERSHIP_RECONCILIATION_2026-11-17.md`.
+
+### 11.1 Price_Currency_Unit
+
+- Phase 1 establishes the logical owner as the **Business Profile / Behavior Configuration** data plane and explicitly retains `Business_Config_Master` as the starting source for that plane.
+- `Price_Currency_Unit` is described in the Phase 1 contract as a response-style/policy setting “where explicitly defined”.
+- `Pilot_Business_Config.Price_Currency_Unit` is a required, ACTIVE Data_Dictionary field and a physical header, but exact lineage from `Business_Config_Master` and source cutover to the Pilot tab are not proven.
+- The current Data_Dictionary source label remains `Business Profile`; do not change it to `Pilot_Business_Config` until the owner defines whether Source_Of_Truth means logical owner or physical table and the legacy→target mapping/cutover is evidenced.
+- Do not add a duplicate currency field to the `Business_Profile` physical tab, do not dual-write and do not infer the actual currency from the example `IRR`.
+
+### 11.2 Timezone
+
+- The reviewed Phase 1 deployment configuration contract does not define a Timezone field or assign its owner.
+- `Business_Profile.Timezone`, `Pilot_Business_Config.Timezone` and `Pilot_Contacts.Timezone` are all OPEN in the live Data_Dictionary and have no defined source owner.
+- Keep their scopes distinct: candidate business operating timezone in `Pilot_Business_Config`; candidate contact/recipient timezone in `Pilot_Contacts`; `Business_Profile.Timezone` remains OPEN/non-authoritative with no fallback.
+- The business-local vs recipient-local scheduling rule must be explicitly approved before Phase 4 uses any Timezone field. Never use server timezone or infer a timezone from country/phone/locale.
+
+### 11.3 Status field distinction
+
+The Data_Dictionary row for `Pilot_Business_Config.Status` has its **field-definition** status set to ACTIVE. This does not approve its **runtime value enum**. The proposed `ACTIVE` / `SUSPENDED` / `EXPIRED` values remain candidates requiring owner approval; unknown/missing values fail closed and expiry is checked separately.
