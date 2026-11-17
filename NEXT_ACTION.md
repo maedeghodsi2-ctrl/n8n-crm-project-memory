@@ -3860,3 +3860,12 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Highest-dependency owner choices: (1) authenticated Business_ID issuer/import and lifecycle graph/approvers; (2) channel-account authority and suspension lock order; (3) Config store/current pointer/editor-approver separation; (4) M005 Business/Platform classes and each duration/clock/disposition/hold value; (5) M006 poll runtime/operator principals and stream baseline; (6) legacy migration-005 disposition and approved additive migration ID.
 - After those choices, finalize exact PostgreSQL function signatures and principal mapping, then update apply/rollback/checksum/CI manifest as one reviewed release. Keep M001–M004 frozen and do not rerun unrelated accepted test suites.
 - No implementation or external operation is authorized by this note.
+
+
+# NEXT ACTION — Build the business-specific configuration mapping pack (2026-11-17)
+
+- The next product-building task is no longer to request platform/API/role/migration decisions from each business owner. The business-facing input is the versioned questionnaire in `PHASE1_PHASE4_BUSINESS_INTAKE_QUESTIONNAIRE_AND_INTERNAL_DECISION_GOVERNANCE_FRAMEWORK_DRAFT_2026-11-17.md`.
+- Build a question-to-field mapping matrix against the verified `Business_Profile` (29 headers), `Pilot_Business_Config` (20 headers), the current Data_Dictionary and current schema boundaries. Do not invent fields, add Sheet tabs, or change live metadata during that design pass.
+- Separate each answer into: stored business fact, Config field, operator-only setup, platform-locked rule, or unsupported/blocked requirement. Mark missing values and the exact feature they block; do not substitute guessed timezone, currency, permissions, retention or provider settings.
+- After the mapping pack is reviewed, prepare the per-business setup checklist: operator creates/connects the actual workbook/tabs using the resource picker, inspects real headers, maps fields with deny-by-default permissions, binds credentials securely, adds business rules and runs synthetic/no-send tests.
+- Future external business-owner panel remains out of scope. Any future internal operator panel is optional and must not become a prerequisite for the questionnaire-led workflow.
