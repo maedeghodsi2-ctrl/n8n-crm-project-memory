@@ -1,0 +1,72 @@
+# Phase 4 Business Configuration — Consolidated Decision Register
+
+**Date:** 2026-11-17  
+**Status:** REVIEW REGISTER — RECOMMENDATIONS ONLY — NO OWNER APPROVAL / NO IMPLEMENTATION  
+**Purpose:** Consolidate the minimum architecture decisions needed before editing live Data_Dictionary, Schema_Crosswalk, configuration sources or runtime.
+
+## 1. Executive position
+
+The current workbook has two business tabs with verified headers (Business_Profile=29, Pilot_Business_Config=20) and no business data rows in the latest source audit. The Data_Dictionary has 276 rows; Schema_Crosswalk has 148 rows, all with Read_Allowed=FALSE and Write_Allowed=FALSE.
+
+The Phase 1 contract establishes three separate planes:
+1. Business Profile / Behavior Configuration.
+2. Business Resource and Authorization Registry.
+3. Business Workflow Deployment Manifest.
+
+It also places canonical Business_ID and business lifecycle in the PostgreSQL control-plane, and says legacy `Business_Config_Master.data_sources` contains logical source aliases only.
+
+**No live metadata, source, permission, workflow, database or provider change is authorized by this register.** No Gemini action is required to continue design.
+
+## 2. Decision register
+
+| ID | Decision needed | Evidence / conflict | Recommendation | What remains blocked until resolved |
+|---|---|---|---|---|
+| DEC-01 | Canonical Business_ID authority | Phase 1 assigns identity to PostgreSQL control-plane; Data_Dictionary says Business Admin; Sheet keys use different scopes | Treat both Sheet Business_ID cells as references/FKs to one control-plane-issued ID; clarify GLOBAL vs BUSINESS_SCOPED row semantics and Source_Of_Truth label | Any runtime tenant resolution, source migration or activation based on Sheet ID |
+| DEC-02 | Meaning/name of Pilot `Status` | Crosswalk describes legacy config_status as active/draft/deprecated; Pilot dictionary description says active/suspended/expired; neither has an independent enum schema | Make it configuration-revision lifecycle only; consider rename to `Config_Revision_Status`. Keep business suspension/expiry in control-plane. Candidate legacy meanings are not an approved enum | Status enum, state transitions, Crosswalk migration and activation logic |
+| DEC-03 | Business vs contact Timezone | Business_Profile, Pilot_Business_Config and Pilot_Contacts Timezone are all OPEN; no legacy source mapping; Phase 1 deployment config contract does not assign timezone | Do not use Business_Profile.Timezone. Add/retain business timezone only if business-local schedules need it; keep contact timezone separate for recipient-local schedules. Both require explicit source/owner rules | Any local scheduling, quiet-hours or Phase 4 due-time computation |
+| DEC-04 | Business Locale | Pilot Locale is OPEN and no legacy source mapping exists | Decide if locale belongs to business, channel, contact or individual request. Prefer per-channel/contact resolution unless the business has a genuine global language policy | Any fixed locale fallback/default in response generation |
+| DEC-05 | Price_Currency_Unit ownership | Pilot field is required/ACTIVE/manual, Source_Of_Truth=Business Profile; no Business_Profile header and no legacy Business_Config_Master Crosswalk source field | Treat as a new owner-supplied behavior setting; do not infer currency from locale/address/example IRR. Standardize whether Source_Of_Truth names a logical owner or physical table | Real business onboarding and price display; no currency may be invented |
+| DEC-06 | Data_Sources_JSON meaning | Crosswalk currently calls it an authoritative connection registry; Phase 1 explicitly says aliases only | If retained, logical aliases only. Exact workbook/tab locators, principals, credentials and allowlisted fields stay in Source Binding / Resource Authorization Registry | Any source connection, source read or indexing |
+| DEC-07 | JSON field schemas | Seven target JSON fields have distinct purposes; six target definitions are OPEN; Business_Policies parent is ACTIVE but nested contract is absent | Adopt separate versioned schemas; no arbitrary code/SQL/prompts. Business_Policies limited to contact windows and frequency caps; Response_Style holds greeting/emoji/help prefs | Any JSON migration, validation, workflow consumption or LLM projection |
+| DEC-08 | Config version/history storage | Pilot table primary key is Business_ID, so one current row per business; duplicate historical rows violate key model; Sheets do not prove atomic CAS | Prefer immutable PostgreSQL control-plane revision ledger + one current pointer transaction; Sheets as admin staging/read-only projection. Physical schema/location remains to be reviewed with M005/M006 and least-privilege roles | Automated config update, concurrent writers, rollback and version history |
+| DEC-09 | Updated_At vs legacy config_updated_at | Crosswalk maps legacy config_updated_at to target Updated_At; dictionary says Updated_At is SYSTEM_AUTO | Generate target Updated_At on commit; preserve legacy timestamp as source provenance/history or define a one-time import rule | Timestamp migration and audit lineage |
+| DEC-10 | Verification/provenance fields | Source_Verified is STRING and OPEN; Verification_Status, Source_System and Source_Record_ID OPEN | Do not cast strings or infer verification from non-empty. Define trusted verifier, status vocabulary, evidence and freshness. Keep provenance separate from authorization | Any verified/active projection based on these flags |
+| DEC-11 | Legacy source cutover | Phase 1 says Business_Config_Master is starting source; Pilot target migration/cutover not proven | Define explicit source→target mapping, one cutover point and no dual-write/fallback. MAPPED is correspondence, not permission. Keep Phase 1 source contract authoritative until cutover evidence exists | Source migration, runtime switch and retirement of legacy source |
+| DEC-12 | Effective/expiry timestamps | Pilot Effective_At / Expires_At are SYSTEM_AUTO, but their meaning relative to revision validity is not fully defined | Treat as UTC revision validity instants, checked separately from status. If used for business lifecycle, that would violate the plane separation | Effective config selection and expiry behavior |
+| DEC-13 | Indexer configuration location | Legacy indexer_configs is OPEN and current Crosswalk attempts low-confidence mapping into Domain_Configs_JSON | Keep separate from business domain configs. Place technical ingestion/indexer policy in a separately governed technical/deployment registry if still needed | Migration or runtime use of legacy indexer_configs |
+
+## 3. Recommended decision defaults (safe if no answer)
+
+These are conservative defaults, not owner approvals:
+- Unknown, missing, stale or contradictory configuration is BLOCKED; do not activate.
+- Keep all three Timezone definitions OPEN; never use server timezone as fallback.
+- Keep Price_Currency_Unit required for any price answer, but do not invent its value. If missing, price unit remains unknown and the response guard must not add a currency symbol/name.
+- Keep every JSON field OPEN until its exact versioned schema is approved, except the existing parent definition status of Business_Policies_JSON remains unchanged; its nested schema is still not operational.
+- Keep all Crosswalk Read/Write flags FALSE; no External-AI permission is inferred or added.
+- Treat Data_Sources_JSON as aliases only; never as source access authority.
+- Keep all Phase 4 workflows inactive, the four SMS.ir POST/GET HTTP nodes disabled and manual send authorization FALSE.
+- Do not read customer sheets, write Qdrant, call Provider/SMS.ir, modify PostgreSQL or change Docker/runtime during this design review.
+
+## 4. Decision dependencies / critical path
+
+1. DEC-01 and DEC-06 are foundational trust boundaries: canonical tenant identity and source-resource authorization must be separate before any source binding can be activated.
+2. DEC-02, DEC-08, DEC-09 and DEC-12 define the configuration version, validity and update semantics. These must be settled together, not one field at a time.
+3. DEC-03, DEC-04 and DEC-05 define business-owned settings and any missing owner-supplied values.
+4. DEC-07 and DEC-10 define how JSON and verification/provenance fields become safe structured inputs.
+5. DEC-11 is the cutover gate: no old/new source dual authority.
+6. Only after these decisions should a precise Data_Dictionary/Crosswalk delta be reviewed. A metadata correction still does not grant Read/Write/External-AI permission.
+
+## 5. Artifacts that support this register
+
+- `PHASE1_BUSINESS_DEPLOYMENT_CONFIGURATION_CONTRACT_2026-11-11.md`
+- `PHASE1_BUSINESS_SOURCE_BINDING_DESIGN_2026-11-10.md`
+- `PHASE1_PHASE4_CONFIG_OWNERSHIP_RECONCILIATION_2026-11-17.md`
+- `PHASE1_BUSINESS_CONFIG_MASTER_CROSSWALK_REVIEW_2026-11-17.md`
+- `PHASE4_PILOT_BUSINESS_CONFIG_FIELD_LINEAGE_MATRIX_2026-11-17.md`
+- `PHASE4_METADATA_CORRECTION_DIFF_DRAFT_2026-11-17.md`
+- `PHASE4_BUSINESS_CONFIG_JSON_CONTRACT_BOUNDARIES_DRAFT_2026-11-17.md`
+- `PHASE4_BUSINESS_CONFIG_REVISION_LIFECYCLE_AND_HISTORY_DRAFT_2026-11-17.md`
+
+## 6. Current state and authorization boundary
+
+This register is design/review only. No owner decision has been applied to live Google Sheets. No Data_Dictionary or Schema_Crosswalk row, source row, registry entry, PostgreSQL object, workflow, credential, Qdrant collection, Provider/SMS endpoint, Docker file or runtime was changed. The 148 Crosswalk rows continue to deny Read and Write.
