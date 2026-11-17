@@ -106,8 +106,8 @@ Provide practical success indicators if known. Do not include targets that canno
 **Q10 [R] — What products, services or service categories may the system discuss?**  
 List the names/categories and a short explanation. Identify unavailable, discontinued or restricted offerings.
 
-**Q11 [R] — Where is the authoritative source for prices, availability, product details and booking status?**  
-For each item, state whether the source is a current price list, inventory/booking system, staff confirmation or another source. If no reliable source exists, say so.
+**Q11 [R] — Where is the authoritative source for prices, availability, product details and booking status, and what currency/unit should customers see?**  
+For each item, state whether the source is a current price list, inventory/booking system, staff confirmation or another source. Explicitly name the price currency and unit (and whether different branches/services use different units). If no reliable source exists or the currency/unit is unknown, say so; do not assume IRR or any other example value.
 
 **Q12 [C] — How often do prices, stock, availability or service terms change?**  
 State the expected update frequency and who is responsible for keeping the source current.
