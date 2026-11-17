@@ -161,3 +161,14 @@ A compatible candidate recommends: retain Business_ID as immutable globally uniq
 ## 19. Fast-track recommended defaults (not approved)
 
 A concise owner recommendation package is available in `PHASE1_BUSINESS_REGISTRY_OWNER_DECISION_RECOMMENDATIONS_FAST_TRACK_DRAFT_2026-11-17.md`. It recommends: immutable opaque TEXT Business_ID issued only by trusted onboarding; preserve verified legacy IDs such as A001; lifecycle states REGISTERED → ACTIVE → SUSPENDED / OFFBOARDING → TERMINATED; GRACEFUL_DRAIN v1; no cascade deletion; and explicit readiness checks before reactivation. These remain recommendations only. Owner approval is still required for every item, exact transition authority, import rules, migration order, retention values and role grants. No SQL or live metadata was changed.
+
+
+## 20. DEC-14 — Least-privilege capability separation and migration-005 artifact
+
+A static review of M001–M004 confirms the current principal split (`crm_owner` NOLOGIN, controlled `crm_migrator`, exact-EXECUTE `crm_runtime`) and the exact function-grant groups. It also confirms that `crm_migrator` currently holds the M003 provider operator APIs and M004 identity lifecycle APIs. That existing grant pattern must not be expanded into general Business administration, Config editing/approval or retention purge.
+
+A capability matrix is now recorded in `PHASE1_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_LEAST_PRIVILEGE_CAPABILITY_MATRIX_DRAFT_2026-11-17.md`. It separates schema deployment, Business_ID issuance, Business lifecycle administration, channel-account administration, Config draft/approval/runtime-read, identity operations, Business retention execution, Platform retention administration, audit reading and workflow deployment. Capability labels are proposals only; no physical role name or grant is approved.
+
+**Additional release blocker:** repository path `database/migrations/005_phase1_provider_update_poll_state.sql` exists and embeds migration identifier `005_phase1_provider_update_poll_state`, but the current README/sandbox/CI manifest enumerates only 001–004. The migration plan reserves M005 for retention and M006 for polling. Do not run, register, renumber or rename this file until the migration owner resolves its disposition and the approved ordered manifest. The static review did not inspect live PostgreSQL state.
+
+DEC-14 remains OPEN. Owner approval is required for trusted principals, separation of duties, physical roles/memberships, API surfaces, exact grants and the migration-005 artifact disposition. No role, grant, SQL, CI, Sheet, workflow, provider or runtime change was made.
