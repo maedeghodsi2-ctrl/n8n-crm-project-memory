@@ -1,3 +1,15 @@
+# PHASE 4 CURRENT STATE — Full Pilot Config field lineage matrix — 2026-11-17
+
+- Added `PHASE4_PILOT_BUSINESS_CONFIG_FIELD_LINEAGE_MATRIX_2026-11-17.md`, reconciling all 20 target fields against their exact Data_Dictionary definitions and the 20 legacy Business_Config_Master Crosswalk records.
+- Key additional finding: Crosswalk MAPPED status never overrides a target field definition marked OPEN. Enabled_Domains_JSON, Domain_Configs_JSON, Data_Sources_JSON, Field_Mappings_JSON and Relation_Rules_JSON remain OPEN pending their nested schemas.
+- `config_status` Crosswalk text says active/draft/deprecated, but no independent authoritative legacy enum schema was inspected; those are candidate semantics only. Target config lifecycle enum remains OPEN and separate from business lifecycle in control-plane.
+- `config_updated_at` → `Updated_At` mapping conflicts with target SYSTEM_AUTO ownership. Do not blindly overwrite system-generated Updated_At; preserve legacy time in provenance/history or define a controlled one-time import rule.
+- 10 Pilot target fields have no direct source column in the inspected 20-column legacy Crosswalk: Locale, Timezone, Price_Currency_Unit, Business_Policies_JSON, Source_System, Source_Record_ID, Source_Verified, Verification_Status, Effective_At and Expires_At. Do not fabricate values.
+- Remaining target JSON fields have distinct roles: Response_Style, Enabled_Domains, Domain_Configs, Data_Sources aliases, Business_Policies, Field_Mappings and Relation_Rules; do not collapse them into one free-form settings blob.
+- All Crosswalk Read/Write permissions remain FALSE; no External-AI grant was created. No Sheets/Data_Dictionary/Crosswalk/Registry/source rows/workflows/credentials/Qdrant/Provider/SMS/PostgreSQL/Docker/runtime were changed.
+
+---
+
 # PHASE 4 CURRENT STATE — Metadata correction diff prepared — 2026-11-17
 
 - Added `PHASE4_METADATA_CORRECTION_DIFF_DRAFT_2026-11-17.md` as a precise, review-only row-change proposal for Data_Dictionary and Schema_Crosswalk.
