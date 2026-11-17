@@ -258,3 +258,8 @@ The M004 identity_operations consistency issue is an additional source-level obs
 ## 15. Consolidated M005 class-extension reference
 
 The M005 owner-review set is broader than the three initial new business/config keys. It must also decide a separately scoped platform `retention_governance_audit` for policy/hold/disposition/purge administration, to avoid recursive per-business retention requirements when the first policy is created. This is a platform audit scope only and is not a global content-policy fallback. See `PHASE1_M005_POLICY_CLASS_EXTENSION_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_DRAFT_2026-11-17.md`.
+
+
+## 16. Complete tenant-FK lineage map
+
+The table-by-table root/child FK inventory is now documented in `PHASE1_BUSINESS_ID_TENANT_FK_LINEAGE_MATRIX_DRAFT_2026-11-17.md`. The canonical registry prerequisite must cover direct Business_ID relationships on `channel_accounts`, `customer_state` and `identity_operations`; other M001/M003 children generally inherit tenant validity through existing composite FKs. M004 `identity_operations` also needs a separate review of tuple consistency between identity_id and its repeated tenant/account columns. M004 remains frozen.
