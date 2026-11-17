@@ -118,3 +118,14 @@ A canonical central Business Registry is compatible with the owner's dedicated-w
 ## 12. DEC-01 tenant-root inventory expansion
 
 The Business Registry FK/preflight scope includes three existing tenant roots, not only `channel_accounts`: (1) `crm_control.channel_accounts.business_id`; (2) `crm_runtime.customer_state.business_id`; and (3) `crm_identity.identity_operations.business_id`. The latter also repeats identity/business/channel/account scope without a composite FK tying the scope to `identity_id`; M004 is frozen, so any correction must be additive and separately tested. Remaining child tables mostly inherit tenant validity through composite FKs. See the expanded preflight in `PHASE1_BUSINESS_REGISTRY_MIGRATION_ORDER_AND_M005_BOOTSTRAP_CONTRACT_DRAFT_2026-11-17.md`.
+
+
+## 13. M005 retention class extension and bootstrap audit boundary
+
+The M005 owner-review package must include the additional logical classes in `PHASE1_M005_POLICY_CLASS_EXTENSION_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_DRAFT_2026-11-17.md`:
+- per-business `business_lifecycle_audit`;
+- per-business `business_config_revision_snapshot` and `business_config_revision_audit`;
+- conditional `business_config_projection` only if a materialized payload is retained separately;
+- platform-scoped `retention_governance_audit` for policy/hold/disposition/purge administration and bootstrap.
+
+The platform-scoped audit is not a default or fallback for any tenant content class. Per-business content writes remain blocked without the exact approved per-business policy. First-business onboarding must atomically create the canonical identity, the complete initial owner-approved policy set, and the initial lifecycle event under its now-active policy (or use a separately approved bootstrap audit route). No duration or expiry action is preselected.
