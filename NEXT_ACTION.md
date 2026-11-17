@@ -1,3 +1,14 @@
+# NEXT ACTION — Owner review of consolidated configuration decisions — 2026-11-17
+
+- Single review register: `PHASE4_BUSINESS_CONFIGURATION_DECISION_REGISTER_2026-11-17.md` (13 decisions with evidence, recommendation and blocked actions).
+- Complete supporting contracts: Pilot field lineage matrix, JSON boundaries, revision/history model, metadata correction diff, Phase 1 ownership reconciliation and legacy Crosswalk review.
+- Current technical work that can be completed without owner choices is consolidated. Remaining changes are material governance decisions; do not guess or apply them from an ambiguous “continue”.
+- After owner review only: confirm the exact decisions that are accepted, then prepare an approved row-level diff. Re-read current workbook/tabs with node resource pickers and verify row IDs before any metadata write.
+- Do not change any Data_Dictionary/Crosswalk/source row, permission, Registry, DB, workflow, credential, Qdrant, Provider or SMS setting until its separate authorization exists.
+- Current lock state: all 148 Crosswalk Read/Write flags FALSE; all Phase 4 workflows inactive; four SMS HTTP nodes disabled; manual send authorization FALSE. No Gemini action or completed test rerun required.
+
+---
+
 # NEXT ACTION — Consolidate owner decisions before metadata implementation — 2026-11-17
 
 - Current design artifacts now include the 20-field lineage matrix, seven JSON boundaries, metadata correction diff and revision/history model.
