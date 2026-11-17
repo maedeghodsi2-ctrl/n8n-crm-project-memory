@@ -1,3 +1,5 @@
+> **وضعیت: قرارداد نسخه ۲ بایگانی‌شده است.** برای پرسش‌نامه فعلی از قرارداد نسخه ۳ استفاده شود: PHASE1_PHASE4_SIMPLE_BUSINESS_INTAKE_SCHEMA_AND_OWNER_CONFIRMATION_FLOW_DRAFT_2026-11-17.md. محدودیت‌های V2 دیگر به‌عنوان فهرست سؤالات پاسخ‌دهنده استفاده نمی‌شوند.
+
 # Bounded Business Intake — Closed-Choice Schema and Validation Rules
 
 **Date:** 2026-11-17  
