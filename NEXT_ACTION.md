@@ -1,3 +1,12 @@
+# NEXT ACTION — Resolve DEC-01 physical Business Registry gap — 2026-11-17
+
+- New verified finding: M001–M004 assign Business_ID/lifecycle to the PostgreSQL control-plane conceptually, but do not physically define a canonical Business Registry table or Business_ID issuance/lifecycle API. M001 `channel_accounts.business_id` is text and has no FK to a Business Registry.
+- Added `PHASE4_DEC01_CANONICAL_BUSINESS_REGISTRY_GAP_AND_CONTRACT_DRAFT_2026-11-17.md` and amended the DEC-01 register.
+- DEC-01 now requires a canonical registry decision and additive migration design: immutable Business_ID issuance/import, business lifecycle semantics, FK from channel_accounts, Business_Profile/Pilot scope reconciliation, lifecycle audit retention and exact least-privilege APIs.
+- Dedicated business workflow bundles remain the target; the central registry is only the administrative identity/lifecycle authority. No shared multi-tenant processing workflow is introduced.
+- Do not edit frozen M001–M004, create a new migration, backfill IDs, add an FK or alter Sheet metadata until owner approval and the M005/M006/retention/role dependencies are settled.
+- No runtime, workflow, Provider/SMS, Qdrant, Docker or database mutation occurred.
+
 # NEXT ACTION — Complete read-only M005 and privilege cross-check — 2026-11-17
 
 - Read-only review completed for M005 retention matrix/schema, M006 poll design/source review, and exact grants in migrations 001–004.
