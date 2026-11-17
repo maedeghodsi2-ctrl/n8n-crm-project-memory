@@ -126,9 +126,9 @@ The platform does not need to block every unrelated workflow because one optiona
 This matrix is design only. It does not add Sheet headers, modify Data_Dictionary or Schema_Crosswalk, select a workbook/tab, read business/customer data, enable permissions, create source bindings, update the Business_Profile/Pilot_Business_Config values or activate any workflow. The exact Business_Profile header-level map remains intentionally pending actual workbook selection and header inspection.
 
 
-## 9. V2 bounded answer controls
+## 9. Historical: V2 bounded answer controls (superseded by V3)
 
-Use `BUSINESS_INTAKE_QUESTIONNAIRE_FA_V2_BOUNDED_2026-11-17.md` for the respondent-facing questionnaire and `PHASE1_PHASE4_BOUNDED_BUSINESS_INTAKE_SCHEMA_AND_VALIDATION_RULES_DRAFT_2026-11-17.md` for the authoritative input constraints. Question IDs Q01–Q38 are retained, but answer controls are now constrained: each field has fixed options or explicit limits. The Business_Profile and Pilot_Business_Config mapping in this document remains unchanged semantically; the new range limits govern what the respondent can submit, not what the platform is authorized to read or write.
+This section records the historical V2 validation limits only. Do not use V2 or Q01–Q38 as the current respondent-facing form. The active intake is the 10-question Persian-only V3, with its own mapping in section 10 and its own validation contract. V2 limits do not create data access, permissions or extra owner decisions.
 
 Specifically, no requested channel becomes a permission; no "Other" item is auto-added to Enabled_Domains or any source/provider catalogue; no business-selected contact window/frequency can exceed the stricter internal cap; and missing currency/timezone/source facts block only dependent capabilities.
 
