@@ -117,3 +117,10 @@ The questionnaire-only onboarding model introduces two potential durable Busines
 | `business_intake_decision_audit` | Operator classification, normalization, clarification, platform guard result, confirmation, approval and change/activation decision metadata | Distinct from respondent wording and Config lifecycle audit; actor/evidence fields need minimization |
 
 These are candidate keys only and are not yet part of an approved/frozen M005 class list. Before persistent production storage, the owner must decide whether both are needed, their clock starts, positive durations, expiry/disposition, retained metadata and legal-hold handling. Both are Business-scoped and require the exact Business_ID + record_class assignment; Platform governance policy is not a fallback. Do not collect passwords, access tokens or real customer datasets through the questionnaire.
+
+
+## 10. Bounded intake response snapshots — versioned questionnaire evidence
+
+The V2 form now has stable Q01–Q38 identifiers with explicit answer bounds. A stored answer record should retain the question-bank version and the selected enum/numeric values in normalized structure, along with the original respondent answer needed for audit. An answer rejected for an out-of-range value should be retained only to the extent approved by the eventual retention/privacy policy; do not keep unbounded raw text by default.
+
+The proposed Business-scoped classes `business_intake_answer_snapshot` and `business_intake_decision_audit` must preserve the questionnaire version and the normalized decision/result. This does not set their durations or approve storage.
