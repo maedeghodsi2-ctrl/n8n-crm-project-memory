@@ -201,3 +201,16 @@ Design only. No Business_ID row, registry table, lifecycle event, SQL migration,
 - `database/migrations/002_phase1_atomic_runtime_functions.sql`
 - `database/migrations/003_phase1_provider_update_ordering.sql`
 - `database/migrations/004_phase1_identity_lifecycle.sql`
+
+
+## 12. Tenant-root FK inventory addendum
+
+The static M001–M004 table scan shows that the additive Business Registry migration must cover more than `channel_accounts`:
+
+- `crm_control.channel_accounts.business_id`: direct Business Registry FK required.
+- `crm_runtime.customer_state.business_id`: direct Business Registry FK required; a customer-state record may exist without a channel identity, but not without a registered Business_ID.
+- `crm_identity.identity_operations.business_id`: direct Business Registry FK required. M004 currently stores repeated business/channel/account scope beside an `identity_id` FK without a composite consistency FK. Review and, only through a later additive migration after preflight, consider enforcing that the identity_id belongs to the same business/channel/account tuple. M004 remains frozen.
+
+The remaining child tables in M001/M003 generally inherit tenant validity through composite FKs to channel_accounts, conversation_state, inbound_messages, response_batches, customer_state or provider cursors. The final migration should include a table-by-table FK lineage map and should not add redundant FKs blindly.
+
+Preflight must reconcile Business_ID values from all three existing roots, not just channel_accounts. Never populate the canonical Business Registry automatically from operational table values; reconcile against an owner-approved authoritative onboarding/import list.
