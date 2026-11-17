@@ -70,3 +70,20 @@ These are conservative defaults, not owner approvals:
 ## 6. Current state and authorization boundary
 
 This register is design/review only. No owner decision has been applied to live Google Sheets. No Data_Dictionary or Schema_Crosswalk row, source row, registry entry, PostgreSQL object, workflow, credential, Qdrant collection, Provider/SMS endpoint, Docker file or runtime was changed. The 148 Crosswalk rows continue to deny Read and Write.
+
+
+
+## 7. Addendum — DEC-08 dependency on M005 retention and least privilege (2026-11-17)
+
+A review of the Phase 1 M005 retention matrix and M005 schema/purge design found that the proposed Phase 4 business-configuration revision ledger is not currently named as an explicit retention class. If PostgreSQL is selected as the canonical ledger store, this must be resolved before M005 is finalized or before a later migration accepts configuration revision writes.
+
+Required separate logical retention classes for owner review:
+- `business_config_revision_snapshot`: validated configuration snapshots, with owner-selected clock start, duration, expiry action, legal-hold rules and retained metadata/hash.
+- `business_config_revision_audit`: revision lifecycle/admin approval evidence, with an independent retention period and expiry action.
+- `business_config_projection` only if the Sheet/current projection stores a separately retained payload rather than a reproducible pointer.
+
+The snapshot's append-only semantics apply while retained; approved retention may later redact/archive content while preserving the logical revision record, policy version, permitted fingerprint and a redaction audit. A redacted snapshot is not a rollback source. Do not purge a current revision or one in an unresolved activation/rollback, and treat unknown hold state as held.
+
+DEC-08 is therefore split into four sub-gates: (A) store/atomicity/current-pointer/CAS; (B) M005 snapshot + audit retention; (C) exact least-privilege API/role matrix; (D) Sheet projection and reconciliation. The existing Phase 1 privilege contract uses crm_owner (NOLOGIN), crm_migrator and crm_runtime with exact function-level EXECUTE permissions, no runtime direct table DML/DDL and fixed search_path. Do not invent or grant a new role until the complete config-specific privilege matrix is reviewed.
+
+See `PHASE4_BUSINESS_CONFIG_HISTORY_M005_RETENTION_AND_ROLE_ALIGNMENT_DRAFT_2026-11-17.md`. This addendum does not choose a store, duration, role, grant, expiry action or approve a migration.
