@@ -224,9 +224,9 @@ The last saved metadata audit (execution 5104, 2026-11-15) records Business_Prof
 
 The same saved metadata audit records Pilot_Business_Config.Price_Currency_Unit as Required=True, Nullable=False, Status=ACTIVE. V3 deliberately does not collect currency or price units during basic intake. Do not infer from address, country, language or sample values. Recommended internal amendment: make it optional/nullable in the base Config and require it only when a price-dependent feature is internally enabled. No live metadata or Sheet change is made here.
 
-**Blocker C — no approved City/Address mapping**
+**Blocker C — no dedicated City/Address column; use the existing approved-facts array only after permission review**
 
-There is no exact City, Address or Branch column in the 29 Business_Profile headers. Service_Area refers to coverage area and is not equivalent to a physical business address. Approved_Facts_JSON is a possible future container but its nested JSON contract is not approved in the current governance documents. Keep Q03 in the Intake Decision Packet until the smallest address schema is approved. Do not add a Sheet column or overload a different field as a shortcut.
+There is no exact City or Address column in the 29 Business_Profile headers. Service_Area refers to coverage area and is not equivalent to a physical business address. The last saved metadata snapshot describes Approved_Facts_JSON as an array of approved facts including branch/location information, with an example that is an array of strings. The minimal candidate is one owner-confirmed text fact for the primary city/address in that existing array; do not create a new column, add multiple branch locations or treat it as externally readable. Refresh the JSON contract and field-level permissions before any write.
 
 **Blocker D — OPEN profile fields**
 
