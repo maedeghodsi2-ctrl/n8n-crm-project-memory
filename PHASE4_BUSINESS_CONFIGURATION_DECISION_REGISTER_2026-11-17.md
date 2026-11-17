@@ -179,3 +179,14 @@ DEC-14 remains OPEN. Owner approval is required for trusted principals, separati
 The unmanifested `005_phase1_provider_update_poll_state.sql` is more than a numbering conflict. Its read function computes `next_offset` from M003 `last_contiguous_update_id + 1` and blocks another poll when the next journal item is present but still `received`/pending CRM processing. The newer M006 contract instead uses an independent `safe_ack_update_id` and may acknowledge a durably journaled contiguous prefix while CRM business processing remains pending. The old function therefore couples provider polling to a different cursor and is not safe to transplant directly into M006.
 
 **Recommended, not approved:** quarantine it as a superseded unmanifested prototype; exclude it from all manifests; do not execute, simply rename it to M006, or merge its function into the new design. If an equivalent read API is still needed, re-author it over the authoritative M006 poll cursor and its safe-ack semantics. Preserve the old file for audit until the migration owner decides archive/removal. DEC-14 remains OPEN.
+
+
+## 21. DEC-15 — Unified control-plane API and authorization contract (2026-11-17)
+
+A new operation-level contract consolidates the Business Registry, channel-account, Config revision, M005 retention and M006 polling API boundaries: `PHASE1_PHASE4_CONTROL_PLANE_API_AUTHORIZATION_AND_ACCEPTANCE_CONTRACT_DRAFT_2026-11-17.md`.
+
+It defines trusted actor/Business_ID rules, atomic/idempotent operation outcomes, separate editor/approver/runtime-reader/retention/poll capabilities, channel enablement and graceful suspension behavior, Business-vs-Platform policy enforcement, M006 safe-ack/gap semantics, and focused proposed security cases API-01…API-21. These labels are local to the draft and are not changes to the frozen acceptance register.
+
+The contract records that M006's current assignments (crm_runtime for poll execution and crm_migrator for selected provider-ingress operator actions) remain provisional and must not become grants by assumption. It preserves the existing exact M002/M003/M004 grants and denies direct runtime table access.
+
+DEC-15 remains OPEN. API labels are not SQL signatures; physical roles, actor mapping, lifecycle values, store selection, M005 policy values, poll baseline, migration ID and legacy migration-005 disposition remain owner decisions. No tests were run and no implementation was authorized.
