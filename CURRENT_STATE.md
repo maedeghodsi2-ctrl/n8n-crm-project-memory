@@ -1,3 +1,16 @@
+# PHASE 4 CURRENT STATE — Phase 1 ownership reconciliation — 2026-11-17
+
+- Reconciled Phase 4 Business_Profile/Pilot_Business_Config field proposals against `PHASE1_BUSINESS_DEPLOYMENT_CONFIGURATION_CONTRACT_2026-11-11.md`.
+- Phase 1 keeps `Business_Config_Master` as the starting source for data plane 1 (Business Profile / Behavior Configuration). `Price_Currency_Unit` belongs logically to this behavior/configuration plane, not to the resource-authorization registry or deployment manifest.
+- The exact legacy `Business_Config_Master` → `Pilot_Business_Config.Price_Currency_Unit` field mapping and source cutover are not proven. Do not change the Data_Dictionary `Source_Of_Truth=Business Profile` label to `Pilot_Business_Config` yet; do not dual-write or add a duplicate currency field to Business_Profile.
+- Phase 1 deployment configuration contract contains no Timezone field or ownership rule. Live Data_Dictionary execution 5106 confirms `Business_Profile.Timezone`, `Pilot_Business_Config.Timezone` and `Pilot_Contacts.Timezone` are all OPEN with blank Source_Of_Truth. Keep business timezone and contact timezone semantically separate; no fallback/server timezone.
+- `Pilot_Business_Config.Status` field definition is ACTIVE in Data_Dictionary, but runtime enum values are still unapproved. `ACTIVE/SUSPENDED/EXPIRED` remain a proposal; unknown/missing status fails closed.
+- Created reconciliation record `PHASE1_PHASE4_CONFIG_OWNERSHIP_RECONCILIATION_2026-11-17.md` and appended a superseding addendum to `PHASE4_BUSINESS_CONFIG_OPEN_DECISIONS_DRAFT_2026-11-16.md`.
+- Evidence source: selected workbook and actual `Data_Dictionary` tab via n8n Google Sheets resource pickers; execution 5106 read 276 dictionary rows; Business_Profile and Pilot_Business_Config had zero data rows in the audit.
+- No Sheet, Data_Dictionary, Crosswalk, Registry, source row, Qdrant, provider, SMS.ir, workflow, credential, PostgreSQL, Docker or runtime mutation occurred. Phase 4 workflows remain inactive and all send locks remain in place.
+
+---
+
 # PHASE 4 CURRENT STATE — Metadata registration plan prepared — 2026-11-16
 
 - Created design-only registration plan `PHASE4_PLATFORM_PRODUCT_METADATA_REGISTRATION_PLAN_DRAFT_2026-11-16.md`.
