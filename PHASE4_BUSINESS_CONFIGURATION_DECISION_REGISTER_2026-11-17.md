@@ -98,3 +98,8 @@ DEC-01 must therefore include a separate decision to approve the canonical regis
 This does not alter the dedicated-workflow architecture: the control-plane registry remains the central administrative identity authority, while each Business_ID receives its own dedicated workflow bundle materialized from shared templates. It does not imply a shared multi-tenant processing workflow.
 
 No migration, FK, row, permission, workflow or runtime change was made. DEC-01 remains open until the owner accepts the authority and the complete physical/lifecycle contract.
+
+
+## 9. Clarification — the three lifecycle dimensions remain separate
+
+For DEC-01/DEC-02, distinguish the business account lifecycle, a configuration revision lifecycle and a dedicated workflow deployment lifecycle. These belong to different control-plane entities and cannot share one generic `Status` field. Business suspension must not be represented by marking a config revision inactive; deprecating a config revision must not automatically terminate a business deployment. Exact enums and transitions remain owner-approved decisions.
