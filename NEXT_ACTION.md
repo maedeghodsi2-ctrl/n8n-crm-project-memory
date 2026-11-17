@@ -1,3 +1,13 @@
+# NEXT ACTION — Resolve configuration lifecycle and atomic history design — 2026-11-17
+
+- Seven JSON contract boundaries are drafted in `PHASE4_BUSINESS_CONFIG_JSON_CONTRACT_BOUNDARIES_DRAFT_2026-11-17.md`; nested JSON schemas remain unapproved and must not be written.
+- Full 20-field lineage remains documented in `PHASE4_PILOT_BUSINESS_CONFIG_FIELD_LINEAGE_MATRIX_2026-11-17.md`.
+- Next resolve the separate configuration-revision lifecycle vs business lifecycle, including the one-current-row key constraint, Config_Version concurrency, Effective_At/Expires_At semantics and preserving legacy config_updated_at without overriding system-owned Updated_At.
+- Define the append-only history ledger's logical schema, transaction boundary, retention and location options; do not create a DB table or Sheet tab.
+- No live metadata/data write until field contracts and exact ownership are approved. Keep all Crosswalk Read/Write denied, all external-AI authority separate, Phase 4 workflows inactive and all SMS sending locks in place.
+
+---
+
 # NEXT ACTION — Finalize 20-field Pilot config contract without source writes — 2026-11-17
 
 - Full field-by-field target/source inventory: `PHASE4_PILOT_BUSINESS_CONFIG_FIELD_LINEAGE_MATRIX_2026-11-17.md`.
