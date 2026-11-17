@@ -15,23 +15,23 @@
 7. The 148 existing Crosswalk rows retain Read_Allowed=FALSE and Write_Allowed=FALSE. Mapping correspondence is not access permission. No External_AI_Allowed field is assumed or fabricated.
 8. Exact live headers, data types, required flags and dropdown/validation values must be read from the selected workbook and actual tabs when the platform operator connects/creates the workbook. This document does not create tabs or mutate metadata.
 
-## 2. Exact Pilot_Business_Config field inventory and questionnaire mapping
+## 2. Exact Pilot_Business_Config field inventory
 
-The 20 existing target fields are mapped as follows:
+The following is the exact 20-field inventory. Question references in this historical table are not the current V3 mapping; use sections 10 and 11 for V3. V3 does not ask for language, time zone, currency/unit, source choice or technical setup.
 
 | # | Exact target field | Questionnaire source / mapping | Authority and current treatment |
 |---:|---|---|---|
 | 1 | `Business_ID` | No question. Issued/resolved by the internal canonical Business Registry | Platform-controlled immutable tenant reference. Never accept respondent/caller/LLM value as authority. |
 | 2 | `Config_Version` | No question | Config Engine generated. A new immutable revision is created for each accepted change. |
 | 3 | `Status` | No direct question | Config revision lifecycle only; exact enum remains unresolved. Must not represent Business lifecycle or deployment status. |
-| 4 | `Locale` | Q04 (primary response language/locale) | Candidate mapping only. If the business supports multiple languages, do not place a list into a singular Locale field; define a supported-language list in an approved schema or keep it in Intake until then. |
-| 5 | `Timezone` | Q05 (business-operating timezone) | Business-local timezone candidate, currently OPEN. Require explicit respondent answer and IANA validation. Never infer from phone/address/server. Keep distinct from contact-local timezone. |
-| 6 | `Price_Currency_Unit` | Q11 (explicit customer-facing price currency and unit) | Required field with no direct legacy source mapping. Q11 now asks explicitly; do not seed the example IRR unless respondent/evidence confirms it. Unknown currency/unit blocks price answers. |
-| 7 | `Response_Style_JSON` | Q24–Q25 | Candidate input for greeting/emoji/offer-help preferences only under the reviewed limited v1 schema. Broader tone or brand-language controls remain Intake-only until an approved schema extension exists. |
-| 8 | `Enabled_Domains_JSON` | Q10 and Q17 only as candidate business topic/domain selections | Candidate list of supported business content domains (for example, product or service topics) from an internal allowlisted catalogue. Q08 goals, Q16 requested communication channels and Q26–Q27 post-purchase trigger/timing are not Enabled_Domains values. A selected domain does not grant source access, channel entitlement or workflow activation. |
-| 9 | `Domain_Configs_JSON` | Q10, Q13–Q14, Q17, Q35 | Candidate validated domain-specific business rules/settings. Keep only after a versioned per-domain schema exists. Do not put arbitrary text, executable rules, credentials or model prompts here. |
-| 10 | `Data_Sources_JSON` | Q22 and Q31 as logical source/domain aliases | Alias list only (e.g. product catalogue, appointments, purchase history). No spreadsheet IDs, tab names, URLs, OAuth principals, credential IDs, field grants or access modes. |
-| 11 | `Business_Policies_JSON` | Q28–Q29 (preferred contact windows, quiet hours and business frequency preference) | Parent field is defined, but nested schema is not approved. Map only within the narrow contact-window/frequency contract. Platform/legal/consent caps may be stricter. |
+| 4 | `Locale` | No respondent question in V3; Persian is fixed by platform | Current value is not inferred from the respondent. Locale enum/schema is OPEN; do not write a code until internally approved. |
+| 5 | `Timezone` | No respondent question in V3; city/address only is collected | OPEN. City/address is not enough to silently set a timezone. Operator must verify it from an authoritative source only when the feature needs it. |
+| 6 | `Price_Currency_Unit` | No V3 question; price/currency/unit are deliberately not collected at basic intake | SCHEMA BLOCKER: Data_Dictionary snapshot marks this field Required=True, Nullable=False, Status=ACTIVE. Do not infer from city/country or use example IRR. Price-dependent capability remains blocked; base Config creation needs an internal schema decision to make it optional/nullable until price functionality is requested. |
+| 7 | `Response_Style_JSON` | Q07–Q08 (tone and response length) | OPEN nested JSON contract. Preserve as Intake preferences; do not write until a small versioned enum schema is internally approved. Do not copy choices into free-text `Brand_Tone` as prompts. |
+| 8 | `Enabled_Domains_JSON` | No direct V3 mapping; Q06 is only a broad desired outcome | OPEN. Do not turn the four broad expectations into industry/domain categories. Operator may propose only existing implemented features; no automatic enablement. |
+| 9 | `Domain_Configs_JSON` | No direct respondent mapping in V3 | OPEN; operator/platform only after a feature-specific contract exists. Do not create per-industry configuration branches. |
+| 10 | `Data_Sources_JSON` | Q10 only indicates whether basic information is ready | No direct mapping. Readiness answers do not select a source or grant access. Actual source bindings are operator-only. |
+| 11 | `Business_Policies_JSON` | Q09 provides a business preference only | Do not write the respondent's preferred frequency directly into the operational policy field. Its Data_Dictionary source is Policy Admin and update method UPSERT. Preserve the preference separately until an approved proposal-to-policy flow exists; platform/recipient/provider limits always dominate. |
 | 12 | `Field_Mappings_JSON` | Q32–Q34 as business-level intent; actual map produced by operator after source inspection | Not set from respondent-provided column guesses. Map only observed source headers/types to approved target keys after the actual workbook/tab is selected. |
 | 13 | `Relation_Rules_JSON` | Q33 and Q35 as requirements; exact relationships verified by operator | Do not create relationship rules from a respondent's unsupported assumptions. Must reference observed keys, data types and versioned deterministic rules. |
 | 14 | `Source_System` | Not directly sourced from respondent answer | Operator-generated provenance for the actual source used for a revision/import. Must not be used as credential or tenant resolver. |
@@ -42,9 +42,9 @@ The 20 existing target fields are mapped as follows:
 | 19 | `Expires_At` | No question | System-generated UTC expiry instant; not derived from a guessed business preference. |
 | 20 | `Updated_At` | No question | System-generated timestamp. Do not copy legacy `config_updated_at` without an approved one-time provenance transform. |
 
-## 3. Business_Profile mapping boundary
+## 3. Historical V1 mapping boundary — superseded by V3
 
-Business_Profile is the business-facing profile plane, while Pilot_Business_Config is the behavior/configuration plane. The workbook tab currently has 29 headers. This pass does **not** invent their exact names or types.
+The earlier Business_Profile mapping below is historical only. Use section 11 for the exact V3 field-by-field result. Business_Profile is the descriptive profile plane; Pilot_Business_Config is the behavior/configuration plane. Exact current headers were retrieved from the actual Google Sheets header-option resource lookup on 2026-11-17.
 
 Candidate questionnaire concepts for Business_Profile mapping:
 - Q01: public-facing brand/business name and, if separately present, legal name;
@@ -160,3 +160,80 @@ Specifically, no requested channel becomes a permission; no "Other" item is auto
 - سرستون‌های واقعی Business_Profile باید هنگام انتخاب فایل/تب در Resource Picker و پیش از نگاشت نهایی دوباره بررسی شوند. این سند هیچ تب یا ستونی ایجاد نمی‌کند.
 
 این بخش جایگزین نگاشت پرسش‌های V2 برای پرسش‌نامه جدید است؛ بخش‌های قبلی فقط سابقه طراحی هستند. هیچ Sheet یا Data_Dictionary/Schema_Crosswalk تغییر نکرده است.
+
+
+## 11. V3 exact header-level mapping and schema compatibility review (2026-11-17)
+
+### 11.1 Verified resource selection and header sets
+
+The operator-side Google Sheets resource picker was queried using the existing Google Sheets credential and selected workbook Phase4_Synthetic_Test_Data_Pack — Native Google Sheets. Actual selected tab resources:
+
+| Workbook tab | Resource ID (gid) | Header count | Header result |
+|---|---:|---:|---|
+| Business_Profile | 1413121223 | 29 | Retrieved from the actual Google Sheets header-option lookup |
+| Pilot_Business_Config | 749750251 | 20 | Retrieved from the actual Google Sheets header-option lookup |
+| Data_Dictionary | 1565046222 | 16 | Retrieved from the actual Google Sheets header-option lookup |
+| Schema_Crosswalk | 2053463723 | 15 | Tab resource verified; metadata row values not freshly executed in this pass |
+
+The exact 29 Business_Profile headers are:
+Business_ID, Public_Business_Name, Legal_Business_Name, Business_Category, Business_Description, Products_And_Services, Service_Area, Website_URL, Public_Contact_Channel, Public_Contact_Details, Brand_Tone, Supported_Languages, Timezone, Business_Hours_JSON, Approved_Facts_JSON, Approved_Claims_JSON, Prohibited_Claims_JSON, Return_Policy, Warranty_Policy, Service_Policy, Privacy_Policy_URL, Source_System, Source_Record_ID, Verified, Verification_Status, Verified_By, Verified_At, Profile_Version, Notes.
+
+The exact 20 Pilot_Business_Config headers are:
+Business_ID, Config_Version, Status, Locale, Timezone, Price_Currency_Unit, Response_Style_JSON, Enabled_Domains_JSON, Domain_Configs_JSON, Data_Sources_JSON, Business_Policies_JSON, Field_Mappings_JSON, Relation_Rules_JSON, Source_System, Source_Record_ID, Source_Verified, Verification_Status, Effective_At, Expires_At, Updated_At.
+
+The exact 16 Data_Dictionary headers are:
+Table_Name, Field_Name, Persian_Label, Description, Data_Type, Required, Nullable, Uniqueness_Rule, Scope_Rule, Source_Of_Truth, Update_Method, Privacy_Class, Used_By_Phase, Example_Value, Schema_Version, Status.
+
+No business profile/config rows or customer records were read to obtain these header lists. The Google Sheets option lookup returned header names only. The read-only audit workflows were updated to use the actual resource-picker list values for the selected workbook and tabs; both workflows remain inactive and were not executed in this pass. Ranges and node logic were not changed.
+
+### 11.2 Current V3 mapping
+
+| V3 question | Exact available field(s) | Latest known metadata / outcome |
+|---|---|---|
+| Q01 business name | Business_Profile.Public_Business_Name | ACTIVE, PUBLIC, Required=True, Nullable=False. Direct candidate. Business_ID remains platform-issued and never respondent supplied. |
+| Q02 business self-description | Business_Profile.Business_Description | OPEN, INTERNAL, Required=False, Nullable=True. Keep in intake until its data contract is approved. Preserve the respondent wording; no category or label extraction. |
+| Q03 city and address | No dedicated City/Address/Branch header | Keep in intake pending a minimal location representation. Do not misuse Service_Area (coverage area), Notes, or unversioned free-form JSON. |
+| Q04 business operating hours | Business_Profile.Business_Hours_JSON | OPEN, nullable. Candidate only after a small JSON schema is approved. It is not an outbound contact window. |
+| Q05 principal products/services | Business_Profile.Products_And_Services | OPEN, INTERNAL, nullable. Candidate only after the field data contract is approved; no prices/stock/status inferred. |
+| Q06 broad expected help | No direct target field; Enabled_Domains_JSON is not a direct mapping | Retain as Intake preference. Match only to existing, implemented platform features during operator review; do not create business categories or per-industry branches. |
+| Q07 tone | Pilot_Business_Config.Response_Style_JSON; Business_Profile.Brand_Tone exists | Response_Style_JSON is OPEN. Brand_Tone is free-text prompt-like content and must not be populated directly from respondent input. Retain in intake until the bounded response-style contract is approved. |
+| Q08 response length | Pilot_Business_Config.Response_Style_JSON | OPEN nested schema. Retain in intake until approved; use only fixed values. |
+| Q09 weekly follow-up preference | Pilot_Business_Config.Business_Policies_JSON | Field currently ACTIVE, source Policy Admin, update method UPSERT; it is not a direct owner-edit target. Preserve the preference as a proposed input only. Internal policy resolver must decide the effective cap. |
+| Q10 information readiness | No dedicated target header | Intake/decision packet only. It indicates readiness, not a source, access path or permission. |
+
+### 11.3 V3 platform fields and operator-owned fields in Pilot_Business_Config
+
+- Business_ID: trusted platform registry only.
+- Config_Version and Status: Config Engine lifecycle only.
+- Locale: OPEN; Persian is fixed by the product, but do not invent a locale code or write a value before its enum/contract is approved.
+- Timezone: OPEN; do not infer from city, address, server or IP. Resolve internally only when a feature needs it.
+- Price_Currency_Unit: Required=True, Nullable=False, ACTIVE in the last verified Data_Dictionary snapshot. V3 deliberately does not ask for it. It is a base Config creation blocker unless the internal metadata/schema is revised to make it optional until price-dependent functionality is enabled. Never default to the example IRR.
+- Response_Style_JSON: OPEN; only the narrow V3 Q07/Q08 choices may be mapped after schema approval.
+- Enabled_Domains_JSON, Domain_Configs_JSON, Data_Sources_JSON, Field_Mappings_JSON, Relation_Rules_JSON: no respondent writes. Operator-owned, schema-gated.
+- Business_Policies_JSON: Policy Admin / UPSERT; not directly overwritten with a respondent preference.
+- Source_System, Source_Record_ID, Source_Verified, Verification_Status: operator/verifier provenance only.
+- Effective_At, Expires_At, Updated_At: system-generated only.
+
+### 11.4 Explicit schema blockers requiring internal disposition
+
+**Blocker A — Business_Category is mandatory but V3 has no categories**
+
+The last saved metadata audit (execution 5104, 2026-11-15) records Business_Profile.Business_Category as Required=True, Nullable=False, Status=ACTIVE, Privacy_Class=PUBLIC, Source_Of_Truth=Business Profile. V3 and DEC-19 intentionally do not ask for or assign an industry/type/category. Do not fill this field with a guessed value, free text, an “Other” category, or an invented UNCLASSIFIED enum. Recommended internal amendment: retain the physical column for compatibility but make it optional/nullable for new intake (with an explicit schema-version change); no live Data_Dictionary mutation is made here.
+
+**Blocker B — Price_Currency_Unit is mandatory but V3 does not collect price data**
+
+The same saved metadata audit records Pilot_Business_Config.Price_Currency_Unit as Required=True, Nullable=False, Status=ACTIVE. V3 deliberately does not collect currency or price units during basic intake. Do not infer from address, country, language or sample values. Recommended internal amendment: make it optional/nullable in the base Config and require it only when a price-dependent feature is internally enabled. No live metadata or Sheet change is made here.
+
+**Blocker C — no approved City/Address mapping**
+
+There is no exact City, Address or Branch column in the 29 Business_Profile headers. Service_Area refers to coverage area and is not equivalent to a physical business address. Approved_Facts_JSON is a possible future container but its nested JSON contract is not approved in the current governance documents. Keep Q03 in the Intake Decision Packet until the smallest address schema is approved. Do not add a Sheet column or overload a different field as a shortcut.
+
+**Blocker D — OPEN profile fields**
+
+Business_Description, Products_And_Services, Business_Hours_JSON, Timezone and Supported_Languages are present as headers but have OPEN metadata definitions. V3 uses Persian only and does not ask for language or time zone. Do not write OPEN fields until the exact type/meaning/validation/provenance contract is approved. The three useful candidate fields for Q02/Q04/Q05 are not yet write-authorized.
+
+### 11.5 Exact metadata snapshot and permission boundary
+
+The field status/privacy/required values above are from saved read-only metadata execution 5104 (2026-11-15); header names and tab IDs were independently reloaded through the real resource picker on 2026-11-17. Refresh Data_Dictionary metadata before any future source write or schema mutation.
+
+The 148 existing Crosswalk rows remain Read_Allowed=False and Write_Allowed=False in the latest saved audit. No permission grant or external-AI permission is implied by the mapping. No business/customer data rows were read in this mapping pass. No Sheets values, Data_Dictionary rows, Crosswalk rows or database records were changed.
