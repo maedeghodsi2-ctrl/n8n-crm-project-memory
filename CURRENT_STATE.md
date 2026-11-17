@@ -497,3 +497,13 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - It excludes internal Business_ID, sheet/tab/column names, source locators, roles, credentials, permissions, provider/template identifiers, customer data, internal logs and release controls.
 - Owner confirmation remains limited to factual and preference confirmation; internal technical authorization, consent, source permission and release approval stay separate.
 - The V3 synthetic validator completed 34/34 cases PASS locally; the result is recorded in the V3 acceptance test plan. No live form or external system was used.
+
+
+# CURRENT STATE ADDENDUM — Exact V3 source headers and required-field conflicts (2026-11-17)
+
+- Queried the actual Google Sheets resource picker for the intended workbook and selected tabs. Exact IDs: workbook 1yP0RIszbpC1poyGEsdLu-POoGC3Hw4wesEA_W0Ej4PY; Business_Profile gid 1413121223; Pilot_Business_Config gid 749750251; Data_Dictionary gid 1565046222; Schema_Crosswalk gid 2053463723.
+- Retrieved header names only: Business_Profile 29, Pilot_Business_Config 20, Data_Dictionary 16. No business profile/config or customer rows were read in this header pass.
+- Updated the inactive read-only Business Knowledge Source Audit workflow (QH3UpAIMnbA5EB6m) to use the actual workbook and list-mode selected tabs. Updated the inactive Metadata Contract Summary workflow (uplBvYZyrXXwZJsw) the same way. Neither workflow was executed in this pass; both remain inactive. Ranges and logic are unchanged.
+- Exact V3 mapping is now in section 11 of the Questionnaire-to-Sheets matrix. Only Q01 has a straightforward current target (Business_Profile.Public_Business_Name). Q02/Q04/Q05 headers exist but their metadata is OPEN; Q03 has no dedicated City/Address header; Q06/Q10 remain intake-only; Q07/Q08 await a bounded response-style schema; Q09 is only a proposal and must not overwrite Policy Admin-owned Business_Policies_JSON.
+- Critical compatibility blockers identified from saved metadata audit execution 5104 (2026-11-15): Business_Profile.Business_Category and Pilot_Business_Config.Price_Currency_Unit are both Required=True and Nullable=False. V3 deliberately asks for neither category nor price/currency. DEC-20 and DEC-21 record recommended internal schema changes; no live metadata was changed and no fabricated defaults are permitted.
+- The 148 Crosswalk rows were not re-read in this pass; latest saved evidence continues to show Read_Allowed=False and Write_Allowed=False for all existing rows. Refresh metadata and permissions before any future write.
