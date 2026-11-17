@@ -1,3 +1,8 @@
+
+
+## 11. DEC-01 / M005 migration-order coupling
+
+The M005 retention policy registry is proposed to be scoped by Business_ID, but no canonical Business Registry/FK target exists in M001–M004 and the conceptual M005 design does not specify its exact Business_ID referential validation. Before authoring M005 SQL, decide whether the canonical Business Registry is introduced in a preceding additive migration, co-introduced with M005, or temporarily enforced by a trusted API with a later FK. The last option weakens referential integrity and should not be chosen without explicit justification. Do not infer migration numbers or reorder M005/M006; the approved plan must include preflight/backfill, FK, rollback, checksums, CI and least-privilege grants. Details in `PHASE4_DEC01_CANONICAL_BUSINESS_REGISTRY_GAP_AND_CONTRACT_DRAFT_2026-11-17.md`.
 # Phase 4 Business Configuration — Consolidated Decision Register
 
 **Date:** 2026-11-17  
