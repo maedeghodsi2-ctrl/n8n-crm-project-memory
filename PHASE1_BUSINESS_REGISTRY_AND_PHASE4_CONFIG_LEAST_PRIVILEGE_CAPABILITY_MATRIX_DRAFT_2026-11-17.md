@@ -161,3 +161,10 @@ The capability rows in this matrix are now mapped to operation boundaries, trust
 - `PHASE1_PHASE4_CONTROL_PLANE_API_AUTHORIZATION_AND_ACCEPTANCE_CONTRACT_DRAFT_2026-11-17.md`
 
 Review both documents together. The contract does not select physical roles or SQL signatures and does not authorize new grants. M006 poll runtime/operator assignments remain provisional; do not extend crm_runtime or crm_migrator by inheritance.
+
+
+## 10. No external business-owner principal
+
+The initial customer-facing onboarding model provisions no business-owner login, role, panel, API key or direct resource access. The business owner is only a questionnaire respondent. Business onboarding/registry, Config editing/approval, source mapping, credentials, retention and deployment capabilities remain internal platform/operator capabilities; do not interpret capability labels as customer roles.
+
+See `PHASE1_PHASE4_BUSINESS_INTAKE_QUESTIONNAIRE_AND_INTERNAL_DECISION_GOVERNANCE_FRAMEWORK_DRAFT_2026-11-17.md` for the questionnaire-only workflow and the distinction between Business Intake Inputs, Operator Setup Tasks, Platform Governance Decisions and Internal Architecture Decisions.
