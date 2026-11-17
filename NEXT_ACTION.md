@@ -3924,3 +3924,13 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Then continue the conservative Q01–Q10 field mapping. For Business_Profile, inspect exact physical headers only after selecting the actual workbook and tab in the Google Sheets resource picker. Do not infer columns, create tabs, write rows or alter Crosswalk permission flags.
 - Do not ask the business to choose roles, message/provider categories, event taxonomies, technical source fields or internal escalation rules. Do not add per-industry setup branches.
 - All owner confirmation remains factual/preference confirmation only; internal permission, consent, provider and release gates remain independent.
+
+
+# NEXT ACTION — Finalize V3 minimal field mapping against approved source structure (2026-11-17)
+
+- Owner confirmation summary template is ready at BUSINESS_INTAKE_V3_OWNER_CONFIRMATION_SUMMARY_FA_TEMPLATE_DRAFT_2026-11-17.md.
+- V3 now has no business-industry taxonomy. Preserve Q02's original self-description; do not assign operator categories, tags or per-industry workflow branches.
+- 34/34 synthetic validation cases passed. Keep the acceptance matrix and test evidence; do not rerun unless the contract changes.
+- Next inspect the actual Business_Profile and Pilot_Business_Config source headers only through the selected Google Sheets node resource picker, then create the smallest possible Q01–Q10 mapping. Do not invent columns, create tabs, read customer rows, write values, grant permissions or change live Crosswalk flags.
+- After exact source mapping, identify only unavoidable schema gaps. Avoid designing category catalogues, role catalogues, event taxonomies or other specialist respondent inputs unless an actual implemented feature requires them.
+- No live business questionnaire, form, owner panel, Sheet/DB write, n8n workflow change, provider/SMS action, activation or production release is authorized by this note.
