@@ -105,3 +105,15 @@ Those values must be approved per canonical key and scope before M005 SQL is fro
 ## 8. Current state
 
 Catalog reconciliation only. No M005/M006 SQL, policy row, duration, legal hold, database object, role/grant, source row, customer data, Sheet, Qdrant, provider/SMS call, Docker or runtime change occurred. The canonical class names remain owner-review candidates until the M005 matrix is approved.
+
+
+## 9. Questionnaire/intake evidence — additional candidate classes (2026-11-17)
+
+The questionnaire-only onboarding model introduces two potential durable Business-scoped record classes if intake answers and internal decisions are retained beyond a controlled short-lived operator process:
+
+| Candidate key | Logical contents | Required separation |
+|---|---|---|
+| `business_intake_answer_snapshot` | Versioned respondent answers, question-bank version, source/provenance and correction links; exclude credentials and unnecessary personal/customer data | Distinct from the final Config snapshot because an intake answer and the normalized/active configuration are not the same record |
+| `business_intake_decision_audit` | Operator classification, normalization, clarification, platform guard result, confirmation, approval and change/activation decision metadata | Distinct from respondent wording and Config lifecycle audit; actor/evidence fields need minimization |
+
+These are candidate keys only and are not yet part of an approved/frozen M005 class list. Before persistent production storage, the owner must decide whether both are needed, their clock starts, positive durations, expiry/disposition, retained metadata and legal-hold handling. Both are Business-scoped and require the exact Business_ID + record_class assignment; Platform governance policy is not a fallback. Do not collect passwords, access tokens or real customer datasets through the questionnaire.
