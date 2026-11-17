@@ -3906,3 +3906,12 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Add synthetic tests for the two-stage approval path: intake received → validated → operator proposal → business factual/preference confirmation or correction → internal authorization/release gates. Confirm that respondent confirmation cannot set permissions, consent, provider eligibility or production release.
 - Next, reconcile V3 against the real Business_Profile headers only after the operator selects the actual workbook and tab with the Google Sheets resource picker. Do not infer new fields, create tabs, edit live metadata or alter Crosswalk permissions during design.
 - Preserve the operator-only setup model and default-deny source permissions. No live questionnaire publication, real business data collection, provider/SMS, DB, Sheet, workflow, Qdrant, Docker or runtime operation is authorized by this note.
+
+
+# NEXT ACTION — Execute V3 synthetic acceptance cases in an isolated validator (2026-11-17)
+
+- Test plan exists at PHASE1_PHASE4_BUSINESS_INTAKE_V3_SYNTHETIC_ACCEPTANCE_TEST_PLAN_DRAFT_2026-11-17.md with 30 cases; none has been executed yet.
+- Next create a small isolated validator/fixture harness for the V3 contract only, using wholly synthetic inputs and no external services. Record each case's actual PASS/FAIL evidence and stop on any mismatch.
+- Test the owner-confirmation boundary explicitly: confirming or correcting the proposed summary must never mutate permissions, consent, provider eligibility, sending authorization or release state.
+- After the isolated contract tests, reconcile the V3 fact fields against the exact Business_Profile headers only when the operator selects the actual workbook/tab through the Google Sheets resource picker. Keep all existing Crosswalk permissions denied until separate field-level approval.
+- Do not create a live questionnaire, access for a business owner, Sheet/DB schema, provider connection, real SMS test, workflow activation or production release as part of this next action.
