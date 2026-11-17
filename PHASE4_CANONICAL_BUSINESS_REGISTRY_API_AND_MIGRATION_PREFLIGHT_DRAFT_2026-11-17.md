@@ -214,3 +214,12 @@ The static M001–M004 table scan shows that the additive Business Registry migr
 The remaining child tables in M001/M003 generally inherit tenant validity through composite FKs to channel_accounts, conversation_state, inbound_messages, response_batches, customer_state or provider cursors. The final migration should include a table-by-table FK lineage map and should not add redundant FKs blindly.
 
 Preflight must reconcile Business_ID values from all three existing roots, not just channel_accounts. Never populate the canonical Business Registry automatically from operational table values; reconcile against an owner-approved authoritative onboarding/import list.
+
+
+## 13. Business suspend/reactivate API interaction with existing runtime
+
+For the recommended GRACEFUL_DRAIN behavior, the Business Registry suspension operation must set every currently enabled channel account to `enabled=false` in the same transaction as the lifecycle state/event update. Existing M002/M003 APIs then block new inbound, new provider updates, new batch claims and new outbound claims. Exact replays and provider outcome/receipt reconciliation remain available. Already active conversation batches may drain; they must not be described as hard-stopped.
+
+M006 first-version contract must require verified+enabled account for poll lease claim, refuse heartbeat renewal and safe-ack advancement after disablement, but continue to allow exact lease release. This prevents a suspended business from continuing provider polling. Details are in the M006 review addendum and `PHASE1_BUSINESS_LIFECYCLE_OPERATIONAL_ENFORCEMENT_AND_DRAIN_CONTRACT_DRAFT_2026-11-17.md`.
+
+Reactivation changes Business_Status only. It does not set any `channel_accounts.enabled=true`; each channel account requires a separate exact enablement/readiness authorization so independently disabled accounts are not accidentally re-enabled.
