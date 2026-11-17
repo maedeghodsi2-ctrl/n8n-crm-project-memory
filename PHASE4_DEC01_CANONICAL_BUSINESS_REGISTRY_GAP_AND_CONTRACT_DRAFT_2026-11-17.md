@@ -145,3 +145,23 @@ This is a design-only artifact. No SQL migration, PostgreSQL object, role/grant,
 - `database/migrations/003_phase1_provider_update_ordering.sql`
 - `database/migrations/004_phase1_identity_lifecycle.sql`
 - `PHASE4_BUSINESS_CONFIGURATION_DECISION_REGISTER_2026-11-17.md`
+
+
+## 11. Migration-order coupling with M005/M006
+
+A further dependency must be resolved before any SQL is authored:
+
+- M005's proposed retention policy registry is scoped by Business_ID and record class, but the current M005 design is conceptual and does not yet define the exact FK/authority check that guarantees its Business_ID belongs to a registered business.
+- M006's poll cursor/failure/operation records also use Business_ID and are expected to depend on approved M005 retention classes.
+- The source-binding design places the later source connection/binding/sync registry after the owner-approved M005/M006 sequence. That source registry is not the same thing as the canonical Business Registry needed to issue/validate Business_ID.
+- M001–M004 have no canonical Business Registry table today, so there is no existing FK target to reference from a future retention policy table.
+
+Before M005 SQL is authored, the migration owner must choose and document one coherent option:
+
+1. **Canonical Business Registry precedes M005:** add an additive registry migration first, seed/reconcile known Business_IDs under an approved process, then M005 can enforce a Business_ID FK for policy rows; or
+2. **Registry and retention policy introduced together:** define the business registry and retention tables/policies in one reviewed additive migration/transaction with explicit creation order and rollback; or
+3. **Temporary logical reference:** M005 initially stores Business_ID as a constrained opaque logical reference and validates it through a trusted API, with an explicitly planned later FK addition. This weakens referential enforcement temporarily and must be consciously approved, bounded and tested.
+
+This draft recommends avoiding option 3 unless there is a specific migration constraint. It does not choose between options 1 and 2, assign a migration number, or reorder M005/M006. The final sequence must include checksums, rollback order, backfill/preflight, PostgreSQL 17 CI and explicit policy/role grants. Do not edit frozen M001–M004.
+
+**Critical implication:** “M005 before M006” remains the current dependency-safe recommendation for retention before Bale poll writes, but it is not a complete migration plan until the Business_ID authority/FK dependency is resolved. The Business Registry work may need to precede M005 or be part of its additive migration package; the later source-binding registry remains downstream.
