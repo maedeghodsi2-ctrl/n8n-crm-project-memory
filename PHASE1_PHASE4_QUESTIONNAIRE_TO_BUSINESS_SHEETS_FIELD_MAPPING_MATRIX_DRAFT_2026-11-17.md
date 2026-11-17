@@ -131,3 +131,31 @@ This matrix is design only. It does not add Sheet headers, modify Data_Dictionar
 Use `BUSINESS_INTAKE_QUESTIONNAIRE_FA_V2_BOUNDED_2026-11-17.md` for the respondent-facing questionnaire and `PHASE1_PHASE4_BOUNDED_BUSINESS_INTAKE_SCHEMA_AND_VALIDATION_RULES_DRAFT_2026-11-17.md` for the authoritative input constraints. Question IDs Q01–Q38 are retained, but answer controls are now constrained: each field has fixed options or explicit limits. The Business_Profile and Pilot_Business_Config mapping in this document remains unchanged semantically; the new range limits govern what the respondent can submit, not what the platform is authorized to read or write.
 
 Specifically, no requested channel becomes a permission; no "Other" item is auto-added to Enabled_Domains or any source/provider catalogue; no business-selected contact window/frequency can exceed the stricter internal cap; and missing currency/timezone/source facts block only dependent capabilities.
+
+
+## 10. نقشه نگاشت نسخه ساده‌شده V3
+
+پرسش‌نامه فعال پاسخ‌دهنده از این پس BUSINESS_INTAKE_QUESTIONNAIRE_FA_V3_SIMPLE_2026-11-17.md است. V2 سی‌وهشت‌سؤالی در سابقه نگهداری می‌شود. نگاشت زیر عمداً محافظه‌کار است و هیچ ستون یا مجوزی را ایجاد نمی‌کند.
+
+| پرسش | داده/ترجیح دریافتی | نگاشت و رفتار |
+|---|---|---|
+| Q01 | نام عمومی کسب‌وکار | نامزد Business_Profile.Public_Business_Name؛ نام دقیق ستون و سازگاری نوع باید با Data_Dictionary و سرستون واقعی تأیید شود. Business_ID هرگز از پاسخ‌دهنده دریافت نمی‌شود. |
+| Q02 | معرفی کوتاه و توضیح فعالیت | ابتدا Intake fact؛ دسته‌بندی تجاری را اپراتور از روی متن تعیین می‌کند. متن آزاد به مقدار enum یا قابلیت تبدیل نمی‌شود. |
+| Q03 | شهر و نشانی اصلی/شعب | تا زمان تأیید فیلدهای موجود Business_Profile به‌صورت Intake fact باقی می‌ماند. هیچ محدوده پوشش، شعاع یا polygon تولید نمی‌شود و ستون جدید فرض نمی‌شود. |
+| Q04 | ساعات اعلام‌شده فعالیت | نیازمند نگاشت/ساختار معتبر برای ساعات است؛ تا تصویب schema مناسب در Intake باقی می‌ماند. با پنجره قانونی/مجاز ارسال یکسان نیست. |
+| Q05 | نام و توضیح محصولات/خدمات اصلی | اطلاعات پایه کسب‌وکار است؛ تا زمان تأیید مدل کاتالوگ و منبع معتبر در Intake/پیشنهاد باقی می‌ماند. قیمت یا موجودی از این پاسخ ساخته نمی‌شود. |
+| Q06 | انتظار کلی از قابلیت‌ها | ورودی برای پیشنهاد اپراتور است؛ به‌صورت مستقیم به Enabled_Domains_JSON، مجوز کانال یا workflow فعال تبدیل نمی‌شود. |
+| Q07–Q08 | لحن و طول پاسخ | نامزد Response_Style_JSON فقط پس از تصویب schema نسخه‌دار آن؛ هیچ متن دلخواه یا prompt اجرایی مستقیماً وارد Config نمی‌شود. |
+| Q09 | سقف ترجیحی پیام آغازشده از طرف کسب‌وکار | نامزد محدود Business_Policies_JSON فقط در صورت تأیید schema داخلی. سقف نهایی همیشه کمترین مقدار بین ترجیح کسب‌وکار، سیاست پلتفرم، رضایت مخاطب و محدودیت کشور/provider است. |
+| Q10 | آمادگی فهرست خدمات، قیمت و FAQ | فقط وضعیت آمادگی اطلاعات؛ نام فایل، لینک، منبع، credential یا دسترسی را تعیین نمی‌کند و به Data_Sources_JSON یا مجوز خواندن تبدیل نمی‌شود. |
+
+### قواعد نگاشت و اختیار
+
+- فارسی تنها زبان فعلی محصول است؛ respondent انتخاب زبان انجام نمی‌دهد. مقدار Locale فقط پس از تأیید دقیق قالب و enum داخلی قابل تولید است؛ از متن فارسی به‌تنهایی کد Locale حدس زده نمی‌شود.
+- Timezone از پاسخ‌دهنده پرسیده نمی‌شود. اپراتور باید آن را بر اساس شهر/نشانی و مرجع معتبر بررسی کند؛ آدرس به‌تنهایی مجوز فرض‌کردن timezone یا کشور نیست.
+- Business_Policies_JSON همچنان محدود به schema مصوب contact window، quiet hours و frequency cap است. Q04 ساعات فعالیت را ثبت می‌کند؛ Q09 ترجیح سقف پیام را می‌دهد؛ هیچ‌کدام به‌تنهایی مجوز یا پنجره ارسال ایجاد نمی‌کنند.
+- role/handoff، channel/provider/template، event/trigger/offset، message purpose، customer segment، record type، identifier، relation, field mapping، source binding، credentials و stop rules فقط توسط اپراتور/پلتفرم ساخته می‌شوند.
+- هیچ پاسخ V3 مجوز Read/Write/External-AI ایجاد نمی‌کند. تمام ۱۴۸ ردیف Crosswalk موجود همچنان Read_Allowed=FALSE و Write_Allowed=FALSE باقی می‌مانند تا تصویب مستقل دقیقاً روی همان فیلدها.
+- سرستون‌های واقعی Business_Profile باید هنگام انتخاب فایل/تب در Resource Picker و پیش از نگاشت نهایی دوباره بررسی شوند. این سند هیچ تب یا ستونی ایجاد نمی‌کند.
+
+این بخش جایگزین نگاشت پرسش‌های V2 برای پرسش‌نامه جدید است؛ بخش‌های قبلی فقط سابقه طراحی هستند. هیچ Sheet یا Data_Dictionary/Schema_Crosswalk تغییر نکرده است.
