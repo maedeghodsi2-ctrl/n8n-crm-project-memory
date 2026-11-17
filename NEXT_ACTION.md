@@ -1,3 +1,11 @@
+# NEXT ACTION — Freeze canonical M005 record-class key inventory — 2026-11-17
+
+- Added `PHASE1_M005_CANONICAL_RETENTION_RECORD_CLASS_CATALOG_DRAFT_2026-11-17.md`, reconciling the 20 existing M005 candidates with Business Registry, Phase 4 config and Platform governance classes.
+- Standardized M006 failure retention key as `provider_poll_failure_detail`; do not create a duplicate `provider_poll_failure` class. Physical table may remain `provider_poll_failures`.
+- Linked the catalog to the M005 owner matrix, purge schema design, class extension, Business Registry migration plan and consolidated implementation spec.
+- No policy values, durations, holds, SQL, table, role/grant or runtime changes were made.
+- Next: one final consistency read across the consolidated spec/catalog/decision register; then stop at owner approval gates rather than create speculative DDL.
+
 # NEXT ACTION — Review Business_ID TEXT and lifecycle candidate — 2026-11-17
 
 - Added `PHASE1_BUSINESS_ID_TEXT_FORMAT_AND_LIFECYCLE_STATE_MACHINE_CANDIDATE_DRAFT_2026-11-17.md`.
