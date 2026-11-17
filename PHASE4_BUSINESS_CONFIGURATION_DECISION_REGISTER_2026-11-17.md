@@ -146,3 +146,8 @@ Under current M002 semantics, `claim_outbound_intent` commits an `attempting` st
 ## 16. M005 scope boundary — no fake system Business_ID
 
 The proposed `retention_governance_audit` is platform-scoped and must not be inserted in the per-business `retention_policies` namespace. Use an explicit platform policy namespace and resolver, separate from all Business_ID + record_class policy rows. It cannot be a fallback for missing tenant policies. Business lifecycle/config snapshot/config audit/M006/source-sync/catalog classes remain Business-scoped. The first platform policy must be bootstrapped with owner-approved values in M005; first-business onboarding then atomically creates the Business_ID, initial Business policies, platform governance audit entries and initial Business lifecycle event. Details: `PHASE1_M005_PLATFORM_VS_BUSINESS_RETENTION_SCOPE_AND_BOOTSTRAP_CONTRACT_DRAFT_2026-11-17.md`.
+
+
+## 18. Consolidated implementation reference
+
+The implementation-facing contracts have now been consolidated in `PHASE1_BUSINESS_REGISTRY_M005_M006_CONSOLIDATED_TECHNICAL_IMPLEMENTATION_SPEC_DRAFT_2026-11-17.md`. It is the single technical entry point for the proposed Business Registry migration, tenant-root FKs, business lifecycle enforcement, M005 Business/Platform policy scopes, composite policy-assignment FK, M006 suspension gates, role model, migration tooling and targeted tests. The detailed source documents remain supporting evidence. This does not close any owner decision or authorize SQL/DDL.
