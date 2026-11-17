@@ -156,3 +156,8 @@ The implementation-facing contracts have now been consolidated in `PHASE1_BUSINE
 ## 19. DEC-01 candidate to reduce migration rework
 
 A compatible candidate recommends: retain Business_ID as immutable globally unique TEXT (M001–M004 already use TEXT; preserve approved existing identifiers such as A001), and use a minimal separate Business_Status state machine with REGISTERED, ACTIVE, SUSPENDED and terminal TERMINATED semantics. ACTIVE only permits separate readiness-checked channel enablement; it does not auto-enable accounts. SUSPENDED uses GRACEFUL_DRAIN unless the owner expressly requests HARD_STOP. A working migration identifier 004a_business_registry is suggested only to place the additive registry after M004 and before reserved M005/M006; it is not selected. Full definitions and targeted tests: `PHASE1_BUSINESS_ID_TEXT_FORMAT_AND_LIFECYCLE_STATE_MACHINE_CANDIDATE_DRAFT_2026-11-17.md`.
+
+
+## 19. Fast-track recommended defaults (not approved)
+
+A concise owner recommendation package is available in `PHASE1_BUSINESS_REGISTRY_OWNER_DECISION_RECOMMENDATIONS_FAST_TRACK_DRAFT_2026-11-17.md`. It recommends: immutable opaque TEXT Business_ID issued only by trusted onboarding; preserve verified legacy IDs such as A001; lifecycle states REGISTERED → ACTIVE → SUSPENDED / OFFBOARDING → TERMINATED; GRACEFUL_DRAIN v1; no cascade deletion; and explicit readiness checks before reactivation. These remain recommendations only. Owner approval is still required for every item, exact transition authority, import rules, migration order, retention values and role grants. No SQL or live metadata was changed.
