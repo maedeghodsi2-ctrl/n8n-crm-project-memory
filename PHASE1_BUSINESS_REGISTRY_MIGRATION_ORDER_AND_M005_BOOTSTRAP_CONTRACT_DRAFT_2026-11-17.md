@@ -296,3 +296,8 @@ Use `PHASE1_BUSINESS_REGISTRY_M005_M006_CONSOLIDATED_TECHNICAL_IMPLEMENTATION_SP
 ## 21. Working migration identifier and lifecycle candidate
 
 For discussion only, `004a_business_registry` is a candidate identifier for the additive migration after frozen M004 and before M005; it avoids renumbering the reserved retention/poll migrations. It is not approved and must not be written into scripts/checksums yet. The compatible Business_ID/Business_Status candidate (TEXT, immutable, REGISTERED/ACTIVE/SUSPENDED/TERMINATED, GRACEFUL_DRAIN) is in `PHASE1_BUSINESS_ID_TEXT_FORMAT_AND_LIFECYCLE_STATE_MACHINE_CANDIDATE_DRAFT_2026-11-17.md`.
+
+
+## 22. Canonical M005 record-class key reference
+
+Before M005 DDL, reconcile its full class allowlist against `PHASE1_M005_CANONICAL_RETENTION_RECORD_CLASS_CATALOG_DRAFT_2026-11-17.md`. The M006 sanitized failure record has the single logical key `provider_poll_failure_detail`; do not add a duplicate alias. Business and Platform policy scopes remain separate.
