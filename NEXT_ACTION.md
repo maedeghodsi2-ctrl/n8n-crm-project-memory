@@ -1,3 +1,12 @@
+# NEXT ACTION — Complete read-only M005 and privilege cross-check — 2026-11-17
+
+- Read-only review completed for M005 retention matrix/schema, M006 poll design/source review, and exact grants in migrations 001–004.
+- M005 must add separately governed config revision snapshot and admin-audit retention classes if the proposed PostgreSQL history ledger is selected. No retention durations or expiry dispositions are known/approved.
+- Existing grant pattern: crm_runtime receives exact runtime API EXECUTE only; crm_migrator receives selected operator APIs; helper functions are restricted; no blanket grants. Do not reuse crm_migrator as routine config editor by assumption.
+- Added the verified privilege details to `PHASE4_BUSINESS_CONFIG_HISTORY_M005_RETENTION_AND_ROLE_ALIGNMENT_DRAFT_2026-11-17.md`.
+- No M005/M006 DDL, role/grant, config table, Sheet/Crosswalk value, workflow, credential, Qdrant, Provider/SMS, Docker or runtime change occurred.
+- Remaining blocker: owner choices for the configuration/history contract and retention policies. No completed test needs rerunning.
+
 # NEXT ACTION — Add Phase 4 config history to M005 retention review — 2026-11-17
 
 - New finding: the existing Phase 1 M005 retention decision matrix does not yet include the proposed Phase 4 business-config revision snapshot or its admin audit trail.
