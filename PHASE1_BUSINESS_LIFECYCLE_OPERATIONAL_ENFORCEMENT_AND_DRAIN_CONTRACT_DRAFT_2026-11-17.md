@@ -198,3 +198,15 @@ These tests are additions to a future migration-specific harness. They do not ch
 ## 12. Current state
 
 Static review and design only. No migration, SQL, table, FK, role/grant, channel-account flag, Business_Status row, Sheet, workflow, credential, Qdrant, Provider/SMS setting, Docker or runtime state was changed. No lifecycle enum or suspension policy was approved.
+
+
+## 13. M006 polling gate added to graceful suspension
+
+The provisional M006 poll design must follow the same channel-account enabled gate as M002/M003:
+- poll lease claim requires account verified + enabled;
+- heartbeat must not renew after disablement;
+- safe-ack must not advance while disabled, even for already durable page rows; those rows replay as duplicate_noop after reactivation;
+- exact lease release remains allowed while disabled;
+- a getUpdates request already in flight may return after suspension, but new Update journal writes are rejected by M003 and no safe-ack may advance; the adapter then stops without issuing another request.
+
+This requirement is now recorded in the provisional M006 design addendum. No M006 SQL or API exists yet, so it must be implemented in its first approved version rather than patched into live code.
