@@ -471,3 +471,11 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Those decisions are operator/platform-owned. The platform prepares a proposed configuration first, then sends a summary to the business owner for factual/preference confirmation. That confirmation is not a technical authorization or send/release permission.
 - V2 and its 38-question validation contract are marked superseded and retained only for history. DEC-18 records the new product decision. The governance framework and mapping matrix now include V3.
 - No live form/panel, external access, real data collection, Sheet/header/Data_Dictionary/Crosswalk change, DB/role/grant/workflow/credential/provider/Qdrant/Docker/runtime mutation occurred. No test suite was executed.
+
+
+# CURRENT STATE ADDENDUM — V3 synthetic acceptance matrix prepared (2026-11-17)
+
+- Added PHASE1_PHASE4_BUSINESS_INTAKE_V3_SYNTHETIC_ACCEPTANCE_TEST_PLAN_DRAFT_2026-11-17.md with 30 synthetic acceptance cases across input limits, city/address-only location, hours, product/service count, high-level capability choices, tone/length, message preference caps, source-readiness claims, unknown fields, and two-stage owner confirmation.
+- The matrix explicitly tests that respondent confirmation cannot grant source/provider permissions, consent, outbound authorization or production release.
+- 0/30 cases have been executed. No live validator or form is present in this design pass; all cases remain planned.
+- No Sheet, DB, n8n, credential, provider, Qdrant, Docker, runtime or real business/customer data was touched.
