@@ -1,3 +1,10 @@
+# CURRENT STATE ADDENDUM — M005 canonical retention class catalog — 2026-11-17
+
+- Added `PHASE1_M005_CANONICAL_RETENTION_RECORD_CLASS_CATALOG_DRAFT_2026-11-17.md`, reconciling existing M005 classes and additional Business Registry/Phase 4/Platform classes.
+- Naming drift corrected: the M006 sanitized failure retention class is `provider_poll_failure_detail`; no duplicate `provider_poll_failure` key should be created. The physical table may remain `provider_poll_failures`.
+- Linked the catalog to the M005 owner matrix/schema, class extension, Business Registry migration plan and consolidated technical spec.
+- No policy value/duration/hold, SQL, registry, migration, role/grant, Sheet, workflow, Provider/SMS, Docker, Qdrant or runtime mutation occurred.
+
 # CURRENT STATE ADDENDUM — Business_ID and lifecycle candidate — 2026-11-17
 
 - Added `PHASE1_BUSINESS_ID_TEXT_FORMAT_AND_LIFECYCLE_STATE_MACHINE_CANDIDATE_DRAFT_2026-11-17.md`.
