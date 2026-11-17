@@ -1,3 +1,16 @@
+# NEXT ACTION — Finalize 20-field Pilot config contract without source writes — 2026-11-17
+
+- Full field-by-field target/source inventory: `PHASE4_PILOT_BUSINESS_CONFIG_FIELD_LINEAGE_MATRIX_2026-11-17.md`.
+- Before any schema write, decide the target JSON schemas independently (Response_Style, Enabled_Domains, Domain_Configs, Data_Sources logical aliases, Business_Policies, Field_Mappings, Relation_Rules); MAPPED Crosswalk rows do not activate OPEN target definitions.
+- Decide config revision lifecycle semantics and exact legacy allowed values. Crosswalk's phrase active/draft/deprecated is descriptive, not verified against a separate source enum contract. Keep separate from control-plane business lifecycle.
+- Resolve `config_updated_at` handling vs target `Updated_At=SYSTEM_AUTO`; preserve legacy timestamp as provenance/history unless owner approves a bounded one-time migration.
+- Define new owner-supplied fields without legacy sources (Locale, business Timezone, Price_Currency_Unit), and source provenance/verification/effective-expiry semantics. Do not seed values.
+- Keep current config as one row per Business_ID; decide append-only history home and atomic version transaction before any write.
+- No Data_Dictionary/Crosswalk/source/registry write until exact contract and owner approval. Preserve all Crosswalk Read/Write flags FALSE, Phase 4 workflows inactive, SMS HTTP nodes disabled, manual send authorization FALSE.
+- No Gemini action or completed synthetic test rerun is needed.
+
+---
+
 # NEXT ACTION — Review proposed metadata correction diff — 2026-11-17
 
 - Exact proposed changes are prepared in `PHASE4_METADATA_CORRECTION_DIFF_DRAFT_2026-11-17.md`. This remains a review artifact only.
