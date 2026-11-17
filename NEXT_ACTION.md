@@ -3886,3 +3886,12 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - The question-to-Sheets matrix is complete for the known 20 Pilot_Business_Config fields. Business_Profile's exact 29 headers remain pending selection/inspection of the actual workbook at setup time.
 - Next, define bounded schemas for branch schedules, supported language lists, human handoff/escalation, post-purchase event/trigger rules and message-purpose intent. Keep each separate from contact-window/frequency Business_Policies_JSON, channel/provider permissions and source authorization.
 - Then prepare the operator setup runbook: actual workbook/tab selection with the Google Sheets resource picker, exact header/Data_Dictionary inspection, schema mapping, default-deny permissions, credential binding, rules, synthetic/no-send tests and internal release approval.
+
+
+# NEXT ACTION — Finalize bounded input catalogues and validate V2 (2026-11-17)
+
+- Current intake draft is BUSINESS_INTAKE_QUESTIONNAIRE_FA_V2_BOUNDED_2026-11-17.md; its validation contract is PHASE1_PHASE4_BOUNDED_BUSINESS_INTAKE_SCHEMA_AND_VALIDATION_RULES_DRAFT_2026-11-17.md. Do not use open-ended V1 for new businesses.
+- Before publishing V2, internally configure the allowed language/domain/channel/interaction/event/role catalogues, supported timezone/currency lists, country/provider contact-time windows, and final platform-level weekly frequency caps.
+- Prepare a synthetic V2 validation fixture covering unknown options, too-many selections, text overflow, numeric lower/upper bounds, invalid time intervals, prohibited removal of mandatory rules, Other-to-review-only behavior and correction history. Run only this new intake-specific suite; do not rerun unrelated accepted Phase 1/Phase 4 tests.
+- Then finalize the bounded schema gaps (branch-specific schedules, language list, human handoff, post-purchase trigger types and purpose categories) and proceed to operator-led Sheet setup with the actual workbook/tab resource picker.
+- No live questionnaire publication, Sheet/metadata change, source permission, provider activation or production send is authorized by this next-action note.
