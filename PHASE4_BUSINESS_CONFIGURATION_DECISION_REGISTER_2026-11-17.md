@@ -172,3 +172,10 @@ A capability matrix is now recorded in `PHASE1_BUSINESS_REGISTRY_AND_PHASE4_CONF
 **Additional release blocker:** repository path `database/migrations/005_phase1_provider_update_poll_state.sql` exists and embeds migration identifier `005_phase1_provider_update_poll_state`, but the current README/sandbox/CI manifest enumerates only 001–004. The migration plan reserves M005 for retention and M006 for polling. Do not run, register, renumber or rename this file until the migration owner resolves its disposition and the approved ordered manifest. The static review did not inspect live PostgreSQL state.
 
 DEC-14 remains OPEN. Owner approval is required for trusted principals, separation of duties, physical roles/memberships, API surfaces, exact grants and the migration-005 artifact disposition. No role, grant, SQL, CI, Sheet, workflow, provider or runtime change was made.
+
+
+### DEC-14 technical addendum — disposition recommendation for legacy poll-state SQL
+
+The unmanifested `005_phase1_provider_update_poll_state.sql` is more than a numbering conflict. Its read function computes `next_offset` from M003 `last_contiguous_update_id + 1` and blocks another poll when the next journal item is present but still `received`/pending CRM processing. The newer M006 contract instead uses an independent `safe_ack_update_id` and may acknowledge a durably journaled contiguous prefix while CRM business processing remains pending. The old function therefore couples provider polling to a different cursor and is not safe to transplant directly into M006.
+
+**Recommended, not approved:** quarantine it as a superseded unmanifested prototype; exclude it from all manifests; do not execute, simply rename it to M006, or merge its function into the new design. If an equivalent read API is still needed, re-author it over the authoritative M006 poll cursor and its safe-ack semantics. Preserve the old file for audit until the migration owner decides archive/removal. DEC-14 remains OPEN.
