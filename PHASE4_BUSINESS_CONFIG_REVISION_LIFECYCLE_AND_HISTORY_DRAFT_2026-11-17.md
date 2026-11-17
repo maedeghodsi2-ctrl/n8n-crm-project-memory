@@ -175,3 +175,15 @@ Do not pick a physical database name/schema or role in this draft. Existing `crm
 ## 10. Implementation posture
 
 **Design only.** No Sheet tab, Data_Dictionary row, Crosswalk row, PostgreSQL table/function/role, control-plane record, n8n workflow, credential, Qdrant point, Provider/SMS endpoint, Docker or runtime was changed. No permissions are granted by this document. All Phase 4 workflows remain inactive and all SMS send locks remain in place.
+
+
+
+## 11. Phase 1 M005 retention and least-privilege dependency (2026-11-17 addendum)
+
+The Phase 1 `PHASE1_M005_RETENTION_OWNER_DECISION_MATRIX_2026-11-10.md` does not yet include the proposed Phase 4 configuration revision snapshot or its administrative audit trail as distinct retention classes. If PostgreSQL is selected for the canonical ledger, do not add the ledger after M005 is finalized without first adding owner-approved policy coverage for at least `business_config_revision_snapshot` and `business_config_revision_audit`. Snapshot retention and audit retention must be independently decided; no message-content TTL or generic audit default may be inherited.
+
+While retained, snapshots are append-only. After the approved expiry, a controlled M005 retention operation may archive/redact snapshot content while preserving the logical revision identity and only the metadata/hash permitted by policy. A redacted snapshot cannot be used for rollback. Current/active revisions, unresolved activation/rollback operations and records under an active or unknown legal hold are not purge-eligible.
+
+The new ledger must also preserve the existing Phase 1 least-privilege model: schema owner separate from migrator and runtime; exact controlled SECURITY DEFINER APIs; fixed search_path; no blanket grants; no direct runtime table DML/DDL. The config-specific role/API matrix is still open. See `PHASE4_BUSINESS_CONFIG_HISTORY_M005_RETENTION_AND_ROLE_ALIGNMENT_DRAFT_2026-11-17.md`.
+
+No storage, table, policy, duration, role, grant, DDL or runtime behavior is approved by this addendum.
