@@ -3851,3 +3851,12 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - **Recommended technical disposition:** classify `database/migrations/005_phase1_provider_update_poll_state.sql` as superseded legacy source and quarantine it from executable manifests. Its `read_provider_update_poll_state` function gates new polling on the M003 processing cursor reaching the expected Update ID; current M006 requires an independent `safe_ack_update_id` based only on durable contiguous journal/conflict evidence. Do not execute, move, rename to M006 or transplant it.
 - Keep the file byte-for-byte unchanged until the migration owner confirms archive/removal. If an equivalent read API is still required, re-author it against the M006 poll cursor/lease contract after M005 retention is approved.
 - Preserve the intended plan: additive Business Registry prerequisite after frozen M004; M005 retention; M006 independent poll safe-ack. The exact additive Business Registry migration ID and all role/retention/owner decisions remain open.
+
+
+# NEXT ACTION — Review unified API authorization contract (2026-11-17)
+
+- New review entry point: `PHASE1_PHASE4_CONTROL_PLANE_API_AUTHORIZATION_AND_ACCEPTANCE_CONTRACT_DRAFT_2026-11-17.md`.
+- Review operation boundaries and proposed API-01…API-21 cases alongside DEC-15 and the least-privilege capability matrix. These cases are not executed and do not replace the frozen acceptance register.
+- Highest-dependency owner choices: (1) authenticated Business_ID issuer/import and lifecycle graph/approvers; (2) channel-account authority and suspension lock order; (3) Config store/current pointer/editor-approver separation; (4) M005 Business/Platform classes and each duration/clock/disposition/hold value; (5) M006 poll runtime/operator principals and stream baseline; (6) legacy migration-005 disposition and approved additive migration ID.
+- After those choices, finalize exact PostgreSQL function signatures and principal mapping, then update apply/rollback/checksum/CI manifest as one reviewed release. Keep M001–M004 frozen and do not rerun unrelated accepted test suites.
+- No implementation or external operation is authorized by this note.
