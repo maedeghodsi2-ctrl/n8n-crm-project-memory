@@ -118,3 +118,10 @@ This addendum should be reconciled into the owner matrix before M005 SQL is draf
 ## 10. Current state
 
 Design only. No M005/M006 SQL, retention policy row, duration, legal-hold, audit table, registry table, migration, FK, role/grant, config snapshot, Sheet projection, Qdrant object, workflow, Provider/SMS call, Docker or runtime change occurred. No owner decision is implied.
+
+
+## 11. Scope correction — business and platform policies must not share an implicit namespace
+
+The classes in §2 are not all rows in one per-Business retention_policies table. `business_lifecycle_audit`, `business_config_revision_snapshot`, `business_config_revision_audit`, conditional `business_config_projection`, M006 poll records, source binding/sync records and catalog projection content are **BUSINESS-scoped** and require an exact Business_ID policy. `retention_governance_audit` is **PLATFORM-scoped** and must use a distinct platform policy namespace with no Business_ID and no tenant fallback.
+
+See `PHASE1_M005_PLATFORM_VS_BUSINESS_RETENTION_SCOPE_AND_BOOTSTRAP_CONTRACT_DRAFT_2026-11-17.md` for the recommended separate tables/resolvers, one-time platform policy bootstrap, first-business transaction and separate purge/hold permissions. Do not insert a fake/system Business_ID to represent platform scope.
