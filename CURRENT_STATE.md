@@ -434,3 +434,12 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Proposed M005 Business-scoped classes for durable intake evidence: `business_intake_answer_snapshot` and `business_intake_decision_audit`. Candidate names only; no retention durations or persistence authority selected.
 - API contract, least-privilege matrix, consolidated spec, decision register and fast-track recommendation were clarified.
 - Design/document update only. No questionnaire was sent, no answers/customer data collected, no external form/panel created, no Sheet/DB/role/grant/workflow/credential/provider/Qdrant/Docker/runtime mutation occurred and no tests were executed.
+
+
+# CURRENT STATE ADDENDUM — Intake-to-Sheets mapping prepared — 2026-11-17
+
+- Added `PHASE1_PHASE4_QUESTIONNAIRE_TO_BUSINESS_SHEETS_FIELD_MAPPING_MATRIX_DRAFT_2026-11-17.md` mapping all 38 questionnaire questions against the verified 20 Pilot_Business_Config fields and the Business_Profile semantic scope.
+- Business_Profile exact field names remain intentionally unguessed; its 29 actual headers must be re-read from the selected workbook/tab when the platform operator connects or creates it. No source values were read.
+- Correctly separated requested channels (Q16) from Enabled_Domains; Q16 grants no channel/provider capability. Post-purchase trigger/timing and escalation remain separate schema requirements, not stuffed into the narrow Business_Policies_JSON.
+- Updated questionnaire Q11 to explicitly collect the customer-facing price currency and unit. Unknown currency/unit blocks price answers; the example IRR is not assumed.
+- No workbook/tab was selected or changed, no Data_Dictionary/Crosswalk row changed, and all current Crosswalk Read/Write flags remain FALSE.
