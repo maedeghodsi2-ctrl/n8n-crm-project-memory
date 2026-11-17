@@ -382,3 +382,20 @@ The V2 contract uses closed catalogues, explicit multi-select maxima, numeric/ti
 The number/time options above are proposed intake limits, not legal maxima. The effective behavior is bounded again by internal platform policy, provider/country rules, per-contact permission and the implemented feature set. No unlimited option exists. Business respondents can add a short Other note only as a review request; they cannot extend a shared enum, create a capability or grant a permission.
 
 Before V2 is sent to a real business, internally approve the actual language/channel/domain/interaction/event catalogues, timezone and currency pickers, country/provider contact windows and final system frequency caps. Run the new synthetic intake-validation cases first. No live form has been created and no real answer has been collected.
+
+
+## 16. نسخه ساده‌شده V3 — پرسش‌نامه پاسخ‌دهنده و تأیید پس از پیشنهاد (2026-11-17)
+
+نسخه فعال پرسش‌نامه پاسخ‌دهنده اکنون BUSINESS_INTAKE_QUESTIONNAIRE_FA_V3_SIMPLE_2026-11-17.md است و قرارداد اعتبارسنجی و مرحله تأیید آن در PHASE1_PHASE4_SIMPLE_BUSINESS_INTAKE_SCHEMA_AND_OWNER_CONFIRMATION_FLOW_DRAFT_2026-11-17.md قرار دارد. نسخه V2 سی‌وهشت‌سؤالی و قرارداد اعتبارسنجی آن برای سابقه نگهداری می‌شوند و دیگر برای ارسال به صاحب کسب‌وکار استفاده نمی‌شوند.
+
+اصول تغییر:
+- پرسش‌نامه از ۳۸ مورد تخصصی به ۱۰ سؤال پایه کاهش یافته است.
+- زبان فعلی فقط فارسی است؛ انتخاب زبان از فرم حذف شده و یک تنظیم ثابت پلتفرم است.
+- دریافت مکان به شهر و نشانی اصلی/نشانی شعب محدود است. محدوده پوشش، شعاع خدمت، محله، کدپستی و مرزبندی جغرافیایی پرسیده نمی‌شود.
+- صاحب کسب‌وکار فقط نام، معرفی کوتاه، شهر/نشانی، ساعات فعالیت، محصولات/خدمات اصلی، انتظار کلی از سیستم، لحن، طول پاسخ، سقف ترجیحی پیام خودکار و وضعیت آماده‌بودن اطلاعات را اعلام می‌کند.
+- صاحب کسب‌وکار نقش انسانی، مقصد ارجاع، کانال، خط ارسال، provider، قالب پیام، رویداد دقیق پس از خرید، زمان‌بندی تخصصی، نوع پیام، دسته‌بندی مشتری، شناسه، مدل داده، منبع، دسترسی، قاعده اجرایی یا شرط توقف را انتخاب نمی‌کند.
+- این موارد از الگوها و کاتالوگ‌های داخلی پلتفرم و بررسی اپراتور ساخته می‌شوند؛ در صورت نیاز، اپراتور فقط یک سؤال تکمیلی مشخص و مرتبط مطرح می‌کند.
+- صاحب کسب‌وکار پس از آماده‌شدن پیشنهاد پیکربندی، خلاصه‌ای شامل اطلاعات و ترجیحات ثبت‌شده، قابلیت‌های پیشنهادی، سقف مؤثر پیام و موارد مسدود/نیازمند بررسی را می‌بیند و فقط صحت اطلاعات/ترجیحات را تأیید یا اصلاح می‌کند.
+- این تأیید، مجوز فنی، رضایت مخاطبان، دسترسی منبع، مجوز provider، اجازه ارسال یا تأیید انتشار نیست.
+
+تغییر V3 محدوده اختیارات داخلی اپراتور/حاکمیت پلتفرم را کاهش نمی‌دهد و هیچ‌یک از کنترل‌های امنیت، رضایت، نگهداری داده، مجوز provider، حداقل‌دسترسی و release را به صاحب کسب‌وکار منتقل نمی‌کند. هیچ فرم زنده، پنل، API، اتصال شیت، تغییر DB، مجوز، workflow یا تست اجرایی در این تغییر ایجاد نشده است.
