@@ -232,3 +232,8 @@ Reclassify references to "owner decisions" for onboarding as:
 - implementation architecture → platform-owner/engineering decision.
 
 See `PHASE1_PHASE4_BUSINESS_INTAKE_QUESTIONNAIRE_AND_INTERNAL_DECISION_GOVERNANCE_FRAMEWORK_DRAFT_2026-11-17.md`. This clarification supersedes any implication that a business owner needs direct access or must approve technical APIs. Platform governance and implementation decisions remain internal and are not inferred from respondent answers.
+
+
+## 11. Intake-to-Sheets mapping reference
+
+The v1 question bank is mapped to the verified existing `Pilot_Business_Config` 20-field inventory in `PHASE1_PHASE4_QUESTIONNAIRE_TO_BUSINESS_SHEETS_FIELD_MAPPING_MATRIX_DRAFT_2026-11-17.md`. The mapping intentionally leaves unsupported or ambiguous inputs in the internal Intake Decision Packet until an approved schema exists. Business_Profile remains semantic-only until the exact 29 current headers are selected and read during operator setup. This avoids guessed field names and prevents channel/source requests from becoming permissions.
