@@ -372,3 +372,10 @@ Static inspection found `database/migrations/005_phase1_provider_update_poll_sta
 The function reads M003's `provider_update_cursors` and derives its next offset from `last_contiguous_update_id + 1`. If the expected journal item exists but remains `received`, the function reports `journal_pending` and blocks further polling until CRM processing. The current M006 design deliberately separates provider confirmation from business processing through its own `safe_ack_update_id`, advanced only after durable contiguous journal/conflict evidence. These cursor meanings are not interchangeable.
 
 **Recommended disposition for owner review:** quarantine the 005 file as a superseded unmanifested prototype; do not execute it, add it to the runner, rename it directly as M006 or transplant its function. If a poll-state read API is required, re-author it against the M006 poll cursor and safe-ack contract, under the M005-approved retention dependency. Preserve the old file unchanged pending owner decision about archiving/removal. This correction is static-source analysis only; it does not change the approved migration order or authorize DDL.
+
+
+## 13. Control-plane API and authorization contract addendum — 2026-11-17
+
+The operation-level API surface, trusted actor/Business_ID context, bounded result codes, capability separation and focused security cases are consolidated in `PHASE1_PHASE4_CONTROL_PLANE_API_AUTHORIZATION_AND_ACCEPTANCE_CONTRACT_DRAFT_2026-11-17.md`. It covers Business Registry, channel-account administration, Config revision create/validate/approve/activate/current-read, M005 policy/bootstrap/purge, and M006 poll lease/safe-ack/failure/gap operations.
+
+This is a logical contract only. It does not supersede detailed schema/retention/cursor contracts, decide physical function signatures or role names, or authorize implementation. DEC-15 records the review dependency.
