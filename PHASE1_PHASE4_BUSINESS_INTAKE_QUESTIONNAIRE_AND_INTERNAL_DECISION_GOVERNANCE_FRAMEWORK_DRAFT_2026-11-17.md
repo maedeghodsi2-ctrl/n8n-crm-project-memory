@@ -366,3 +366,8 @@ It defines the intended questionnaire-led business onboarding model and the prer
 ## 13. Sheet mapping follow-up
 
 The v1 question bank is cross-referenced to the existing Business Profile and Pilot Business Config schema in `PHASE1_PHASE4_QUESTIONNAIRE_TO_BUSINESS_SHEETS_FIELD_MAPPING_MATRIX_DRAFT_2026-11-17.md`. The mapping distinguishes current target fields from Intake-only facts, operator-generated provenance, new schema gaps and permissions that remain platform-controlled. In particular, Q11 explicitly asks for price currency/unit; Q16 is a requested channel only and is not an Enabled_Domains value.
+
+
+## 14. Persian respondent-facing rendering
+
+A Persian, respondent-facing copy of the v1 questionnaire is available in `BUSINESS_INTAKE_QUESTIONNAIRE_FA_V1_2026-11-17.md`. It preserves the same stable Q01–Q38 identifiers, required/conditional/optional markers and the security boundary. It is a questionnaire document only; no form, external account or submission endpoint is provisioned.
