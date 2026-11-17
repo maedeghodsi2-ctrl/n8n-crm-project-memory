@@ -212,3 +212,22 @@ The respondent questionnaire is changed from open-ended V1 to a closed-choice/ra
 V2 uses allowlisted choices, multi-select ceilings, exact character limits, structured repeat limits, numeric ranges and time steps. There is no unlimited contact-frequency option. Business contact preferences remain subordinate to platform-approved windows, per-contact permissions, provider/country restrictions and internal policy. "Other" is review-only and never mutates catalogues or grants permissions.
 
 DEC-17 is a platform intake-design decision only. The actual option catalogues and platform ceilings must be internally approved before publishing a live questionnaire. No form/panel was created, no live workbook/metadata changed, and no business data was collected.
+
+
+## 24. DEC-18 — Simplified Persian respondent intake V3; specialist configuration remains operator-owned (2026-11-17)
+
+The respondent-facing intake is simplified from the 38-question bounded V2 to a 10-question Persian-only V3:
+- BUSINESS_INTAKE_QUESTIONNAIRE_FA_V3_SIMPLE_2026-11-17.md
+- Validation and owner-confirmation contract: PHASE1_PHASE4_SIMPLE_BUSINESS_INTAKE_SCHEMA_AND_OWNER_CONFIRMATION_FLOW_DRAFT_2026-11-17.md
+
+V2 and its validation matrix are superseded for new business intake and retained only as design history.
+
+Business respondents provide only basic facts/preferences: business name and description; city and address (no geographic service radius/coverage area); operating hours; principal products/services; high-level expected system help; preferred response tone/length; a conservative weekly preference for automated business-initiated follow-up; and whether official information is ready. Persian is the only current language and is fixed by the platform.
+
+The respondent does not select channels, providers, sender lines/templates, human roles or escalation routes, exact post-purchase events/triggers/offsets, message-purpose classifications, customer groups, technical source types/IDs/fields/relations, access permissions, execution rules, stop rules or release parameters. The platform operator derives these from the approved internal catalogue and verified business context. A narrow additional question may be sent only when a real implementation dependency requires it.
+
+The platform first creates a proposed configuration. Only after this is prepared does the business receive a human-readable summary and confirm/correct business facts and preferences. This confirmation is not technical authorization, source permission, customer consent, provider entitlement, outbound send permission or release approval.
+
+DEC-18 supersedes DEC-17 for the respondent-facing question set and control surface. The existing V2 limits remain historical and must not be interpreted as extra questions or owner decisions in V3. All specialist decisions and safety gates remain internal.
+
+No live form, respondent account, panel, Sheet/DB/schema/role/grant/workflow/credential/provider/Qdrant/Docker/runtime mutation or real data collection was performed. No tests were executed.
