@@ -1,3 +1,9 @@
+# CURRENT STATE ADDENDUM — Business Registry and M005 ordering dependency — 2026-11-17
+
+- M005's proposed Business_ID-scoped retention policy registry has no finalized physical FK/authority-check design, while M001–M004 contain no canonical Business Registry table. This must be resolved before M005 SQL: registry-before-M005, co-introduce registry and retention registry, or an explicitly approved temporary trusted-API reference followed by a planned FK.
+- Do not assign a new migration number, reorder M005/M006, or confuse the Business Registry with the later source-binding/source-sync registry.
+- The sequencing gap is documented in `PHASE4_DEC01_CANONICAL_BUSINESS_REGISTRY_GAP_AND_CONTRACT_DRAFT_2026-11-17.md`. No DDL, FK, backfill or runtime mutation occurred.
+
 # CURRENT STATE ADDENDUM — DEC-01 physical Business Registry gap verified — 2026-11-17
 
 - Static M001–M004 review confirms the conceptual Business_ID/control-plane ownership contract is not backed by a physical canonical Business Registry table or Business_ID issuance/lifecycle API in those migration drafts. M001 `crm_control.channel_accounts.business_id` is a text key and has no FK to a business registry.
