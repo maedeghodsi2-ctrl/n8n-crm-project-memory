@@ -1,3 +1,17 @@
+# NEXT ACTION — Correct Phase 1 source mapping and lifecycle contracts — 2026-11-17
+
+- Reconciliation evidence is in `PHASE1_PHASE4_CONFIG_OWNERSHIP_RECONCILIATION_2026-11-17.md`; updated Business Config decision draft includes superseding addenda.
+- Crosswalk execution 5104 confirms 20 legacy `Business_Config_Master` source mappings and no legacy source column for `Price_Currency_Unit` or `Timezone`.
+- Treat `Pilot_Business_Config.Price_Currency_Unit` as a new owner-supplied Behavior Configuration setting unless an independent source is evidenced. Keep Data_Dictionary Source_Of_Truth unresolved; do not add a Business_Profile duplicate.
+- Correct the proposed interpretation of `Data_Sources_JSON`: logical aliases only, never the resource/authorization registry. The existing Crosswalk transformation wording is wrong relative to Phase 1 and must be separately reviewed before any metadata write.
+- Resolve the `config_status` enum conflict: legacy Crosswalk values are `active/draft/deprecated`; Pilot Data_Dictionary description says `active/suspended/expired`. The prior Phase 4 assumed enum `ACTIVE/SUSPENDED/EXPIRED` is withdrawn as a migration assumption. Separate config lifecycle from business lifecycle (PostgreSQL control-plane).
+- Treat Sheet Business_ID as a control-plane-resolved reference only. Reconcile Data_Dictionary source owner and GLOBAL/BUSINESS_SCOPED scopes before runtime consumption.
+- Timezone has no Phase 1 or legacy Crosswalk source. Keep business-level and contact-level semantics distinct and all Timezone fields OPEN until owner decision.
+- Next design task: prepare the exact proposed metadata corrections and source-to-target lineage matrix for review. Do not write Data_Dictionary/Crosswalk/source rows or enable any permissions until explicitly approved.
+- No operational changes occurred; preserve inactive Phase 4 workflows, disabled SMS HTTP nodes and FALSE manual send authorization.
+
+---
+
 # NEXT ACTION — Resolve remaining Phase 1 → Phase 4 source lineage — 2026-11-17
 
 - Phase 1/Phase 4 ownership reconciliation completed and recorded in `PHASE1_PHASE4_CONFIG_OWNERSHIP_RECONCILIATION_2026-11-17.md`.
