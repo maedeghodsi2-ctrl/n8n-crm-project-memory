@@ -3844,3 +3844,10 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 3. **Only then finalize a physical privilege plan.** Exact principal/role names, auth method, membership, SECURITY DEFINER API signatures and grants must be reviewable together. Preserve crm_owner NOLOGIN, least-privilege runtime, exact-function grants, fixed search_path and deny-by-default table access.
 4. **After owner approval, prepare a single additive migration + manifest package.** Update apply, rollback, checksum verification, migration README, both CI jobs and exact migration count as one reviewed release; never auto-discover arbitrary SQL files.
 5. No live PostgreSQL, role/grant, Google Sheets, workflow, provider/SMS, Qdrant, Docker or runtime operation is authorized by this next-action note.
+
+
+# NEXT ACTION — MIGRATION 005 ARTIFACT COMPATIBILITY (2026-11-17)
+
+- **Recommended technical disposition:** classify `database/migrations/005_phase1_provider_update_poll_state.sql` as superseded legacy source and quarantine it from executable manifests. Its `read_provider_update_poll_state` function gates new polling on the M003 processing cursor reaching the expected Update ID; current M006 requires an independent `safe_ack_update_id` based only on durable contiguous journal/conflict evidence. Do not execute, move, rename to M006 or transplant it.
+- Keep the file byte-for-byte unchanged until the migration owner confirms archive/removal. If an equivalent read API is still required, re-author it against the M006 poll cursor/lease contract after M005 retention is approved.
+- Preserve the intended plan: additive Business Registry prerequisite after frozen M004; M005 retention; M006 independent poll safe-ack. The exact additive Business Registry migration ID and all role/retention/owner decisions remain open.
