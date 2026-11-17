@@ -3878,3 +3878,11 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Do not add columns/tabs to the live workbook in that design pass.
 - When the platform operator has selected/created the actual workbook, use the Google Sheets node resource picker to select the exact file and tabs, inspect all 29 Business_Profile and 20 Pilot_Business_Config headers plus the actual Data_Dictionary/Crosswalk definitions, then prepare an exact mapping and explicit permission review. Never guess a tab name or treat a mapping as access.
 - After exact sheet mapping: configure business rules; bind sources/credentials through operator-only secure paths; run synthetic/no-send tests; activate only after internal release gates. No business-owner panel or external credentials are needed.
+
+
+# NEXT ACTION — Complete schema gap and rules design before operator setup (2026-11-17)
+
+- The questionnaire has both a canonical governance/framework document and a Persian respondent-facing copy. No external owner account or panel is needed.
+- The question-to-Sheets matrix is complete for the known 20 Pilot_Business_Config fields. Business_Profile's exact 29 headers remain pending selection/inspection of the actual workbook at setup time.
+- Next, define bounded schemas for branch schedules, supported language lists, human handoff/escalation, post-purchase event/trigger rules and message-purpose intent. Keep each separate from contact-window/frequency Business_Policies_JSON, channel/provider permissions and source authorization.
+- Then prepare the operator setup runbook: actual workbook/tab selection with the Google Sheets resource picker, exact header/Data_Dictionary inspection, schema mapping, default-deny permissions, credential binding, rules, synthetic/no-send tests and internal release approval.
