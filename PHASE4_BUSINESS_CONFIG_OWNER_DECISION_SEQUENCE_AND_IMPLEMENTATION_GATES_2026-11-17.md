@@ -172,3 +172,17 @@ The Phase 1 M005 owner matrix does not yet list the proposed Phase 4 business-co
 - A config-specific least-privilege API/role matrix consistent with crm_owner, crm_migrator and crm_runtime: exact API grants, no runtime direct table DML/DDL, no blanket future-function grants.
 
 Until these pass, G-C is not complete even if a PostgreSQL table and CAS transaction are otherwise designed. Details are in `PHASE4_BUSINESS_CONFIG_HISTORY_M005_RETENTION_AND_ROLE_ALIGNMENT_DRAFT_2026-11-17.md`.
+
+
+## 10. Addendum — canonical Business Registry is a prerequisite to final M005 ordering
+
+The DEC-01 source review confirmed that M001–M004 do not physically define a canonical Business Registry table or Business_ID issuance API. M005 is planned to register per-business retention policies but its conceptual schema does not yet state the FK/authority mechanism for proving that each Business_ID exists.
+
+Therefore Gate G-A has a physical-schema sub-gate before any M005 DDL:
+- approve the canonical Business Registry contract and Business_ID issuance/import semantics;
+- choose whether registry DDL precedes M005 or is co-introduced in the same additive migration package;
+- if a temporary trusted-API-only reference is chosen, record the risk, expiry/removal plan and exact later FK gate;
+- add lifecycle audit retention coverage before enabling business lifecycle operations;
+- keep the later source connection/source binding/source sync registry downstream and separate.
+
+This dependency does not change the existing recommended M005-before-M006 relationship for retention-before-polling. It means the full migration chain must be designed as **canonical business identity → approved M005 retention policy registry → provisional M006 poll cursor**, unless the owner approves a coherent co-introduction arrangement. No migration number is assigned here.
