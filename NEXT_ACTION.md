@@ -1,3 +1,11 @@
+# NEXT ACTION — Finalize tenant-root FK coverage before migration drafting — 2026-11-17
+
+- New static review expanded the Business Registry FK scope: existing tenant roots are `channel_accounts`, `customer_state` and `identity_operations`; all require Business_ID reconciliation and direct Business Registry reference review.
+- M004 `identity_operations` also repeats business/channel/account columns beside identity_id without a composite scope-consistency FK. M004 remains frozen; review only a later additive correction.
+- Added full tenant-root FK inventory and preflight requirements to the Business Registry/M005/M006 migration design, API/preflight contract and DEC-01 register.
+- No migration, FK, backfill, table, role/grant, Sheet, workflow, credential, database or runtime change occurred.
+- Next: finish the schema dependency map and owner-review package; only then draft SQL after owner decisions and approval.
+
 # NEXT ACTION — Review Business Registry API and preflight contract — 2026-11-17
 
 - Added `PHASE4_CANONICAL_BUSINESS_REGISTRY_API_AND_MIGRATION_PREFLIGHT_DRAFT_2026-11-17.md`, defining logical registry data, lifecycle operations, least-privilege boundaries and a 10-step additive migration preflight.
