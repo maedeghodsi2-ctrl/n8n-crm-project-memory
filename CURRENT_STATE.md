@@ -479,3 +479,12 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - The matrix explicitly tests that respondent confirmation cannot grant source/provider permissions, consent, outbound authorization or production release.
 - 0/30 cases have been executed. No live validator or form is present in this design pass; all cases remain planned.
 - No Sheet, DB, n8n, credential, provider, Qdrant, Docker, runtime or real business/customer data was touched.
+
+
+# CURRENT STATE ADDENDUM — No industry taxonomy and V3 intake validation passed (2026-11-17)
+
+- DEC-19: V3 does not ask for or assign a business-industry/business-type category. Q02 preserves the business's own bounded description as supplied. No per-industry catalogue or per-business category mapping is built at this stage.
+- Q05 remains a short owner-written list of principal products/services, without category fields. The four Q06 options describe broad expected outcomes, not industry taxonomy.
+- Updated the questionnaire, validation contract, mapping matrix, governance framework and V3 acceptance cases to remove the operator-classification step.
+- Extended the V3 synthetic acceptance matrix to 34 cases. Final local run: 34/34 PASS, 0 FAIL. Includes confirmation isolation, no-consent send blocking, unknown category-field rejection and malformed type rejection.
+- This was local validation using synthetic fixtures only; no live form, n8n, Sheet, DB, provider, workflow, credential, customer or business data was accessed or changed.
