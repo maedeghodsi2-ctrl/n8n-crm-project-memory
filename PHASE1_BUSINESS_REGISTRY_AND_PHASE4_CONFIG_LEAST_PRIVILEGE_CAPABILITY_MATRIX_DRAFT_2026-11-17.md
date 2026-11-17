@@ -152,3 +152,12 @@ That behavior couples external provider polling to the M003 CRM-processing curso
 **Recommended disposition for owner review:** treat `005_phase1_provider_update_poll_state.sql` as a superseded, unmanifested prototype; quarantine it from every apply/rollback/CI manifest and do not execute, rename-to-006 or merge it directly into M006. Preserve the source for audit until the migration owner decides archive/removal. If a poll-state read API is still required, define a new bounded read contract over the authoritative M006 poll cursor and its `safe_ack_update_id`, without waiting for M003 business processing to become terminal. Re-author it as part of the reviewed M006 migration package, after M005 retention policies are approved.
 
 This is a technical recommendation, not an owner disposition. No file was moved, renamed, edited or executed.
+
+
+## 9. Operation-level API contract reference
+
+The capability rows in this matrix are now mapped to operation boundaries, trusted-context rules, atomicity/idempotency requirements and focused security cases in:
+
+- `PHASE1_PHASE4_CONTROL_PLANE_API_AUTHORIZATION_AND_ACCEPTANCE_CONTRACT_DRAFT_2026-11-17.md`
+
+Review both documents together. The contract does not select physical roles or SQL signatures and does not authorize new grants. M006 poll runtime/operator assignments remain provisional; do not extend crm_runtime or crm_migrator by inheritance.
