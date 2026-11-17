@@ -1,3 +1,12 @@
+# NEXT ACTION — Add Phase 4 config history to M005 retention review — 2026-11-17
+
+- New finding: the existing Phase 1 M005 retention decision matrix does not yet include the proposed Phase 4 business-config revision snapshot or its admin audit trail.
+- Added `PHASE4_BUSINESS_CONFIG_HISTORY_M005_RETENTION_AND_ROLE_ALIGNMENT_DRAFT_2026-11-17.md`; amended DEC-08, the revision/history draft and the implementation-gate sequence.
+- Before any PostgreSQL config-history DDL, owner review must decide separate retention classes/policies for revision snapshots and revision audit, including clock start, duration, expiry action, legal holds and retained metadata. A Sheet projection needs a separate class only if it stores a retained payload.
+- DEC-08 now has four sub-gates: storage/atomicity, M005 retention, least-privilege role/API matrix and Sheet projection/reconciliation.
+- Keep M005 retention and M006 Bale poll ordering provisional as already documented. No new migration, policy row, role/grant, SQL, workflow, Sheet value or runtime change is authorized.
+- Next safe action: finish the read-only privilege/retention cross-check; then owner decisions. Do not rerun prior completed synthetic acceptance tests.
+
 # NEXT ACTION — Follow dependency-aware owner decision sequence — 2026-11-17
 
 - Added `PHASE4_BUSINESS_CONFIG_OWNER_DECISION_SEQUENCE_AND_IMPLEMENTATION_GATES_2026-11-17.md` to turn the 13 open owner decisions into five dependent decision packages and eight explicit gates.
