@@ -231,3 +231,14 @@ The platform first creates a proposed configuration. Only after this is prepared
 DEC-18 supersedes DEC-17 for the respondent-facing question set and control surface. The existing V2 limits remain historical and must not be interpreted as extra questions or owner decisions in V3. All specialist decisions and safety gates remain internal.
 
 No live form, respondent account, panel, Sheet/DB/schema/role/grant/workflow/credential/provider/Qdrant/Docker/runtime mutation or real data collection was performed. No tests were executed.
+
+
+## 25. DEC-19 — No business-industry taxonomy in initial intake (2026-11-17)
+
+For the current onboarding stage, do not classify a business by industry, business type, category, tag or predefined sector. The respondent describes the business and its products/services in their own words within the bounded text fields. Preserve that description as supplied; do not force it into a category, and do not create per-industry option catalogues or configuration branches.
+
+The platform may use the descriptive facts to understand the requested service at runtime, but this does not authorize a stored business category, a manually maintained industry taxonomy, or one-by-one onboarding rules for every type of business. The current intake remains generic and small. Revisit classification only when a demonstrated product need exists and a separate platform decision is made.
+
+DEC-19 applies to the initial respondent intake and supersedes any earlier suggestion that an operator should classify Q02 into an industry category. It does not remove internal safety controls or the high-level functional choices in Q06.
+
+No schema, column, category catalogue, role, permission, workflow, provider, database or live form was created or changed. No real business data was collected.
