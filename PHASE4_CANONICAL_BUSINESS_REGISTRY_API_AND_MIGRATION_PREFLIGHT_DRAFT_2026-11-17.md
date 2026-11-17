@@ -223,3 +223,10 @@ For the recommended GRACEFUL_DRAIN behavior, the Business Registry suspension op
 M006 first-version contract must require verified+enabled account for poll lease claim, refuse heartbeat renewal and safe-ack advancement after disablement, but continue to allow exact lease release. This prevents a suspended business from continuing provider polling. Details are in the M006 review addendum and `PHASE1_BUSINESS_LIFECYCLE_OPERATIONAL_ENFORCEMENT_AND_DRAIN_CONTRACT_DRAFT_2026-11-17.md`.
 
 Reactivation changes Business_Status only. It does not set any `channel_accounts.enabled=true`; each channel account requires a separate exact enablement/readiness authorization so independently disabled accounts are not accidentally re-enabled.
+
+
+## 14. Suspension race and independent contact-permission boundary
+
+The operational lifecycle contract is `PHASE1_BUSINESS_LIFECYCLE_OPERATIONAL_ENFORCEMENT_AND_DRAIN_CONTRACT_DRAFT_2026-11-17.md`. It clarifies that channel-account disablement stops new claims, not an outbound attempt already returned as `attempting`; that pre-authorized attempt may still reach the provider and remains subject to exact outcome/receipt reconciliation. M006 polling has the same in-flight lease/request boundary. A hard stop requires a separate sender/poller dispatch fence and cannot recall a request already accepted by a provider.
+
+Business suspension must not mutate per-contact permission/consent state. It is not an opt-out command and does not replace the Phase 4 contact-level permission/START-STOP handling. Business_Status, channel-account enabled, contact permission, provider/template eligibility and actual send-attempt state remain independent gates.
