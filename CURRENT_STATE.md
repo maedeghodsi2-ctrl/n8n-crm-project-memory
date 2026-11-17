@@ -424,3 +424,13 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - M006's current crm_runtime poll-worker and crm_migrator operator assignments remain provisional and require owner approval before grants. The unmanifested migration-005 poll-state SQL remains untouched and excluded from the intended sequence pending owner disposition.
 - Updated DEC-15, the least-privilege capability matrix and the consolidated technical spec with references to the contract.
 - Static document reconciliation only. No tests, SQL, DB, migration manifest, roles/grants, Sheets, workflows, credentials, customer data, Qdrant, SMS.ir/Bale, Docker or runtime changed.
+
+
+# CURRENT STATE ADDENDUM — Questionnaire-only business onboarding adopted as design — 2026-11-17
+
+- Added `PHASE1_PHASE4_BUSINESS_INTAKE_QUESTIONNAIRE_AND_INTERNAL_DECISION_GOVERNANCE_FRAMEWORK_DRAFT_2026-11-17.md` with 38 ready-to-send business questions, answer classification, required/conditional/optional behavior, no-secret/no-customer-data limits, internal Decision Packet, immutable revision/change procedure and operator-led setup/release sequence.
+- DEC-16 records the intended model: the business owner/respondent receives no login, panel, API, Sheet, PostgreSQL, n8n, credential or provider access. The platform operator collects answers and personalizes a bounded per-business Config.
+- Prior "owner decisions" are reclassified into Business Intake Inputs, Operator Setup Tasks, Platform Governance Decisions and Internal Architecture Decisions. Respondent confirmation validates facts/preferences only; it never grants permission or releases production.
+- Proposed M005 Business-scoped classes for durable intake evidence: `business_intake_answer_snapshot` and `business_intake_decision_audit`. Candidate names only; no retention durations or persistence authority selected.
+- API contract, least-privilege matrix, consolidated spec, decision register and fast-track recommendation were clarified.
+- Design/document update only. No questionnaire was sent, no answers/customer data collected, no external form/panel created, no Sheet/DB/role/grant/workflow/credential/provider/Qdrant/Docker/runtime mutation occurred and no tests were executed.
