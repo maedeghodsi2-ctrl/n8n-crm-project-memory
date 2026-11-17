@@ -488,3 +488,12 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Updated the questionnaire, validation contract, mapping matrix, governance framework and V3 acceptance cases to remove the operator-classification step.
 - Extended the V3 synthetic acceptance matrix to 34 cases. Final local run: 34/34 PASS, 0 FAIL. Includes confirmation isolation, no-consent send blocking, unknown category-field rejection and malformed type rejection.
 - This was local validation using synthetic fixtures only; no live form, n8n, Sheet, DB, provider, workflow, credential, customer or business data was accessed or changed.
+
+
+# CURRENT STATE ADDENDUM — Owner confirmation summary template prepared (2026-11-17)
+
+- Added BUSINESS_INTAKE_V3_OWNER_CONFIRMATION_SUMMARY_FA_TEMPLATE_DRAFT_2026-11-17.md, a Persian-only, owner-facing summary to be sent only after internal review and preparation of a proposed configuration.
+- The summary displays the respondent's own business description without industry/category/tag assignment; it includes basic facts, preferences, proposed capabilities, unresolved items and a simple confirm/correct/unknown response.
+- It excludes internal Business_ID, sheet/tab/column names, source locators, roles, credentials, permissions, provider/template identifiers, customer data, internal logs and release controls.
+- Owner confirmation remains limited to factual and preference confirmation; internal technical authorization, consent, source permission and release approval stay separate.
+- The V3 synthetic validator completed 34/34 cases PASS locally; the result is recorded in the V3 acceptance test plan. No live form or external system was used.
