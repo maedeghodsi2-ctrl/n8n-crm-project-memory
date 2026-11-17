@@ -1,3 +1,19 @@
+# PHASE 4 CURRENT STATE — Phase 1 source and control-plane reconciliation — 2026-11-17
+
+- Extended the Phase 1 ↔ Phase 4 reconciliation using actual selected-sheet metadata and the existing read-only Crosswalk audit.
+- Phase 1 contract: Business_Config_Master is the starting source for Business Profile / Behavior Configuration; canonical Business_ID and business lifecycle status belong to the PostgreSQL control-plane registry; exact source locators/credentials/access belong in the Resource/Source Binding Registry; deployment workflow refs belong in the deployment manifest.
+- Crosswalk execution 5104 returned all 148 rows and 20 mappings for Bale_CRM_Test.Business_Config_Master. No source field maps to Price_Currency_Unit or Timezone.
+- Price_Currency_Unit exists as a required ACTIVE manual field in Pilot_Business_Config, but no legacy mapping was found. Treat it as a new owner-supplied Behavior Configuration setting unless another source is evidenced; keep Source_Of_Truth metadata unresolved, and do not add a duplicate Business_Profile column.
+- The legacy data_sources → Data_Sources_JSON Crosswalk row describes it as an authoritative external connection registry, which directly conflicts with Phase 1. If retained, Data_Sources_JSON may hold only logical aliases; exact resource locators and grants belong in Source Binding/Resource Registry. Target dictionary field is OPEN.
+- Legacy config_status → Pilot_Business_Config.Status Crosswalk mapping defines active/draft/deprecated, while the Pilot dictionary description says active/suspended/expired. These enums are not equivalent. The earlier assumed ACTIVE/SUSPENDED/EXPIRED migration enum is withdrawn; configuration lifecycle must be separate from business lifecycle in the control-plane.
+- Phase 1 assigns canonical Business_ID to the PostgreSQL control-plane. Sheet Business_ID columns are reference keys, not tenant authorities; review dictionary Source_Of_Truth=Business Admin and GLOBAL vs BUSINESS_SCOPED scope before runtime use.
+- Timezone is not specified by the reviewed Phase 1 deployment config contract and is absent from the legacy Crosswalk mapping. Business_Profile.Timezone, Pilot_Business_Config.Timezone and Pilot_Contacts.Timezone remain OPEN; define business-local vs contact-local semantics.
+- Created/updated design docs: PHASE1_PHASE4_CONFIG_OWNERSHIP_RECONCILIATION_2026-11-17.md and PHASE4_BUSINESS_CONFIG_OPEN_DECISIONS_DRAFT_2026-11-16.md (superseding reconciliation addenda).
+- All 148 Crosswalk Read/Write permissions remain FALSE; no External-AI permission exists in the current Crosswalk schema.
+- No Sheets, Data_Dictionary, Crosswalk, registry, source row, workflow, credential, Qdrant, SMS.ir, provider, database, Docker or runtime change. Phase 4 workflows and SMS send paths remain disabled.
+
+---
+
 # PHASE 4 CURRENT STATE — Phase 1 ownership reconciliation — 2026-11-17
 
 - Reconciled Phase 4 Business_Profile/Pilot_Business_Config field proposals against `PHASE1_BUSINESS_DEPLOYMENT_CONFIGURATION_CONTRACT_2026-11-11.md`.
