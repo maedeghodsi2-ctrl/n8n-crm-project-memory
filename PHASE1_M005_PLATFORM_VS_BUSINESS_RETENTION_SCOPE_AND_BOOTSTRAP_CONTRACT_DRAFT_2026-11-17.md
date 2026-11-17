@@ -209,3 +209,8 @@ Design correction only. No M005 SQL, table, policy row, duration, Business_ID, p
 - `PHASE1_M005_POLICY_CLASS_EXTENSION_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_DRAFT_2026-11-17.md`
 - `PHASE4_DEC01_CANONICAL_BUSINESS_REGISTRY_GAP_AND_CONTRACT_DRAFT_2026-11-17.md`
 - `PHASE1_BUSINESS_REGISTRY_MIGRATION_ORDER_AND_M005_BOOTSTRAP_CONTRACT_DRAFT_2026-11-17.md`
+
+
+## 12. Composite policy assignment integrity
+
+Every Business-scoped row must reference its retention policy through a composite FK that includes the same Business_ID and exact record_class, not only policy_id. The business policy registry must expose a unique candidate key on (policy_id, business_id, record_class). Platform governance rows use the separate platform_policy_id/record_class key. No cross-scope or cross-business assignment is permitted. See `PHASE1_M005_RETENTION_POLICY_ASSIGNMENT_COMPOSITE_FK_AND_TENANT_ISOLATION_DRAFT_2026-11-17.md`.
