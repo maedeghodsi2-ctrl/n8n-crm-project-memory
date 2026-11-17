@@ -3915,3 +3915,12 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Test the owner-confirmation boundary explicitly: confirming or correcting the proposed summary must never mutate permissions, consent, provider eligibility, sending authorization or release state.
 - After the isolated contract tests, reconcile the V3 fact fields against the exact Business_Profile headers only when the operator selects the actual workbook/tab through the Google Sheets resource picker. Keep all existing Crosswalk permissions denied until separate field-level approval.
 - Do not create a live questionnaire, access for a business owner, Sheet/DB schema, provider connection, real SMS test, workflow activation or production release as part of this next action.
+
+
+# NEXT ACTION — Prepare V3 owner confirmation summary and conservative source mapping (2026-11-17)
+
+- V3 intake validation passed 34/34 synthetic cases. Industry/business-type taxonomy is intentionally absent; do not add one.
+- Next prepare the compact Persian owner-facing summary template generated after operator review. It should show only the respondent's facts, the simple preferences, proposed available capabilities, unresolved items and corrections. It must not expose internal roles, credentials, source paths, provider/template IDs, permissions or technical release controls.
+- Then continue the conservative Q01–Q10 field mapping. For Business_Profile, inspect exact physical headers only after selecting the actual workbook and tab in the Google Sheets resource picker. Do not infer columns, create tabs, write rows or alter Crosswalk permission flags.
+- Do not ask the business to choose roles, message/provider categories, event taxonomies, technical source fields or internal escalation rules. Do not add per-industry setup branches.
+- All owner confirmation remains factual/preference confirmation only; internal permission, consent, provider and release gates remain independent.
