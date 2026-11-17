@@ -3934,3 +3934,12 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Next inspect the actual Business_Profile and Pilot_Business_Config source headers only through the selected Google Sheets node resource picker, then create the smallest possible Q01–Q10 mapping. Do not invent columns, create tabs, read customer rows, write values, grant permissions or change live Crosswalk flags.
 - After exact source mapping, identify only unavoidable schema gaps. Avoid designing category catalogues, role catalogues, event taxonomies or other specialist respondent inputs unless an actual implemented feature requires them.
 - No live business questionnaire, form, owner panel, Sheet/DB write, n8n workflow change, provider/SMS action, activation or production release is authorized by this note.
+
+
+# NEXT ACTION — Resolve V3 mandatory-field schema conflicts before any source write (2026-11-17)
+
+1. Prepare the controlled metadata/schema change proposal for DEC-20: Business_Category becomes optional/nullable for new profile records while the physical column remains for compatibility. Do not create an industry taxonomy or write a fabricated value.
+2. Prepare the controlled metadata/schema change proposal for DEC-21: Price_Currency_Unit becomes optional/nullable for the base Config; require it only when a price-dependent feature is enabled. Do not infer currency/unit.
+3. Define the smallest approved representations for City/Address, Business_Description, Products_And_Services and Business_Hours_JSON. Existing headers with OPEN metadata must not be written before their contract is approved. Prefer one compact generic location structure; do not add a service-area/geographic coverage question.
+4. Refresh the Data_Dictionary and Crosswalk metadata through the correctly selected read-only source only after its execution trigger is available. The metadata workflow has no exposed trigger in its current definition; do not force execution or add an unnecessary trigger just for this check.
+5. Keep all 148 Crosswalk permissions deny-by-default until exact field-level read/write and external-processing approvals exist. No source rows, customers, Qdrant, provider, SMS, activation or production release.
