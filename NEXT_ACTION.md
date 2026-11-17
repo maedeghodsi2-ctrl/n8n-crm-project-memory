@@ -1,3 +1,11 @@
+# NEXT ACTION — Close Business lifecycle suspension race contract — 2026-11-17
+
+- Completed static M002–M004 review of business suspension gates and amended the provisional M006 poll design.
+- New finding: an outbound attempt already returned as `attempting` may still reach the provider after suspension commits; the DB enabled flag blocks subsequent claims but cannot retract a pre-claimed external request. The same lease/request race applies to M006 polling. Exact outcome/receipt reconciliation remains available; unknown sends are never auto-cancelled or resent.
+- Business suspension is separate from contact permission/consent and must not modify Phase 4 contact opt-in/opt-out state.
+- Updated Business lifecycle operational contract, Registry API, migration-order plan and DEC-01 register. No SQL, workflow, channel account, contact permission, provider request or runtime state changed.
+- Next: consolidate final additive migration checklist and targeted suspend/enable concurrency tests; do not rerun existing accepted suites.
+
 # NEXT ACTION — Freeze Business_ID tenant FK lineage checklist — 2026-11-17
 
 - Added `PHASE1_BUSINESS_ID_TENANT_FK_LINEAGE_MATRIX_DRAFT_2026-11-17.md`, mapping direct tenant roots and inherited FK chains across M001–M004.
