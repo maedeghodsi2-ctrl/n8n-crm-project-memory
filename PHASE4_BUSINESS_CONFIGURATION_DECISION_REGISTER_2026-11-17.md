@@ -242,3 +242,24 @@ The platform may use the descriptive facts to understand the requested service a
 DEC-19 applies to the initial respondent intake and supersedes any earlier suggestion that an operator should classify Q02 into an industry category. It does not remove internal safety controls or the high-level functional choices in Q06.
 
 No schema, column, category catalogue, role, permission, workflow, provider, database or live form was created or changed. No real business data was collected.
+
+
+## 26. DEC-20 — Do not require Business_Category for V3 onboarding (2026-11-17)
+
+V3 intentionally collects no industry/business-type/category choice, and the platform will not assign a manual or automatic category at initial intake. The latest saved metadata snapshot shows Business_Profile.Business_Category is Required=True, Nullable=False, and ACTIVE. This makes the current minimum profile contract incompatible with the adopted no-taxonomy intake.
+
+Adopted product rule: do not ask the respondent for a category and do not have the operator invent one, including an UNCLASSIFIED value unless such a value is separately defined and approved.
+Recommended internal schema resolution: retain the physical column for compatibility but revise its metadata to Required=False, Nullable=True for new profile records, with an explicit schema-version increment and matching validation changes. Until that internal change is approved and propagated, a new profile record must not be written by bypassing or fabricating the field.
+
+DEC-20 changes only the intake/schema compatibility contract. No live Data_Dictionary, Sheet or database metadata was changed.
+
+## 27. DEC-21 — Price_Currency_Unit is conditional, not a universal onboarding prerequisite (2026-11-17)
+
+V3 intentionally does not collect prices, currency or unit information in the basic questionnaire. The latest saved metadata snapshot shows Pilot_Business_Config.Price_Currency_Unit is Required=True, Nullable=False, ACTIVE, while the field is only needed by price-dependent behavior.
+
+Adopted product rule: do not add a price/currency question to the simple intake merely to satisfy this legacy field. Never infer IRR, another currency or a unit from city, address, language, example values or country guesswork.
+Recommended internal schema resolution: revise the base Config contract so Price_Currency_Unit is optional/nullable until a price-dependent feature is enabled; at that point require exact verified currency/unit before price-related responses or operations. Do not weaken any existing price correctness guard.
+
+Until that change is internally approved and the metadata is updated through a controlled schema process, initial Config creation is blocked where the required value cannot be truthfully supplied.
+
+DEC-21 records a product/schema compatibility recommendation only. No live Sheet/Data_Dictionary/DB mutation occurred.
