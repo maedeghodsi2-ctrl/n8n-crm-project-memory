@@ -113,3 +113,8 @@ For DEC-01/DEC-02, distinguish the business account lifecycle, a configuration r
 ## 10. Dedicated workflow architecture clarification
 
 A canonical central Business Registry is compatible with the owner's dedicated-workflow-per-business requirement. The registry provides trusted Business_ID issuance/lifecycle and links verified channel/source accounts and deployment manifests. Processing remains in a dedicated workflow bundle per Business_ID, materialized from shared templates. Do not interpret the registry as authorization to replace dedicated bundles with one shared multi-tenant workflow or to create separate n8n infrastructure per business by default.
+
+
+## 12. DEC-01 tenant-root inventory expansion
+
+The Business Registry FK/preflight scope includes three existing tenant roots, not only `channel_accounts`: (1) `crm_control.channel_accounts.business_id`; (2) `crm_runtime.customer_state.business_id`; and (3) `crm_identity.identity_operations.business_id`. The latter also repeats identity/business/channel/account scope without a composite FK tying the scope to `identity_id`; M004 is frozen, so any correction must be additive and separately tested. Remaining child tables mostly inherit tenant validity through composite FKs. See the expanded preflight in `PHASE1_BUSINESS_REGISTRY_MIGRATION_ORDER_AND_M005_BOOTSTRAP_CONTRACT_DRAFT_2026-11-17.md`.
