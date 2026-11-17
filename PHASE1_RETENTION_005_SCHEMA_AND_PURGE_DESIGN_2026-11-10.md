@@ -310,3 +310,8 @@ Retention policy changes, hold creation/release, conflict disposition, purge exe
 7. Which least-privilege role is allowed to manage policies/holds, and which separate role may execute the bounded purge worker?
 
 No SQL should be frozen until these decisions are resolved and represented as a versioned, approved matrix.
+
+
+## 11. Canonical class-key inventory addendum — 2026-11-17
+
+Use `PHASE1_M005_CANONICAL_RETENTION_RECORD_CLASS_CATALOG_DRAFT_2026-11-17.md` as the reconciled key inventory when M005 is prepared. In particular, the M006 sanitized failure ledger uses the single candidate key `provider_poll_failure_detail` (not a second `provider_poll_failure` alias), and Platform governance audit remains outside the Business retention namespace. All values/holds/dispositions remain owner decisions.
