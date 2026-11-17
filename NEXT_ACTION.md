@@ -1,3 +1,10 @@
+# NEXT ACTION — Consolidate M005 policy classes before SQL draft — 2026-11-17
+
+- Added `PHASE1_M005_POLICY_CLASS_EXTENSION_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_DRAFT_2026-11-17.md` with the missing M005 classes for business lifecycle audit, config revision snapshot/audit, conditional config projection and platform-scoped retention-governance audit.
+- Resolved the bootstrap design direction: platform governance audit is a separately governed scope only; it is not a global fallback for per-business content. New business onboarding must atomically create its Business_ID, initial owner-approved retention policy set and initial lifecycle event before operational enablement.
+- Updated DEC-01 / DEC-08 support docs to reference the class extension. No retention days, expiry action, legal hold, SQL or policy rows were chosen.
+- Next: reconcile the tenant-root FK inventory and M005 class matrix into one final migration dependency checklist; no code or runtime mutation yet.
+
 # NEXT ACTION — Finalize tenant-root FK coverage before migration drafting — 2026-11-17
 
 - New static review expanded the Business Registry FK scope: existing tenant roots are `channel_accounts`, `customer_state` and `identity_operations`; all require Business_ID reconciliation and direct Business Registry reference review.
