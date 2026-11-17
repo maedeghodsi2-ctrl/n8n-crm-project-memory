@@ -1,3 +1,13 @@
+# NEXT ACTION — Review proposed metadata correction diff — 2026-11-17
+
+- Exact proposed changes are prepared in `PHASE4_METADATA_CORRECTION_DIFF_DRAFT_2026-11-17.md`. This remains a review artifact only.
+- Before applying any change, approve: (1) Business_ID is a control-plane-issued reference in both Sheets; (2) Pilot Status means configuration revision lifecycle, proposed ACTIVE/DRAFT/DEPRECATED, while business suspension/expiry stays in control-plane; (3) Data_Sources_JSON is logical aliases only; (4) Price_Currency_Unit is a required owner-supplied setting with no legacy mapping; (5) business vs contact Timezone semantics.
+- Do not write to Google Sheets yet. Preserve all Crosswalk Read/Write flags FALSE and all source/runtime/provider permissions denied.
+- After approval only: re-read the live Data_Dictionary/Crosswalk headers and selected target rows, then apply the exact approved minimal metadata diff and read it back. No Gemini action is required.
+- No existing Phase 4 tests need to be rerun; no workflows, provider endpoints, SMS, Qdrant, DB, Docker or runtime were changed.
+
+---
+
 # NEXT ACTION — Prepare minimal metadata correction proposal — 2026-11-17
 
 - Full 20-column `Business_Config_Master` mapping inventory is documented in `PHASE1_BUSINESS_CONFIG_MASTER_CROSSWALK_REVIEW_2026-11-17.md` (14 MAPPED / 6 OPEN; access flags all FALSE).
