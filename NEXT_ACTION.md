@@ -1,3 +1,10 @@
+# NEXT ACTION — Fast-track Business Registry owner decisions — 2026-11-17
+
+- Added `PHASE1_BUSINESS_REGISTRY_OWNER_DECISION_RECOMMENDATIONS_FAST_TRACK_DRAFT_2026-11-17.md` with one coherent default for Business_ID, lifecycle, suspension, reactivation, retention assignment and legacy import.
+- Linked the recommendation package from the decision register. It is not approval and no implementation was authorized.
+- Technical implementation spec is consolidated; next blocker is explicit owner approval/amendment of the short recommendation set and the still-open M005 retention values/role boundaries.
+- Do not rerun already-passed acceptance suites. Do not modify SQL, Sheets, workflows, DB, credentials, Qdrant, SMS/provider or Docker until approval gates are satisfied.
+
 # NEXT ACTION — Freeze canonical M005 record-class key inventory — 2026-11-17
 
 - Added `PHASE1_M005_CANONICAL_RETENTION_RECORD_CLASS_CATALOG_DRAFT_2026-11-17.md`, reconciling the 20 existing M005 candidates with Business Registry, Phase 4 config and Platform governance classes.
