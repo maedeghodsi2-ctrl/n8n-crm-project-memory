@@ -1,3 +1,12 @@
+# CURRENT STATE ADDENDUM — Phase 4 config history aligned with M005 retention — 2026-11-17
+
+- Static review of the canonical Phase 1 M005 retention matrix found no distinct record class for Phase 4 business-config revision snapshots or their administrative audit trail.
+- Added `PHASE4_BUSINESS_CONFIG_HISTORY_M005_RETENTION_AND_ROLE_ALIGNMENT_DRAFT_2026-11-17.md`, and amended the 13-item decision register, revision/history draft and dependency-aware implementation gates.
+- If PostgreSQL is selected for config history, add owner-approved `business_config_revision_snapshot` and `business_config_revision_audit` policies before M005 is finalized or before a later migration accepts those writes. No retention duration, clock start, expiry action or legal-hold behavior is preselected.
+- Preserve Phase 1 least privilege: crm_owner (NOLOGIN), controlled crm_migrator, separate crm_runtime; exact function EXECUTE, fixed search_path, no blanket grants and no direct runtime table DML/DDL. Config-specific API/role mapping remains open.
+- M005 is still un-authored/unapplied and M006 remains provisional; no M005/M006 SQL, role, grant, policy, registry, Sheet, Data_Dictionary, Crosswalk, workflow, DB, Qdrant, Provider/SMS, Docker or runtime change occurred.
+- Current operational locks remain unchanged: 148 Crosswalk Read/Write flags FALSE; Phase 4 workflows inactive; four SMS HTTP nodes disabled; manual send authorization FALSE.
+
 # CURRENT STATE ADDENDUM — Dependency-aware owner decision sequence — 2026-11-17
 
 - Added `PHASE4_BUSINESS_CONFIG_OWNER_DECISION_SEQUENCE_AND_IMPLEMENTATION_GATES_2026-11-17.md`. It groups DEC-01…DEC-13 into five dependent packages and defines gates G-A…G-H.
