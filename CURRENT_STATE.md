@@ -1,3 +1,11 @@
+# CURRENT STATE ADDENDUM — DEC-01 physical Business Registry gap verified — 2026-11-17
+
+- Static M001–M004 review confirms the conceptual Business_ID/control-plane ownership contract is not backed by a physical canonical Business Registry table or Business_ID issuance/lifecycle API in those migration drafts. M001 `crm_control.channel_accounts.business_id` is a text key and has no FK to a business registry.
+- The channel account mapping is necessary for trusted tenant resolution but does not establish Business_ID issuance or business lifecycle.
+- Added `PHASE4_DEC01_CANONICAL_BUSINESS_REGISTRY_GAP_AND_CONTRACT_DRAFT_2026-11-17.md`; amended the DEC-01 register with the migration, lifecycle audit/retention and least-privilege prerequisites.
+- Dedicated per-business workflow bundles remain intact. A central control-plane registry does not mean one shared multi-tenant workflow or per-business n8n infrastructure.
+- No M001–M004 edits, new migration, FK, Business_ID row/backfill, Sheet/metadata change, role/grant, workflow, credential, Qdrant, Provider/SMS, Docker or runtime mutation occurred.
+
 # CURRENT STATE ADDENDUM — Existing grant pattern verified — 2026-11-17
 
 - Static read-only verification of migrations 001–004 is complete. M001 requires a NOLOGIN crm_owner and controlled crm_migrator; M002 grants crm_runtime EXECUTE on exactly 16 reviewed functions; M003 separates exact runtime functions from selected migrator operations; M004 limits identity operator APIs to migrator and revokes helper functions.
