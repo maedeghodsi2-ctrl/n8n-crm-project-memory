@@ -1,3 +1,11 @@
+# NEXT ACTION — Complete additive migration release checklist — 2026-11-17
+
+- Added `PHASE1_ADDITIVE_BUSINESS_REGISTRY_MIGRATION_RELEASE_ENGINEERING_CHECKLIST_DRAFT_2026-11-17.md`, mapped against the exact current PowerShell apply/rollback/checksum scripts and both PostgreSQL CI jobs.
+- Key finding: migrations are explicitly enumerated; new files are not auto-discovered. Both PostgreSQL jobs and the PowerShell scripts must be updated together after an owner-approved migration ID and complete design.
+- The checklist now covers the exact files to update, targeted smoke/concurrency tests, Run 1 SQL rollback vs Run 2 container disposal, and stop conditions.
+- No PowerShell, SQL, CI, README, checksum, migration manifest, Docker, database or runtime file was changed.
+- Remaining gate: owner decisions for Business_ID issuance/lifecycle, M005 platform+business policy values, suspension semantics, privileges and migration ID/order. No completed test needs rerunning.
+
 # NEXT ACTION — Freeze M005 platform/business retention boundary — 2026-11-17
 
 - Added `PHASE1_M005_PLATFORM_VS_BUSINESS_RETENTION_SCOPE_AND_BOOTSTRAP_CONTRACT_DRAFT_2026-11-17.md`.
