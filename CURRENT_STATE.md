@@ -1,3 +1,10 @@
+# CURRENT STATE ADDENDUM — M005 policy scopes separated — 2026-11-17
+
+- M005 design now explicitly separates Business-scoped retention policies (Business_ID + record_class) from a distinct Platform-scoped governance-audit policy namespace/resolver.
+- `retention_governance_audit` is platform-only; no fake/system Business_ID and no global fallback for tenant content.
+- First platform policy requires explicit owner-approved bootstrap values in the M005 migration. First-business onboarding then atomically creates Business Registry + initial Business policies + platform governance audit entries + initial per-Business lifecycle event.
+- Updated M005 class extension, registry migration plan, config-history contract, DEC-01 docs and NEXT_ACTION. No DDL, policy rows, durations, roles or runtime changes occurred.
+
 # CURRENT STATE ADDENDUM — Suspension race and contact-permission boundary — 2026-11-17
 
 - Static review confirms graceful Business suspension stops new inbound/provider updates, new batches and new outbound claims via `channel_accounts.enabled=false`, while previously claimed conversation work may drain.
