@@ -358,3 +358,8 @@ Consolidated engineering draft only. No SQL/migration/rollback, table/FK/index, 
 ## 13. Candidate Business_ID and Business_Status semantics
 
 For a low-risk implementation, a separate candidate now recommends preserving Business_ID as TEXT (matching every reviewed M001–M004 tenant key and existing IDs such as A001), immutable and globally unique, with no silent trim/case/numeric coercion. The candidate Business_Status model is REGISTERED → ACTIVE ↔ SUSPENDED → TERMINATED (TERMINATED terminal), with GRACEFUL_DRAIN as the recommended suspension policy. Exact states, ID generation/import and transitions remain owner-approved. See `PHASE1_BUSINESS_ID_TEXT_FORMAT_AND_LIFECYCLE_STATE_MACHINE_CANDIDATE_DRAFT_2026-11-17.md`.
+
+
+## 14. Canonical M005 class key catalogue
+
+Use `PHASE1_M005_CANONICAL_RETENTION_RECORD_CLASS_CATALOG_DRAFT_2026-11-17.md` as the single candidate key inventory. The M006 failure ledger key is `provider_poll_failure_detail`; do not create both provider_poll_failure and provider_poll_failure_detail. Platform governance audit remains in the Platform namespace; all message/config/lifecycle/M006/source/catalog classes remain Business-scoped. No durations or dispositions are selected.
