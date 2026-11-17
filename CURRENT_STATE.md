@@ -1,3 +1,10 @@
+# CURRENT STATE ADDENDUM — M005 Business Registry/Phase 4 policy classes consolidated — 2026-11-17
+
+- Added `PHASE1_M005_POLICY_CLASS_EXTENSION_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_DRAFT_2026-11-17.md` with proposed classes: per-business business_lifecycle_audit, business_config_revision_snapshot, business_config_revision_audit, conditional business_config_projection, and platform-scoped retention_governance_audit.
+- Platform retention-governance audit is a separate control-plane audit scope, not a fallback for tenant content. Per-business content remains fail-closed without its own active approved policy.
+- First-business bootstrap must atomically create canonical Business_ID, initial owner-approved policy set and initial lifecycle event before operational enablement; exact API/retention values remain open.
+- Supporting docs and DEC-01/DEC-08 register now cross-reference the extension. No SQL, policy row, duration, hold, schema object, FK, role/grant or runtime change occurred.
+
 # CURRENT STATE ADDENDUM — Business_ID tenant-root FK inventory expanded — 2026-11-17
 
 - Static scan of M001–M004 identified three tenant-root tables requiring direct Business Registry reference review: `crm_control.channel_accounts`, `crm_runtime.customer_state`, and `crm_identity.identity_operations`.
