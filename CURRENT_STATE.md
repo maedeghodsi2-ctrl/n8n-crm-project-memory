@@ -414,3 +414,13 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - This conflicts with the newer M006 design's independent `safe_ack_update_id`, which tracks durable contiguous journal/conflict evidence separately from later business processing. The two cursor meanings must not be mixed.
 - Recommendation (not owner-approved): treat the unmanifested 005 SQL as a superseded legacy prototype; quarantine/exclude it from all migration manifests; do not execute, rename directly to M006 or transplant its function. Any required read API should be re-authored against the M006 poll cursor/safe-ack contract. The file remains untouched pending owner archive/removal decision.
 - Updated the capability matrix, DEC-14, migration-order contract and consolidated implementation spec with this compatibility finding. No SQL execution, file movement/rename, migration manifest edit, test rerun or runtime operation occurred.
+
+
+# CURRENT STATE ADDENDUM — Control-plane API and authorization contract — 2026-11-17
+
+- Added `PHASE1_PHASE4_CONTROL_PLANE_API_AUTHORIZATION_AND_ACCEPTANCE_CONTRACT_DRAFT_2026-11-17.md`, unifying logical operations and trust/authorization boundaries for Business Registry, channel accounts, Config revisions, M005 retention and M006 poll safe-ack.
+- Added proposed focused security/API cases API-01…API-21 (local draft labels only; not additions to the frozen acceptance register).
+- The contract confirms that caller-supplied Business_ID/actor/approval strings are not authority; runtime scope must come from trusted channel/workflow binding; configuration JSON does not grant access; writes require atomic transactions and exact idempotency.
+- M006's current crm_runtime poll-worker and crm_migrator operator assignments remain provisional and require owner approval before grants. The unmanifested migration-005 poll-state SQL remains untouched and excluded from the intended sequence pending owner disposition.
+- Updated DEC-15, the least-privilege capability matrix and the consolidated technical spec with references to the contract.
+- Static document reconciliation only. No tests, SQL, DB, migration manifest, roles/grants, Sheets, workflows, credentials, customer data, Qdrant, SMS.ir/Bale, Docker or runtime changed.
