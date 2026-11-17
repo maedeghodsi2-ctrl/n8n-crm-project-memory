@@ -406,3 +406,11 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - New release blocker: `database/migrations/005_phase1_provider_update_poll_state.sql` exists and contains an embedded 005 migration identifier/function grant, but the current migration README, sandbox and CI manifests enumerate only M001–M004. The planned M005 is retention and M006 is polling. The artifact's disposition must be decided before any migration runner/manifest update; it was not executed or altered.
 - Evidence source was static repository inspection only. No live DB query, SQL execution, role/grant/credential creation, workflow/Sheet/provider/Qdrant/Docker/runtime change or test rerun occurred.
 - DEC-14 added to the Decision Register and remains OPEN pending owner decisions about principal authority, separation of duties, role/grant shape and the unmanifested migration-005 file.
+
+
+# PHASE 1 / PHASE 4 — LEGACY POLL-STATE MIGRATION COMPATIBILITY REVIEW (2026-11-17)
+
+- Targeted source review of `database/migrations/005_phase1_provider_update_poll_state.sql` confirms it computes the next offset from M003's `provider_update_cursors.last_contiguous_update_id + 1`. If the next expected journal row exists with `handling_status='received'`, it returns `journal_pending` / `poll_allowed=false` and requires CRM processing before another poll.
+- This conflicts with the newer M006 design's independent `safe_ack_update_id`, which tracks durable contiguous journal/conflict evidence separately from later business processing. The two cursor meanings must not be mixed.
+- Recommendation (not owner-approved): treat the unmanifested 005 SQL as a superseded legacy prototype; quarantine/exclude it from all migration manifests; do not execute, rename directly to M006 or transplant its function. Any required read API should be re-authored against the M006 poll cursor/safe-ack contract. The file remains untouched pending owner archive/removal decision.
+- Updated the capability matrix, DEC-14, migration-order contract and consolidated implementation spec with this compatibility finding. No SQL execution, file movement/rename, migration manifest edit, test rerun or runtime operation occurred.
