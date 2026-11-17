@@ -137,3 +137,8 @@ This was a static source review only. No SQL, grants, credentials or role change
 ## 11. Consolidated M005 policy-class extension
 
 The fuller M005 extension now includes `business_lifecycle_audit`, `business_config_revision_snapshot`, `business_config_revision_audit`, conditional `business_config_projection`, and platform-scoped `retention_governance_audit`. The platform governance audit is a bootstrap/admin-audit class only; it must never be used as a global fallback for per-business content retention. See `PHASE1_M005_POLICY_CLASS_EXTENSION_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_DRAFT_2026-11-17.md` for the owner decision fields and atomic first-business bootstrap sequence.
+
+
+## 12. Retention scope correction
+
+The config revision snapshot/audit policies are per-Business rows in the Business retention namespace. `retention_governance_audit` is not a per-Business policy class: it belongs to a distinct platform retention namespace and resolver. A platform policy must never substitute for a missing config snapshot/audit policy. Do not use a fake/system Business_ID. See `PHASE1_M005_PLATFORM_VS_BUSINESS_RETENTION_SCOPE_AND_BOOTSTRAP_CONTRACT_DRAFT_2026-11-17.md`.
