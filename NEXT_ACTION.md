@@ -1,3 +1,13 @@
+# NEXT ACTION — Consolidate owner decisions before metadata implementation — 2026-11-17
+
+- Current design artifacts now include the 20-field lineage matrix, seven JSON boundaries, metadata correction diff and revision/history model.
+- Remaining decisions: configuration revision state machine and whether Status is renamed; Config_Version exact format; immutable ledger schema/location/retention; owner/source mapping for Locale/Timezone/Price_Currency_Unit; Business_ID reference semantics; JSON field schemas; Source_Verified/Verification_Status rules; legacy timestamp provenance.
+- Preferred history pattern is a PostgreSQL control-plane atomic revision/current-pointer transaction, with Sheets as admin staging/read-only projection; this remains a proposal pending M005/M006, physical schema and least-privilege review.
+- Do not apply any Data_Dictionary/Crosswalk/Sheet/DB change yet. All Crosswalk Read/Write remain FALSE; no External-AI grant; all Phase 4 workflows inactive and four SMS HTTP nodes disabled; manual send authorization FALSE.
+- Next: create one consolidated decision register and an exact owner-review sheet listing only decisions that materially block safe implementation. No Gemini input is required for continued design work.
+
+---
+
 # NEXT ACTION — Resolve configuration lifecycle and atomic history design — 2026-11-17
 
 - Seven JSON contract boundaries are drafted in `PHASE4_BUSINESS_CONFIG_JSON_CONTRACT_BOUNDARIES_DRAFT_2026-11-17.md`; nested JSON schemas remain unapproved and must not be written.
