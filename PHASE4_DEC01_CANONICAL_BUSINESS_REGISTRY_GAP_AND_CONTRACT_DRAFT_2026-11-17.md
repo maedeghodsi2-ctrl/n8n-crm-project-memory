@@ -165,3 +165,8 @@ Before M005 SQL is authored, the migration owner must choose and document one co
 This draft recommends avoiding option 3 unless there is a specific migration constraint. It does not choose between options 1 and 2, assign a migration number, or reorder M005/M006. The final sequence must include checksums, rollback order, backfill/preflight, PostgreSQL 17 CI and explicit policy/role grants. Do not edit frozen M001–M004.
 
 **Critical implication:** “M005 before M006” remains the current dependency-safe recommendation for retention before Bale poll writes, but it is not a complete migration plan until the Business_ID authority/FK dependency is resolved. The Business Registry work may need to precede M005 or be part of its additive migration package; the later source-binding registry remains downstream.
+
+
+## 12. M005 class extension and bootstrap reference
+
+The M005 retention design must include a separate `business_lifecycle_audit` class before business lifecycle transition APIs accept writes. The platform retention-governance audit (policy version changes, hold creation/release, conflict disposition and purge control) must be explicitly scoped and retained separately; it is not a global fallback for tenant content. The full proposed class list and first-business bootstrap transaction are in `PHASE1_M005_POLICY_CLASS_EXTENSION_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_DRAFT_2026-11-17.md`.
