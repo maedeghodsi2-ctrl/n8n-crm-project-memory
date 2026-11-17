@@ -1,3 +1,10 @@
+# CURRENT STATE ADDENDUM — Existing grant pattern verified — 2026-11-17
+
+- Static read-only verification of migrations 001–004 is complete. M001 requires a NOLOGIN crm_owner and controlled crm_migrator; M002 grants crm_runtime EXECUTE on exactly 16 reviewed functions; M003 separates exact runtime functions from selected migrator operations; M004 limits identity operator APIs to migrator and revokes helper functions.
+- Phase 4 config editing/approval must not be assigned to crm_migrator by assumption. Routine config administration, approver, runtime current-config reads and retention/purge should be separate least-privilege capabilities, with exact functions and roles reviewed before implementation.
+- M006 source review additionally requires coordinated poll/M003 gap handling rather than unsafe direct migrator gap advancement.
+- Findings are recorded in `PHASE4_BUSINESS_CONFIG_HISTORY_M005_RETENTION_AND_ROLE_ALIGNMENT_DRAFT_2026-11-17.md`. No SQL, grants, roles, credentials or runtime state changed.
+
 # CURRENT STATE ADDENDUM — Phase 4 config history aligned with M005 retention — 2026-11-17
 
 - Static review of the canonical Phase 1 M005 retention matrix found no distinct record class for Phase 4 business-config revision snapshots or their administrative audit trail.
