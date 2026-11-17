@@ -132,3 +132,8 @@ A static read of migrations 001–004 confirms the following implementation patt
 **Phase 4 consequence:** Do not assign routine business configuration editing/approval to `crm_migrator` merely because it already exists. Keep schema migration, business configuration administration/approval, normal runtime reads and retention/purge execution as distinct capabilities. Whether a new narrowly scoped config-administration principal/role is needed, its exact name, credentials and grants remain unselected. Runtime should receive only a bounded current-config read API (if required), never direct access to revision tables or historical snapshots by default. A separately authorized configuration editor and approver should not be treated as the same identity unless an owner-approved separation-of-duties policy explicitly permits it.
 
 This was a static source review only. No SQL, grants, credentials or role changes were made.
+
+
+## 11. Consolidated M005 policy-class extension
+
+The fuller M005 extension now includes `business_lifecycle_audit`, `business_config_revision_snapshot`, `business_config_revision_audit`, conditional `business_config_projection`, and platform-scoped `retention_governance_audit`. The platform governance audit is a bootstrap/admin-audit class only; it must never be used as a global fallback for per-business content retention. See `PHASE1_M005_POLICY_CLASS_EXTENSION_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_DRAFT_2026-11-17.md` for the owner decision fields and atomic first-business bootstrap sequence.
