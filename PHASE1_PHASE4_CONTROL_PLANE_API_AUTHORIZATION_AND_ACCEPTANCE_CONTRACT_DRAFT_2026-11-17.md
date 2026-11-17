@@ -217,3 +217,18 @@ This contract reconciles, but does not supersede:
 - database/functions/004_identity_lifecycle_api_contract.md
 
 **Evidence boundary:** Static repository contract reconciliation only. No live PostgreSQL query, SQL authoring/execution, schema or role/grant change, migration-manifest edit, Sheet or Crosswalk mutation, n8n workflow/credential change, customer-data access, Qdrant write, SMS.ir/Bale/provider request, Docker change or runtime operation occurred. No new acceptance test was executed. All candidate API names, physical role assignments, lifecycle values and test cases remain draft-only until owner approval.
+
+
+## 10. Interaction model clarification — questionnaire-only business respondent
+
+The business owner/respondent is not an API principal, platform user or approver. The adopted initial model is questionnaire-only: no external business-owner login, panel, API, Google Sheets access, PostgreSQL access, n8n access, credential access or role is provisioned. The platform operator sends a versioned question list, receives answers and converts them into a proposed business-specific configuration within the fixed platform framework.
+
+All API operations in this contract are internal control-plane/adapter operations. No respondent can call registration, lifecycle, channel, Config, retention, polling or deployment APIs. A respondent confirmation only verifies business facts/preferences; it is not approval of privileges, source permissions, consent exceptions, retention controls, provider eligibility or production release.
+
+Reclassify references to "owner decisions" for onboarding as:
+- business facts/preferences → collect through the questionnaire and map to bounded Config fields;
+- operator setup → perform internally after actual source/provider verification;
+- platform security/governance → decide internally under fixed policies;
+- implementation architecture → platform-owner/engineering decision.
+
+See `PHASE1_PHASE4_BUSINESS_INTAKE_QUESTIONNAIRE_AND_INTERNAL_DECISION_GOVERNANCE_FRAMEWORK_DRAFT_2026-11-17.md`. This clarification supersedes any implication that a business owner needs direct access or must approve technical APIs. Platform governance and implementation decisions remain internal and are not inferred from respondent answers.
