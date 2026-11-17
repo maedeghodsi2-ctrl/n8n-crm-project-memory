@@ -54,3 +54,16 @@ The Data_Dictionary row's `Status=ACTIVE` means the *definition of the field* is
 ## 5. Current state
 
 **Nothing in this diff has been applied.** No live Sheet, Data_Dictionary, Schema_Crosswalk, source value, Registry, workflow, credential, Qdrant collection, Provider/SMS.ir endpoint, PostgreSQL schema, Docker or runtime was changed.
+
+
+## 6. Clarifications from the complete 20-field lineage matrix (2026-11-17)
+
+The complete target-field inventory is in `PHASE4_PILOT_BUSINESS_CONFIG_FIELD_LINEAGE_MATRIX_2026-11-17.md`.
+
+- The Crosswalk transformation text describes `config_status` as “active, draft, deprecated”, but this is not an independently verified source enum schema. Treat these as candidate legacy semantics, not a confirmed exhaustive allowed-value set. Do not hard-code mappings or transitions from this description alone.
+- The legacy `config_updated_at` correspondence to `Pilot_Business_Config.Updated_At` conflicts with the target Data_Dictionary contract `System/Event Pipeline` + `SYSTEM_AUTO`. Do not copy the legacy timestamp into the target field by default. Decide whether to preserve it in source provenance/version history and stamp target Updated_At with the controlled import/update time.
+- The 20 target fields must be handled individually. A Crosswalk MAPPED label does not override an OPEN target Data_Dictionary definition. In particular, Enabled_Domains_JSON, Domain_Configs_JSON, Data_Sources_JSON, Field_Mappings_JSON and Relation_Rules_JSON remain OPEN despite correspondence rows.
+- The current ACTIVE parent definition for Business_Policies_JSON does not approve its nested JSON schema. Keep the proposed nested contract under schema review.
+- Locale, Timezone, Price_Currency_Unit, Business_Policies_JSON, source provenance/verification and system validity timestamps have no direct legacy source column in the inspected 20-column mapping. Do not fabricate or seed values.
+
+No part of this correction diff has been applied.
