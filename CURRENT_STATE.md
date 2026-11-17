@@ -1,3 +1,9 @@
+# CURRENT STATE ADDENDUM — Consolidated implementation spec registered — 2026-11-17
+
+- Added `PHASE1_BUSINESS_REGISTRY_M005_M006_CONSOLIDATED_TECHNICAL_IMPLEMENTATION_SPEC_DRAFT_2026-11-17.md` as the single technical entry point covering Business Registry, tenant-root FK, business lifecycle, M005 Business/Platform policies, composite policy assignment, M006 suspension gates, least privilege, exact migration tooling and targeted test plan.
+- Linked it from the DEC register and detailed Business Registry migration/bootstrap document.
+- No SQL, migration, FK, role/grant, retention duration, policy, Sheet, workflow, provider/SMS, Docker, Qdrant or runtime mutation occurred. M001–M004 remain frozen; M005/M006 remain unimplemented.
+
 # CURRENT STATE ADDENDUM — Additive migration release checklist prepared — 2026-11-17
 
 - Added `PHASE1_ADDITIVE_BUSINESS_REGISTRY_MIGRATION_RELEASE_ENGINEERING_CHECKLIST_DRAFT_2026-11-17.md`, verified against current Apply/Rollback/Smoke/Checksum PowerShell scripts, sandbox README and both PostgreSQL 17 CI jobs.
