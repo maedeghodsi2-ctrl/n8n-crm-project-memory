@@ -1,3 +1,11 @@
+# NEXT ACTION — Review Business Registry API and preflight contract — 2026-11-17
+
+- Added `PHASE4_CANONICAL_BUSINESS_REGISTRY_API_AND_MIGRATION_PREFLIGHT_DRAFT_2026-11-17.md`, defining logical registry data, lifecycle operations, least-privilege boundaries and a 10-step additive migration preflight.
+- DEC-01 is decomposed into seven sub-items: ID authority/format, lifecycle, physical table/FK, Sheet scope semantics, audit+M005 retention, API/principal matrix, and migration placement/backfill.
+- All names, enums, role identities and SQL signatures remain provisional. No M001–M004 edits, M005/M006 reordering, new migration, FK, backfill, Sheet/metadata change or runtime mutation is authorized.
+- Preserve dedicated workflow bundles per Business_ID; the central registry is only identity/lifecycle authority.
+- Next: owner disposition for DEC-01A…01G before any schema implementation; continue design-only work on the next dependency where evidence allows.
+
 # NEXT ACTION — Resolve Business_ID registry dependency before M005 SQL — 2026-11-17
 
 - Additional migration-order gap documented: M005 policy rows are Business_ID-scoped, but no Business Registry/FK target exists in M001–M004 and the conceptual M005 draft does not define the exact reference-validation contract.
