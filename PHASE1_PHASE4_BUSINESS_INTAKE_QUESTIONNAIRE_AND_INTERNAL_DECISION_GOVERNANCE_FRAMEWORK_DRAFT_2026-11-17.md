@@ -361,3 +361,8 @@ This framework does not authorize:
 It defines the intended questionnaire-led business onboarding model and the prerequisites for building the operator-led setup path. All technical changes remain subject to the existing internal gates.
 
 **Evidence boundary:** Architecture and questionnaire design only. No external respondent was contacted, no real answers/customer data were collected, no form/panel was created, no Sheet/DB/workflow/credential/provider/Docker/runtime mutation occurred, and no tests were executed.
+
+
+## 13. Sheet mapping follow-up
+
+The v1 question bank is cross-referenced to the existing Business Profile and Pilot Business Config schema in `PHASE1_PHASE4_QUESTIONNAIRE_TO_BUSINESS_SHEETS_FIELD_MAPPING_MATRIX_DRAFT_2026-11-17.md`. The mapping distinguishes current target fields from Intake-only facts, operator-generated provenance, new schema gaps and permissions that remain platform-controlled. In particular, Q11 explicitly asks for price currency/unit; Q16 is a requested channel only and is not an Enabled_Domains value.
