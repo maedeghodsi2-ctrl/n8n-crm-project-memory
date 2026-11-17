@@ -1,3 +1,11 @@
+# NEXT ACTION — Add M005 composite retention assignment guard — 2026-11-17
+
+- Added `PHASE1_M005_RETENTION_POLICY_ASSIGNMENT_COMPOSITE_FK_AND_TENANT_ISOLATION_DRAFT_2026-11-17.md`.
+- New database-level rule: every Business-scoped content row must bind retention_policy_id + its own Business_ID + exact record_class to one policy row. A simple policy_id FK is insufficient.
+- Platform governance audit remains on its separate platform policy namespace and cannot be used by a Business row.
+- Updated M005 scope/bootstrap and class-matrix documents plus the release checklist. The DEC register/current-state update may already be present; verify before another write.
+- No SQL, policy row, backfill, role/grant or runtime change occurred. Next: consolidate complete FK/retention/role requirements into one migration-ready spec; no new tests needed now.
+
 # NEXT ACTION — Complete additive migration release checklist — 2026-11-17
 
 - Added `PHASE1_ADDITIVE_BUSINESS_REGISTRY_MIGRATION_RELEASE_ENGINEERING_CHECKLIST_DRAFT_2026-11-17.md`, mapped against the exact current PowerShell apply/rollback/checksum scripts and both PostgreSQL CI jobs.
