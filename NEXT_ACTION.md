@@ -1,3 +1,14 @@
+# NEXT ACTION — Resolve remaining Phase 1 → Phase 4 source lineage — 2026-11-17
+
+- Phase 1/Phase 4 ownership reconciliation completed and recorded in `PHASE1_PHASE4_CONFIG_OWNERSHIP_RECONCILIATION_2026-11-17.md`.
+- Do not accept the previous immediate physical-owner proposal for `Price_Currency_Unit`: its logical owner is Business Profile / Behavior Configuration, with `Business_Config_Master` as the Phase 1 starting source; the exact mapping/cutover to `Pilot_Business_Config.Price_Currency_Unit` remains unverified. Do not change Data_Dictionary Source_Of_Truth, dual-write or add a duplicate field.
+- Timezone is not specified in the reviewed Phase 1 deployment configuration contract. `Business_Profile.Timezone`, `Pilot_Business_Config.Timezone`, and `Pilot_Contacts.Timezone` remain OPEN; business-operating and contact-local timezones must be distinct. No server-timezone fallback.
+- Next: locate/verify the actual `Business_Config_Master` logical field map (or an owner-approved redacted export/schema), document the precise legacy→Pilot field mapping and cutover rule, and obtain the timezone scope decision. Keep all writes/permissions denied until then.
+- `Pilot_Business_Config.Status` dictionary definition is ACTIVE, but its runtime enum remains unapproved.
+- No source, Data_Dictionary, Crosswalk, Registry, workflow, Qdrant, Provider, SMS.ir, database, Docker or runtime was changed. Keep Phase 4 workflows inactive, four SMS HTTP nodes disabled and manual send authorization FALSE.
+
+---
+
 # NEXT ACTION — Platform/Product metadata registration plan drafted — 2026-11-16
 
 - Added `PHASE4_PLATFORM_PRODUCT_METADATA_REGISTRATION_PLAN_DRAFT_2026-11-16.md`.
