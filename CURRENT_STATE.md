@@ -460,3 +460,14 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Key proposed limits include: at most 3 goals/languages; up to 20 branches and 30 initial catalogue items; 5 offers/channels/post-purchase event types; 15 FAQs; 2 contact windows/day of 1–8 hours; follow-up offsets bounded to 1–365 days after purchase, 1–90 days before due date and 1–180 days after service; finite weekly contact preferences with no unlimited option.
 - "Other" is review-only. It cannot add catalogue entries, rules, channels, permissions or capabilities. Platform safety and consent rules cannot be removed by respondent choices.
 - No form/panel was created, no real business was contacted, no live Sheet/metadata/DB/role/grant/workflow/credential/provider/Qdrant/Docker/runtime changed, and no tests were executed.
+
+
+# CURRENT STATE ADDENDUM — Simplified Persian business intake V3 (2026-11-17)
+
+- Added BUSINESS_INTAKE_QUESTIONNAIRE_FA_V3_SIMPLE_2026-11-17.md and PHASE1_PHASE4_SIMPLE_BUSINESS_INTAKE_SCHEMA_AND_OWNER_CONFIRMATION_FLOW_DRAFT_2026-11-17.md.
+- The active respondent questionnaire is now 10 basic questions, in Persian only. Business owners provide business name/description, city and address, opening hours, principal products/services, high-level expected help, response tone/length, a bounded weekly follow-up preference, and availability status of official business information.
+- No service coverage radius, postcode territory, neighborhood list or geographic boundary is requested. City and address are enough for initial intake.
+- Business owners do not choose language, channels, sender/provider/template, human roles/routes, specialist escalation triggers, post-purchase event taxonomy/timing, message purpose, customer groups, technical data schema, IDs, sources, permissions, credentials, executable business rules or release settings.
+- Those decisions are operator/platform-owned. The platform prepares a proposed configuration first, then sends a summary to the business owner for factual/preference confirmation. That confirmation is not a technical authorization or send/release permission.
+- V2 and its 38-question validation contract are marked superseded and retained only for history. DEC-18 records the new product decision. The governance framework and mapping matrix now include V3.
+- No live form/panel, external access, real data collection, Sheet/header/Data_Dictionary/Crosswalk change, DB/role/grant/workflow/credential/provider/Qdrant/Docker/runtime mutation occurred. No test suite was executed.
