@@ -1,3 +1,11 @@
+# NEXT ACTION — Follow dependency-aware owner decision sequence — 2026-11-17
+
+- Added `PHASE4_BUSINESS_CONFIG_OWNER_DECISION_SEQUENCE_AND_IMPLEMENTATION_GATES_2026-11-17.md` to turn the 13 open owner decisions into five dependent decision packages and eight explicit gates.
+- Recommended sequence: tenant identity/source trust boundary → lineage/verification/cutover → revision/history/temporal integrity → owner-supplied business settings → JSON/indexer contracts.
+- This is a sequencing aid only. It does not accept decisions, authorize a workbook edit, create a database object, or grant any read/write/external-AI/provider permission.
+- Next: record exact owner dispositions against DEC-01…DEC-13. Only after the relevant design gates pass, prepare the final row-level metadata diff and request separate authorization for any live write.
+- Preserve current locks: all 148 Crosswalk Read/Write flags FALSE; all Phase 4 workflows inactive; four SMS HTTP nodes disabled; manual send authorization FALSE. No Gemini action or passed-test rerun is needed.
+
 # NEXT ACTION — Owner review of consolidated configuration decisions — 2026-11-17
 
 - Single review register: `PHASE4_BUSINESS_CONFIGURATION_DECISION_REGISTER_2026-11-17.md` (13 decisions with evidence, recommendation and blocked actions).
