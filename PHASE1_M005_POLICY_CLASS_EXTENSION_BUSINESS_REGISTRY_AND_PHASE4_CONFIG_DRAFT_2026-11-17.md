@@ -125,3 +125,8 @@ Design only. No M005/M006 SQL, retention policy row, duration, legal-hold, audit
 The classes in §2 are not all rows in one per-Business retention_policies table. `business_lifecycle_audit`, `business_config_revision_snapshot`, `business_config_revision_audit`, conditional `business_config_projection`, M006 poll records, source binding/sync records and catalog projection content are **BUSINESS-scoped** and require an exact Business_ID policy. `retention_governance_audit` is **PLATFORM-scoped** and must use a distinct platform policy namespace with no Business_ID and no tenant fallback.
 
 See `PHASE1_M005_PLATFORM_VS_BUSINESS_RETENTION_SCOPE_AND_BOOTSTRAP_CONTRACT_DRAFT_2026-11-17.md` for the recommended separate tables/resolvers, one-time platform policy bootstrap, first-business transaction and separate purge/hold permissions. Do not insert a fake/system Business_ID to represent platform scope.
+
+
+## 12. Assignment integrity requirement
+
+The final M005 row-level retention assignment must be protected by a composite FK on (retention_policy_id, Business_ID, record_class) to the exact Business policy row. A simple FK on policy_id is insufficient to guarantee same-tenant/same-class assignment. Platform governance audit uses its separate platform policy ID and cannot point to or authorize Business content. See `PHASE1_M005_RETENTION_POLICY_ASSIGNMENT_COMPOSITE_FK_AND_TENANT_ISOLATION_DRAFT_2026-11-17.md`.
