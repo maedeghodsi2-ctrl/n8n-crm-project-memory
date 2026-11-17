@@ -1,3 +1,10 @@
+# NEXT ACTION — Resolve Business_ID registry dependency before M005 SQL — 2026-11-17
+
+- Additional migration-order gap documented: M005 policy rows are Business_ID-scoped, but no Business Registry/FK target exists in M001–M004 and the conceptual M005 draft does not define the exact reference-validation contract.
+- Before authoring M005 SQL, decide whether the canonical Business Registry is introduced before M005, together with M005, or temporarily validated via a trusted API with a separately planned later FK. Do not assign migration numbers or reorder M005/M006 by assumption.
+- Later source-binding/source-sync registry remains a separate downstream capability; it is not a substitute for the canonical Business Registry.
+- No SQL, migration, FK, backfill, Sheet, role/grant, workflow, provider or runtime change occurred.
+
 # NEXT ACTION — Resolve DEC-01 physical Business Registry gap — 2026-11-17
 
 - New verified finding: M001–M004 assign Business_ID/lifecycle to the PostgreSQL control-plane conceptually, but do not physically define a canonical Business Registry table or Business_ID issuance/lifecycle API. M001 `channel_accounts.business_id` is text and has no FK to a Business Registry.
