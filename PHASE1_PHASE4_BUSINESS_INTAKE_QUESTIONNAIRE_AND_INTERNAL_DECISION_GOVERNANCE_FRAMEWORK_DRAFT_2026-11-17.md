@@ -373,9 +373,9 @@ The v1 question bank is cross-referenced to the existing Business Profile and Pi
 A Persian, respondent-facing copy of the v1 questionnaire is available in `BUSINESS_INTAKE_QUESTIONNAIRE_FA_V1_2026-11-17.md`. It preserves the same stable Q01–Q38 identifiers, required/conditional/optional markers and the security boundary. It is a questionnaire document only; no form, external account or submission endpoint is provisioned.
 
 
-## 15. Bounded intake controls — V2 supersedes open-ended V1
+## 15. Historical: Bounded intake controls — V2 (superseded by V3)
 
-The first respondent questionnaire was too open-ended for reliable automation. Use `BUSINESS_INTAKE_QUESTIONNAIRE_FA_V2_BOUNDED_2026-11-17.md` as the current Persian respondent-facing draft and `PHASE1_PHASE4_BOUNDED_BUSINESS_INTAKE_SCHEMA_AND_VALIDATION_RULES_DRAFT_2026-11-17.md` as its validation contract. The prior V1 is retained for design history only and is no longer the active intake form.
+This section records the historical design transition from open-ended V1 to bounded V2. V2 and its validation contract are archived and must not be used for new business intake. The current respondent-facing questionnaire is the simplified Persian-only V3 defined in section 16.
 
 The V2 contract uses closed catalogues, explicit multi-select maxima, numeric/time ranges, structured repeat groups and short review-only text. Examples include: at most 3 goals/languages, 20 branches in the form, 30 initial catalogue items, 5 offers, 15 FAQs, 5 requested channels, 5 post-purchase event types, 1–3 triggers per event (max 3), up to 2 contact windows/day, per-category contact preference 0–3 per rolling 7 days, total business-initiated preference 0/1/3/5/7 per rolling 7 days, and message purpose selected from a fixed catalogue.
 
