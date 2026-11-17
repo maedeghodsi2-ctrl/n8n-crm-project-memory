@@ -141,3 +141,14 @@ Until these are answered and recorded, all proposed capability rows remain desig
 - `PHASE4_BUSINESS_CONFIG_HISTORY_M005_RETENTION_AND_ROLE_ALIGNMENT_DRAFT_2026-11-17.md`
 
 **Evidence boundary:** Static repository inspection only. No live PostgreSQL query, SQL execution, grant change, role creation, credential update, Sheets edit, workflow mutation, provider call, Qdrant write, Docker change or runtime change occurred.
+
+
+## 9. Further compatibility assessment of the unmanifested 005 poll-state file
+
+A targeted static read of `005_phase1_provider_update_poll_state.sql` shows that its `read_provider_update_poll_state` function derives `next_offset` from M003's `provider_update_cursors.last_contiguous_update_id + 1`. When the next expected row already exists in `provider_update_journal` with `handling_status='received'`, it returns `outcome='journal_pending'` and `poll_allowed=false`, instructing the caller to process that update before polling again.
+
+That behavior couples external provider polling to the M003 CRM-processing cursor. The newer M006 contract intentionally separates these dimensions: its own `safe_ack_update_id` advances when the contiguous prefix is durably represented in M003's journal/conflict evidence, while later CRM dispatch/processing may still be pending or under review. M006 also introduces a separate poll lease/generation and payload-free failure/operation ledgers. The unmanifested 005 function is therefore not a drop-in M006 helper and should not be transplanted by renumbering alone.
+
+**Recommended disposition for owner review:** treat `005_phase1_provider_update_poll_state.sql` as a superseded, unmanifested prototype; quarantine it from every apply/rollback/CI manifest and do not execute, rename-to-006 or merge it directly into M006. Preserve the source for audit until the migration owner decides archive/removal. If a poll-state read API is still required, define a new bounded read contract over the authoritative M006 poll cursor and its `safe_ack_update_id`, without waiting for M003 business processing to become terminal. Re-author it as part of the reviewed M006 migration package, after M005 retention policies are approved.
+
+This is a technical recommendation, not an owner disposition. No file was moved, renamed, edited or executed.
