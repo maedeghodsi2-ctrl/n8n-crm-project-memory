@@ -1,3 +1,11 @@
+# NEXT ACTION — Review Business_ID TEXT and lifecycle candidate — 2026-11-17
+
+- Added `PHASE1_BUSINESS_ID_TEXT_FORMAT_AND_LIFECYCLE_STATE_MACHINE_CANDIDATE_DRAFT_2026-11-17.md`.
+- Recommended compatibility default: keep Business_ID as immutable globally unique TEXT; preserve existing IDs (e.g. A001) unchanged. Candidate Business_Status states: REGISTERED, ACTIVE, SUSPENDED, TERMINATED, with GRACEFUL_DRAIN suspension and separate channel enable.
+- Suggested working migration ID 004a_business_registry only for discussion; it is not approved and no scripts/checksums changed.
+- Candidate linked into consolidated implementation spec, DEC register and migration-order document. No migration/SQL/role/Sheet/workflow/provider/runtime changes.
+- Next design work: reconcile the candidate with the compact owner decision register and prepare the first exact additive schema diff only after approval.
+
 # NEXT ACTION — Use consolidated Business Registry/M005/M006 implementation spec — 2026-11-17
 
 - Added `PHASE1_BUSINESS_REGISTRY_M005_M006_CONSOLIDATED_TECHNICAL_IMPLEMENTATION_SPEC_DRAFT_2026-11-17.md` as the single implementation-facing entry point for registry, tenant FKs, lifecycle, M005 policy scopes/assignment, M006 gates, privileges, migration manifest and tests.
