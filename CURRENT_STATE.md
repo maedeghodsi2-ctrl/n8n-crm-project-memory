@@ -1,3 +1,11 @@
+# CURRENT STATE ADDENDUM — Suspension race and contact-permission boundary — 2026-11-17
+
+- Static review confirms graceful Business suspension stops new inbound/provider updates, new batches and new outbound claims via `channel_accounts.enabled=false`, while previously claimed conversation work may drain.
+- An outbound send already claimed as `attempting` may still reach the provider after suspension commits. Do not claim immediate cancellation; unknown attempts remain unknown, and exact provider outcome/delivery receipts remain reconcilable. M006 has an analogous already-claimed poll request boundary.
+- Stronger hard-stop requires a separate sender/poller dispatch fence; a request already accepted by the provider cannot be recalled by changing Business_Status.
+- Business suspension is independent of customer consent/contact permission and must not modify Phase 4 opt-in/opt-out state.
+- Supporting contracts and DEC-01 register updated. No DB/SQL/workflow/provider/SMS/Contact_Permissions/Docker/runtime changes occurred.
+
 # CURRENT STATE ADDENDUM — Business_ID tenant FK lineage matrix completed — 2026-11-17
 
 - Added `PHASE1_BUSINESS_ID_TENANT_FK_LINEAGE_MATRIX_DRAFT_2026-11-17.md` with direct Business_ID tenant roots and inherited M001/M003 FK lineage.
