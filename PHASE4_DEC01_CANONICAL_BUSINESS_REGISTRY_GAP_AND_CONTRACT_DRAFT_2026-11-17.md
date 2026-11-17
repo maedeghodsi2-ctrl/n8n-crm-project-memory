@@ -170,3 +170,8 @@ This draft recommends avoiding option 3 unless there is a specific migration con
 ## 12. M005 class extension and bootstrap reference
 
 The M005 retention design must include a separate `business_lifecycle_audit` class before business lifecycle transition APIs accept writes. The platform retention-governance audit (policy version changes, hold creation/release, conflict disposition and purge control) must be explicitly scoped and retained separately; it is not a global fallback for tenant content. The full proposed class list and first-business bootstrap transaction are in `PHASE1_M005_POLICY_CLASS_EXTENSION_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_DRAFT_2026-11-17.md`.
+
+
+## 13. Business lifecycle audit retention scope
+
+The per-business Business Registry lifecycle event history uses the Business retention-policy namespace (key `business_lifecycle_audit`). Policy creation/approval and platform-wide lifecycle governance actions use the separate platform `retention_governance_audit` namespace. Do not use a platform policy as a fallback for the per-business lifecycle audit. The first-business atomic bootstrap is specified in `PHASE1_M005_PLATFORM_VS_BUSINESS_RETENTION_SCOPE_AND_BOOTSTRAP_CONTRACT_DRAFT_2026-11-17.md`.
