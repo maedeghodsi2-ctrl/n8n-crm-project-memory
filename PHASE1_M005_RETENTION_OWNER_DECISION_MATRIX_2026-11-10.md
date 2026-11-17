@@ -137,3 +137,10 @@ The owner must explicitly approve the sequence. If a different order or renumber
 Migration 006's `provider_poll_failures` and `provider_poll_operations` are also content/audit classes. Their page hashes, failure stages, resolution records and operation evidence must be included in the M005 policy review before M006 is implemented. In particular, no raw Update body is stored in the poll-failure table; it stores only a response hash and sanitized parser metadata. Retention for that metadata must still be approved.
 
 **Current status:** decision matrix only. No Migration 005/006 SQL, n8n workflow or live retention action was created.
+
+
+## 7. Canonical record-class key reconciliation — 2026-11-17
+
+The complete candidate class list is consolidated in `PHASE1_M005_CANONICAL_RETENTION_RECORD_CLASS_CATALOG_DRAFT_2026-11-17.md`. It preserves all existing logical keys in this owner matrix and adds Business Registry / Phase 4 config classes plus a separate Platform-scoped `retention_governance_audit` class.
+
+Naming correction: earlier design addenda used both `provider_poll_failure` and `provider_poll_failure_detail` for the same M006 sanitized-failure record. Use only `provider_poll_failure_detail` as the canonical candidate key; the physical table may remain `provider_poll_failures`. Do not add both policy keys. This does not select retention values or approve the matrix.
