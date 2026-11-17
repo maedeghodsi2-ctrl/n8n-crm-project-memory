@@ -1,3 +1,10 @@
+# NEXT ACTION — Use consolidated Business Registry/M005/M006 implementation spec — 2026-11-17
+
+- Added `PHASE1_BUSINESS_REGISTRY_M005_M006_CONSOLIDATED_TECHNICAL_IMPLEMENTATION_SPEC_DRAFT_2026-11-17.md` as the single implementation-facing entry point for registry, tenant FKs, lifecycle, M005 policy scopes/assignment, M006 gates, privileges, migration manifest and tests.
+- Supporting documents and DEC register now cross-reference the consolidated spec; M001–M004 remain frozen.
+- No owner decision was inferred; no SQL, migration ID, role, retention duration, policy row, Sheet, workflow, provider or runtime change occurred.
+- Next: owner approval package only for remaining non-technical choices; existing accepted tests do not need rerunning.
+
 # NEXT ACTION — Add M005 composite retention assignment guard — 2026-11-17
 
 - Added `PHASE1_M005_RETENTION_POLICY_ASSIGNMENT_COMPOSITE_FK_AND_TENANT_ISOLATION_DRAFT_2026-11-17.md`.
