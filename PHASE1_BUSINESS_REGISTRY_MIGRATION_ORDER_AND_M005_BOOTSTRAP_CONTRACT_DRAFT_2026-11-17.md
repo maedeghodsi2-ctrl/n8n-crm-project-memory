@@ -230,3 +230,26 @@ This is a dependency design draft only. No migration SQL, rollback, table, FK, i
 - `database/sandbox/Sandbox.Common.ps1`
 - `database/sandbox/Rollback-Phase1.ps1`
 - `.github/workflows/phase1-postgres-validation.yml`
+
+
+## 14. Additional tenant-root FK coverage found in M001–M004
+
+A second static table-by-table scan found that adding a Business Registry FK only to `channel_accounts` is insufficient. Three existing tables contain tenant-root Business_ID values without a direct FK to a canonical Business Registry in the current drafts:
+
+| Table | Current Business_ID relationship | Required future control-plane relationship |
+|---|---|---|
+| `crm_control.channel_accounts` | Composite PK includes Business_ID; currently no Business Registry FK | FK Business_ID → canonical registry |
+| `crm_runtime.customer_state` | PK is (Business_ID, Customer_ID); no FK to channel account or Business Registry | FK Business_ID → canonical registry. Customer state may exist without a channel identity, but not without a registered business |
+| `crm_identity.identity_operations` (M004) | Stores Business_ID/channel/account and identity_id; identity_id FK exists, but no direct Business Registry FK and no composite consistency FK for the repeated tenant/account columns | At minimum FK Business_ID → canonical registry; separately review a composite FK tying identity_id to the same Business_ID/channel/account tuple. Do not edit frozen M004; add only through a later reviewed additive migration if preflight passes |
+
+Other M001/M003 child tables derive their tenant/account scope through composite FKs to `channel_accounts`, `conversation_state`, `inbound_messages`, `response_batches`, `customer_state` or provider cursors. They should not each receive arbitrary duplicate FKs merely for appearance; the migration should document the exact FK chain and add a direct Business Registry FK only to true tenant roots or tables whose independent Business_ID field must be integrity-checked.
+
+This broadens the preflight from a channel-account-only check to a **tenant-root inventory**:
+1. `channel_accounts` distinct Business_IDs;
+2. `customer_state` distinct Business_IDs;
+3. `identity_operations` distinct Business_IDs and consistency of identity_id with its repeated scope columns;
+4. all future policy/audit/registry tables containing a Business_ID.
+
+Every distinct value must reconcile to the approved canonical Business Registry import list before FK validation. Report only bounded counts and sanitized orphan keys in the approved sandbox. Never create Business Registry rows by blindly selecting distinct values from these operational tables.
+
+The M004 identity_operations consistency issue is an additional source-level observation; M004 remains frozen and is not edited by this design.
