@@ -1,3 +1,11 @@
+# CURRENT STATE ADDENDUM — Business_ID tenant-root FK inventory expanded — 2026-11-17
+
+- Static scan of M001–M004 identified three tenant-root tables requiring direct Business Registry reference review: `crm_control.channel_accounts`, `crm_runtime.customer_state`, and `crm_identity.identity_operations`.
+- M004 identity_operations stores repeated Business_ID/channel/account scope alongside identity_id but lacks a composite consistency FK. M004 remains frozen; a later additive correction requires owner approval and synthetic test.
+- Other child tables largely inherit tenant validity via composite FKs; avoid redundant direct FKs without a lineage reason.
+- Preflight must reconcile all distinct Business_IDs against an owner-approved registry import source. Do not seed the registry from operational rows.
+- Docs updated: Business Registry migration order/bootstrap, API/preflight, DEC-01 register and NEXT_ACTION. No SQL/FK/backfill or runtime mutation occurred.
+
 # CURRENT STATE ADDENDUM — Business Registry API contract drafted — 2026-11-17
 
 - Added `PHASE4_CANONICAL_BUSINESS_REGISTRY_API_AND_MIGRATION_PREFLIGHT_DRAFT_2026-11-17.md` with logical data model, lifecycle API boundaries, exact capability separation and additive migration preflight.
