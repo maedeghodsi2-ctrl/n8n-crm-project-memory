@@ -162,3 +162,12 @@ The following prior assumptions are superseded:
 - Do not assign Timezone a Phase 1 source; it is absent from the reviewed Phase 1 contract and the inspected Business_Config_Master mapping.
 
 Before any metadata or source write, the architecture review must approve: (a) the Business_ID reference model against the control-plane; (b) separate business/config lifecycle states and an exact migration enum map; (c) logical-only semantics for Data_Sources_JSON vs source bindings; (d) owner-provided/new-setting semantics for Price_Currency_Unit; and (e) business vs contact timezone semantics.
+
+
+## 12. Qualification — legacy config enum and timestamp evidence (2026-11-17)
+
+The complete target field inventory is in `PHASE4_PILOT_BUSINESS_CONFIG_FIELD_LINEAGE_MATRIX_2026-11-17.md`.
+
+- The existing Crosswalk Transformation_Rule text for `config_status` describes active/draft/deprecated. No separate source-side enum schema or exhaustive allowed-value list was independently inspected. Therefore these are candidate legacy semantics only, not a confirmed runtime enum. Any target enum, case mapping and transition table remains OPEN.
+- The Crosswalk correspondence `config_updated_at` → `Updated_At` conflicts with the target Data_Dictionary definition of `Updated_At` as `System / Event Pipeline` / `SYSTEM_AUTO`. Preserve the old timestamp as provenance/history or define a bounded one-time import rule; do not blindly copy it into the system-generated current timestamp.
+- Crosswalk MAPPED does not make a target OPEN JSON field approved. The target definitions for Enabled_Domains_JSON, Domain_Configs_JSON, Data_Sources_JSON, Field_Mappings_JSON and Relation_Rules_JSON remain OPEN.
