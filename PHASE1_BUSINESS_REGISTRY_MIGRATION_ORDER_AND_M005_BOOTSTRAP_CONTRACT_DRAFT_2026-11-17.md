@@ -291,3 +291,8 @@ For first-business onboarding, the platform governance event describing creation
 ## 20. Consolidated technical implementation specification
 
 Use `PHASE1_BUSINESS_REGISTRY_M005_M006_CONSOLIDATED_TECHNICAL_IMPLEMENTATION_SPEC_DRAFT_2026-11-17.md` as the implementation-facing entry point. This migration-order document remains the detailed Business Registry/M005/M006 dependency and bootstrap source.
+
+
+## 21. Working migration identifier and lifecycle candidate
+
+For discussion only, `004a_business_registry` is a candidate identifier for the additive migration after frozen M004 and before M005; it avoids renumbering the reserved retention/poll migrations. It is not approved and must not be written into scripts/checksums yet. The compatible Business_ID/Business_Status candidate (TEXT, immutable, REGISTERED/ACTIVE/SUSPENDED/TERMINATED, GRACEFUL_DRAIN) is in `PHASE1_BUSINESS_ID_TEXT_FORMAT_AND_LIFECYCLE_STATE_MACHINE_CANDIDATE_DRAFT_2026-11-17.md`.
