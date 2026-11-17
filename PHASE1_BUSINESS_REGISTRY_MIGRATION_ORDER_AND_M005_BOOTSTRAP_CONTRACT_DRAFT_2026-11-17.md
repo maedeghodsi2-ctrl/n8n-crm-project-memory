@@ -253,3 +253,8 @@ This broadens the preflight from a channel-account-only check to a **tenant-root
 Every distinct value must reconcile to the approved canonical Business Registry import list before FK validation. Report only bounded counts and sanitized orphan keys in the approved sandbox. Never create Business Registry rows by blindly selecting distinct values from these operational tables.
 
 The M004 identity_operations consistency issue is an additional source-level observation; M004 remains frozen and is not edited by this design.
+
+
+## 15. Consolidated M005 class-extension reference
+
+The M005 owner-review set is broader than the three initial new business/config keys. It must also decide a separately scoped platform `retention_governance_audit` for policy/hold/disposition/purge administration, to avoid recursive per-business retention requirements when the first policy is created. This is a platform audit scope only and is not a global content-policy fallback. See `PHASE1_M005_POLICY_CLASS_EXTENSION_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_DRAFT_2026-11-17.md`.
