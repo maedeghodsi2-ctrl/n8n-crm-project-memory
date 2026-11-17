@@ -117,3 +117,18 @@ All four must pass before automated revision writes or runtime consumption are e
 ## 9. Current state
 
 This is a review-only addendum. No M005/M006 SQL, Data_Dictionary row, Crosswalk row, registry entry, database object, role/grant, workflow, credential, Qdrant point, Provider/SMS setting, Docker file or runtime was created or changed. No retention duration, legal-hold policy, physical store, role name or permission has been approved.
+
+
+## 10. Read-only verification of the existing role/grant pattern
+
+A static read of migrations 001–004 confirms the following implementation pattern:
+
+- Migration 001 requires pre-provisioned `crm_owner` as NOLOGIN and a controlled `crm_migrator`; it creates the `crm_control`, `crm_identity` and `crm_runtime` schemas as `crm_owner`. It does not create LOGIN roles, passwords or credentials.
+- Migration 002 revokes table access from PUBLIC and `crm_runtime`, revokes broad function access, then grants `crm_runtime` USAGE on the runtime schema and EXECUTE on the exact 16 reviewed runtime functions. It does not use a blanket future-function grant.
+- Migration 003 grants the exact provider-journal operational functions to `crm_runtime`, and only selected initializer/operator functions to `crm_migrator`.
+- Migration 004 explicitly revokes sensitive identity operator functions from PUBLIC and `crm_runtime`, then grants only the reviewed provision/verify/reject/revoke/rebind functions to `crm_migrator`. Supporting helper functions are revoked from both runtime and migrator.
+- The M006 source review further requires that the migrator not retain an unsafe direct gap-advance path once polling is enabled; only the coordinated poll/M003 wrapper should be available for that operation.
+
+**Phase 4 consequence:** Do not assign routine business configuration editing/approval to `crm_migrator` merely because it already exists. Keep schema migration, business configuration administration/approval, normal runtime reads and retention/purge execution as distinct capabilities. Whether a new narrowly scoped config-administration principal/role is needed, its exact name, credentials and grants remain unselected. Runtime should receive only a bounded current-config read API (if required), never direct access to revision tables or historical snapshots by default. A separately authorized configuration editor and approver should not be treated as the same identity unless an owner-approved separation-of-duties policy explicitly permits it.
+
+This was a static source review only. No SQL, grants, credentials or role changes were made.
