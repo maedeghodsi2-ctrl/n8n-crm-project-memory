@@ -103,3 +103,8 @@ No migration, FK, row, permission, workflow or runtime change was made. DEC-01 r
 ## 9. Clarification — the three lifecycle dimensions remain separate
 
 For DEC-01/DEC-02, distinguish the business account lifecycle, a configuration revision lifecycle and a dedicated workflow deployment lifecycle. These belong to different control-plane entities and cannot share one generic `Status` field. Business suspension must not be represented by marking a config revision inactive; deprecating a config revision must not automatically terminate a business deployment. Exact enums and transitions remain owner-approved decisions.
+
+
+## 10. Dedicated workflow architecture clarification
+
+A canonical central Business Registry is compatible with the owner's dedicated-workflow-per-business requirement. The registry provides trusted Business_ID issuance/lifecycle and links verified channel/source accounts and deployment manifests. Processing remains in a dedicated workflow bundle per Business_ID, materialized from shared templates. Do not interpret the registry as authorization to replace dedicated bundles with one shared multi-tenant workflow or to create separate n8n infrastructure per business by default.
