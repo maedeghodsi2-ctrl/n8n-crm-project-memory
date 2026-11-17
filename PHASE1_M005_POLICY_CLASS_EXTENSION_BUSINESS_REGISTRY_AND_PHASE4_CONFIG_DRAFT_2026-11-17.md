@@ -130,3 +130,8 @@ See `PHASE1_M005_PLATFORM_VS_BUSINESS_RETENTION_SCOPE_AND_BOOTSTRAP_CONTRACT_DRA
 ## 12. Assignment integrity requirement
 
 The final M005 row-level retention assignment must be protected by a composite FK on (retention_policy_id, Business_ID, record_class) to the exact Business policy row. A simple FK on policy_id is insufficient to guarantee same-tenant/same-class assignment. Platform governance audit uses its separate platform policy ID and cannot point to or authorize Business content. See `PHASE1_M005_RETENTION_POLICY_ASSIGNMENT_COMPOSITE_FK_AND_TENANT_ISOLATION_DRAFT_2026-11-17.md`.
+
+
+## 13. Canonical class names
+
+The full reconciled class-key inventory is now in `PHASE1_M005_CANONICAL_RETENTION_RECORD_CLASS_CATALOG_DRAFT_2026-11-17.md`. Use `provider_poll_failure_detail` as the single candidate M006 failure class key; do not create a duplicate `provider_poll_failure` key. All other new class scopes remain Business or Platform as defined in that catalog.
