@@ -237,3 +237,8 @@ See `PHASE1_PHASE4_BUSINESS_INTAKE_QUESTIONNAIRE_AND_INTERNAL_DECISION_GOVERNANC
 ## 11. Intake-to-Sheets mapping reference
 
 The v1 question bank is mapped to the verified existing `Pilot_Business_Config` 20-field inventory in `PHASE1_PHASE4_QUESTIONNAIRE_TO_BUSINESS_SHEETS_FIELD_MAPPING_MATRIX_DRAFT_2026-11-17.md`. The mapping intentionally leaves unsupported or ambiguous inputs in the internal Intake Decision Packet until an approved schema exists. Business_Profile remains semantic-only until the exact 29 current headers are selected and read during operator setup. This avoids guessed field names and prevents channel/source requests from becoming permissions.
+
+
+## 12. Bounded respondent inputs
+
+Business respondent input must follow BUSINESS_INTAKE_QUESTIONNAIRE_FA_V2_BOUNDED_2026-11-17.md and PHASE1_PHASE4_BOUNDED_BUSINESS_INTAKE_SCHEMA_AND_VALIDATION_RULES_DRAFT_2026-11-17.md: fixed option catalogues, bounded multi-selects, structured repeat groups, character limits, numeric bounds and time steps. Free text outside an explicitly defined review note is rejected. "Other" creates an internal review item and cannot mutate an allowlist, schema or permission. Platform contact-time/frequency/safety limits remain non-overridable and may be stricter than the respondent's preference.
