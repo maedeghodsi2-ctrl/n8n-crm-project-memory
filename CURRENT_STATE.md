@@ -1,3 +1,10 @@
+# CURRENT STATE ADDENDUM — Business_ID and lifecycle candidate — 2026-11-17
+
+- Added `PHASE1_BUSINESS_ID_TEXT_FORMAT_AND_LIFECYCLE_STATE_MACHINE_CANDIDATE_DRAFT_2026-11-17.md`.
+- Recommended compatibility option: immutable globally unique Business_ID as TEXT, preserving existing IDs unchanged; candidate Business_Status values REGISTERED / ACTIVE / SUSPENDED / TERMINATED, with GRACEFUL_DRAIN and per-channel re-enable only after readiness checks.
+- Working migration identifier 004a_business_registry is discussion-only; not approved or added to any script/manifest/checksum.
+- Consolidated spec, DEC register, migration-order contract and NEXT_ACTION linked to this candidate. No SQL, registry, FK, roles/grants, Sheet, workflow, Provider/SMS, Docker, Qdrant or runtime change occurred.
+
 # CURRENT STATE ADDENDUM — Consolidated implementation spec registered — 2026-11-17
 
 - Added `PHASE1_BUSINESS_REGISTRY_M005_M006_CONSOLIDATED_TECHNICAL_IMPLEMENTATION_SPEC_DRAFT_2026-11-17.md` as the single technical entry point covering Business Registry, tenant-root FK, business lifecycle, M005 Business/Platform policies, composite policy assignment, M006 suspension gates, least privilege, exact migration tooling and targeted test plan.
