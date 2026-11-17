@@ -87,3 +87,14 @@ The snapshot's append-only semantics apply while retained; approved retention ma
 DEC-08 is therefore split into four sub-gates: (A) store/atomicity/current-pointer/CAS; (B) M005 snapshot + audit retention; (C) exact least-privilege API/role matrix; (D) Sheet projection and reconciliation. The existing Phase 1 privilege contract uses crm_owner (NOLOGIN), crm_migrator and crm_runtime with exact function-level EXECUTE permissions, no runtime direct table DML/DDL and fixed search_path. Do not invent or grant a new role until the complete config-specific privilege matrix is reviewed.
 
 See `PHASE4_BUSINESS_CONFIG_HISTORY_M005_RETENTION_AND_ROLE_ALIGNMENT_DRAFT_2026-11-17.md`. This addendum does not choose a store, duration, role, grant, expiry action or approve a migration.
+
+
+## 8. Addendum — DEC-01 physical registry gap (2026-11-17)
+
+Static inspection of M001–M004 confirms that the architecture assigns Business_ID/lifecycle to the PostgreSQL control-plane, but the reviewed SQL drafts do not physically define a canonical `business_registry` table or Business_ID issuance/lifecycle API. M001 creates `crm_control.channel_accounts.business_id` as text in its composite key, but no FK to a business registry is present. The channel-account registry therefore binds an account to a Business_ID value; it does not itself issue or establish that Business_ID.
+
+DEC-01 must therefore include a separate decision to approve the canonical registry contract and additive migration path, not merely clarify Sheet column descriptions. Required sub-decisions include immutable ID issuance/import format, business lifecycle enum/transitions, Business_Profile GLOBAL vs Pilot_Business_Config BUSINESS_SCOPED semantics, lifecycle audit/retention, and exact API/role grants. See `PHASE4_DEC01_CANONICAL_BUSINESS_REGISTRY_GAP_AND_CONTRACT_DRAFT_2026-11-17.md`.
+
+This does not alter the dedicated-workflow architecture: the control-plane registry remains the central administrative identity authority, while each Business_ID receives its own dedicated workflow bundle materialized from shared templates. It does not imply a shared multi-tenant processing workflow.
+
+No migration, FK, row, permission, workflow or runtime change was made. DEC-01 remains open until the owner accepts the authority and the complete physical/lifecycle contract.
