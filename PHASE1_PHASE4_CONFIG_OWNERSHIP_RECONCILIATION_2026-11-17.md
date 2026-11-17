@@ -1,0 +1,102 @@
+# Phase 1 ↔ Phase 4 Configuration Ownership Reconciliation
+
+**Date:** 2026-11-17  
+**Status:** DESIGN RECONCILIATION — NOT OWNER APPROVAL / NOT IMPLEMENTED  
+**Scope:** Phase 1 business configuration contract vs Phase 4 Business_Profile / Pilot_Business_Config field ownership. No source data, schema, permission or runtime changes.
+
+## 1. Sources inspected
+
+1. `PHASE1_BUSINESS_DEPLOYMENT_CONFIGURATION_CONTRACT_2026-11-11.md` (GitHub blob SHA `44e8cbfd87b0d182e53ea7c86fe8d96d05184423`).
+2. Live Google Sheets workbook selected via the n8n Google Sheets resource picker: `Phase4_Synthetic_Test_Data_Pack — Native Google Sheets`.
+3. Selected `Data_Dictionary` tab (Google sheet ID `1565046222`), read in existing inactive read-only audit workflow `QH3UpAIMnbA5EB6m`, execution `5106`, 276 rows returned.
+4. The same read-only audit confirmed `Business_Profile` and `Pilot_Business_Config` each returned zero data rows. No source field values were present to infer an actual business setting.
+
+## 2. Phase 1 contract — what it does and does not say
+
+The Phase 1 deployment configuration contract separates three data planes:
+
+1. Business Profile / Behavior Configuration.
+2. Business Resource and Authorization Registry.
+3. Business Workflow Deployment Manifest.
+
+It explicitly says that `Business_Config_Master` remains the starting source for the first plane, not the authority for the other two. Its section 3.1 lists the existing logical configuration groups (`domain_configs`, `field_mappings`, `relation_rules`, `indexer_configs`) and includes “response style and policy fields, such as the configured currency unit where explicitly defined”.
+
+**Currency implication:** `Price_Currency_Unit` belongs logically to the Business Profile / Behavior Configuration plane. It is not a source-binding, credential, provider-authorization or deployment-manifest field. The Phase 1 contract does not prove the exact physical field lineage from the legacy `Business_Config_Master` record into the newer `Pilot_Business_Config` tab.
+
+**Timezone implication:** the reviewed Phase 1 deployment configuration contract contains no `Timezone` field and does not assign a timezone owner. Therefore, Phase 1 cannot be cited as evidence that either `Business_Profile.Timezone` or `Pilot_Business_Config.Timezone` is already canonical.
+
+## 3. Verified Data_Dictionary evidence (execution 5106)
+
+| Table | Field | Required | Dictionary Status | Source_Of_Truth | Description / note |
+|---|---|---:|---|---|---|
+| `Business_Profile` | `Timezone` | False | OPEN | blank | Requires data-contract confirmation |
+| `Pilot_Business_Config` | `Timezone` | False | OPEN | blank | Requires data-contract confirmation |
+| `Pilot_Contacts` | `Timezone` | False | OPEN | blank | Separate contact-scoped field; semantics not approved |
+| `Pilot_Business_Config` | `Price_Currency_Unit` | True | ACTIVE | Business Profile | “Default currency unit for pricing and financial reports”; example IRR; update method MANUAL |
+| `Pilot_Business_Config` | `Status` | True | ACTIVE | Config Engine | Description: active/suspended/expired business-rule state; example ACTIVE; update method UPSERT |
+
+Additional verified facts:
+- `Price_Currency_Unit` is one of the 20 `Pilot_Business_Config` headers.
+- There is no `Price_Currency_Unit` header among the 29 `Business_Profile` headers.
+- `Business_Profile.Timezone` and `Pilot_Business_Config.Timezone` are both OPEN with no source owner.
+- `Pilot_Contacts.Timezone` is a third, separate field and must not be confused with the business's operating timezone.
+- The `Status` row's Data_Dictionary `Status=ACTIVE` means the field definition is accepted in the dictionary; it does **not** approve the field's exact runtime value enum or transition logic. The description/sample support the proposed three states but do not themselves constitute an approved enum.
+- The example value `IRR` is documentation only; it is not an actual business value. Both business tabs have zero data rows.
+
+## 4. Corrected ownership recommendations
+
+### 4.1 Price_Currency_Unit
+
+Replace the earlier premature recommendation “make Pilot_Business_Config the canonical owner and immediately change Data_Dictionary Source_Of_Truth to Pilot_Business_Config” with this staged rule:
+
+1. **Logical owner:** Business Profile / Behavior Configuration (Phase 1 data plane 1).
+2. **Legacy starting source:** `Business_Config_Master`, as named by the Phase 1 contract.
+3. **Candidate normalized target:** `Pilot_Business_Config.Price_Currency_Unit`, because the field already exists there and is required.
+4. **Unresolved lineage:** exact mapping from the current `Business_Config_Master` field/group to the Pilot field, and the controlled cutover status. The Phase 1 contract does not establish that cutover.
+5. **Data_Dictionary correction:** do not change the current `Source_Of_Truth=Business Profile` value yet. First standardize whether Source_Of_Truth denotes a logical owner or a physical table, then register the exact legacy→target mapping. If the column means physical source, the legacy source should be explicitly represented until cutover; if it means logical owner, use the stable plane/domain name. Do not silently substitute the target table name.
+6. Do not add a duplicate currency field to the `Business_Profile` tab merely to make the current Source_Of_Truth label appear physically consistent.
+7. Do not treat `Example_Value=IRR` as a real configured currency or infer any currency from locale/address/symbol.
+
+### 4.2 Timezone
+
+Keep all three Timezone fields OPEN until their separate meanings and source mappings are approved.
+
+Proposed semantic separation:
+- `Pilot_Business_Config.Timezone`: candidate **business operating timezone**, used only by approved business-level scheduling, local service windows and lifecycle timing.
+- `Pilot_Contacts.Timezone`: candidate **contact/recipient timezone**, used only where policy explicitly schedules relative to the individual recipient.
+- `Business_Profile.Timezone`: currently redundant/undefined. Keep OPEN and non-authoritative; no fallback to it.
+
+For a future Phase 4 schedule, the system must state which clock governs each policy (business-local or recipient-local). It must never silently substitute server timezone or infer a zone from country, phone number or locale. Where civil-time rules are required, use an approved IANA timezone identifier; store event instants in UTC and convert at the policy boundary.
+
+The proposed target remains `Pilot_Business_Config.Timezone`, but this is a Phase 4 design recommendation only, not an approved Phase 1 fact or current runtime source.
+
+### 4.3 Status
+
+Keep the proposed values `ACTIVE`, `SUSPENDED`, `EXPIRED` as a sensible candidate based on the dictionary description and example, but do not describe them as approved values yet. The dictionary's field-definition `Status=ACTIVE` and the business-row `Status` value are two different meanings.
+
+Missing/unknown runtime status must continue to fail closed. Expiry timestamps remain independently enforced.
+
+## 5. Required evidence before resolving ownership
+
+Before updating Data_Dictionary ownership or permitting runtime consumption, obtain and record:
+
+1. Exact source field/group and current version from the actual `Business_Config_Master` source (or an owner-confirmed redacted schema/value mapping if that source is no longer accessible).
+2. Explicit mapping from that source to `Pilot_Business_Config.Price_Currency_Unit`, including transformation/null behavior.
+3. Owner-confirmed cutover statement naming the effective source of truth and whether old-source fallback is prohibited.
+4. For Timezone, an explicit decision about business-local vs contact-local scheduling semantics, with exact field ownership for each.
+5. Exact controlled enum/validation schema and update authority for the affected field(s).
+
+Until these are evidenced, keep the affected Timezone fields OPEN, do not alter Price_Currency_Unit Source_Of_Truth, do not dual-write, and do not select a fallback source.
+
+## 6. Impact on Phase 4 draft
+
+This reconciliation supersedes only the premature ownership bullets in `PHASE4_BUSINESS_CONFIG_OPEN_DECISIONS_DRAFT_2026-11-16.md`:
+- Currency is logically owned by Business Profile / Behavior Configuration; exact physical lineage/cutover to `Pilot_Business_Config` is unresolved.
+- Business timezone ownership is not established by Phase 1; `Pilot_Business_Config.Timezone` remains a candidate target, not an approved canonical field.
+- The Timezone fields in Business_Profile, Pilot_Business_Config and Pilot_Contacts are distinct scopes unless an explicit schema decision says otherwise.
+
+All other proposals (Status enum, verification-flag representation, JSON contract, config history and transaction model) remain unapproved.
+
+## 7. Safety / implementation posture
+
+No Google Sheet, Data_Dictionary, Schema_Crosswalk, Registry, customer row, Business_Config_Master source row, Qdrant collection, workflow, credential, SMS.ir endpoint, PostgreSQL schema, Docker or runtime was changed by this review. Existing deny-by-default permissions and all Phase 4 no-send/no-activation controls remain unchanged.
