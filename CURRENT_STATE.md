@@ -1,3 +1,14 @@
+# PHASE 4 CURRENT STATE — JSON contract boundaries drafted — 2026-11-17
+
+- Added `PHASE4_BUSINESS_CONFIG_JSON_CONTRACT_BOUNDARIES_DRAFT_2026-11-17.md`, defining separate boundaries for all seven Pilot_Business_Config JSON fields.
+- `Business_Policies_JSON` is narrowed to contact windows and frequency limits only; it does not manage consent, send approvals, provider entitlements, external-AI, lifecycle or drafting controls.
+- `Response_Style_JSON` is kept separate for greeting/emoji/offer-help preferences. Enabled_Domains and Data_Sources aliases are not workflow/resource permissions. Domain_Configs, Field_Mappings and Relation_Rules each need their own versioned schema.
+- The older broader Business_Policies_JSON example in the business-config decision draft is superseded where it conflicts with the new narrower proposal.
+- All nested JSON schemas remain unapproved; Data_Sources_JSON and the other OPEN targets stay OPEN; Business_Policies_JSON parent field ACTIVE does not approve its nested schema.
+- No live Sheet/Data_Dictionary/Crosswalk/source/registry/workflow/credential/Qdrant/provider/SMS/database/Docker/runtime changes occurred. All Crosswalk Read/Write flags remain FALSE.
+
+---
+
 # PHASE 4 CURRENT STATE — Full Pilot Config field lineage matrix — 2026-11-17
 
 - Added `PHASE4_PILOT_BUSINESS_CONFIG_FIELD_LINEAGE_MATRIX_2026-11-17.md`, reconciling all 20 target fields against their exact Data_Dictionary definitions and the 20 legacy Business_Config_Master Crosswalk records.
