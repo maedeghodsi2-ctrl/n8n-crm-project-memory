@@ -379,3 +379,12 @@ The function reads M003's `provider_update_cursors` and derives its next offset 
 The operation-level API surface, trusted actor/Business_ID context, bounded result codes, capability separation and focused security cases are consolidated in `PHASE1_PHASE4_CONTROL_PLANE_API_AUTHORIZATION_AND_ACCEPTANCE_CONTRACT_DRAFT_2026-11-17.md`. It covers Business Registry, channel-account administration, Config revision create/validate/approve/activate/current-read, M005 policy/bootstrap/purge, and M006 poll lease/safe-ack/failure/gap operations.
 
 This is a logical contract only. It does not supersede detailed schema/retention/cursor contracts, decide physical function signatures or role names, or authorize implementation. DEC-15 records the review dependency.
+
+
+## 14. Questionnaire-only onboarding and internal decision governance — 2026-11-17
+
+The customer interaction model is questionnaire-only. A business owner/respondent receives no platform principal, panel, API, Sheet, database, n8n, credential or provider access. The operator collects a versioned set of business facts/preferences, validates them, creates a proposed business-specific Config, establishes source connections and mapping internally, applies approved rules, runs synthetic tests and controls release.
+
+See `PHASE1_PHASE4_BUSINESS_INTAKE_QUESTIONNAIRE_AND_INTERNAL_DECISION_GOVERNANCE_FRAMEWORK_DRAFT_2026-11-17.md` for the v1 question bank, answer classification, immutable Decision Packet/change procedure and operator-led setup sequence. Treat the former broad "owner decisions" list as two different things: business intake questions that can be answered by the respondent, and internal platform/architecture decisions retained by the platform owner. Respondent confirmation is not a permission, security, retention, provider or production approval.
+
+The questionnaire framework proposes two additional Business-scoped M005 retention classes for durable intake evidence: `business_intake_answer_snapshot` and `business_intake_decision_audit`. They are candidate names only; update the class catalog and owner matrix before production persistence. No TTL or storage target is inferred.
