@@ -1,3 +1,9 @@
+# CURRENT STATE ADDENDUM — Business_ID tenant FK lineage matrix completed — 2026-11-17
+
+- Added `PHASE1_BUSINESS_ID_TENANT_FK_LINEAGE_MATRIX_DRAFT_2026-11-17.md` with direct Business_ID tenant roots and inherited M001/M003 FK lineage.
+- Direct root review targets: `crm_control.channel_accounts`, `crm_runtime.customer_state`, `crm_identity.identity_operations`. The M004 identity_operations row also has a potential identity_id vs repeated tenant/account scope mismatch; any correction must be additive and tested, not a rewrite of M004.
+- Added the matrix reference to the migration-order draft. No SQL/FK/backfill/role/grant/Sheet/workflow/runtime mutation occurred.
+
 # CURRENT STATE ADDENDUM — M005 Business Registry/Phase 4 policy classes consolidated — 2026-11-17
 
 - Added `PHASE1_M005_POLICY_CLASS_EXTENSION_BUSINESS_REGISTRY_AND_PHASE4_CONFIG_DRAFT_2026-11-17.md` with proposed classes: per-business business_lifecycle_audit, business_config_revision_snapshot, business_config_revision_audit, conditional business_config_projection, and platform-scoped retention_governance_audit.
