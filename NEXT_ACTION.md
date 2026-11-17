@@ -3895,3 +3895,14 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Prepare a synthetic V2 validation fixture covering unknown options, too-many selections, text overflow, numeric lower/upper bounds, invalid time intervals, prohibited removal of mandatory rules, Other-to-review-only behavior and correction history. Run only this new intake-specific suite; do not rerun unrelated accepted Phase 1/Phase 4 tests.
 - Then finalize the bounded schema gaps (branch-specific schedules, language list, human handoff, post-purchase trigger types and purpose categories) and proceed to operator-led Sheet setup with the actual workbook/tab resource picker.
 - No live questionnaire publication, Sheet/metadata change, source permission, provider activation or production send is authorized by this next-action note.
+
+
+# NEXT ACTION — Validate simplified business intake V3 (2026-11-17)
+
+- Current respondent-facing version: BUSINESS_INTAKE_QUESTIONNAIRE_FA_V3_SIMPLE_2026-11-17.md.
+- Current validation/owner-confirmation contract: PHASE1_PHASE4_SIMPLE_BUSINESS_INTAKE_SCHEMA_AND_OWNER_CONFIRMATION_FLOW_DRAFT_2026-11-17.md.
+- V2 and its 38-question validation matrix are superseded for new intake. Do not continue expanding the former respondent-facing language/channel/role/event/trigger catalogues; those are internal platform/operator concerns.
+- First prepare a small synthetic V3 fixture for only the 10 questions: required text bounds; city/address and no-coverage-area handling; up to 10 locations; opening-hour bounds; up to 10 products/services; maximum 3 high-level capabilities; fixed Persian tone/length choices; 0/1/2 weekly outbound preference; and information-readiness states.
+- Add synthetic tests for the two-stage approval path: intake received → validated → operator proposal → business factual/preference confirmation or correction → internal authorization/release gates. Confirm that respondent confirmation cannot set permissions, consent, provider eligibility or production release.
+- Next, reconcile V3 against the real Business_Profile headers only after the operator selects the actual workbook and tab with the Google Sheets resource picker. Do not infer new fields, create tabs, edit live metadata or alter Crosswalk permissions during design.
+- Preserve the operator-only setup model and default-deny source permissions. No live questionnaire publication, real business data collection, provider/SMS, DB, Sheet, workflow, Qdrant, Docker or runtime operation is authorized by this note.
