@@ -301,3 +301,12 @@ For discussion only, `004a_business_registry` is a candidate identifier for the 
 ## 22. Canonical M005 record-class key reference
 
 Before M005 DDL, reconcile its full class allowlist against `PHASE1_M005_CANONICAL_RETENTION_RECORD_CLASS_CATALOG_DRAFT_2026-11-17.md`. The M006 sanitized failure record has the single logical key `provider_poll_failure_detail`; do not add a duplicate alias. Business and Platform policy scopes remain separate.
+
+
+## 23. Legacy migration-005 poll-state SQL — compatibility correction (2026-11-17)
+
+The repository contains an unmanifested file `database/migrations/005_phase1_provider_update_poll_state.sql`. Its function `read_provider_update_poll_state` reads the M003 `provider_update_cursors` processing cursor and derives its next offset from `last_contiguous_update_id + 1`. If the next expected journal row is present but remains `received`, it returns `journal_pending` and blocks another poll until CRM processing completes.
+
+This is incompatible with the current M006 contract, which introduces a separate `safe_ack_update_id` and poll lease/generation. M006 safe-ack is based on durable contiguous journal/conflict evidence, not the completion of business processing. The M003 processing cursor and M006 provider-confirmation watermark must remain separate.
+
+**Recommended disposition (not owner-approved):** classify the 005 SQL file as a superseded legacy prototype, quarantine it outside all executable migration manifests, and do not execute, renumber/rename directly to M006, or transplant its function. If a read API is needed, author a new one against the M006 poll cursor and safe-ack contract. Keep the original file unchanged until the migration owner approves archive/removal. M005 remains the retention/purge migration; M006 remains the provisional independent poll safe-ack migration.
