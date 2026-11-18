@@ -210,3 +210,22 @@ No workflow nodes/connections/code/credentials were changed. No workflow was exe
 
 **Classification:** documentation/design reconciliation only.  
 **Next action:** approve/finalize the shared contract map and resolve the operator-selected DEC-24 price-master source/serialization before implementing any corresponding workflow adapter changes.
+
+
+## 8. Addendum — DEC-25 money-unit profile compatibility audit
+
+A subsequent canonical note, `PHASE1_PHASE4_PRICE_UNIT_PROFILE_TO_EXISTING_RESPONSE_GUARDS_COMPATIBILITY_AUDIT_DRAFT_2026-11-17.md`, further clarifies that the candidate `money-unit/v1` profile is not directly compatible with the current scalar-string guard.
+
+Keep four concepts separate:
+1. Stored versioned money-unit profile.
+2. Internal verification evidence binding that profile to the exact Business_ID, source, fields, scope, effective period and freshness.
+3. The exact source-backed price fact for an item/variant/location and profile version.
+4. A deterministic display value produced by the platform; the LLM must not infer, convert, round or append a unit.
+
+A strict adapter must validate all bindings, amount syntax/precision, freshness and effective dates, then return a constrained verified price result and preformatted display. The final Guard must match amount and unit to that exact price evidence/profile version. Missing, stale, ambiguous, conflicting, unverified or out-of-scope evidence blocks price output.
+
+The profile example and `money-unit/v1` name remain design artifacts; do not pass a JSON object or serialized profile JSON into the existing scalar-based Guard. The DEC-25 audit records 10/10 synthetic reference checks for CG-01…CG-10 and combines them with 28 earlier synthetic money-unit rule checks. This is synthetic contract evidence only: it does not prove live source provenance, n8n integration, metadata compatibility, or an operational price quote.
+
+The candidate design intentionally keeps one active money-unit profile per business/config revision for V1. Mixed/conflicting denominations block price-dependent behavior; multi-profile/multi-currency support is not to be invented during this integration.
+
+This addendum does not change the live findings in Sections 2.2 and 5: the A001 fallback remains present in the inspected main workflow, the exact authoritative inventory/price source remains operator-selected and uninspected, and no live workflow edit/test/price-row read was performed.
