@@ -332,3 +332,24 @@ The implementation-facing detail is now recorded in `PHASE1_PHASE4_AUTHORITATIVE
 ## 32. DEC-24 metadata revalidation blocker (2026-11-17)
 
 A read-only inspection confirmed the existing metadata-summary workflow is bound to the native Google Sheets resource picker entries for the correct workbook and the `Data_Dictionary` / `Schema_Crosswalk` tabs. Two manual read-only execution attempts failed on the first Google Sheets request with DNS `EAI_AGAIN` for `sheets.googleapis.com`. No rows were returned. The workflow configuration was not changed and no business/profile/customer data was read in this revalidation attempt. Do not make a third retry in this task. Treat the previous metadata snapshot as last-known evidence; no metadata correction or serialization write is authorized until a successful read and downstream-consumer review.
+
+## 33. DEC-25 — Money-unit profile requires a profile-aware adapter; legacy response guard is not compatible (2026-11-17)
+
+A read-only static review compared the `money-unit/v1` contract with the existing synthetic price-response guard harnesses and the main Phase 4 lifecycle workflow.
+
+Findings:
+- T-434 (`GmrJ9z5XGYxiQtPQ`) and T-436 (`IwQkgqQhAqiAT0KU`) use null legacy currency fields in their synthetic contexts. Their Response Guard reads `price_currency_unit` / `currency_unit` / `currency` / `price_currency` as scalar display text.
+- T-437 (`h4eX4E067KXzZeyr`) hardcodes `"تومان"` in a synthetic context and does not include source-verification evidence. It is not evidence that a verified inventory controls the amount denomination.
+- The current scalar guard does not parse `money-unit/v1`, bind the profile to a source verification record or enforce denomination/effective-version consistency. Passing a JSON profile to it is unsafe.
+- The Main Phase 4 lifecycle workflow uses approved-fact boundaries for material claims and its business-knowledge query prohibits inferring prices. Price/catalog intelligence remains a separate parked extension and must not be added to the lifecycle path as part of this change.
+
+Required boundary:
+- A separate strict profile-aware adapter must validate profile schema, source evidence, Business_ID/item/variant/scope, effective period, freshness, amount precision and denomination before price facts are exposed to response generation.
+- The adapter must emit a preformatted, source-preserving display value plus auditable source record/profile references. The LLM must not calculate, convert, round or infer amounts/units.
+- The current response guard must not receive a profile JSON string/object as if it were a simple label. Until an approved adapter and guard integration exist, legacy scalar-only price use is blocked under DEC-24.
+- Version 1 remains one active money-unit profile per business/config revision. Mixed or ambiguous units block price-dependent behavior; do not create per-item/per-branch matrices now.
+- The illustrative base identifier is versioned (`IRR_PRE_REDENOMINATION`), not a timeless `RIAL`. Any future Iranian new-Rial/Qiran denomination requires an authoritative effective-date notice and an explicit new profile version; ambiguous old/new Rial records block price use during any dual-circulation period.
+
+The implementation audit is `PHASE1_PHASE4_PRICE_UNIT_PROFILE_TO_EXISTING_RESPONSE_GUARDS_COMPATIBILITY_AUDIT_DRAFT_2026-11-17.md`. Its isolated synthetic adapter reference-check CG-01…CG-10 passed 10/10. This is not an n8n/Google Sheets/database/provider integration test.
+
+No n8n workflow was edited, executed or published during this audit. No live Sheet, Data_Dictionary, Crosswalk, inventory/customer data, credentials, permissions, database objects, Qdrant or provider state changed.
