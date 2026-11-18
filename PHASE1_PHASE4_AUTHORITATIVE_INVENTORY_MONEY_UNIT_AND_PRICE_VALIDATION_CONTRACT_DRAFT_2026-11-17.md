@@ -184,3 +184,7 @@ Until that metadata diff and all downstream consumers are reviewed, do not write
 - MU-01 through MU-28: **28/28 PASS** against an isolated, synthetic reference-rule evaluator.
 - The check covered source authority, exact item/variant/location matching, explicit money-unit evidence, expiry/freshness, amount precision, zero vs. missing, negative values, mixed profiles, approved conversion and stock-UOM distinction.
 - This result does not prove the existing workflows or any deployed code enforce the contract. No n8n node, Google Sheet, Data_Dictionary, Crosswalk, database or provider was exercised.
+
+## 14. Latest metadata revalidation attempt
+
+The inactive read-only metadata-summary workflow was inspected. Its Google Sheets nodes are explicitly bound through the native resource picker to the intended workbook and to the `Data_Dictionary` and `Schema_Crosswalk` tabs. A manual read-only execution was attempted twice and both attempts failed at the first Google Sheets read with DNS `EAI_AGAIN` for `sheets.googleapis.com`. No metadata rows were returned by those attempts. No workflow configuration was changed; no Business_Profile, Pilot_Business_Config or customer rows were read in this revalidation attempt. Stop here rather than retry again or infer the current live metadata. The last previously verified metadata snapshot remains the only evidence until a new successful read is available.
