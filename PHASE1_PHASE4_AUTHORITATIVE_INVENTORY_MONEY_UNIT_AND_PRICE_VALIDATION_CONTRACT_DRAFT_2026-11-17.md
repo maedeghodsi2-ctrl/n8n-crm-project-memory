@@ -162,14 +162,14 @@ The following is a **candidate serialization only**, not an approved live value 
   "schema": "money-unit/v1",
   "profile_version": 1,
   "currency_code": "IRR",
-  "source_denomination": "TOMAN",
-  "base_unit": "RIAL",
+  "source_denomination": "TOMAN_PRE_REDENOMINATION",
+  "base_unit": "IRR_PRE_REDENOMINATION",
   "factor_to_base": "10",
   "amount_precision": 0
 }
 ```
 
-For a Rial-denominated source, `source_denomination` is `RIAL` and `factor_to_base` is `1`. ISO currency identity remains separate from the source denomination. Decimal conversion factors are represented as strings to avoid binary-float interpretation. The exact key set, validation, serialization and consumer parsing must be versioned and approved before writing this value to `Pilot_Business_Config.Price_Currency_Unit`.
+For a source explicitly storing the legacy pre-redenomination Rial, `source_denomination` is `IRR_PRE_REDENOMINATION` and `factor_to_base` is `1`. ISO currency identity remains separate from the source denomination. Decimal conversion factors are represented as strings to avoid binary-float interpretation. The exact key set, validation, serialization and consumer parsing must be versioned and approved before writing this value to `Pilot_Business_Config.Price_Currency_Unit`. Do not use the bare string `RIAL` as an everlasting unit identifier.
 
 The source system, exact source field, item scope, effective period, verification actor/time and evidence reference belong in a separate operator-controlled verification record; they must not be inferred from this unit payload. No physical verification registry/table is created by this draft.
 
@@ -188,3 +188,19 @@ Until that metadata diff and all downstream consumers are reviewed, do not write
 ## 14. Latest metadata revalidation attempt
 
 The inactive read-only metadata-summary workflow was inspected. Its Google Sheets nodes are explicitly bound through the native resource picker to the intended workbook and to the `Data_Dictionary` and `Schema_Crosswalk` tabs. A manual read-only execution was attempted twice and both attempts failed at the first Google Sheets read with DNS `EAI_AGAIN` for `sheets.googleapis.com`. No metadata rows were returned by those attempts. No workflow configuration was changed; no Business_Profile, Pilot_Business_Config or customer rows were read in this revalidation attempt. Stop here rather than retry again or infer the current live metadata. The last previously verified metadata snapshot remains the only evidence until a new successful read is available.
+
+## 15. Denomination definition versioning and downstream response-guard compatibility
+
+The prior illustrative `base_unit: "RIAL"` was too ambiguous for long-term use. The illustrative value now uses `IRR_PRE_REDENOMINATION`; this remains a proposal only. A source explicitly storing legacy Toman may use `TOMAN_PRE_REDENOMINATION` with an explicit factor to that versioned base. A source explicitly storing legacy Rial may use `IRR_PRE_REDENOMINATION` with factor 1. Neither mapping is inferred from the bare ISO code IRR.
+
+Public reporting describes a four-zero Iranian currency redenomination that keeps the name Rial, with a preparation period followed by a period of dual circulation of old and new denominations. A February 24, 2026 report describes the preparation phase extending through December 2027 and a subsequent three-year transition; Reuters reported the two-year preparation plus three-year dual-circulation structure in October 2025. Consequently:
+- never hardcode a timeless `RIAL` base or convert historical records in place;
+- any new Rial/Qiran denomination requires an authoritative effective-date notice and explicit support in the source system;
+- during dual circulation, an ambiguous source label “Rial” blocks price use until the actual old/new unit is identified;
+- a denomination change creates a new effective-dated profile version; historic price facts retain their former version.
+
+References: Reuters (2025-10-05), https://www.reuters.com/world/middle-east/iranian-parliament-approves-currency-redenomination-2025-10-05/ ; bne IntelliNews (2026-02-24), https://www.intellinews.com/iran-to-phase-out-old-rial-by-2030-in-four-zero-redenomination-427812/ . These sources motivate versioning only; they do not set a particular business's unit.
+
+The current legacy response guard is also not compatible with the profile: it treats `price_currency_unit` and similar aliases as plain display strings, with no strict profile parsing or source-verification check. Do not pass the profile JSON to that guard. The static workflow compatibility review is `PHASE1_PHASE4_PRICE_UNIT_PROFILE_TO_EXISTING_RESPONSE_GUARDS_COMPATIBILITY_AUDIT_DRAFT_2026-11-17.md`.
+
+A separate synthetic adapter reference-check of CG-01…CG-10 passed 10/10. This was an isolated rule check, not n8n or provider integration.
