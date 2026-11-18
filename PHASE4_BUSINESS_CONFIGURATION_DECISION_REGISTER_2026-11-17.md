@@ -353,3 +353,17 @@ Required boundary:
 The implementation audit is `PHASE1_PHASE4_PRICE_UNIT_PROFILE_TO_EXISTING_RESPONSE_GUARDS_COMPATIBILITY_AUDIT_DRAFT_2026-11-17.md`. Its isolated synthetic adapter reference-check CG-01…CG-12 passed 12/12, including rejection of bare `RIAL` and mismatched `unit_definition_id`. This is not an n8n/Google Sheets/database/provider integration test.
 
 No n8n workflow was edited, executed or published during this audit. No live Sheet, Data_Dictionary, Crosswalk, inventory/customer data, credentials, permissions, database objects, Qdrant or provider state changed.
+
+## 34. DEC-24 clarification — inventory authority vs. configuration storage/update ownership (2026-11-18)
+
+The earlier wording that `Price_Currency_Unit` is logically in the Business Profile / Behavior Configuration plane must not be confused with the authority for the amount unit.
+
+- **Storage/custody:** keep the approved projection in `Pilot_Business_Config.Price_Currency_Unit`; do not add a duplicate field to `Business_Profile`.
+- **Value authority:** the platform/operator-verified internal inventory price field is authoritative when it contains the price and explicit unit/scale metadata. Where inventory stores quantity only, use a formally designated price master reconciled to the exact inventory item/SKU/variant/location/effective period.
+- **Update path:** the operator selects/verifies the source; the controlled Config Engine/system writes the approved versioned projection. The respondent does not supply the value and cannot override a source discrepancy.
+- **Legacy mapping:** the inspected 20-column `Business_Config_Master` Crosswalk contains no `Price_Currency_Unit` source. Keep it unmapped there; do not fabricate a mapping. Internal inventory/price is a separate source and requires its own independently inspected/authorized binding.
+- **Data_Dictionary semantics:** last verified `Source_Of_Truth=Business Profile` / `Update_Method=MANUAL` is stale against DEC-24. Replace its semantics with verified inventory/price authority and controlled update. Whether `Source_Of_Truth` denotes authority vs. logical plane must be explicit. Exact allowed tokens and current row ID remain blocked until a successful live Data_Dictionary read; do not invent a token or apply the diff now.
+- **V1 simplification:** exactly one active money-unit profile per Business_ID/config revision. Mixed/ambiguous denominations block price-dependent use; do not build per-product/per-branch profiles now.
+- **Intake:** V3 Q10 is price-list readiness only. The old V1 Q11 asking the owner for currency/unit is historical and must not be used.
+
+The metadata diff, field-lineage matrix, Crosswalk review and ownership-reconciliation document now carry this replacement. The actual Google Sheets revalidation failed again with `EAI_AGAIN`; no live Sheet/metadata, inventory values, customer/business rows, permissions, workflow or database was changed.
