@@ -541,3 +541,13 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Updated V3 questionnaire Q10 note, Q-to-Sheets mapping, operator/business confirmation summary and internal business interpretation contract.
 - Currency context checked: Bundesbank describes Iran's currency as IRR and Toman as 10 Iranian rials; Reuters reports an approved four-zero redenomination with preparation and transition rather than instant change. These points are used only to justify versioned denomination metadata, not to set a business's current unit.
 - No inventory/price/customer rows, source values, Sheets values, Data_Dictionary, Crosswalk permissions, database, provider, Qdrant, workflow runtime or production behavior were changed/read.
+
+# CURRENT STATE ADDENDUM — DEC-25 price-profile compatibility audit (2026-11-17)
+
+- Read-only static inspection found that synthetic price-response guards T-434/T-436/T-437 read legacy scalar currency strings; T-437 hardcodes `"تومان"` and does not prove authoritative inventory provenance.
+- The `money-unit/v1` profile is not directly compatible with the current guard. Do not pass profile JSON/object as a display string. A strict adapter must validate source verification, exact Business_ID/item/scope, effective period, freshness, denomination and amount precision; a deterministic formatter supplies the locked price display to the LLM/guard.
+- Main Phase 4 lifecycle flow remains price-free and protected by approved-fact rules; price/catalog intelligence remains a separate later extension.
+- The additional isolated synthetic adapter reference-check passed CG-01…CG-10 (10/10). Combined with the earlier isolated money-unit rules check, 28 + 10 reference cases have passed; neither is a live n8n/Sheets/DB/provider integration test.
+- Currency-unit versioning was strengthened: avoid a timeless `RIAL` base; use source-evidenced, effective-dated denomination identifiers. New Rial/Qiran definitions must not be enabled without authoritative effective-date evidence and source support.
+- Read-only revalidation of Data_Dictionary/Schema_Crosswalk still failed twice with `EAI_AGAIN` at `sheets.googleapis.com`; no third attempt was made. No metadata row, live inventory value, business/customer row, workflow, credential, permission, database or provider state was changed.
+- New static compatibility audit: `PHASE1_PHASE4_PRICE_UNIT_PROFILE_TO_EXISTING_RESPONSE_GUARDS_COMPATIBILITY_AUDIT_DRAFT_2026-11-17.md`.
