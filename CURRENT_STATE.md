@@ -1,3 +1,9 @@
+# CURRENT STATE ADDENDUM — Canonical Phase 1/Phase 4 shared runtime contract v1 draft — 2026-11-18
+
+- Added `PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_DESIGN_DRAFT_2026-11-18.md` (design draft; not owner-approved/implemented) with versioned logical interfaces for trusted execution context, canonical inbound, Business Profile/Behavior Config snapshot, resource authorization, source evidence, verified money-unit/price facts, customer context, six-role Answer Core, Guarded Response, customer-state delta, one atomic commit and Outbox/provider outcome.
+- The design preserves dedicated per-Business workflow bundles and the existing six-role Answer Core, while keeping shared platform contracts channel/domain neutral. Phase 4 nested JSON schemas, registry/API, field lineage, money-unit serialization/source and physical DB permissions remain OPEN.
+- A self-review confirmed coverage of DEC-22/23 open-text/no-taxonomy rules, DEC-24/25 inventory-sourced denomination and profile-aware Guard requirement, Customer_State identity/versioning, idempotency/replay, provider acceptance and current main-node mapping. No code, workflow, source rows, DB, permissions or runtime changed.
+
 # CURRENT STATE ADDENDUM — Phase 1 Main Workflow ↔ Phase 4 shared-contract reconciliation — 2026-11-17
 
 - Added `PHASE1_PHASE4_MAIN_WORKFLOW_SHARED_CONTRACT_STATIC_RECONCILIATION_2026-11-17.md` (latest commit `c5c68c5caacd9bbbae7436d1ee9d47c9fed6e26a`) after read-only inspection of the live `bale_crm 2` graph and Product/Service Lookup subworkflows.
