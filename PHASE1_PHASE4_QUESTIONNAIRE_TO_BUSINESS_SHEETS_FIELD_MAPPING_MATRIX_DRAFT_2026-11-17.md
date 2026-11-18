@@ -208,7 +208,7 @@ No business profile/config rows or customer records were read to obtain these he
 - Config_Version and Status: Config Engine lifecycle only.
 - Locale: OPEN; Persian is fixed by the product, but do not invent a locale code or write a value before its enum/contract is approved.
 - Timezone: OPEN; do not infer from city, address, server or IP. Resolve internally only when a feature needs it.
-- Price_Currency_Unit: Required=True, Nullable=False, ACTIVE in the last verified Data_Dictionary snapshot. V3 deliberately does not ask for it. It is a base Config creation blocker unless the internal metadata/schema is revised to make it optional until price-dependent functionality is enabled. Never default to the example IRR.
+- Price_Currency_Unit: Required=True, Nullable=False, ACTIVE in the last verified Data_Dictionary snapshot. V3 deliberately does not ask for it. DEC-24 supplies it from a verified internal inventory/price source, not from the respondent. Keep the field required and block Config finalization until the internal unit profile is verified. Never default to example IRR.
 - Response_Style_JSON: OPEN; only the narrow V3 Q07/Q08 choices may be mapped after schema approval.
 - Enabled_Domains_JSON, Domain_Configs_JSON, Data_Sources_JSON, Field_Mappings_JSON, Relation_Rules_JSON: no respondent writes. Operator-owned, schema-gated.
 - Business_Policies_JSON: Policy Admin / UPSERT; not directly overwritten with a respondent preference.
