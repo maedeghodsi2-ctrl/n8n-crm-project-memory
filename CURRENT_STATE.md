@@ -507,3 +507,14 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Exact V3 mapping is now in section 11 of the Questionnaire-to-Sheets matrix. Only Q01 has a straightforward current target (Business_Profile.Public_Business_Name). Q02/Q04/Q05 headers exist but their metadata is OPEN; Q03 has no dedicated City/Address header; Q06/Q10 remain intake-only; Q07/Q08 await a bounded response-style schema; Q09 is only a proposal and must not overwrite Policy Admin-owned Business_Policies_JSON.
 - Critical compatibility blockers identified from saved metadata audit execution 5104 (2026-11-15): Business_Profile.Business_Category and Pilot_Business_Config.Price_Currency_Unit are both Required=True and Nullable=False. V3 deliberately asks for neither category nor price/currency. DEC-20 and DEC-21 record recommended internal schema changes; no live metadata was changed and no fabricated defaults are permitted.
 - The 148 Crosswalk rows were not re-read in this pass; latest saved evidence continues to show Read_Allowed=False and Write_Allowed=False for all existing rows. Refresh metadata and permissions before any future write.
+
+
+# CURRENT STATE ADDENDUM — Flexible internal business interpretation and bias controls (2026-11-17)
+
+- User clarified that the platform team should determine how to understand each business internally, but must not depend on a narrow/predefined industry list. This is recorded as DEC-22.
+- Respondent intake remains simple: the owner provides a natural-language description and actual principal products/services; no category selector is added.
+- Internal interpretation may be a short, open-vocabulary, multi-faceted description built from Q02/Q05/Q06, with traceable evidence, explicit unknowns, operator review and correction. It is not a fixed taxonomy or mandatory one-label assignment.
+- Added PHASE1_PHASE4_INTERNAL_BUSINESS_INTERPRETATION_AND_BIAS_CONTROL_CONTRACT_DRAFT_2026-11-17.md.
+- The public Business_Profile.Business_Category field is not used to store the internal interpretation. Its Required/Nullable conflict still requires a controlled metadata/schema decision before a new profile write.
+- Extended V3 acceptance matrix to 38 cases. The earlier 34 cases passed; 4 new bias-control cases are pending and must not be reported as passed yet.
+- No live schema, Sheet values, Data_Dictionary, Crosswalk permissions, workflow runtime, DB, provider, Qdrant, credentials or production behavior changed.
