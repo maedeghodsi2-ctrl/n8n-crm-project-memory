@@ -3963,3 +3963,16 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - No external LLM receives Q02/Q05 unless exact field-level external-processing permission has been approved. The internal operator can define the text directly otherwise.
 - DEC-23 resolves the Business_Category Required=True conflict without metadata mutation. The remaining mandatory-field blocker is Price_Currency_Unit, which V3 intentionally does not collect; keep price-dependent behavior blocked pending an internal schema/policy decision.
 - Four new bias-control tests (V3-35…V3-38) remain pending; run them in an isolated synthetic validator before claiming the full 38-case suite passes.
+
+
+# NEXT ACTION — Define exact source-side money-unit mapping (2026-11-17)
+
+- DEC-24 is now the controlling rule: currency and source denomination are obtained from the operator-approved internal inventory/price master, not from the business owner.
+- The questionnaire remains unchanged at 10 questions; Q10's price-list readiness is informational only. Do not add a currency question.
+- First identify the exact internal inventory/price source and its actual fields for currency, denomination, amount scale and effective date. This must be a resource/header/schema inspection by operator; do not read customer records or live prices merely to guess the unit.
+- Determine whether the inventory itself stores price and denomination or whether a separate price master is authoritative and reconciled with inventory.
+- Define the serialization for Pilot_Business_Config.Price_Currency_Unit before writing; the bare string IRR is insufficient if the source can use Rial or Toman. Preserve source unit/version and historical meaning.
+- Add a fail-closed rule for missing denomination, conflicting source systems, unknown permission and source unit changes. Any conflict blocks price quoting/transactions; a business owner can flag a discrepancy but cannot override the source-of-truth mapping.
+- Execute the 14 synthetic cases in PHASE1_PHASE4_INVENTORY_PRICE_CURRENCY_UNIT_ACCEPTANCE_TEST_PLAN_DRAFT_2026-11-17.md only after an isolated validator exists. Current status is 0/14 executed.
+- Separately execute V3-35…V3-38, which remain pending. Do not claim the 38-case V3 suite fully passed yet.
+- No live inventory read, Sheets/DB write, new source binding, permission grant, provider, SMS, Qdrant, workflow activation, or production release is authorized by this note.
