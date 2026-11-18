@@ -13,7 +13,7 @@ This is a proposed minimal correction set. It is not permission to modify the li
 | `Business_Profile.Business_ID` | Source_Of_Truth=`Business Admin`; Scope=`GLOBAL`; Update_Method=`MANUAL` | Clarify as a reference to the canonical ID owned/issued by the PostgreSQL Control-Plane Business Registry. Do not accept a Sheet/caller/LLM value as tenant authority. Review the GLOBAL scope wording against reference semantics. Exact controlled Source_Of_Truth label and Update_Method token need owner/schema approval. | PROPOSED / OPEN |
 | `Pilot_Business_Config.Business_ID` | Source_Of_Truth=`Business Admin`; Scope=`BUSINESS_SCOPED`; Update_Method=`MANUAL` | Same canonical control-plane Business_ID reference; verify equality with Business_Profile and the trusted control-plane registry. Clarify why scope differs from Business_Profile. Do not let this row establish identity. | PROPOSED / OPEN |
 | `Pilot_Business_Config.Status` | Field-definition Status=`ACTIVE`; description says active/suspended/expired; Crosswalk legacy `config_status` says active/draft/deprecated | Rewrite meaning as **configuration revision lifecycle**, not business/tenant lifecycle. Candidate target codes: `ACTIVE`, `DRAFT`, `DEPRECATED`, preserving legacy semantics. Business suspension/expiry remains separate in control-plane. Approve enum and transition rules before writing. | PROPOSED / OPEN |
-| `Pilot_Business_Config.Price_Currency_Unit` | Required=TRUE, field-definition Status=ACTIVE, Source_Of_Truth=`Business Profile`, Update_Method=MANUAL, Example=`IRR`; no source Crosswalk mapping | Treat as a required owner-supplied Business Behavior Configuration setting unless a separate source is evidenced. Standardize Source_Of_Truth vocabulary before changing the existing label; do not point it to the nonexistent Business_Profile header or assert a legacy source mapping. Keep `IRR` as an example only. | SOURCE LINEAGE OPEN |
+| `Pilot_Business_Config.Price_Currency_Unit` | Last verified snapshot: Required=TRUE, Status=ACTIVE, Source_Of_Truth=`Business Profile`, Update_Method=`MANUAL`, Example=`IRR`; no legacy Business_Config_Master source mapping | Keep Required=TRUE / Nullable=FALSE. The authoritative source is the platform/operator-verified internal inventory/stock price field, or a separately designated price master reconciled to inventory when inventory stores quantity only. Respondent claims are non-authoritative. Replace the logical source owner with the approved internal inventory/price authority; replace MANUAL respondent/business-profile ownership with a controlled operator/Config-Engine derived update path. Exact Source_Of_Truth and Update_Method tokens must be selected from the actual allowed metadata vocabulary after a successful sheet read; do not invent tokens. The STRING serialization must be separately approved as strict `money-unit/v1`; do not write a bare `IRR` example. | PROPOSED / LIVE METADATA READ BLOCKED |
 | `Business_Profile.Timezone` | OPEN; no Source_Of_Truth | Keep OPEN/non-authoritative; no fallback or duplicate writer. | KEEP OPEN |
 | `Pilot_Business_Config.Timezone` | OPEN; no Source_Of_Truth | Candidate business-operating timezone for approved business-local scheduling. Not a migrated legacy field. Require explicit owner/source semantics and IANA validation before activation. | KEEP OPEN |
 | `Pilot_Contacts.Timezone` | OPEN; no Source_Of_Truth | Candidate contact/recipient-local timezone, distinct from business timezone. Do not use as a business-timezone fallback. | KEEP OPEN |
@@ -32,7 +32,7 @@ The Data_Dictionary row's `Status=ACTIVE` means the *definition of the field* is
 | `config_status` → `Pilot_Business_Config.Status` | “Configuration lifecycle state enum (active, draft, deprecated)” | Explicitly state this is **configuration revision lifecycle**, preserving `active/draft/deprecated`; business lifecycle states are owned by control-plane. Add exact case/normalization mapping only after the enum is approved. | Keep MAPPED as a proposed semantic correspondence; target enum remains OPEN until approved |
 | `config_version` → `Pilot_Business_Config.Config_Version` | Semantic version string | Keep the field correspondence. Separately define expected-version concurrency, append-only history and controlled update transaction before any write path. | Keep MAPPED as correspondence only |
 
-**Do not create Crosswalk rows** for `Price_Currency_Unit` or `Timezone` as legacy mappings: the inspected 20-column `Business_Config_Master` mapping has no such source fields. They are separate owner-supplied/new settings unless another source is evidenced.
+**Do not create Crosswalk rows** for `Price_Currency_Unit` or `Timezone` as legacy mappings: the inspected 20-column `Business_Config_Master` mapping has no such source fields. They are not legacy `Business_Config_Master` mappings. `Price_Currency_Unit` is a new operator/system-derived projection from the verified internal inventory/price authority under DEC-24; Timezone remains separately unresolved.
 
 ## 3. Permissions and schema state
 
@@ -67,3 +67,30 @@ The complete target-field inventory is in `PHASE4_PILOT_BUSINESS_CONFIG_FIELD_LI
 - Locale, Timezone, Price_Currency_Unit, Business_Policies_JSON, source provenance/verification and system validity timestamps have no direct legacy source column in the inspected 20-column mapping. Do not fabricate or seed values.
 
 No part of this correction diff has been applied.
+
+
+## 7. DEC-24 replacement — Price_Currency_Unit is internal inventory/price-derived
+
+This section supersedes the earlier owner-supplied recommendation in the original row and any wording above that says the business owner supplies the unit.
+
+### Proposed semantic diff
+
+| Attribute | Last verified state | Required target meaning | Exact controlled token |
+|---|---|---|---|
+| Required | TRUE | Remain TRUE; a current base Config cannot be finalized for price-dependent use without a verified unit profile | No change |
+| Nullable | FALSE (last verified snapshot) | Remain FALSE; do not fabricate a placeholder/default | No change |
+| Status | ACTIVE | Remain ACTIVE as a field-definition status; this does not prove a value is populated or verified | No change |
+| Source_Of_Truth | `Business Profile` | Internal verified inventory price field; or a designated price master reconciled to inventory if inventory stores quantity only | **OPEN — choose only from the live metadata's actual allowed vocabulary** |
+| Update_Method | `MANUAL` | Operator-selected source + verified evidence + controlled Config Engine/system projection; never respondent-owned/manual Business Profile input | **OPEN — choose only from the live metadata's actual allowed vocabulary** |
+| Example | `IRR` | Remove as a usable default/example unless explicitly labelled as documentation-only; ISO code alone cannot distinguish amount denomination | No runtime default |
+
+### Value and source contract
+
+- The business owner is never asked to provide currency, denomination, amount scale or a source locator.
+- The operator selects the internal inventory/price source and inspects the exact price amount, currency, denomination, scale/precision, item key and effective metadata.
+- If inventory stores quantity only, use the formally designated price master only after matching item/SKU, variant, applicable location/scope and effective period.
+- Preserve a single active versioned money-unit profile per Business_ID/config revision in V1. Mixed or ambiguous denominations block price-dependent use; do not introduce per-item/per-branch unit matrices in V1.
+- The candidate profile format and fail-closed behavior are defined in `PHASE1_PHASE4_AUTHORITATIVE_INVENTORY_MONEY_UNIT_AND_PRICE_VALIDATION_CONTRACT_DRAFT_2026-11-17.md`.
+- The existing 20-field legacy Business_Config_Master Crosswalk remains unchanged. It contains no source column for this field; do not add a fabricated legacy mapping.
+- The last verified source metadata is historical evidence only. Because the latest read-only Google Sheets revalidation failed with `EAI_AGAIN`, the exact current row, allowed vocabularies, column positions and row identifier must be refreshed before producing an apply-ready row diff.
+- No metadata values, schema, Crosswalk mapping, permissions, Sheet rows, DB, credentials or workflow were changed by this proposal.
