@@ -1,3 +1,13 @@
+# NEXT ACTION — Review and approve shared runtime contract v1 before implementation (2026-11-18)
+
+- Design draft: `PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_DESIGN_DRAFT_2026-11-18.md`. Read it together with `PHASE1_PHASE4_MAIN_WORKFLOW_SHARED_CONTRACT_STATIC_RECONCILIATION_2026-11-17.md` and the Phase 4 DEC register.
+- The draft sets the selected target: dedicated per-Business workflow bundle, shared channel-neutral six-role Answer Core, trusted Control Plane/Resource Registry, PostgreSQL customer-state/event persistence and separate Outbox dispatch.
+- Next, obtain owner review of the canonical logical contracts and resolve only the OPEN decisions affecting the first implementation slice. Do not turn candidate field shapes into accepted Data_Dictionary/JSON Schemas without approval.
+- First implementation slice, after approval: build an isolated, no-I/O contract adapter/validator for (a) trusted execution/inbound envelope, (b) pinned Business Profile/Behavior Config projection, and (c) source/evidence envelope. Keep price-dependent output blocked; do not read live price rows or create Money Unit serialization until its exact source and profile contract are approved.
+- Later slices require their own approval and finite tests: customer-state identity/read + atomic event/state commit; then response-result/Outbox + provider dispatcher; then channel-specific ingress/send integration.
+- Preserve the existing six Answer Core roles. Do not edit the live main workflow while the Control Plane, Resource Registry, config revision and transactional API remain unapproved/unimplemented.
+- No workflow execution/activation/publication, live receive/send, Sheet/DB/Qdrant/provider/Docker/credential/permission/source changes are authorized by this design draft. Reuse existing accepted evidence; do not reopen T-500 or invent test IDs.
+
 # NEXT ACTION — Bind the Phase 1 Answer Workflow to the Phase 4 shared contracts (2026-11-17)
 
 - Current read-only implementation findings are recorded in `PHASE1_PHASE4_MAIN_WORKFLOW_SHARED_CONTRACT_STATIC_RECONCILIATION_2026-11-17.md`. Use this as the focused live-workflow-to-Phase-4 integration map.
