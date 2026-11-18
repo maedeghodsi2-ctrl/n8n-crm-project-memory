@@ -256,3 +256,18 @@ The 148 existing Crosswalk rows remain Read_Allowed=False and Write_Allowed=Fals
 ### Iran-specific unit safety note
 
 The ISO currency identity and the denomination used by an inventory source must remain separate. Deutsche Bundesbank identifies Iran's currency as the Iranian rial (ISO code IRR) and notes that Toman is used to denote 10 Iranian rials: https://www.bundesbank.de/resource/blob/710190/bdb65d76a0d2f93425fdb54224dc87ef/472B63F073F071307366337C94F8C870/metadaten-en-data.pdf. The Iranian currency redenomination plan approved in 2025 provides for removing four zeros and a preparation/transition period rather than an instant replacement; therefore source-unit metadata must be versioned and effective-dated, not hardcoded permanently: https://www.reuters.com/world/middle-east/iranian-parliament-approves-currency-redenomination-2025-10-05/. The source system's current denomination/version remains the authority for any given business.
+
+## 13. DEC-24 — inventory-owned currency and denomination (implementation cross-reference)
+
+The current V3 intake deliberately contains no currency or denomination question. Q10 only records whether the price list is ready. It must never populate `Pilot_Business_Config.Price_Currency_Unit`.
+
+The required value is derived by the platform operator from the verified inventory/price master:
+1. Use the inventory's actual price field and explicit unit metadata where present.
+2. Where the inventory holds stock quantities only, use the operator-designated price master only after exact item/variant/location/effective-period reconciliation.
+3. Resolve ISO currency identity, source denomination (for example Rial or Toman), amount scale/precision and profile version separately.
+4. Keep source system/field, exact item scope, effective period and verification evidence in the operator-controlled source/profile record.
+5. Do not use the respondent's claim, locale, city, country, language, sample values or LLM inference as currency evidence.
+
+The money denomination is separate from stock UOM. A valid money-unit profile does not prove stock availability and does not authorize a transaction. If sources disagree or the stored denomination cannot be proved, price-dependent use is blocked.
+
+See `PHASE1_PHASE4_AUTHORITATIVE_INVENTORY_MONEY_UNIT_AND_PRICE_VALIDATION_CONTRACT_DRAFT_2026-11-17.md` for the full model, fail-closed rules and 28 synthetic cases. These cases are specified but not executed. This addendum changes no live Sheet, Data_Dictionary, Crosswalk, permission or source binding.
