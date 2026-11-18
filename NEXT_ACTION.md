@@ -4015,3 +4015,9 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - No new currency-only table/registry is proposed for V1; reuse the approved source-binding and config-revision provenance mechanisms once their contracts are finalized.
 - CE-01…CE-08 passed 8/8 in an isolated synthetic reference evaluator. Combined design checks: 48/48 (28 money-unit rules + 12 profile/guard compatibility + 8 verification-evidence checks). None is an end-to-end n8n, Google Sheets or live-inventory integration test.
 - Next implementation work remains gated by a successful read of the live Data_Dictionary to resolve exact Source_Of_Truth / Update_Method tokens and by approved access to the actual inventory/price source. No more retries during the present Sheets DNS incident.
+
+# NEXT ACTION — V3 intake design acceptance closed; resume metadata/source gates (2026-11-18)
+
+- V3-35…V3-38 passed 4/4 in an isolated synthetic reference-rule check. Combined V3 design acceptance: 38/38 accepted (34 earlier passes + 4 new bias-control cases). This does not test a live form or deployed workflow.
+- No further questionnaire category, role, provider, event or geography options need to be added. Keep respondent intake at 10 simple Persian questions; operator owns the technical configuration.
+- Resume DEC-24 only when the read-only Data_Dictionary read succeeds: verify exact Source_Of_Truth / Update_Method tokens and row ID; then review inventory/price source binding and the profile-aware adapter. Do not apply metadata or connect to inventory before those gates.
