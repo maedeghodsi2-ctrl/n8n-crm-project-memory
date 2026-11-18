@@ -133,3 +133,11 @@ No n8n workflow was modified, executed or published as part of this audit. No li
 ## 10. Strict unit-definition identifiers
 
 The profile parser must require `unit_definition_id` and compare it against the operator's verification evidence. `source_denomination` and `base_unit` must be explicit versioned identifiers; bare values such as `RIAL`, `TOMAN` or `IRR` are not accepted. This prevents old/new Rial or other denomination variants from collapsing into one ambiguous label.
+
+## 11. Operator verification evidence contract
+
+The profile-aware adapter also requires a separate trusted evidence object matching the money-unit profile. The minimum logical payload is defined in section 17 of `PHASE1_PHASE4_AUTHORITATIVE_INVENTORY_MONEY_UNIT_AND_PRICE_VALIDATION_CONTRACT_DRAFT_2026-11-17.md`. It binds Business_ID + Config_Version + source_binding_id + exact source field/schema version + money-unit profile version and unit-definition ID + effective period + trusted verifier/time/evidence reference.
+
+This is not a new table or currency-only registry. V1 should reuse the already-governed source-binding and config-revision evidence mechanisms when their contracts are finalized. No raw customer data, price rows, access credentials, tokens or private URLs belong in this evidence object.
+
+The synthetic evidence reference cases CE-01…CE-08 passed 8/8 locally. Combined isolated reference checks are MU 28/28 + CG 12/12 + CE 8/8 = 48/48. These are not end-to-end n8n, Google Sheets, inventory or database integration tests.
