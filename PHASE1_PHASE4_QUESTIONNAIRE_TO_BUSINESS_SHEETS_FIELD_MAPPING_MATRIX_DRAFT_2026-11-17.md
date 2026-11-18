@@ -217,9 +217,9 @@ No business profile/config rows or customer records were read to obtain these he
 
 ### 11.4 Explicit schema blockers requiring internal disposition
 
-**Blocker A — Business_Category is mandatory but V3 has no categories**
+**No schema blocker for Business_Category after DEC-23 — operator-owned open text**
 
-The last saved metadata audit (execution 5104, 2026-11-15) records Business_Profile.Business_Category as Required=True, Nullable=False, Status=ACTIVE, Privacy_Class=PUBLIC, Source_Of_Truth=Business Profile. V3 and the clarified DEC-22 do not ask the respondent to choose a category and do not use a fixed industry taxonomy. A separate evidence-based internal interpretation may be prepared, but it is not the same as this public profile field and must not be copied here. Do not fill this field with a guessed value, free text, an “Other” category, or an invented UNCLASSIFIED enum. Recommended internal amendment: retain the physical column for compatibility but make it optional/nullable for new intake (with an explicit schema-version change); no live Data_Dictionary mutation is made here.
+The last saved metadata audit records Business_Profile.Business_Category as Required=True, Nullable=False, ACTIVE, PUBLIC. The respondent does not select it. The operator derives a concise, neutral open-text descriptor from Q02/Q05, reviews it, and writes it to this existing string field. There is no closed enum, fixed industry list, OTHER or UNCLASSIFIED default. If the answers are insufficient, ask one focused clarification rather than guessing. Keep the richer internal interpretation separate. No Required/Nullable metadata change is needed for this field under DEC-23.
 
 **Blocker B — Price_Currency_Unit is mandatory but V3 does not collect price data**
 
