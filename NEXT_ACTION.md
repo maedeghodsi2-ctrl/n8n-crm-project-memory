@@ -4008,3 +4008,10 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Do not apply metadata changes, write a profile, connect/read inventory, or alter source permissions while Sheets is failing or until the operator source evidence and downstream consumers are approved.
 - The existing price guard is scalar-string based and cannot consume `money-unit/v1`. Next implementation sequence: (1) re-read actual metadata and exact allowed tokens when Google Sheets is reachable, (2) approve the source-verification record and money-unit serialization, (3) build an isolated profile adapter + deterministic formatter + profile-aware guard, (4) run synthetic Rial/Toman/conflict/stale tests through that adapter, and (5) only then prepare separate live-source and permission gates.
 - Price/catalog intelligence remains outside the Phase 4 lifecycle follow-up workflow. All relevant workflows remain inactive; no provider send or activation is allowed by this design work.
+
+# NEXT ACTION — Complete price-unit evidence adapter design — 2026-11-18
+
+- Added the minimum operator verification evidence contract: Business_ID + Config_Version + source_binding_id + source field/schema version + matching profile/unit-definition version + effective dates + trusted verifier/time/evidence reference.
+- No new currency-only table/registry is proposed for V1; reuse the approved source-binding and config-revision provenance mechanisms once their contracts are finalized.
+- CE-01…CE-08 passed 8/8 in an isolated synthetic reference evaluator. Combined design checks: 48/48 (28 money-unit rules + 12 profile/guard compatibility + 8 verification-evidence checks). None is an end-to-end n8n, Google Sheets or live-inventory integration test.
+- Next implementation work remains gated by a successful read of the live Data_Dictionary to resolve exact Source_Of_Truth / Update_Method tokens and by approved access to the actual inventory/price source. No more retries during the present Sheets DNS incident.
