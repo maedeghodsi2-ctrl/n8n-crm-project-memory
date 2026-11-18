@@ -114,3 +114,18 @@
 ## ۶. محدوده این سند
 
 این سند قرارداد طراحی فرم و اعتبارسنجی است. فرم زنده، پورتال پاسخ‌دهنده، ذخیره‌سازی جدید، ستون/تب شیت، API، نقش، مجوز داده، اتصال provider، workflow، پایگاه داده یا فرایند انتشار ایجاد نمی‌کند. هیچ داده واقعی کسب‌وکار یا مشتری جمع‌آوری نشده و هیچ تست اجرایی در محیط عملیاتی انجام نشده است.
+
+## 10. DEC-24 — authoritative inventory money-unit validation
+
+The respondent-facing questionnaire does not ask for currency, denomination or amount scale. `Price_Currency_Unit` remains source-derived and mandatory under the last verified metadata snapshot.
+
+Apply the dedicated contract `PHASE1_PHASE4_AUTHORITATIVE_INVENTORY_MONEY_UNIT_AND_PRICE_VALIDATION_CONTRACT_DRAFT_2026-11-17.md`:
+- Prefer the verified inventory record when it contains both the price and explicit currency/denomination/scale metadata.
+- If inventory carries quantity only, require an operator-designated price master with exact SKU/variant/location/effective-period reconciliation.
+- Do not treat ISO code IRR alone as proof that a stored amount is Rial rather than Toman.
+- Keep money denomination distinct from stock quantity unit (piece/pack/kg/litre).
+- Ignore respondent claims about currency when they conflict with verified source data.
+- Missing, stale, malformed, unverified or conflicting source facts fail closed for the affected price-dependent behavior.
+- Conversion is never implicit; retain the source denomination for display and use only exact, approved, versioned conversion for reconciliation/calculation.
+
+The 28 MU-* cases in the contract are a synthetic acceptance specification, not executed tests. No live inventory data, workbook values, permissions, credentials, schemas or runtime state were read or changed by this amendment.
