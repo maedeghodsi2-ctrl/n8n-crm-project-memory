@@ -244,10 +244,9 @@ No schema, column, category catalogue, role, permission, workflow, provider, dat
 
 ## 26. DEC-20 — Do not require a fixed/public Business_Category for V3 onboarding (2026-11-17)
 
-V3 does not collect an industry/business-type/category choice and does not depend on a fixed taxonomy. An internal descriptive interpretation may be prepared under DEC-22, but it is not a public Business_Category value and must not be copied to that field automatically. The latest saved metadata snapshot shows Business_Profile.Business_Category is Required=True, Nullable=False, and ACTIVE. This makes the current minimum profile contract incompatible with the adopted no-fixed-taxonomy intake.
+V3 does not collect an industry/business-type/category choice from the respondent and does not depend on a fixed taxonomy. DEC-23 defines the required Business_Category value as a concise, neutral, open-text descriptor created by the platform/operator from Q02/Q05 and reviewed before writing. The existing field remains Required=True and Nullable=False; no fixed enum or default is introduced.
 
-Adopted product rule: do not ask the respondent for a category and do not invent a fixed or guessed value, including an UNCLASSIFIED default. The internal profile remains separate and operator-reviewed.
-That earlier optional/nullable proposal is superseded by DEC-23: keep the existing required string field and fill it with a concise operator-defined open-text descriptor derived from Q02/Q05 after review. No fixed enum is introduced. If evidence is insufficient, obtain a clarification instead of inventing a value.
+If evidence is insufficient to define a factual descriptor, obtain one focused clarification rather than guessing. The full internal interpretation remains separate from the short public-facing Business_Category phrase. DEC-23 supersedes the earlier optional/nullable proposal in this section.
 
 DEC-20 changes only the intake/schema compatibility contract. No live Data_Dictionary, Sheet or database metadata was changed.
 
