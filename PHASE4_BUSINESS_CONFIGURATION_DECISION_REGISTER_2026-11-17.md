@@ -313,3 +313,18 @@ Adopted rules:
 DEC-24 supersedes the earlier optional/nullable proposal in DEC-21. It also clarifies that Q10 price-list readiness is only an availability statement, not currency evidence.
 
 No live inventory, source rows, Sheet values, Data_Dictionary, Crosswalk permissions or production configuration were changed.
+
+## 31. DEC-24 — operational validation contract and test scope (2026-11-17)
+
+DEC-24 remains the accepted source-of-truth rule: the verified internal inventory/stock and price source controls currency identity, stored denomination and amount scale; the business respondent does not.
+
+The implementation-facing detail is now recorded in `PHASE1_PHASE4_AUTHORITATIVE_INVENTORY_MONEY_UNIT_AND_PRICE_VALIDATION_CONTRACT_DRAFT_2026-11-17.md`. It defines:
+- source precedence when inventory carries price vs. when a separate price master is required;
+- exact item/variant/location/effective-period reconciliation;
+- distinct ISO currency, source denomination, amount scale and stock UOM;
+- versioned and effective-dated money-unit profiles;
+- source-preserving display, decimal-safe arithmetic and explicit-only conversion;
+- stale/missing/conflicting/ambiguous-source fail-closed behavior;
+- 28 synthetic MU-* acceptance fixtures.
+
+**Status:** the 28 fixtures are specified only; they have not been executed. No actual inventory values were read. No live Sheet/Data_Dictionary/Crosswalk, source binding, permission, credential, database, workflow or provider state was changed. `Price_Currency_Unit` remains Required=True / Nullable=False in the last verified metadata snapshot and must be populated only from the verified internal profile using a separately approved serialization.
