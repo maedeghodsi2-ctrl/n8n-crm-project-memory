@@ -85,7 +85,7 @@ Do not use the currency unit as a substitute for stock UOM. Do not infer that a 
 
 ## 8. Synthetic acceptance fixture matrix
 
-The following are test specifications and expected outcomes only. They have **not** been executed. All fixtures must be synthetic and must not read or write live business/customer/inventory data.
+The following are synthetic test specifications and expected outcomes. A local, isolated reference-rule check was run against all 28 cases: **28/28 expected decisions passed**. This is a policy/reference check only, not an n8n, Google Sheets, database, provider or production integration test. All fixtures were synthetic; no live business/customer/inventory data was read or written.
 
 | Test ID | Synthetic fixture | Expected outcome |
 |---|---|---|
@@ -145,3 +145,42 @@ This contract does not authorize or perform:
 ## 11. Next work
 
 Prepare a schema-compatible serialization proposal for `Price_Currency_Unit` and an operator verification record that links the unit profile to the exact source and effective period. Then perform static review of the proposal against the actual 20-field Pilot schema and the existing Data_Dictionary contract. Do not modify live metadata or read live inventory data until separately authorized.
+
+## 12. Version-1 rollout simplification and candidate serialization
+
+To keep the first business-specific workflow simple:
+- Version 1 supports one active currency + source denomination + amount-scale profile per Business_ID/config revision.
+- If the verified inventory has multiple active denominations, currency identities or incompatible amount scales within the same business scope, do not choose a default or build a complex branch/product matrix in the first release. Block price-dependent behavior until the operator normalizes the inventory or a separately approved later schema explicitly supports multiple profiles.
+- Stock quantity UOM remains a separate matter and does not create a second money-unit profile.
+
+### Candidate value for the existing STRING field
+
+The following is a **candidate serialization only**, not an approved live value or metadata change. It illustrates the minimum deterministic payload that a STRING field could hold after downstream compatibility is verified:
+
+```json
+{
+  "schema": "money-unit/v1",
+  "profile_version": 1,
+  "currency_code": "IRR",
+  "source_denomination": "TOMAN",
+  "base_unit": "RIAL",
+  "factor_to_base": "10",
+  "amount_precision": 0
+}
+```
+
+For a Rial-denominated source, `source_denomination` is `RIAL` and `factor_to_base` is `1`. ISO currency identity remains separate from the source denomination. Decimal conversion factors are represented as strings to avoid binary-float interpretation. The exact key set, validation, serialization and consumer parsing must be versioned and approved before writing this value to `Pilot_Business_Config.Price_Currency_Unit`.
+
+The source system, exact source field, item scope, effective period, verification actor/time and evidence reference belong in a separate operator-controlled verification record; they must not be inferred from this unit payload. No physical verification registry/table is created by this draft.
+
+### Existing metadata mismatch to resolve before implementation
+
+The last verified Data_Dictionary snapshot describes `Price_Currency_Unit` as Required=True / Nullable=False, with `Source_Of_Truth=Business Profile` and a manual update path. That source ownership no longer matches DEC-24. A future approved metadata diff must move the logical source of truth to the verified internal inventory/price master and make the Config value an operator/system-derived projection. The exact allowed metadata enum/value for that source and update method must be checked against the actual Data_Dictionary before changing it.
+
+Until that metadata diff and all downstream consumers are reviewed, do not write the candidate JSON or any other unit string to a live Sheet.
+
+## 13. Local reference-check result
+
+- MU-01 through MU-28: **28/28 PASS** against an isolated, synthetic reference-rule evaluator.
+- The check covered source authority, exact item/variant/location matching, explicit money-unit evidence, expiry/freshness, amount precision, zero vs. missing, negative values, mixed profiles, approved conversion and stock-UOM distinction.
+- This result does not prove the existing workflows or any deployed code enforce the contract. No n8n node, Google Sheet, Data_Dictionary, Crosswalk, database or provider was exercised.
