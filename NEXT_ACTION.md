@@ -3951,5 +3951,15 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - The respondent-facing V3 questionnaire remains unchanged except for explaining that no category is selected by the owner. No fixed industry dropdown or per-industry branch should be added.
 - The internal interpretation contract is PHASE1_PHASE4_INTERNAL_BUSINESS_INTERPRETATION_AND_BIAS_CONTROL_CONTRACT_DRAFT_2026-11-17.md.
 - The V3 acceptance plan now contains 38 cases. Original 34 passed; execute only the four new cases V3-35…V3-38 in an isolated synthetic validator, and stop if any unsupported inference or category bias appears.
-- Keep the interpretation separate from the public Business_Category field and from executable config. No category-based feature activation, prompt selection, pricing, permission, source binding, message or workflow changes.
-- After those checks, continue the two schema blockers (Business_Category required / Price_Currency_Unit required) through internal metadata design only. Do not write source values or change live metadata until a controlled approval is complete.
+- Keep the full internal interpretation separate from the short public Business_Category descriptor. The descriptor is open-text, evidence-based and operator-approved; it is not an enum or feature switch. No category-based feature activation, prompt selection, pricing, permission, source binding, message or workflow changes.
+- After those checks, continue the remaining Price_Currency_Unit compatibility issue through internal metadata design only. Business_Category is resolved by DEC-23 without changing its Required/Nullable metadata. Do not write source values or change live metadata until a controlled approval is complete.
+
+
+# NEXT ACTION — Apply DEC-23 mapping and continue remaining Config schema review (2026-11-17)
+
+- Use Q02/Q05 to prepare a concise, neutral, operator-approved open-text Business_Category value. Do not ask the business owner to choose it and do not use a fixed industry list.
+- Preserve the raw Q02 description separately in the Intake record. Keep the richer evidence-based internal interpretation separate from the short PUBLIC Business_Category value.
+- Only write Business_Category after evidence review. If Q02/Q05 do not support a factual descriptor, request one narrow clarification; do not invent a default.
+- No external LLM receives Q02/Q05 unless exact field-level external-processing permission has been approved. The internal operator can define the text directly otherwise.
+- DEC-23 resolves the Business_Category Required=True conflict without metadata mutation. The remaining mandatory-field blocker is Price_Currency_Unit, which V3 intentionally does not collect; keep price-dependent behavior blocked pending an internal schema/policy decision.
+- Four new bias-control tests (V3-35…V3-38) remain pending; run them in an isolated synthetic validator before claiming the full 38-case suite passes.
