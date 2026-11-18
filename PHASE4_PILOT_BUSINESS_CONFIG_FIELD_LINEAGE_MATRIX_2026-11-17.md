@@ -19,7 +19,7 @@ The Crosswalk currently shows 14 MAPPED and 6 OPEN source mappings. A MAPPED lab
 | 3 | `Status` | STRING, required, field-definition ACTIVE; Config Engine; UPSERT; description says active/suspended/expired | `config_status` → target MAPPED / HIGH; Crosswalk text says active/draft/deprecated | Semantic conflict. Distinguish configuration revision lifecycle from business lifecycle. The Crosswalk wording suggests legacy active/draft/deprecated, but is not a complete enumerated source contract. Do not approve either enum by assumption. Business suspension/expiry remains a separate control-plane lifecycle. |
 | 4 | `Locale` | STRING, optional, OPEN; no source/update owner | No legacy source mapping | New owner-supplied setting if needed. Define whether BCP-47 locale is required and how it differs from channel locale. Do not infer from phone number, country or language of one message. |
 | 5 | `Timezone` | STRING, optional, OPEN; no source/update owner | No legacy source mapping | New setting, not a legacy migration. Candidate for business-operating timezone only; decide whether the field is needed. Keep separate from `Pilot_Contacts.Timezone`. Do not infer from address, country, phone or server timezone. |
-| 6 | `Price_Currency_Unit` | STRING, required, ACTIVE; Source_Of_Truth=`Business Profile`; MANUAL; BUSINESS_SCOPED; example IRR | No legacy source mapping | Required owner-supplied Business Behavior Configuration setting unless another source is evidenced. Do not treat example IRR as actual business data. Do not add duplicate column to Business_Profile. Standardize whether Source_Of_Truth labels a logical owner or physical table before changing it. |
+| 6 | `Price_Currency_Unit` | Last verified: STRING, required, ACTIVE; Source_Of_Truth=`Business Profile`; MANUAL; BUSINESS_SCOPED; example IRR | No legacy `Business_Config_Master` source mapping | Under DEC-24, this is an operator/system-derived projection from the verified internal inventory price field, or a designated price master reconciled to inventory when inventory stores quantity only. The respondent's claim is never authoritative. Keep required/non-nullable. Source_Of_Truth and Update_Method must be changed semantically, but exact controlled tokens require a successful read of the live Data_Dictionary. V1 uses one active versioned profile per Business_ID/config revision; mixed/ambiguous units block price use. No source column or Crosswalk mapping is added. |
 | 7 | `Response_Style_JSON` | JSON, optional, OPEN; no source/update owner | `greeting_enabled`, `emoji_enabled`, `offer_help` → target OPEN / LOW; all three Crosswalk rows OPEN | Candidate migration only after a versioned JSON contract. Preserve exact booleans/null semantics; reject unknown keys. This field is not message-template, send-permission or provider configuration. |
 | 8 | `Enabled_Domains_JSON` | JSON, optional, OPEN; no source/update owner | `supported_domains` → target MAPPED / HIGH | Correspondence plausible, but destination schema and allowlisted domain values remain OPEN. A list of enabled business features is not a source-binding or permission grant. |
 | 9 | `Domain_Configs_JSON` | JSON, optional, OPEN; no source/update owner | `domain_configs` → target MAPPED / HIGH; `indexer_configs` → target OPEN / LOW | Only domain_configs has a plausible mapping. Do not merge indexer_configs into it. Define schema/version and reject arbitrary executable config. |
@@ -60,7 +60,7 @@ The Crosswalk currently shows 14 MAPPED and 6 OPEN source mappings. A MAPPED lab
 
 - `Locale`
 - `Timezone`
-- `Price_Currency_Unit`
+- `Price_Currency_Unit` (no legacy mapping; sourced from the verified internal inventory/price authority under DEC-24)
 - `Business_Policies_JSON`
 - `Source_System`
 - `Source_Record_ID`
@@ -97,3 +97,8 @@ Before any live metadata write, owner/schema review must decide:
 - No `External_AI_Allowed` field is fabricated.
 - No source data rows, customer rows, business values, Sheets, Data_Dictionary, Crosswalk, registries, workflows, credentials, Qdrant collections, provider/SMS.ir endpoints, PostgreSQL schema, Docker or runtime were changed.
 - No completed synthetic acceptance suite was rerun.
+
+
+## 6. DEC-24 — Price_Currency_Unit source-of-truth update
+
+The initial read-only lineage snapshot recorded `Source_Of_Truth=Business Profile` and `Update_Method=MANUAL`; those are no longer the desired semantics. The field remains required/non-nullable, but the authoritative value comes from the operator-verified internal inventory/price master. Use inventory's actual price field and unit when complete; otherwise use a formally designated price master reconciled to exact SKU/variant/location/effective period. Do not ask the business owner or add a legacy Business_Config_Master Crosswalk row. Exact Data_Dictionary controlled labels/tokens and row ID remain unverified because the latest read-only sheet revalidation failed with `EAI_AGAIN`; do not apply a metadata edit until a successful read.
