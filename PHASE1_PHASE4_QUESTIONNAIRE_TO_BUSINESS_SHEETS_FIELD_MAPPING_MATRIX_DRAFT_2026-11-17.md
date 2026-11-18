@@ -270,4 +270,4 @@ The required value is derived by the platform operator from the verified invento
 
 The money denomination is separate from stock UOM. A valid money-unit profile does not prove stock availability and does not authorize a transaction. If sources disagree or the stored denomination cannot be proved, price-dependent use is blocked.
 
-See `PHASE1_PHASE4_AUTHORITATIVE_INVENTORY_MONEY_UNIT_AND_PRICE_VALIDATION_CONTRACT_DRAFT_2026-11-17.md` for the full model, fail-closed rules and 28 synthetic cases. These cases are specified but not executed. This addendum changes no live Sheet, Data_Dictionary, Crosswalk, permission or source binding.
+See `PHASE1_PHASE4_AUTHORITATIVE_INVENTORY_MONEY_UNIT_AND_PRICE_VALIDATION_CONTRACT_DRAFT_2026-11-17.md` for the full model, fail-closed rules and 28 synthetic cases. The 28 cases received a local, isolated synthetic reference-rule check: 28/28 expected outcomes passed; this is not a live integration test. This addendum changes no live Sheet, Data_Dictionary, Crosswalk, permission or source binding.
