@@ -26,7 +26,7 @@ The following is the exact 20-field inventory. Question references in this histo
 | 3 | `Status` | No direct question | Config revision lifecycle only; exact enum remains unresolved. Must not represent Business lifecycle or deployment status. |
 | 4 | `Locale` | No respondent question in V3; Persian is fixed by platform | Current value is not inferred from the respondent. Locale enum/schema is OPEN; do not write a code until internally approved. |
 | 5 | `Timezone` | No respondent question in V3; city/address only is collected | OPEN. City/address is not enough to silently set a timezone. Operator must verify it from an authoritative source only when the feature needs it. |
-| 6 | `Price_Currency_Unit` | No V3 question; price/currency/unit are deliberately not collected at basic intake | SCHEMA BLOCKER: Data_Dictionary snapshot marks this field Required=True, Nullable=False, Status=ACTIVE. Do not infer from city/country or use example IRR. Price-dependent capability remains blocked; base Config creation needs an internal schema decision to make it optional/nullable until price functionality is requested. |
+| 6 | `Price_Currency_Unit` | No V3 question; source-derived from the internally selected and verified inventory/price master | Keep Required=True / Nullable=False. The respondent's statement is not authoritative. The operator maps the actual source currency + denomination + scale/version. If missing or conflicting, stop price use and block Config finalization until reconciled; never infer IRR, Rial or Toman from address or examples. |
 | 7 | `Response_Style_JSON` | Q07–Q08 (tone and response length) | OPEN nested JSON contract. Preserve as Intake preferences; do not write until a small versioned enum schema is internally approved. Do not copy choices into free-text `Brand_Tone` as prompts. |
 | 8 | `Enabled_Domains_JSON` | No direct V3 mapping; Q06 is only a broad desired outcome | OPEN. Do not turn the four broad expectations into industry/domain categories. Operator may propose only existing implemented features; no automatic enablement. |
 | 9 | `Domain_Configs_JSON` | No direct respondent mapping in V3 | OPEN; operator/platform only after a feature-specific contract exists. Do not create per-industry configuration branches. |
@@ -221,9 +221,9 @@ No business profile/config rows or customer records were read to obtain these he
 
 The last saved metadata audit records Business_Profile.Business_Category as Required=True, Nullable=False, ACTIVE, PUBLIC. The respondent does not select it. The operator derives a concise, neutral open-text descriptor from Q02/Q05, reviews it, and writes it to this existing string field. There is no closed enum, fixed industry list, OTHER or UNCLASSIFIED default. If the answers are insufficient, ask one focused clarification rather than guessing. Keep the richer internal interpretation separate. No Required/Nullable metadata change is needed for this field under DEC-23.
 
-**Blocker B — Price_Currency_Unit is mandatory but V3 does not collect price data**
+**Resolution under DEC-24 — Price_Currency_Unit is mandatory and sourced internally**
 
-The same saved metadata audit records Pilot_Business_Config.Price_Currency_Unit as Required=True, Nullable=False, Status=ACTIVE. V3 deliberately does not collect currency or price units during basic intake. Do not infer from address, country, language or sample values. Recommended internal amendment: make it optional/nullable in the base Config and require it only when a price-dependent feature is internally enabled. No live metadata or Sheet change is made here.
+The saved metadata audit records Pilot_Business_Config.Price_Currency_Unit as Required=True, Nullable=False, Status=ACTIVE. V3 deliberately does not collect currency/denomination from the respondent. DEC-24 keeps the field required and sets it only from the operator-approved inventory/price source contract. If the source does not provide an unambiguous denomination/scale, or if inventory and price master conflict, do not guess; block price-dependent use and Config finalization until resolved. DEC-24 supersedes the earlier optional/nullable recommendation in DEC-21. No live metadata or Sheet change is made here.
 
 **Blocker C — no dedicated City/Address column; use the existing approved-facts array only after permission review**
 
@@ -238,3 +238,21 @@ Business_Description, Products_And_Services, Business_Hours_JSON, Timezone and S
 The field status/privacy/required values above are from saved read-only metadata execution 5104 (2026-11-15); header names and tab IDs were independently reloaded through the real resource picker on 2026-11-17. Refresh Data_Dictionary metadata before any future source write or schema mutation.
 
 The 148 existing Crosswalk rows remain Read_Allowed=False and Write_Allowed=False in the latest saved audit. No permission grant or external-AI permission is implied by the mapping. No business/customer data rows were read in this mapping pass. No Sheets values, Data_Dictionary rows, Crosswalk rows or database records were changed.
+
+
+## 12. Currency and denomination are sourced from the inventory/price master (DEC-24)
+
+- Currency is not a respondent-facing question.
+- The platform operator designates the authoritative internal inventory/price master and verifies its actual source fields and source metadata.
+- If inventory contains the sale price and its unit, that exact source is authoritative. If inventory contains quantities only, the operator must use the designated authoritative price master and confirm that it is reconciled with inventory. A business owner's verbal statement is not a data source of record.
+- The internal money contract must distinguish: ISO currency code, source denomination/unit, amount scale/decimal precision, unit-profile version, source system/field, effective-from timestamp and verification evidence.
+- Do not assume that a bare IRR string identifies whether a stored amount is Rial or Toman. The existing Price_Currency_Unit string needs an approved serialization that preserves both currency and denomination; do not write a new value format until its contract is approved.
+- If the source uses Toman, preserve Toman as the source denomination. If it uses Rial, preserve Rial. Conversion, if needed for a specific downstream interface, must be explicit and reversible; do not silently rewrite historical amounts.
+- If two source systems disagree, the operator must resolve ownership and reconciliation before price responses or transactions are enabled. Do not use the respondent's statement as the tie-breaker.
+- Historical prices retain their source unit/profile version. A later unit change creates a new effective-dated configuration; it must not reinterpret prior amounts.
+- City, address, language, market convention, example values or LLM inference are never currency evidence.
+- Respondent answer Q10 about price-list readiness only describes whether information exists. It does not establish a source, unit, currency, permission or price correctness.
+
+### Iran-specific unit safety note
+
+The ISO currency identity and the denomination used by an inventory source must remain separate. Deutsche Bundesbank identifies Iran's currency as the Iranian rial (ISO code IRR) and notes that Toman is used to denote 10 Iranian rials: https://www.bundesbank.de/resource/blob/710190/bdb65d76a0d2f93425fdb54224dc87ef/472B63F073F071307366337C94F8C870/metadaten-en-data.pdf. The Iranian currency redenomination plan approved in 2025 provides for removing four zeros and a preparation/transition period rather than an instant replacement; therefore source-unit metadata must be versioned and effective-dated, not hardcoded permanently: https://www.reuters.com/world/middle-east/iranian-parliament-approves-currency-redenomination-2025-10-05/. The source system's current denomination/version remains the authority for any given business.
