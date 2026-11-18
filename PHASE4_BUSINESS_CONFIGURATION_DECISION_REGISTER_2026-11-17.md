@@ -250,17 +250,9 @@ If evidence is insufficient to define a factual descriptor, obtain one focused c
 
 DEC-20 changes only the intake/schema compatibility contract. No live Data_Dictionary, Sheet or database metadata was changed.
 
-## 27. DEC-21 — Price_Currency_Unit is conditional, not a universal onboarding prerequisite (2026-11-17)
+## 27. DEC-21 — Historical proposal: Price_Currency_Unit optional for base Config (superseded by DEC-24)
 
-V3 intentionally does not collect prices, currency or unit information in the basic questionnaire. The latest saved metadata snapshot shows Pilot_Business_Config.Price_Currency_Unit is Required=True, Nullable=False, ACTIVE, while the field is only needed by price-dependent behavior.
-
-Adopted product rule: do not add a price/currency question to the simple intake merely to satisfy this legacy field. Never infer IRR, another currency or a unit from city, address, language, example values or country guesswork.
-Recommended internal schema resolution: revise the base Config contract so Price_Currency_Unit is optional/nullable until a price-dependent feature is enabled; at that point require exact verified currency/unit before price-related responses or operations. Do not weaken any existing price correctness guard.
-
-Until that change is internally approved and the metadata is updated through a controlled schema process, initial Config creation is blocked where the required value cannot be truthfully supplied.
-
-DEC-21 records a product/schema compatibility recommendation only. No live Sheet/Data_Dictionary/DB mutation occurred.
-
+This was the earlier proposal because the simple questionnaire did not ask respondents for currency/unit. It is now superseded. The respondent still does not supply currency/unit, but the internal inventory/price master becomes the source of truth under DEC-24. Keep Price_Currency_Unit required and populate it only from verified source metadata. Do not use an owner statement or an inferred default.
 
 ## 28. DEC-22 — Flexible internal business interpretation without fixed taxonomy or category bias (2026-11-17)
 
@@ -301,3 +293,23 @@ Adopted rule:
 This supersedes the optional/nullable Business_Category proposal in DEC-20. Keep Required=True and Nullable=False; no metadata/schema mutation is needed solely to support the new interpretation, provided the operator-approved descriptor is available.
 
 No live Business_Profile row or Data_Dictionary metadata was written or changed by this decision.
+
+
+## 30. DEC-24 — Inventory/price master is authoritative for currency and denomination (2026-11-17)
+
+The user clarified that prices and their currency/unit must always align with the platform's own inventory/stock and pricing records. The business owner's claim about whether values are Rial or Toman is not authoritative.
+
+Adopted rules:
+- Do not ask the business owner to choose or declare the currency/denomination in the intake form.
+- The operator identifies and verifies the authoritative internal inventory/price master and its actual currency, denomination and amount scale fields.
+- If inventory itself stores price and its unit, use those exact values. If the inventory system stores quantities only, use the designated authoritative price master reconciled with inventory; do not use a verbal business-owner claim as a source of record.
+- Pilot_Business_Config.Price_Currency_Unit remains required and non-nullable. It is populated only from verified source metadata/mapping, never from an example value or country guess.
+- The unit contract must preserve at least the ISO currency identity, source denomination, amount scale/precision, unit-profile version, source field/system, effective-from date and verification evidence. The current STRING column must not be populated until the approved serialization is defined.
+- A bare currency code such as IRR is insufficient where source amounts can be recorded in different denominations. Rial/Toman must be distinguished; conversion must be explicit, reversible and version-aware.
+- If inventory and price sources conflict, or the source lacks an unambiguous unit, block price quoting and transactions until the operator reconciles the source. Do not choose based on the owner statement.
+- A source-unit change creates a new effective-dated configuration revision. Historical prices retain the unit/version under which they were recorded.
+- This source-of-truth rule does not grant source read permission, external AI processing, provider access or a send permission. Exact field-level source authorization remains independent.
+
+DEC-24 supersedes the earlier optional/nullable proposal in DEC-21. It also clarifies that Q10 price-list readiness is only an availability statement, not currency evidence.
+
+No live inventory, source rows, Sheet values, Data_Dictionary, Crosswalk permissions or production configuration were changed.
