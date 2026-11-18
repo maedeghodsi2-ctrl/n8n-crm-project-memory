@@ -55,7 +55,7 @@ The Crosswalk's legacy enum `active/draft/deprecated` must not be silently trans
 ### 3.4 Price_Currency_Unit and Timezone are not legacy mappings
 
 There is no source column in these 20 Crosswalk rows for either field:
-- `Pilot_Business_Config.Price_Currency_Unit` is an ACTIVE, required, manual target setting with no verified legacy mapping. It should be supplied explicitly by the Business Admin/owner as part of Behavior Configuration unless another independently evidenced source exists. Its current Data_Dictionary Source_Of_Truth label `Business Profile` remains ambiguous and must not be changed to a physical table name without owner approval.
+- `Pilot_Business_Config.Price_Currency_Unit` is an ACTIVE, required target with no legacy `Business_Config_Master` mapping. Under DEC-24 it is derived by the platform/operator from the verified internal inventory price field, or a designated price master reconciled to inventory when inventory stores quantity only. The respondent does not supply it. The last verified `Source_Of_Truth=Business Profile` / `Update_Method=MANUAL` metadata is stale against this decision; replace the logical owner and update path only after reading the live allowed metadata vocabulary. Keep Read/Write permissions FALSE until separate approval.
 - `Business_Profile.Timezone`, `Pilot_Business_Config.Timezone` and `Pilot_Contacts.Timezone` are separate OPEN definitions. Decide business-operating versus contact-local timezone semantics; never treat one as a fallback for another.
 
 ## 4. Target Data_Dictionary checks
@@ -63,7 +63,7 @@ There is no source column in these 20 Crosswalk rows for either field:
 The live Data_Dictionary records currently show:
 - `Pilot_Business_Config.Data_Sources_JSON`, `Enabled_Domains_JSON`, `Domain_Configs_JSON`, `Field_Mappings_JSON`, `Relation_Rules_JSON` and `Response_Style_JSON` are OPEN.
 - `Pilot_Business_Config.Status` field definition is ACTIVE, but this does not approve the exact values/enums.
-- `Pilot_Business_Config.Price_Currency_Unit` is ACTIVE/Required/Manual, with `Source_Of_Truth=Business Profile` and example `IRR`. The example is metadata only, not a business record.
+- `Pilot_Business_Config.Price_Currency_Unit` was last observed ACTIVE/Required/Manual, with `Source_Of_Truth=Business Profile` and example `IRR`. Under DEC-24 the field is populated only from an operator-verified internal inventory/price source. `IRR` remains documentation-only and is not a usable currency/denomination default.
 - Business_Profile and Pilot_Business_Config each have zero data rows in the last read-only source audit; no real business value was used to infer these mappings.
 
 ## 5. Governance and implementation posture
@@ -78,3 +78,8 @@ The live Data_Dictionary records currently show:
 
 - `PHASE1_BUSINESS_DEPLOYMENT_CONFIGURATION_CONTRACT_2026-11-11.md`: three data planes, canonical Business_ID ownership, Business_Config_Master as first-plane starting source, and explicit separation of logical `data_sources` aliases from operational source binding.
 - `PHASE1_PHASE4_CONFIG_OWNERSHIP_RECONCILIATION_2026-11-17.md`: detailed field ownership, timezone/currency findings, lifecycle/control-plane conflicts.
+
+
+## 5. DEC-24 — Crosswalk consequence
+
+The 20-column legacy `Business_Config_Master` mapping remains unchanged and retains `Read_Allowed=FALSE` / `Write_Allowed=FALSE`. `Price_Currency_Unit` has no legacy source column; that fact does not mean the owner supplies it. The new authority is the operator-verified internal inventory/price master under DEC-24. No Crosswalk row is created for an inventory source unless a distinct, exact source schema is independently inspected and authorized.
