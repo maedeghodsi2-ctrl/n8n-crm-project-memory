@@ -367,3 +367,11 @@ The earlier wording that `Price_Currency_Unit` is logically in the Business Prof
 - **Intake:** V3 Q10 is price-list readiness only. The old V1 Q11 asking the owner for currency/unit is historical and must not be used.
 
 The metadata diff, field-lineage matrix, Crosswalk review and ownership-reconciliation document now carry this replacement. The actual Google Sheets revalidation failed again with `EAI_AGAIN`; no live Sheet/metadata, inventory values, customer/business rows, permissions, workflow or database was changed.
+
+## 35. DEC-24 minimal operator evidence contract (2026-11-18)
+
+The money-unit profile requires a matching internal evidence object, but V1 should not create a new currency-only table or registry. A logical evidence payload is now defined in `PHASE1_PHASE4_AUTHORITATIVE_INVENTORY_MONEY_UNIT_AND_PRICE_VALIDATION_CONTRACT_DRAFT_2026-11-17.md`. It binds the profile to exact Business_ID + Config_Version + approved source_binding_id + source field/schema version + versioned unit definition + effective period + trusted verifier/time/evidence reference. It contains no raw customer data, raw price rows, secrets or connection URLs.
+
+The implementation should reuse the already-governed source-binding and config-revision evidence mechanisms once their contracts are finalized. A new physical registry is not justified unless those existing mechanisms cannot represent the required evidence and a separate owner-approved schema decision is made.
+
+Synthetic evidence reference checks CE-01…CE-08 passed 8/8 locally. Combined reference-rule counts: MU-01…MU-28 (28/28), CG-01…CG-12 (12/12), CE-01…CE-08 (8/8) = 48/48 isolated reference decisions. This is not an end-to-end n8n/Sheets/inventory/DB integration test.
