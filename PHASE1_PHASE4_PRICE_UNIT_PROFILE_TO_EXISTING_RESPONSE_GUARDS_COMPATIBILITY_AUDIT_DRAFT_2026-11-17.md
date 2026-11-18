@@ -68,6 +68,7 @@ A successful adapter should expose a constrained output similar to:
   "source_record_ref": "SYNTH-INVENTORY-ROW-01",
   "source_amount": "1400000",
   "currency_code": "IRR",
+  "unit_definition_id": "IRAN_OLD_TOMAN_TO_OLD_RIAL_V1",
   "source_denomination": "TOMAN_PRE_REDENOMINATION",
   "money_unit_profile_version": 1,
   "source_verified": true,
@@ -99,7 +100,7 @@ These reports are context for versioning only, not permission to set a business'
 
 ## 7. Synthetic adapter reference-check
 
-A small isolated reference-rule evaluator was run against the following 10 synthetic cases. **10/10 passed**. This does not execute n8n, read Google Sheets, call inventory, prove the existing guard or authorize a workflow change.
+A small isolated reference-rule evaluator was run against the following 12 synthetic cases. **12/12 passed**. This does not execute n8n, read Google Sheets, call inventory, prove the existing guard or authorize a workflow change.
 
 | Test | Case | Expected |
 |---|---|---|
@@ -113,6 +114,8 @@ A small isolated reference-rule evaluator was run against the following 10 synth
 | CG-08 | Profile denomination does not match evidence | Block |
 | CG-09 | ISO currency code exists but source denomination is absent | Block |
 | CG-10 | Source amount precision exceeds the profile's permitted precision | Block |
+| CG-11 | Bare `RIAL` is used as a source denomination without a versioned unit definition | Block |
+| CG-12 | Profile's `unit_definition_id` does not match the operator verification evidence | Block |
 
 ## 8. Release gate before any future price integration
 
@@ -126,3 +129,7 @@ A small isolated reference-rule evaluator was run against the following 10 synth
 ## 9. Non-effects
 
 No n8n workflow was modified, executed or published as part of this audit. No live Google Sheets rows, inventory values, business/customer data, database objects, permissions, credentials, Qdrant records, SMS/provider endpoints or production behavior were changed. All inspected workflows remain inactive.
+
+## 10. Strict unit-definition identifiers
+
+The profile parser must require `unit_definition_id` and compare it against the operator's verification evidence. `source_denomination` and `base_unit` must be explicit versioned identifiers; bare values such as `RIAL`, `TOMAN` or `IRR` are not accepted. This prevents old/new Rial or other denomination variants from collapsing into one ambiguous label.
