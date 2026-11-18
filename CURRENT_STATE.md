@@ -1,3 +1,14 @@
+# CURRENT STATE ADDENDUM — Final shared runtime contract v1 approved and published — 2026-11-18
+
+- User approved finalizing one shared Phase 1 + Phase 4 architecture baseline for every project agent and future phase.
+- Canonical reference: `PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md` (final contract commit `27d0979f219dd78802c6e3cd42b6f44357cc19e9`; latest content SHA `cdb3f6cddc56b0545cad5ac27d236ef533e585aa`).
+- It finalizes logical architecture: dedicated workflow bundle per Business_ID from shared templates; shared channel/domain-neutral six-role Answer Core; Control Plane identity; separate Behavior Config, Resource Authorization Registry and Deployment Manifest; canonical inbound/evidence/customer-state/delta/Guarded Response/Outbox boundaries; agent adoption/authority rules.
+- Integrated latest other-agent work: V3 38/38 synthetic reference cases accepted; money-unit references MU 28/28 + CG 12/12 + CE 8/8 = 48/48. These are isolated reference checks, not live workflow/source/DB/provider integration tests.
+- DEC-24/25 are clarified: inventory/price master is value authority; Pilot_Business_Config.Price_Currency_Unit is only a controlled config projection; one active money-unit profile per Business_ID + Config_Version in V1; exact source/metadata/profile serialization remain gated; no invented legacy Business_Config_Master mapping.
+- Repository comparison showed 29 commits since the earlier reconciliation touching documentation only. The final baseline and this addendum make the source-of-truth hierarchy explicit. The prior design draft is marked SUPERSEDED.
+- No n8n workflow, live Sheet/metadata, DB, source binding, credential, permission, Qdrant, provider or Docker change was performed by this finalization. No live customer or inventory/price rows were read. The main workflow's last successful live read remains the prior verified inactive/unpublished version 29891f5a (79 nodes); it must be re-read before any future mutation.
+- Physical Business Registry/Resource Registry APIs, nested JSON schemas, config revision lifecycle/history, canonical Customer_ID uniqueness, PostgreSQL functions/roles/retention, live money-unit source/serialization and provider release remain OPEN/implementation-gated. User approval of the logical baseline is not release authorization.
+
 # CURRENT STATE ADDENDUM — Canonical Phase 1/Phase 4 shared runtime contract v1 draft — 2026-11-18
 
 - Added `PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_DESIGN_DRAFT_2026-11-18.md` (design draft; not owner-approved/implemented) with versioned logical interfaces for trusted execution context, canonical inbound, Business Profile/Behavior Config snapshot, resource authorization, source evidence, verified money-unit/price facts, customer context, six-role Answer Core, Guarded Response, customer-state delta, one atomic commit and Outbox/provider outcome.
