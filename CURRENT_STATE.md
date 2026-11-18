@@ -1,3 +1,12 @@
+# CURRENT STATE ADDENDUM — First shared-contract implementation plan saved — 2026-11-18
+
+- Saved `docs/superpowers/plans/2026-11-18-shared-contract-conformance-harness.md` (commit `709da575bd50b18623780843904336cacbb4142c`).
+- The first proposed implementation slice is a new isolated three-node manual/no-I/O contract conformance workflow with 12 finite fixture keys. It validates logical tenant, inbound/idempotency, config alias, source authorization and evidence invariants only.
+- It must not modify the main `bale_crm 2`, T-086, the existing deterministic extractor harness, or the Persian extractor probe. It contains no credentials or external I/O nodes. One fixture per execution; stop at first mismatch.
+- **Plan is awaiting owner review; no validator workflow has been created and no fixture execution has occurred.**
+- `NEXT_ACTION.md` now points to the final architecture and asks only for review of the first-slice plan before creating any workflow.
+- No n8n workflow, Sheet, database, permission, credential, Qdrant, provider or Docker state changed by this planning checkpoint.
+
 # CURRENT STATE ADDENDUM — Final shared runtime contract v1 approved and published — 2026-11-18
 
 - User approved finalizing one shared Phase 1 + Phase 4 architecture baseline for every project agent and future phase.
