@@ -1,3 +1,12 @@
+# CURRENT STATE ADDENDUM — Phase 1 Main Workflow ↔ Phase 4 shared-contract reconciliation — 2026-11-17
+
+- Added `PHASE1_PHASE4_MAIN_WORKFLOW_SHARED_CONTRACT_STATIC_RECONCILIATION_2026-11-17.md` (latest commit `c5c68c5caacd9bbbae7436d1ee9d47c9fed6e26a`) after read-only inspection of the live `bale_crm 2` graph and Product/Service Lookup subworkflows.
+- Confirmed live gaps: `Build Business Profile` has a hard-coded A001 Toman fallback that bypasses DEC-24; Product/Service Gateway request bodies omit Business_ID/resource-binding scope and their n8n HTTP nodes have no configured credential/auth/header (Gateway-side authorization remains unverified); `Customer_State` is looked up by User_ID only; the Guard connects to Bale direct-send preparation rather than a durable Outbox boundary.
+- The six-role Answer Core remains the target engine. Align shared input/output contracts, tenant/source resolution, source evidence, customer-state transaction and outbound boundaries; do not create industry-specific branches or a separate Phase 1 rule system.
+- DEC-25's money-unit compatibility audit confirms the candidate profile cannot be passed directly to the scalar Guard. Its 10/10 CG reference checks plus 28 prior rule checks are synthetic only, not live n8n/source integration.
+- No workflow, Sheet, customer/price data, DB, role/grant, credential, Qdrant, Provider/SMS, Docker or runtime mutation occurred. No workflow execution/new test occurred. Main `bale_crm 2` remained inactive/unpublished at the last live read.
+- Phase 4 JSON schemas, Business Registry/Control Plane API, source registry, money-unit serialization/source binding and legacy-to-Pilot cutover remain drafts/open; do not implement by assumption.
+
 # CURRENT STATE ADDENDUM — Fast-track owner recommendations — 2026-11-17
 
 - Added `PHASE1_BUSINESS_REGISTRY_OWNER_DECISION_RECOMMENDATIONS_FAST_TRACK_DRAFT_2026-11-17.md` and linked it from the decision register.
