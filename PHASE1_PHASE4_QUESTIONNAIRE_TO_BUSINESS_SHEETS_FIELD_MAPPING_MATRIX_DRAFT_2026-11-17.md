@@ -271,3 +271,11 @@ The required value is derived by the platform operator from the verified invento
 The money denomination is separate from stock UOM. A valid money-unit profile does not prove stock availability and does not authorize a transaction. If sources disagree or the stored denomination cannot be proved, price-dependent use is blocked.
 
 See `PHASE1_PHASE4_AUTHORITATIVE_INVENTORY_MONEY_UNIT_AND_PRICE_VALIDATION_CONTRACT_DRAFT_2026-11-17.md` for the full model, fail-closed rules and 28 synthetic cases. The 28 cases received a local, isolated synthetic reference-rule check: 28/28 expected outcomes passed; this is not a live integration test. This addendum changes no live Sheet, Data_Dictionary, Crosswalk, permission or source binding.
+
+## 14. DEC-25 — downstream price guard compatibility
+
+The `Price_Currency_Unit` profile must not be sent directly to the legacy scalar Response Guard. A static audit of T-434/T-436/T-437 found that the current guard expects a simple string and has no strict money-unit profile parser or source-verification check. T-437's hardcoded synthetic `"تومان"` value does not establish source provenance.
+
+The future path is: verified inventory/price source → strict versioned profile resolver + verification evidence → exact scoped price fact → deterministic source-preserving formatter → profile-aware answer guard. The LLM receives a locked display value and source references; it does not calculate or convert amounts. Until that path is approved and implemented, DEC-24 price use must remain blocked for legacy scalar-only values.
+
+See `PHASE1_PHASE4_PRICE_UNIT_PROFILE_TO_EXISTING_RESPONSE_GUARDS_COMPATIBILITY_AUDIT_DRAFT_2026-11-17.md`. Synthetic adapter reference cases CG-01…CG-10 passed 10/10 locally; no n8n integration was run and no current workflow changed.
