@@ -86,11 +86,11 @@ The actual file must contain exactly these 12 unique fixture keys:
 | `inbound_same_key_changed_hash` | Canonical Inbound Message | Return review/conflict semantics and preserve the original event |
 | `config_logical_alias_only` | Business Profile / Behavior Config | Accept logical domain/source aliases without operational locator/permission semantics |
 | `config_locator_or_secret_injection` | Business Profile / Behavior Config | Reject workbook/tab locator, token, credential, principal, access grant or executable fragment in business config |
-| `enabled_domain_without_binding` | Resource Resolution | Return not-configured/denied semantics; never infer source availability or authorization from enabled domain |
+| `enabled_domain_without_binding` | Resource Resolution | Return exactly `not_configured` when the synthetic fixture has no binding; never infer source availability or authorization from enabled domain |
 | `caller_selected_resource_rejected` | Resource Resolution | Reject caller/LLM-selected workbook, tab, collection, credential or source principal |
 | `evidence_exact_record_field_match` | Source Evidence | Accept only an exact approved field on the exact retained record/binding |
 | `evidence_cross_record_or_unknown_field` | Source Evidence | Reject a value/field borrowed from another record or an unapproved field key |
-| `guard_is_not_provider_acceptance` | Guarded Response / Outbox boundary | Confirm that a Guard-approved response is not sent/accepted and cannot advance accepted recent-turn state without Outbox provider evidence |
+| `guard_is_not_provider_acceptance` | Guarded Response / Outbox boundary | Return `guard_approved_only`; do not create provider acceptance or advance accepted recent-turn state without Outbox evidence |
 
 **Interfaces:**
 - Consumes: the canonical logical invariants in Sections 3.1–3.5 and 3.9–3.12 of the final contract.
@@ -132,7 +132,7 @@ Required pure helper signatures inside the Code node:
 - `validateSourceEvidence(input, trustedBinding) -> ValidationResult`
 - `runFixture(fixture) -> FixtureResult`
 
-The node must reject unsupported contract IDs, malformed input, wrong types, unexpected authority-bearing fields, and any attempt to elevate caller/LLM data into trusted authority. It must preserve the distinction between accepted, duplicate-noop, denied/not-configured and review-required outcomes.
+The node must reject unsupported contract IDs, malformed input, wrong types, unexpected authority-bearing fields, and any attempt to elevate caller/LLM data into trusted authority. It must preserve the distinction between accepted, duplicate-noop, denied/not-configured and review-required outcomes. The two replay fixtures carry a fully synthetic existing-journal-event record in trusted_context: same scoped idempotency key plus same hash yields duplicate-noop with no second event/state increment; same key plus changed hash yields review-required with no overwrite.
 
 - [ ] **Step 1: Re-read n8n user preferences and live state.** Verify target project/folder selection and confirm no workflow with the exact validator name already exists. Do not guess a project ID.
 - [ ] **Step 2: Read current Workflow SDK reference.** Use the SDK reference before writing workflow code.
@@ -156,11 +156,11 @@ The node must reject unsupported contract IDs, malformed input, wrong types, une
 - [ ] **Step 5: Set fixture key to `inbound_same_key_changed_hash`; execute once; require review/conflict and no overwrite.**
 - [ ] **Step 6: Set fixture key to `config_logical_alias_only`; execute once; require accepted alias-only config.**
 - [ ] **Step 7: Set fixture key to `config_locator_or_secret_injection`; execute once; require rejection.**
-- [ ] **Step 8: Set fixture key to `enabled_domain_without_binding`; execute once; require not-configured/denied, not success.**
+- [ ] **Step 8: Set fixture key to `enabled_domain_without_binding`; execute once; require exactly not-configured, not success.**
 - [ ] **Step 9: Set fixture key to `caller_selected_resource_rejected`; execute once; require rejection.**
 - [ ] **Step 10: Set fixture key to `evidence_exact_record_field_match`; execute once; require accepted exact evidence.**
 - [ ] **Step 11: Set fixture key to `evidence_cross_record_or_unknown_field`; execute once; require rejection.**
-- [ ] **Step 12: Set fixture key to `guard_is_not_provider_acceptance`; execute once; require no provider-accepted/recent-turn promotion.**
+- [ ] **Step 12: Set fixture key to `guard_is_not_provider_acceptance`; execute once; require guard_approved_only and no provider-accepted/recent-turn promotion.**
 
 For every execution, record only execution ID/status, selected fixture key, actual decision, expected decision, error codes and assertions. Runtime success alone is not PASS. Stop on the first mismatch; do not continue with later fixtures until the mismatch is understood.
 
