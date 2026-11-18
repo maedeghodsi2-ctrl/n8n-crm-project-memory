@@ -365,7 +365,7 @@ It defines the intended questionnaire-led business onboarding model and the prer
 
 ## 13. Sheet mapping follow-up
 
-The v1 question bank is cross-referenced to the existing Business Profile and Pilot Business Config schema in `PHASE1_PHASE4_QUESTIONNAIRE_TO_BUSINESS_SHEETS_FIELD_MAPPING_MATRIX_DRAFT_2026-11-17.md`. The mapping distinguishes current target fields from Intake-only facts, operator-generated provenance, new schema gaps and permissions that remain platform-controlled. In particular, Q11 explicitly asks for price currency/unit; Q16 is a requested channel only and is not an Enabled_Domains value.
+The v1 question bank is historical and superseded by the simplified Persian-only V3. Its old Q11 asking the respondent for price currency/unit must not be used. Under DEC-24, V3 does not collect currency or denomination: the operator verifies the internal inventory/price authority, and the Config Engine projects the verified versioned profile into `Pilot_Business_Config.Price_Currency_Unit`. Q10 in V3 only records price-list readiness. Q16 in the historical V1 questionnaire was a requested channel only and is not an Enabled_Domains value.
 
 
 ## 14. Persian respondent-facing rendering
@@ -410,3 +410,14 @@ Before V2 is sent to a real business, internally approve the actual language/cha
 
 پاسخ‌دهنده دسته‌بندی نمی‌کند و پلتفرم نیز به taxonomy ثابت صنعت/شغل وابسته نمی‌شود. در صورت نیاز، اپراتور از روی Q02/Q05/Q06 یک برداشت توصیفی داخلی آماده می‌کند. این برداشت باید شواهد‌محور، چندوجهی، قابل اصلاح، قابل رد و در صورت کمبود اطلاعات نامشخص بماند. از نام برند یا شهر برای حدس‌زدن نوع فعالیت، مشتری، قیمت یا رفتار استفاده نمی‌شود. برداشت داخلی به‌تنهایی قابلیت، مجوز، منبع، workflow یا سیاست را فعال نمی‌کند.
 
+
+
+## 16.7 DEC-24 — Currency and price-unit authority for V3
+
+The old V1 Q11 is historical only. Do not ask the business respondent to identify or choose currency, denomination, amount scale, price master, inventory resource or technical source.
+
+The current V3 Q10 asks only whether a price list is ready. It is not evidence of price source, amount, currency, denomination or permission. The authoritative source is:
+1. the internally verified inventory price field when it contains the price and explicit unit/scale metadata; or
+2. a formally designated price master reconciled to the exact inventory item/SKU/variant/location/effective period when inventory stores quantity only.
+
+The business profile/configuration plane stores the approved projection; it is not the amount authority. A respondent can report a discrepancy but cannot override the verified source. Missing, stale, ambiguous or conflicting unit evidence blocks price-dependent behavior.
