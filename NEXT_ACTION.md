@@ -3943,3 +3943,13 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 3. Define the smallest approved representations for City/Address, Business_Description, Products_And_Services and Business_Hours_JSON. Existing headers with OPEN metadata must not be written before their contract is approved. Keep Q03 to the main city and primary address only. Candidate use of Approved_Facts_JSON is a single owner-confirmed text fact; do not request branch lists or create a service-area/geographic coverage question.
 4. Refresh the Data_Dictionary and Crosswalk metadata through the correctly selected read-only source only after its execution trigger is available. The metadata workflow has no exposed trigger in its current definition; do not force execution or add an unnecessary trigger just for this check.
 5. Keep all 148 Crosswalk permissions deny-by-default until exact field-level read/write and external-processing approvals exist. No source rows, customers, Qdrant, provider, SMS, activation or production release.
+
+
+# NEXT ACTION — Validate flexible internal business interpretation (2026-11-17)
+
+- DEC-22 replaces fixed industry taxonomy with an internal open-vocabulary operational interpretation based on Q02/Q05/Q06, not on name, city or industry stereotypes.
+- The respondent-facing V3 questionnaire remains unchanged except for explaining that no category is selected by the owner. No fixed industry dropdown or per-industry branch should be added.
+- The internal interpretation contract is PHASE1_PHASE4_INTERNAL_BUSINESS_INTERPRETATION_AND_BIAS_CONTROL_CONTRACT_DRAFT_2026-11-17.md.
+- The V3 acceptance plan now contains 38 cases. Original 34 passed; execute only the four new cases V3-35…V3-38 in an isolated synthetic validator, and stop if any unsupported inference or category bias appears.
+- Keep the interpretation separate from the public Business_Category field and from executable config. No category-based feature activation, prompt selection, pricing, permission, source binding, message or workflow changes.
+- After those checks, continue the two schema blockers (Business_Category required / Price_Currency_Unit required) through internal metadata design only. Do not write source values or change live metadata until a controlled approval is complete.
