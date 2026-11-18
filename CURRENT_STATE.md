@@ -1,3 +1,8 @@
+# CURRENT STATE ADDENDUM — Shared contract harness plan outcome rules tightened — 2026-11-18
+
+- Updated `docs/superpowers/plans/2026-11-18-shared-contract-conformance-harness.md` to pin exact outcomes: missing binding = `not_configured`; Guard-only status = `guard_approved_only`; duplicate/replay fixtures use a synthetic existing journal event and verify no duplicate event/state-version increment.
+- Latest plan commit: `3bbe39bd07a52017814f2f0f49a0314d1e77fb32`. It remains a plan only; no workflow created or executed.
+
 # CURRENT STATE ADDENDUM — First shared-contract implementation plan saved — 2026-11-18
 
 - Saved `docs/superpowers/plans/2026-11-18-shared-contract-conformance-harness.md` (commit `709da575bd50b18623780843904336cacbb4142c`).
