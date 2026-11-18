@@ -47,15 +47,16 @@ Additional verified facts:
 
 ### 4.1 Price_Currency_Unit
 
-Replace the earlier premature recommendation “make Pilot_Business_Config the canonical owner and immediately change Data_Dictionary Source_Of_Truth to Pilot_Business_Config” with this staged rule:
+Apply DEC-24 and separate the three meanings that were previously conflated:
 
-1. **Logical owner:** Business Profile / Behavior Configuration (Phase 1 data plane 1).
-2. **Legacy starting source:** `Business_Config_Master`, as named by the Phase 1 contract.
-3. **Candidate normalized target:** `Pilot_Business_Config.Price_Currency_Unit`, because the field already exists there and is required.
-4. **Unresolved lineage:** exact mapping from the current `Business_Config_Master` field/group to the Pilot field, and the controlled cutover status. The Phase 1 contract does not establish that cutover.
-5. **Data_Dictionary correction:** do not change the current `Source_Of_Truth=Business Profile` value yet. First standardize whether Source_Of_Truth denotes a logical owner or a physical table, then register the exact legacy→target mapping. If the column means physical source, the legacy source should be explicitly represented until cutover; if it means logical owner, use the stable plane/domain name. Do not silently substitute the target table name.
-6. Do not add a duplicate currency field to the `Business_Profile` tab merely to make the current Source_Of_Truth label appear physically consistent.
-7. Do not treat `Example_Value=IRR` as a real configured currency or infer any currency from locale/address/symbol.
+1. **Configuration custodian / plane:** the field remains in the Business Profile / Behavior Configuration plane and its existing storage target remains `Pilot_Business_Config.Price_Currency_Unit`. This describes where the approved business configuration projection is stored; it does not make the business profile or respondent the source of the price amount.
+2. **Authoritative data source:** the platform/operator-verified internal inventory price field is authoritative when it contains the sale price and explicit denomination/scale metadata. If inventory stores quantity only, the operator-designated price master is authoritative only after exact item/SKU/variant/location/effective-period reconciliation to inventory.
+3. **Update path:** an operator selects and verifies the actual source; the controlled Config Engine/system creates or updates the approved configuration revision. The business respondent does not supply or override currency, denomination or amount scale.
+4. **Legacy source boundary:** the inspected 20-column `Business_Config_Master` Crosswalk contains no source mapping for this field. Do not invent one. The internal inventory/price source is a distinct, separately inspected and authorized source, not a missing legacy Business_Config_Master column.
+5. **Data_Dictionary correction:** the last verified `Source_Of_Truth=Business Profile` and `Update_Method=MANUAL` no longer reflect DEC-24. Change their semantics so the field's value is sourced from the verified internal inventory/price authority and is written through a controlled operator/Config-Engine path. First clarify whether `Source_Of_Truth` records authority or logical configuration plane. If it records authority, the approved value must identify the internal inventory/price authority; if it records only logical plane, a separate source-provenance contract must unambiguously bind the value to the inventory/price master. The exact allowed token must be read from the live Data_Dictionary; do not invent one.
+6. Keep `Required=True` / `Nullable=False` and the existing target field. Do not add a duplicate currency field to `Business_Profile`.
+7. Do not treat `Example_Value=IRR` as a real configured currency or as enough information to distinguish Rial from Toman. Use the strict versioned money-unit profile contract; no default is allowed.
+8. V1 supports one active, verified unit profile per Business_ID/config revision. Mixed/ambiguous denominations block price use rather than creating per-item/per-branch complexity.
 
 ### 4.2 Timezone
 
@@ -91,7 +92,7 @@ Until these are evidenced, keep the affected Timezone fields OPEN, do not alter 
 ## 6. Impact on Phase 4 draft
 
 This reconciliation supersedes only the premature ownership bullets in `PHASE4_BUSINESS_CONFIG_OPEN_DECISIONS_DRAFT_2026-11-16.md`:
-- Currency is logically owned by Business Profile / Behavior Configuration; exact physical lineage/cutover to `Pilot_Business_Config` is unresolved.
+- `Price_Currency_Unit` remains stored in the Behavior Configuration plane, but its authoritative value is derived from the operator-verified internal inventory/price master under DEC-24. It has no legacy `Business_Config_Master` source mapping. The old `Business Profile` / `MANUAL` metadata semantics are superseded.
 - Business timezone ownership is not established by Phase 1; `Pilot_Business_Config.Timezone` remains a candidate target, not an approved canonical field.
 - The Timezone fields in Business_Profile, Pilot_Business_Config and Pilot_Contacts are distinct scopes unless an explicit schema decision says otherwise.
 
@@ -161,7 +162,7 @@ The following prior assumptions are superseded:
 - Do not assign Price_Currency_Unit a proven legacy mapping; none exists in the inspected 20-column Crosswalk mapping.
 - Do not assign Timezone a Phase 1 source; it is absent from the reviewed Phase 1 contract and the inspected Business_Config_Master mapping.
 
-Before any metadata or source write, the architecture review must approve: (a) the Business_ID reference model against the control-plane; (b) separate business/config lifecycle states and an exact migration enum map; (c) logical-only semantics for Data_Sources_JSON vs source bindings; (d) owner-provided/new-setting semantics for Price_Currency_Unit; and (e) business vs contact timezone semantics.
+Before any metadata or source write, the architecture review must approve: (a) the Business_ID reference model against the control-plane; (b) separate business/config lifecycle states and an exact migration enum map; (c) logical-only semantics for Data_Sources_JSON vs source bindings; (d) DEC-24 inventory/price authority, controlled update path and exact allowed metadata tokens for Price_Currency_Unit; and (e) business vs contact timezone semantics.
 
 
 ## 12. Qualification — legacy config enum and timestamp evidence (2026-11-17)
@@ -171,3 +172,12 @@ The complete target field inventory is in `PHASE4_PILOT_BUSINESS_CONFIG_FIELD_LI
 - The existing Crosswalk Transformation_Rule text for `config_status` describes active/draft/deprecated. No separate source-side enum schema or exhaustive allowed-value list was independently inspected. Therefore these are candidate legacy semantics only, not a confirmed runtime enum. Any target enum, case mapping and transition table remains OPEN.
 - The Crosswalk correspondence `config_updated_at` → `Updated_At` conflicts with the target Data_Dictionary definition of `Updated_At` as `System / Event Pipeline` / `SYSTEM_AUTO`. Preserve the old timestamp as provenance/history or define a bounded one-time import rule; do not blindly copy it into the system-generated current timestamp.
 - Crosswalk MAPPED does not make a target OPEN JSON field approved. The target definitions for Enabled_Domains_JSON, Domain_Configs_JSON, Data_Sources_JSON, Field_Mappings_JSON and Relation_Rules_JSON remain OPEN.
+
+
+## 13. DEC-24 update — logical storage vs. value authority
+
+The Business Profile / Behavior Configuration plane is the configuration custodian, not the authoritative producer of the monetary amount. `Pilot_Business_Config.Price_Currency_Unit` stores the approved, versioned projection. The internal inventory/price master is the authority for currency identity, actual source denomination and amount scale. The operator verifies the exact source; the Config Engine controls the projection/update.
+
+The respondent-facing V3 questionnaire and confirmation summary must not ask the business owner for currency or unit. A claimed mismatch is recorded as a discrepancy for operator review only. No live source connection or permission is inferred from DEC-24.
+
+The legacy `Business_Config_Master` Crosswalk stays exactly as inspected; no row is fabricated for the inventory source. Exact Data_Dictionary `Source_Of_Truth` and `Update_Method` tokens remain unresolved until the live tab can be read. The last revalidation attempt failed with DNS `EAI_AGAIN`; therefore no apply-ready row ID or exact token can be certified.
