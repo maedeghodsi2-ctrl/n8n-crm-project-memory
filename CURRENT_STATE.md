@@ -515,6 +515,16 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Respondent intake remains simple: the owner provides a natural-language description and actual principal products/services; no category selector is added.
 - Internal interpretation may be a short, open-vocabulary, multi-faceted description built from Q02/Q05/Q06, with traceable evidence, explicit unknowns, operator review and correction. It is not a fixed taxonomy or mandatory one-label assignment.
 - Added PHASE1_PHASE4_INTERNAL_BUSINESS_INTERPRETATION_AND_BIAS_CONTROL_CONTRACT_DRAFT_2026-11-17.md.
-- The public Business_Profile.Business_Category field is not used to store the internal interpretation. Its Required/Nullable conflict still requires a controlled metadata/schema decision before a new profile write.
+- DEC-23 refines the storage rule: keep Business_Profile.Business_Category required and populate it with a concise, operator-approved open-text descriptor based on Q02/Q05. It is not a fixed taxonomy. The richer internal interpretation remains separate; no Business_Category schema change is required solely for V3.
 - Extended V3 acceptance matrix to 38 cases. The earlier 34 cases passed; 4 new bias-control cases are pending and must not be reported as passed yet.
 - No live schema, Sheet values, Data_Dictionary, Crosswalk permissions, workflow runtime, DB, provider, Qdrant, credentials or production behavior changed.
+
+
+# CURRENT STATE ADDENDUM — DEC-23 open-text Business_Category resolution (2026-11-17)
+
+- The latest user clarification supersedes the earlier suggestion to make Business_Category optional. The business owner does not choose a category, but the platform/operator creates a concise, open-vocabulary descriptor from explicit Q02/Q05 facts.
+- Keep the existing Business_Profile.Business_Category field Required=True / Nullable=False. Do not add a fixed industry taxonomy, enum list, OTHER or UNCLASSIFIED default.
+- The value is public-facing, so it must be concise, neutral, supported by explicit facts and operator-approved before writing. If evidence is insufficient, ask one focused clarification.
+- The detailed internal interpretation is separate; neither it nor the public descriptor independently activates features, workflows, permissions, policies, providers or outbound sending.
+- A model may suggest wording only where exact field-level external-processing approval exists; otherwise the operator derives the descriptor from the submitted facts.
+- DEC-23 resolves the previous Business_Category schema blocker. Price_Currency_Unit remains a separate required-field compatibility issue for base Config.
