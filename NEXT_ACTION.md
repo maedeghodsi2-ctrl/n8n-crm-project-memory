@@ -3999,3 +3999,12 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Execute the 14 synthetic cases in PHASE1_PHASE4_INVENTORY_PRICE_CURRENCY_UNIT_ACCEPTANCE_TEST_PLAN_DRAFT_2026-11-17.md only after an isolated validator exists. Current status is 0/14 executed.
 - Separately execute V3-35…V3-38, which remain pending. Do not claim the 38-case V3 suite fully passed yet.
 - No live inventory read, Sheets/DB write, new source binding, permission grant, provider, SMS, Qdrant, workflow activation, or production release is authorized by this note.
+
+# NEXT ACTION — Complete DEC-24 metadata and adapter gates — 2026-11-18
+
+- DEC-24 is now unambiguous: `Pilot_Business_Config.Price_Currency_Unit` is the config projection; the verified internal inventory/price master is the value authority; the controlled Config Engine/operator path updates the projection. The business owner does not supply currency or denomination.
+- The legacy `Business_Config_Master` Crosswalk remains unchanged because it has no source field for Price_Currency_Unit. Do not fabricate a legacy mapping.
+- The metadata correction draft supersedes the owner-supplied/manual recommendation. `Required=True` / `Nullable=False` stays; exact `Source_Of_Truth` and `Update_Method` values must be selected from the actual live Data_Dictionary vocabulary after a successful read.
+- Do not apply metadata changes, write a profile, connect/read inventory, or alter source permissions while Sheets is failing or until the operator source evidence and downstream consumers are approved.
+- The existing price guard is scalar-string based and cannot consume `money-unit/v1`. Next implementation sequence: (1) re-read actual metadata and exact allowed tokens when Google Sheets is reachable, (2) approve the source-verification record and money-unit serialization, (3) build an isolated profile adapter + deterministic formatter + profile-aware guard, (4) run synthetic Rial/Toman/conflict/stale tests through that adapter, and (5) only then prepare separate live-source and permission gates.
+- Price/catalog intelligence remains outside the Phase 4 lifecycle follow-up workflow. All relevant workflows remain inactive; no provider send or activation is allowed by this design work.
