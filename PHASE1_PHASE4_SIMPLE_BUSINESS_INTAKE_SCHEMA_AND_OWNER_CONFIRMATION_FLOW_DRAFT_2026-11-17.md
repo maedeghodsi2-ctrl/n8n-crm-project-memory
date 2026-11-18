@@ -128,4 +128,4 @@ Apply the dedicated contract `PHASE1_PHASE4_AUTHORITATIVE_INVENTORY_MONEY_UNIT_A
 - Missing, stale, malformed, unverified or conflicting source facts fail closed for the affected price-dependent behavior.
 - Conversion is never implicit; retain the source denomination for display and use only exact, approved, versioned conversion for reconciliation/calculation.
 
-The 28 MU-* cases in the contract are a synthetic acceptance specification, not executed tests. No live inventory data, workbook values, permissions, credentials, schemas or runtime state were read or changed by this amendment.
+The 28 MU-* cases in the contract received a local, isolated synthetic reference-rule check: 28/28 expected outcomes passed. This is not an n8n/Sheets/DB/provider integration test. No live inventory data, workbook values, permissions, credentials, schemas or runtime state were read or changed by this amendment.
