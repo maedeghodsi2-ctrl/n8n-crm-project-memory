@@ -31,8 +31,9 @@ A verified money-unit profile must distinguish the following concepts; do not co
 | Attribute | Meaning | Requirement |
 |---|---|---|
 | `profile_version` | Version of the approved unit interpretation | Required; immutable per revision |
+| `unit_definition_id` | Internal versioned definition linking this denomination to its conversion basis | Required; must match operator evidence |
 | `currency_code` | ISO 4217 currency identity | Required; e.g. IRR where appropriate |
-| `source_denomination` | The unit in which the source amount is actually stored | Required; explicit source evidence; e.g. RIAL or TOMAN |
+| `source_denomination` | The exact versioned unit in which the source amount is stored | Required; explicit source evidence; never use bare `RIAL`, `TOMAN` or `IRR` as the denomination identifier |
 | `base_unit` | Exact base unit used for internal reconciliation | Required |
 | `factor_to_base` | Exact multiplier from source denomination to base unit | Required; decimal-safe and explicit |
 | `amount_precision` | Permitted source decimal precision/scale | Required; must match source schema |
@@ -162,6 +163,7 @@ The following is a **candidate serialization only**, not an approved live value 
   "schema": "money-unit/v1",
   "profile_version": 1,
   "currency_code": "IRR",
+  "unit_definition_id": "IRAN_OLD_TOMAN_TO_OLD_RIAL_V1",
   "source_denomination": "TOMAN_PRE_REDENOMINATION",
   "base_unit": "IRR_PRE_REDENOMINATION",
   "factor_to_base": "10",
@@ -169,7 +171,7 @@ The following is a **candidate serialization only**, not an approved live value 
 }
 ```
 
-For a source explicitly storing the legacy pre-redenomination Rial, `source_denomination` is `IRR_PRE_REDENOMINATION` and `factor_to_base` is `1`. ISO currency identity remains separate from the source denomination. Decimal conversion factors are represented as strings to avoid binary-float interpretation. The exact key set, validation, serialization and consumer parsing must be versioned and approved before writing this value to `Pilot_Business_Config.Price_Currency_Unit`. Do not use the bare string `RIAL` as an everlasting unit identifier.
+For a source explicitly storing the legacy pre-redenomination Rial, `source_denomination` is `IRR_PRE_REDENOMINATION` and `factor_to_base` is `1`. ISO currency identity remains separate from the source denomination. Decimal conversion factors are represented as strings to avoid binary-float interpretation. `unit_definition_id` and the source denomination must be exact versioned identifiers. The exact key set, validation, serialization and consumer parsing must be versioned and approved before writing this value to `Pilot_Business_Config.Price_Currency_Unit`. Do not use the bare string `RIAL` as an everlasting unit identifier.
 
 The source system, exact source field, item scope, effective period, verification actor/time and evidence reference belong in a separate operator-controlled verification record; they must not be inferred from this unit payload. No physical verification registry/table is created by this draft.
 
@@ -203,4 +205,10 @@ References: Reuters (2025-10-05), https://www.reuters.com/world/middle-east/iran
 
 The current legacy response guard is also not compatible with the profile: it treats `price_currency_unit` and similar aliases as plain display strings, with no strict profile parsing or source-verification check. Do not pass the profile JSON to that guard. The static workflow compatibility review is `PHASE1_PHASE4_PRICE_UNIT_PROFILE_TO_EXISTING_RESPONSE_GUARDS_COMPATIBILITY_AUDIT_DRAFT_2026-11-17.md`.
 
-A separate synthetic adapter reference-check of CG-01…CG-10 passed 10/10. This was an isolated rule check, not n8n or provider integration.
+A separate synthetic adapter reference-check of CG-01…CG-12 passed 12/12. This was an isolated rule check, not n8n or provider integration.
+
+## 16. Strict versioned unit-identifier rule
+
+A money-unit profile must carry an internal `unit_definition_id` that is also present in the operator verification evidence. The `source_denomination` and `base_unit` identifiers must be versioned identifiers such as `TOMAN_PRE_REDENOMINATION` or `IRR_PRE_REDENOMINATION`; a bare `RIAL`, `TOMAN` or `IRR` is ambiguous and must be rejected.
+
+The additional isolated checks CG-11 and CG-12 validate rejection of a bare Rial label and rejection of a profile whose unit-definition identifier does not match the operator evidence. Together, CG-01…CG-12 pass **12/12** in the local synthetic reference evaluator. This remains a reference-rule check, not deployed integration evidence.
