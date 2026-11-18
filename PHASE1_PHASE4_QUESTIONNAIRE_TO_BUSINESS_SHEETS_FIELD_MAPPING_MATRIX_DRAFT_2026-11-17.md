@@ -140,7 +140,7 @@ Specifically, no requested channel becomes a permission; no "Other" item is auto
 | پرسش | داده/ترجیح دریافتی | نگاشت و رفتار |
 |---|---|---|
 | Q01 | نام عمومی کسب‌وکار | نامزد Business_Profile.Public_Business_Name؛ نام دقیق ستون و سازگاری نوع باید با Data_Dictionary و سرستون واقعی تأیید شود. Business_ID هرگز از پاسخ‌دهنده دریافت نمی‌شود. |
-| Q02 | معرفی کوتاه و توضیح فعالیت با بیان خود کسب‌وکار | فقط یک واقعیت توصیفی (Intake fact) با حفظ متن اصلی؛ هیچ دسته، صنعت، برچسب یا taxonomy از آن ساخته نمی‌شود. |
+| Q02 | معرفی کوتاه و توضیح فعالیت با بیان خود کسب‌وکار | واقعیت توصیفی با حفظ متن اصلی؛ در صورت نیاز برداشت داخلیِ منعطف و شواهد‌محور ساخته می‌شود، اما taxonomy ثابت/تک‌دسته اجباری ایجاد نمی‌شود و خروجی به ستون عمومی Business_Category نوشته نمی‌شود. |
 | Q03 | شهر و نشانی اصلی/شعب | تا زمان تأیید فیلدهای موجود Business_Profile به‌صورت Intake fact باقی می‌ماند. هیچ محدوده پوشش، شعاع یا polygon تولید نمی‌شود و ستون جدید فرض نمی‌شود. |
 | Q04 | ساعات اعلام‌شده فعالیت | نیازمند نگاشت/ساختار معتبر برای ساعات است؛ تا تصویب schema مناسب در Intake باقی می‌ماند. با پنجره قانونی/مجاز ارسال یکسان نیست. |
 | Q05 | نام و توضیح محصولات/خدمات اصلی | اطلاعات پایه کسب‌وکار است؛ تا زمان تأیید مدل کاتالوگ و منبع معتبر در Intake/پیشنهاد باقی می‌ماند. قیمت یا موجودی از این پاسخ ساخته نمی‌شود. |
@@ -218,7 +218,7 @@ No business profile/config rows or customer records were read to obtain these he
 
 **Blocker A — Business_Category is mandatory but V3 has no categories**
 
-The last saved metadata audit (execution 5104, 2026-11-15) records Business_Profile.Business_Category as Required=True, Nullable=False, Status=ACTIVE, Privacy_Class=PUBLIC, Source_Of_Truth=Business Profile. V3 and DEC-19 intentionally do not ask for or assign an industry/type/category. Do not fill this field with a guessed value, free text, an “Other” category, or an invented UNCLASSIFIED enum. Recommended internal amendment: retain the physical column for compatibility but make it optional/nullable for new intake (with an explicit schema-version change); no live Data_Dictionary mutation is made here.
+The last saved metadata audit (execution 5104, 2026-11-15) records Business_Profile.Business_Category as Required=True, Nullable=False, Status=ACTIVE, Privacy_Class=PUBLIC, Source_Of_Truth=Business Profile. V3 and the clarified DEC-22 do not ask the respondent to choose a category and do not use a fixed industry taxonomy. A separate evidence-based internal interpretation may be prepared, but it is not the same as this public profile field and must not be copied here. Do not fill this field with a guessed value, free text, an “Other” category, or an invented UNCLASSIFIED enum. Recommended internal amendment: retain the physical column for compatibility but make it optional/nullable for new intake (with an explicit schema-version change); no live Data_Dictionary mutation is made here.
 
 **Blocker B — Price_Currency_Unit is mandatory but V3 does not collect price data**
 
