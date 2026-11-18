@@ -1,3 +1,13 @@
+# NEXT ACTION — Review first shared-contract conformance harness plan (2026-11-18)
+
+- Final user-approved architecture baseline: `PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md`. This is the common reference for every agent, phase and business-specific workflow bundle. The earlier DESIGN_DRAFT file is marked SUPERSEDED.
+- Implementation plan: `docs/superpowers/plans/2026-11-18-shared-contract-conformance-harness.md`. It defines one isolated three-node manual workflow and 12 finite synthetic fixtures for trusted tenant context, inbound/idempotency, config alias boundaries, resource resolution and evidence integrity.
+- **Next step is owner review of the plan only.** Do not create the validator workflow until the user confirms the 12-case first slice. After confirmation, use a new manual-only/no-I/O workflow; do not modify T-086, existing extractor harnesses or live `bale_crm 2`.
+- The harness must be inactive/unpublished, exactly Manual Trigger → Synthetic Fixture Selector → deterministic Code validator, no credentials, HTTP, Sheets, PostgreSQL, Qdrant, Execute Workflow, provider or LLM nodes. Execute one fixture per run, stop on the first mismatch, and report reference-only evidence.
+- Follow-on implementation work is split into separately gated plans: Control Plane/Business Registry; Config revision/Config Engine; Resource Binding/Resolver; money-unit profile/evidence/formatter/Guard; customer identity + PostgreSQL state/event transaction; response result/Outbox; channel receive/send adapters.
+- V3 38/38 and money-unit MU 28/28 + CG 12/12 + CE 8/8 remain accepted synthetic reference results, not production integration evidence. Keep DEC-24 price use fail-closed until the actual source and metadata contract are verified.
+- Do not edit/execute/activate/publish the main workflow, read live customer/price rows, write Sheets/DB/Qdrant, change credentials/permissions, send provider messages or reopen T-500 as part of this next action.
+
 # NEXT ACTION — Review and approve shared runtime contract v1 before implementation (2026-11-18)
 
 - Design draft: `PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_DESIGN_DRAFT_2026-11-18.md`. Read it together with `PHASE1_PHASE4_MAIN_WORKFLOW_SHARED_CONTRACT_STATIC_RECONCILIATION_2026-11-17.md` and the Phase 4 DEC register.
