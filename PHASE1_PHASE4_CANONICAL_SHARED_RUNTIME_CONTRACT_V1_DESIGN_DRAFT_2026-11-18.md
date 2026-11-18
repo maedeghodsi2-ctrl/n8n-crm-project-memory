@@ -1,7 +1,9 @@
+> **SUPERSEDED 2026-11-18:** This working draft has been finalized and replaced by [PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md](PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md). Use the final baseline for all agents and phases. This file is retained as design history only.
+
 # Phase 1 + Phase 4 — Canonical Shared Runtime Contract v1 (Design Draft)
 
 **Date:** 2026-11-18  
-**Status:** DESIGN DRAFT — NOT OWNER-APPROVED / NOT IMPLEMENTED  
+**Status:** SUPERSEDED HISTORICAL DRAFT — see final contract linked above  
 **Purpose:** Define one reusable set of runtime contracts that Phase 1, Phase 4 and future phases consume through bounded adapters.  
 **Primary implementation reference:** `PHASE1_PHASE4_MAIN_WORKFLOW_SHARED_CONTRACT_STATIC_RECONCILIATION_2026-11-17.md`  
 **Architecture references:** Phase 1 runtime integration reconciliation (2026-11-10), Business Deployment Configuration contract (2026-11-11), PostgreSQL persistence boundary alignment (2026-11-08), Spec 118/119, Phase 4 decisions DEC-22…DEC-25, Control-Plane API/authorization draft (2026-11-17).
