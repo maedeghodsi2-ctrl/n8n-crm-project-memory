@@ -191,7 +191,7 @@ No business profile/config rows or customer records were read to obtain these he
 | V3 question | Exact available field(s) | Latest known metadata / outcome |
 |---|---|---|
 | Q01 business name | Business_Profile.Public_Business_Name | ACTIVE, PUBLIC, Required=True, Nullable=False. Direct candidate. Business_ID remains platform-issued and never respondent supplied. |
-| Q02 business self-description | Business_Profile.Business_Description | OPEN, INTERNAL, Required=False, Nullable=True. Keep in intake until its data contract is approved. Preserve the respondent wording; no category or label extraction. |
+| Q02 business self-description | Business_Profile.Business_Category (operator-derived open text) and Business_Profile.Business_Description (optional, OPEN) | Business_Category is ACTIVE, PUBLIC, Required=True, Nullable=False: operator creates a short neutral open-vocabulary descriptor from Q02/Q05, reviews it and uses the existing field. No fixed list or respondent-selected category. Business_Description remains OPEN and is not written until its contract is approved. Preserve the original text in Intake. |
 | Q03 city and address | No dedicated City/Address/Branch header | Keep in intake pending a minimal location representation. Do not misuse Service_Area (coverage area), Notes, or unversioned free-form JSON. |
 | Q04 business operating hours | Business_Profile.Business_Hours_JSON | OPEN, nullable. Candidate only after a small JSON schema is approved. It is not an outbound contact window. |
 | Q05 principal products/services | Business_Profile.Products_And_Services | OPEN, INTERNAL, nullable. Candidate only after the field data contract is approved; no prices/stock/status inferred. |
@@ -204,6 +204,7 @@ No business profile/config rows or customer records were read to obtain these he
 ### 11.3 V3 platform fields and operator-owned fields in Pilot_Business_Config
 
 - Business_ID: trusted platform registry only.
+- Business_Category: mandatory public string supplied by an operator-reviewed, open-vocabulary descriptive phrase based on Q02/Q05. It is not a respondent choice, closed enum, taxonomy code or automatic feature selector.
 - Config_Version and Status: Config Engine lifecycle only.
 - Locale: OPEN; Persian is fixed by the product, but do not invent a locale code or write a value before its enum/contract is approved.
 - Timezone: OPEN; do not infer from city, address, server or IP. Resolve internally only when a feature needs it.
