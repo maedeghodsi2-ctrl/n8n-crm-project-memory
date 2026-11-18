@@ -566,3 +566,13 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Currency-unit versioning was strengthened: avoid a timeless `RIAL` base; use source-evidenced, effective-dated denomination identifiers. New Rial/Qiran definitions must not be enabled without authoritative effective-date evidence and source support.
 - Read-only revalidation of Data_Dictionary/Schema_Crosswalk still failed twice with `EAI_AGAIN` at `sheets.googleapis.com`; no third attempt was made. No metadata row, live inventory value, business/customer row, workflow, credential, permission, database or provider state was changed.
 - New static compatibility audit: `PHASE1_PHASE4_PRICE_UNIT_PROFILE_TO_EXISTING_RESPONSE_GUARDS_COMPATIBILITY_AUDIT_DRAFT_2026-11-17.md`.
+
+# CURRENT STATE ADDENDUM — DEC-24 source ownership refinement and metadata access blocker (2026-11-18)
+
+- Clarified storage vs. value authority: keep the approved projection in `Pilot_Business_Config.Price_Currency_Unit`, but derive it only from the verified internal inventory price field, or a designated price master reconciled to inventory if inventory stores quantity only.
+- Business Profile / Behavior Configuration is the logical configuration plane, not the authoritative source of the price amount. The respondent does not declare currency/unit; V3 Q10 is only a price-list readiness indicator. The old V1 Q11 is historical.
+- The field remains Required=True / Nullable=False in the last verified metadata snapshot. Its old `Source_Of_Truth=Business Profile` and `Update_Method=MANUAL` semantics are superseded by DEC-24. Exact live metadata tokens and row ID are still unverified; no apply-ready row update was prepared.
+- No `Business_Config_Master` Crosswalk row is created: it has no legacy source column for this field. The internal inventory/price source is a separate operator-selected and independently authorized source.
+- V1 remains one active versioned money-unit profile per Business_ID/config revision. Multiple/ambiguous money units block price use rather than creating per-item/per-branch complexity.
+- Updated metadata diff, field-lineage matrix, Crosswalk review, ownership reconciliation and intake governance to remove the owner-supplied currency interpretation.
+- Latest read-only metadata workflow execution again failed at Data_Dictionary read with `EAI_AGAIN` for `sheets.googleapis.com`; two attempts this turn completed the required retry cycle. Stop further Sheets retries in this task. No Sheet values, live inventory, business/customer rows, Crosswalk flags, DB, credential, workflow definition, Qdrant or provider setting changed.
