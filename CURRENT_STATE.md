@@ -576,3 +576,11 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - V1 remains one active versioned money-unit profile per Business_ID/config revision. Multiple/ambiguous money units block price use rather than creating per-item/per-branch complexity.
 - Updated metadata diff, field-lineage matrix, Crosswalk review, ownership reconciliation and intake governance to remove the owner-supplied currency interpretation.
 - Latest read-only metadata workflow execution again failed at Data_Dictionary read with `EAI_AGAIN` for `sheets.googleapis.com`; two attempts this turn completed the required retry cycle. Stop further Sheets retries in this task. No Sheet values, live inventory, business/customer rows, Crosswalk flags, DB, credential, workflow definition, Qdrant or provider setting changed.
+
+# CURRENT STATE ADDENDUM — DEC-24 operator verification evidence contract (2026-11-18)
+
+- Added a minimal logical evidence payload binding a money-unit profile to Business_ID + Config_Version + approved source_binding_id + exact source field/schema version + unit definition + effective period + trusted verifier/time/evidence reference.
+- This is not a new table or currency-only registry. Reuse the future approved source-binding and config-revision evidence mechanisms; only propose a new physical object if those mechanisms cannot represent the required proof and the owner approves a separate schema decision.
+- No raw prices, customer records, credentials, tokens or private connection URLs belong in the evidence object.
+- Synthetic evidence reference checks CE-01…CE-08 passed 8/8. Combined isolated reference checks now total MU 28/28 + CG 12/12 + CE 8/8 = 48/48. These are design/reference checks, not end-to-end integration tests.
+- Google Sheets metadata revalidation remains blocked by DNS `EAI_AGAIN`; no live metadata or inventory source was read or changed.
