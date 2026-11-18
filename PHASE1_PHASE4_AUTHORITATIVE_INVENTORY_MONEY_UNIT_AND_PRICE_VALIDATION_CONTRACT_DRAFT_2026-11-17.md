@@ -212,3 +212,51 @@ A separate synthetic adapter reference-check of CG-01…CG-12 passed 12/12. This
 A money-unit profile must carry an internal `unit_definition_id` that is also present in the operator verification evidence. The `source_denomination` and `base_unit` identifiers must be versioned identifiers such as `TOMAN_PRE_REDENOMINATION` or `IRR_PRE_REDENOMINATION`; a bare `RIAL`, `TOMAN` or `IRR` is ambiguous and must be rejected.
 
 The additional isolated checks CG-11 and CG-12 validate rejection of a bare Rial label and rejection of a profile whose unit-definition identifier does not match the operator evidence. Together, CG-01…CG-12 pass **12/12** in the local synthetic reference evaluator. This remains a reference-rule check, not deployed integration evidence.
+
+## 17. Minimal operator verification evidence contract (logical only)
+
+A valid money-unit profile is not self-authenticating. The profile must be matched to a separately trusted operator verification evidence object. This is a **logical payload contract only**: it does not create a new table, registry, API, credential, source binding or permission.
+
+Minimum evidence shape:
+
+```json
+{
+  "verification_id": "VERIFY-SYNTH-01",
+  "Business_ID": "BIZ-SYNTH-01",
+  "Config_Version": "v3",
+  "source_binding_id": "SB-SYNTH-01",
+  "source_system_key": "INTERNAL-INVENTORY",
+  "source_field_key": "sale_price_unit",
+  "source_schema_version": "inventory-schema/7",
+  "profile_version": 1,
+  "unit_definition_id": "IRAN_OLD_TOMAN_TO_OLD_RIAL_V1",
+  "currency_code": "IRR",
+  "source_denomination": "TOMAN_PRE_REDENOMINATION",
+  "amount_precision": 0,
+  "effective_from": "2026-01-01T00:00:00Z",
+  "effective_to": null,
+  "verification_status": "VERIFIED",
+  "freshness": "FRESH",
+  "verified_by": "OPERATOR-REF",
+  "verified_at": "2026-11-18T00:00:00Z",
+  "evidence_ref": "EVIDENCE-REF"
+}
+```
+
+Rules:
+- `Business_ID` and `Config_Version` must exactly match the configuration revision being resolved.
+- `source_binding_id` must resolve to an independently approved operator-managed source binding; never store raw OAuth credentials, access tokens or private connection URLs here.
+- `source_system_key`, `source_field_key` and `source_schema_version` must be derived from the exact inspected resource/schema, not from the respondent, an LLM or guessed headers.
+- `profile_version`, `unit_definition_id`, currency, denomination and precision must exactly match the money-unit profile.
+- `verification_status=VERIFIED`, current freshness and a valid effective period are mandatory. A stale or expired record fails closed.
+- `verified_by`, `verified_at` and `evidence_ref` provide provenance. They are not accepted from a business respondent or source-row free text.
+- The evidence object must contain no customer data or raw inventory/pricing values. It records the proof reference and unit metadata, not the business's product catalogue.
+- A source-unit or schema change creates a new evidence revision and money-unit profile/config revision. Historical price facts retain the exact profile version used at the time.
+
+The minimum implementation should reuse the already-governed source-binding and config-revision evidence mechanisms when their contracts are finalized. Do not create a parallel registry solely for currency unless the existing approved mechanisms cannot express the required provenance and an owner-approved schema change is made.
+
+## 18. Local evidence-contract reference checks
+
+The isolated synthetic evaluator checked CE-01…CE-08: valid evidence, missing source binding, Business_ID mismatch, Config_Version mismatch, wrong source field, profile/denomination mismatch, stale/unverified status, and invalid effective period. **8/8 expected decisions passed.**
+
+This is a reference-rule check only. It did not read a live source, validate an actual source binding, call Google Sheets, execute n8n nodes or mutate any registry. Combined with the earlier reference checks, the current design has 28 money-unit-rule cases, 12 profile/guard-compatibility cases and 8 verification-evidence cases passing in isolated local evaluation. These are not end-to-end integration tests.
