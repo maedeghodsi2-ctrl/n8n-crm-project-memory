@@ -350,6 +350,6 @@ Required boundary:
 - Version 1 remains one active money-unit profile per business/config revision. Mixed or ambiguous units block price-dependent behavior; do not create per-item/per-branch matrices now.
 - The illustrative base identifier is versioned (`IRR_PRE_REDENOMINATION`), not a timeless `RIAL`. Any future Iranian new-Rial/Qiran denomination requires an authoritative effective-date notice and an explicit new profile version; ambiguous old/new Rial records block price use during any dual-circulation period.
 
-The implementation audit is `PHASE1_PHASE4_PRICE_UNIT_PROFILE_TO_EXISTING_RESPONSE_GUARDS_COMPATIBILITY_AUDIT_DRAFT_2026-11-17.md`. Its isolated synthetic adapter reference-check CG-01…CG-10 passed 10/10. This is not an n8n/Google Sheets/database/provider integration test.
+The implementation audit is `PHASE1_PHASE4_PRICE_UNIT_PROFILE_TO_EXISTING_RESPONSE_GUARDS_COMPATIBILITY_AUDIT_DRAFT_2026-11-17.md`. Its isolated synthetic adapter reference-check CG-01…CG-12 passed 12/12, including rejection of bare `RIAL` and mismatched `unit_definition_id`. This is not an n8n/Google Sheets/database/provider integration test.
 
 No n8n workflow was edited, executed or published during this audit. No live Sheet, Data_Dictionary, Crosswalk, inventory/customer data, credentials, permissions, database objects, Qdrant or provider state changed.
