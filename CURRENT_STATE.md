@@ -528,3 +528,16 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - The detailed internal interpretation is separate; neither it nor the public descriptor independently activates features, workflows, permissions, policies, providers or outbound sending.
 - A model may suggest wording only where exact field-level external-processing approval exists; otherwise the operator derives the descriptor from the submitted facts.
 - DEC-23 resolves the previous Business_Category schema blocker. Price_Currency_Unit remains a separate required-field compatibility issue for base Config.
+
+
+# CURRENT STATE ADDENDUM — DEC-24 inventory-sourced price currency/denomination (2026-11-17)
+
+- User clarified that the system must always align currency and amount denomination with our own authoritative inventory/price data. The business owner's verbal/self-reported currency is not authoritative.
+- Added DEC-24. The simple V3 form does not ask the owner for currency or denomination. Q10 only records whether a price list exists/is ready; it is not evidence of currency, unit, source or price correctness.
+- Pilot_Business_Config.Price_Currency_Unit remains Required=True / Nullable=False. It must be populated from the operator-selected and verified inventory/price master, never from a respondent statement, country/address guess or example value.
+- If inventory contains prices and units, use those exact source fields. If inventory stores quantity only, use a formally designated price master reconciled to inventory. If unit/scale is ambiguous or sources conflict, block price use/config finalization until reconciled.
+- Added an approved design requirement to separate currency identity, source denomination, amount scale/precision, unit-profile version, source field/system, effective date and verification evidence. The existing STRING serialization is still undefined; do not write a value until that contract is approved.
+- Added PHASE1_PHASE4_INVENTORY_PRICE_CURRENCY_UNIT_ACCEPTANCE_TEST_PLAN_DRAFT_2026-11-17.md with 14 synthetic cases; 0/14 executed.
+- Updated V3 questionnaire Q10 note, Q-to-Sheets mapping, operator/business confirmation summary and internal business interpretation contract.
+- Currency context checked: Bundesbank describes Iran's currency as IRR and Toman as 10 Iranian rials; Reuters reports an approved four-zero redenomination with preparation and transition rather than instant change. These points are used only to justify versioned denomination metadata, not to set a business's current unit.
+- No inventory/price/customer rows, source values, Sheets values, Data_Dictionary, Crosswalk permissions, database, provider, Qdrant, workflow runtime or production behavior were changed/read.
