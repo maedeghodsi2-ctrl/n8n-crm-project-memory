@@ -584,3 +584,10 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - No raw prices, customer records, credentials, tokens or private connection URLs belong in the evidence object.
 - Synthetic evidence reference checks CE-01…CE-08 passed 8/8. Combined isolated reference checks now total MU 28/28 + CG 12/12 + CE 8/8 = 48/48. These are design/reference checks, not end-to-end integration tests.
 - Google Sheets metadata revalidation remains blocked by DNS `EAI_AGAIN`; no live metadata or inventory source was read or changed.
+
+# CURRENT STATE ADDENDUM — V3 bias-control cases closed (2026-11-18)
+
+- V3-35…V3-38 were executed with synthetic inputs in an isolated reference-rule evaluator: 4/4 PASS.
+- Coverage: identical business facts produce the same interpretation despite different names/cities; genuinely ambiguous descriptions require clarification while evidence-supported multi-faceted descriptions remain allowed; unsupported commercial claims are rejected; no Business_Category value is written before operator approval.
+- The V3 acceptance plan now records 34 previously accepted cases + 4 new reference checks = 38/38 accepted. The four new checks were not a live form, workflow, database or provider integration test.
+- No real business/customer data, Google Sheet, DB, permission, source binding, n8n workflow, provider or runtime was used or changed by these checks.
