@@ -247,7 +247,7 @@ No schema, column, category catalogue, role, permission, workflow, provider, dat
 V3 does not collect an industry/business-type/category choice and does not depend on a fixed taxonomy. An internal descriptive interpretation may be prepared under DEC-22, but it is not a public Business_Category value and must not be copied to that field automatically. The latest saved metadata snapshot shows Business_Profile.Business_Category is Required=True, Nullable=False, and ACTIVE. This makes the current minimum profile contract incompatible with the adopted no-fixed-taxonomy intake.
 
 Adopted product rule: do not ask the respondent for a category and do not invent a fixed or guessed value, including an UNCLASSIFIED default. The internal profile remains separate and operator-reviewed.
-Recommended internal schema resolution: retain the physical column for compatibility but revise its metadata to Required=False, Nullable=True for new profile records, with an explicit schema-version increment and matching validation changes. Until that internal change is approved and propagated, a new profile record must not be written by bypassing or fabricating the field.
+That earlier optional/nullable proposal is superseded by DEC-23: keep the existing required string field and fill it with a concise operator-defined open-text descriptor derived from Q02/Q05 after review. No fixed enum is introduced. If evidence is insufficient, obtain a clarification instead of inventing a value.
 
 DEC-20 changes only the intake/schema compatibility contract. No live Data_Dictionary, Sheet or database metadata was changed.
 
@@ -274,7 +274,7 @@ Adopted design:
 - Every meaningful assertion must be traceable to the actual respondent answer. Uncertain details remain unknown or are sent for clarification.
 - Do not infer business model, customer behavior, prices, opening practices, warranties, return policies, urgency, service level or other traits from business name, city, geography or stereotypes about an industry.
 - The operator may correct or reject the proposed interpretation. It is not shown as a definitive category to the business owner unless a factual summary specifically needs it.
-- The internal interpretation is not stored in the public Business_Category field and does not by itself enable a workflow, feature, data source, provider, permission, outbound message, pricing rule or business policy.
+- A concise operator-approved descriptor may populate the existing public Business_Category string field as open text; the full internal interpretation remains separate. Neither the descriptor nor the full interpretation by itself enables a workflow, feature, data source, provider, permission, outbound message, pricing rule or business policy.
 - No separate fixed category list or per-industry setup branch is created. Only demonstrated operational needs may lead to a narrowly scoped future configuration.
 
 The internal design contract is PHASE1_PHASE4_INTERNAL_BUSINESS_INTERPRETATION_AND_BIAS_CONTROL_CONTRACT_DRAFT_2026-11-17.md.
@@ -282,3 +282,23 @@ The internal design contract is PHASE1_PHASE4_INTERNAL_BUSINESS_INTERPRETATION_A
 DEC-22 supersedes the broad "no internal interpretation" reading of DEC-19/DEC-20 while preserving the rule that respondents never choose a fixed category and the system never depends on a closed industry taxonomy.
 
 No schema, field, workflow, source permission, DB, provider, live form or operational behavior was changed by this decision.
+
+
+## 29. DEC-23 — Operator-defined open-text Business_Category; no fixed industry list (2026-11-17)
+
+The user clarified that category selection is removed from the respondent-facing form, but the platform team still defines the business descriptor. The platform must not depend on a narrow, preselected list of industries or business types.
+
+Adopted rule:
+- Keep the existing Business_Profile.Business_Category field (STRING, PUBLIC, Required=True, Nullable=False in the last verified metadata snapshot).
+- The respondent never selects or supplies this value.
+- The platform/operator defines a short, neutral, open-vocabulary descriptor from the explicit Q02 business description and Q05 products/services.
+- The descriptor may combine multiple aspects (for example, selling and repairing a product type) and is not restricted to a single fixed industry enum.
+- A model may propose wording only where exact field-level external-processing permission exists; otherwise the operator determines the phrase directly from the submitted business facts. In every case, the operator reviews and approves the final value before it is written.
+- The original Q02 text remains preserved separately in the Intake record. The optional Business_Description field remains OPEN and is not written until its own contract/permission is approved.
+- If the source answers are not sufficient to define a neutral factual descriptor, ask one focused clarification; do not default to OTHER, UNCLASSIFIED, or an invented label.
+- The descriptor is public-facing, so it must be factual, concise and safe to display. It must not encode stereotypes, sensitive assumptions, customer behavior, geography-based inference, or speculative service promises.
+- The descriptor is not a feature switch, pricing input, policy, permission, workflow selector or source authorization. Business behavior continues to be derived from explicit needs, verified facts and separate release gates.
+
+This supersedes the optional/nullable Business_Category proposal in DEC-20. Keep Required=True and Nullable=False; no metadata/schema mutation is needed solely to support the new interpretation, provided the operator-approved descriptor is available.
+
+No live Business_Profile row or Data_Dictionary metadata was written or changed by this decision.
