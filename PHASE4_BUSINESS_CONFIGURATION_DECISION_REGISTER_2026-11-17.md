@@ -233,22 +233,20 @@ DEC-18 supersedes DEC-17 for the respondent-facing question set and control surf
 No live form, respondent account, panel, Sheet/DB/schema/role/grant/workflow/credential/provider/Qdrant/Docker/runtime mutation or real data collection was performed. No tests were executed.
 
 
-## 25. DEC-19 — No business-industry taxonomy in initial intake (2026-11-17)
+## 25. DEC-19 — No respondent-selected or fixed business-industry taxonomy in initial intake (2026-11-17)
 
-For the current onboarding stage, do not classify a business by industry, business type, category, tag or predefined sector. The respondent describes the business and its products/services in their own words within the bounded text fields. Preserve that description as supplied; do not force it into a category, and do not create per-industry option catalogues or configuration branches.
+For the current onboarding stage, the respondent does not select an industry/business-type category, and the platform does not depend on a fixed sector list or one-category-per-business taxonomy. The business describes itself in its own words, and the original description is preserved.
 
-The platform may use the descriptive facts to understand the requested service at runtime, but this does not authorize a stored business category, a manually maintained industry taxonomy, or one-by-one onboarding rules for every type of business. The current intake remains generic and small. Revisit classification only when a demonstrated product need exists and a separate platform decision is made.
-
-DEC-19 applies to the initial respondent intake and supersedes any earlier suggestion that an operator should classify Q02 into an industry category. It does not remove internal safety controls or the high-level functional choices in Q06.
+The later DEC-22 clarifies that this does not prohibit an internal evidence-based and operator-reviewed descriptive interpretation of the business. That interpretation is not a fixed taxonomy, does not need one label per business, and must not automatically drive capabilities or policies. DEC-22 supersedes the earlier wording only where DEC-19 could be read as prohibiting all internal interpretation.
 
 No schema, column, category catalogue, role, permission, workflow, provider, database or live form was created or changed. No real business data was collected.
 
 
-## 26. DEC-20 — Do not require Business_Category for V3 onboarding (2026-11-17)
+## 26. DEC-20 — Do not require a fixed/public Business_Category for V3 onboarding (2026-11-17)
 
-V3 intentionally collects no industry/business-type/category choice, and the platform will not assign a manual or automatic category at initial intake. The latest saved metadata snapshot shows Business_Profile.Business_Category is Required=True, Nullable=False, and ACTIVE. This makes the current minimum profile contract incompatible with the adopted no-taxonomy intake.
+V3 does not collect an industry/business-type/category choice and does not depend on a fixed taxonomy. An internal descriptive interpretation may be prepared under DEC-22, but it is not a public Business_Category value and must not be copied to that field automatically. The latest saved metadata snapshot shows Business_Profile.Business_Category is Required=True, Nullable=False, and ACTIVE. This makes the current minimum profile contract incompatible with the adopted no-fixed-taxonomy intake.
 
-Adopted product rule: do not ask the respondent for a category and do not have the operator invent one, including an UNCLASSIFIED value unless such a value is separately defined and approved.
+Adopted product rule: do not ask the respondent for a category and do not invent a fixed or guessed value, including an UNCLASSIFIED default. The internal profile remains separate and operator-reviewed.
 Recommended internal schema resolution: retain the physical column for compatibility but revise its metadata to Required=False, Nullable=True for new profile records, with an explicit schema-version increment and matching validation changes. Until that internal change is approved and propagated, a new profile record must not be written by bypassing or fabricating the field.
 
 DEC-20 changes only the intake/schema compatibility contract. No live Data_Dictionary, Sheet or database metadata was changed.
@@ -263,3 +261,24 @@ Recommended internal schema resolution: revise the base Config contract so Price
 Until that change is internally approved and the metadata is updated through a controlled schema process, initial Config creation is blocked where the required value cannot be truthfully supplied.
 
 DEC-21 records a product/schema compatibility recommendation only. No live Sheet/Data_Dictionary/DB mutation occurred.
+
+
+## 28. DEC-22 — Flexible internal business interpretation without fixed taxonomy or category bias (2026-11-17)
+
+The user clarified the intended approach: the platform team determines how to understand and describe a business internally, but must not tie that understanding to a narrow list of predefined industry categories. This refines DEC-19 and DEC-20.
+
+Adopted design:
+- The business owner continues to provide a natural-language description and short list of actual products/services; no category question is added.
+- Preserve the respondent's original description verbatim.
+- When helpful, the platform/operator creates a concise internal operational interpretation based on Q02, Q05 and Q06. It may be multi-faceted, descriptive and open-vocabulary; no forced single label or closed industry taxonomy.
+- Every meaningful assertion must be traceable to the actual respondent answer. Uncertain details remain unknown or are sent for clarification.
+- Do not infer business model, customer behavior, prices, opening practices, warranties, return policies, urgency, service level or other traits from business name, city, geography or stereotypes about an industry.
+- The operator may correct or reject the proposed interpretation. It is not shown as a definitive category to the business owner unless a factual summary specifically needs it.
+- The internal interpretation is not stored in the public Business_Category field and does not by itself enable a workflow, feature, data source, provider, permission, outbound message, pricing rule or business policy.
+- No separate fixed category list or per-industry setup branch is created. Only demonstrated operational needs may lead to a narrowly scoped future configuration.
+
+The internal design contract is PHASE1_PHASE4_INTERNAL_BUSINESS_INTERPRETATION_AND_BIAS_CONTROL_CONTRACT_DRAFT_2026-11-17.md.
+
+DEC-22 supersedes the broad "no internal interpretation" reading of DEC-19/DEC-20 while preserving the rule that respondents never choose a fixed category and the system never depends on a closed industry taxonomy.
+
+No schema, field, workflow, source permission, DB, provider, live form or operational behavior was changed by this decision.
