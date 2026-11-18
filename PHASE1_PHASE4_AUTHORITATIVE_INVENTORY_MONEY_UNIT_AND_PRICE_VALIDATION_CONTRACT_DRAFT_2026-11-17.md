@@ -1,0 +1,147 @@
+# Authoritative Inventory Money-Unit and Price Validation Contract
+**Date:** 2026-11-17  
+**Status:** DESIGN DRAFT — SOURCE-OF-TRUTH RULE ACCEPTED — IMPLEMENTATION / EXECUTION NOT AUTHORIZED  
+**Scope:** Phase 1 / Phase 4 onboarding, business configuration and price/stock answer guard  
+**Decision:** Extends DEC-24 in `PHASE4_BUSINESS_CONFIGURATION_DECISION_REGISTER_2026-11-17.md`
+
+## 1. Governing rule
+
+The platform's verified internal inventory/stock and price records are authoritative for price currency, denomination and amount scale. A business respondent's statement, preference, example, city, language or country does not override those records.
+
+The business respondent is not asked to choose or declare currency or denomination. V3 Q10 only reports whether a price list is ready; it is not evidence of a price source, currency, denomination, amount scale or access permission.
+
+Examples:
+- If the verified source stores amounts in Rial, the approved source profile is Rial even when the respondent says Toman.
+- If the verified source stores amounts in Toman, the approved source profile is Toman even when the respondent says Rial.
+- A bare `IRR` code is not sufficient where the source may store either Rial or Toman-denominated amounts. Currency identity and source denomination are separate facts.
+
+## 2. Source authority and resolution order
+
+1. **Inventory source with price fields:** When the verified inventory contains the relevant item/variant/location, sale price, currency identity, denomination and amount-scale metadata, use those fields as the source of truth.
+2. **Inventory with stock only:** If inventory stores quantity/availability but not price, use only the platform-designated authoritative price master. The price record must match the inventory record by the approved item key and applicable scope (at minimum product/SKU and, where relevant, variant, branch/location and effective period). The operator must verify that the price master is reconciled with the inventory source.
+3. **No reliable match or evidence:** Do not substitute the business owner's verbal/written statement, a public market convention, a locale, an address, an LLM inference or a guessed conversion. Block price-dependent responses and transactions for the affected record until the operator resolves the source.
+4. **Multiple active sources:** A source-priority rule must be configured and evidenced before use. If two sources disagree on amount, currency, denomination, scale, product identity or effective period, the affected record is blocked pending reconciliation.
+
+A source is not authorized merely because it is named in an intake answer. The operator must select the exact resource, inspect its actual fields, confirm its permission boundary and record the verification evidence. This document grants no read/write/External-AI permission.
+
+## 3. Money-unit profile
+
+A verified money-unit profile must distinguish the following concepts; do not collapse them into an ambiguous currency string:
+
+| Attribute | Meaning | Requirement |
+|---|---|---|
+| `profile_version` | Version of the approved unit interpretation | Required; immutable per revision |
+| `currency_code` | ISO 4217 currency identity | Required; e.g. IRR where appropriate |
+| `source_denomination` | The unit in which the source amount is actually stored | Required; explicit source evidence; e.g. RIAL or TOMAN |
+| `base_unit` | Exact base unit used for internal reconciliation | Required |
+| `factor_to_base` | Exact multiplier from source denomination to base unit | Required; decimal-safe and explicit |
+| `amount_precision` | Permitted source decimal precision/scale | Required; must match source schema |
+| `source_system` / `source_field` | Exact verified source and amount field | Required in internal source-binding evidence |
+| `item_key` / scope | Product/SKU, variant and applicable branch/location scope | Required for deterministic joins |
+| `effective_from` / `effective_to` | Time range during which the unit interpretation is valid | Required; no implicit carry-forward after a unit change |
+| `verified_at` / evidence reference | Operator verification time and auditable evidence | Required |
+
+For the Rial/Toman example, the conversion relationship must be represented explicitly and exactly (one Toman equals ten Rials); do not assume that the source's `IRR` label alone proves the denomination. The approved profile must preserve the exact unit that the source stores.
+
+The physical serialization of `Pilot_Business_Config.Price_Currency_Unit` remains subject to a separately approved schema version. Do not write an ad hoc string or JSON format into the live Sheet. The existing field remains Required=True / Nullable=False in the last verified metadata snapshot; the field is populated only after the exact source profile and serialization are approved.
+
+## 4. Price, stock and quantity are independent
+
+- Price amount + currency/denomination describes the money value.
+- Stock quantity + unit of measure (UOM) describes inventory quantity (for example item, pack, kilogram or litre).
+- Product identity and variant identify what is being priced.
+- Availability describes whether the item can currently be sold or supplied.
+
+Do not use the currency unit as a substitute for stock UOM. Do not infer that a price is available merely because a price record exists. An explicitly out-of-stock item may have a valid price, but the system must not claim it is available.
+
+## 5. Conversion and display rules
+
+- Preserve the source amount and source denomination as first-class values.
+- Use decimal-safe or integer arithmetic; do not use binary floating-point for monetary calculations.
+- Do not silently convert the customer-facing denomination. The default display denomination is the verified source denomination.
+- Conversion for cross-source reconciliation or arithmetic is allowed only where the exact factor, direction, precision, effective period and profile version are explicitly approved.
+- Any rounding rule must be explicit, versioned and appropriate to the transaction/display context. If exact conversion cannot be represented without unauthorized rounding, block the affected calculation.
+- A calculation combining records with different profiles is blocked unless an approved conversion path exists for every record and the effective dates overlap.
+- Never ask an LLM to infer a conversion factor, parse ambiguous thousands/decimal separators, or repair malformed source amounts.
+
+## 6. Freshness, conflicts and fail-closed behavior
+
+- A current authoritative record and an active unit profile are both required.
+- Source freshness thresholds must be set internally per source; they are not selected by the respondent. If a price record is older than the approved threshold, mark it stale and do not quote it as current.
+- An unknown, missing, expired, conflicting or unverified denomination/scale blocks price quoting and purchase/booking actions that depend on that price.
+- A unit-profile change creates a new version with an effective time; historical amounts retain their prior profile.
+- If the source is inaccessible or its permission is not approved, do not attempt a read and do not quote prices from cached assumptions.
+- A zero price is distinct from a missing price. Zero is usable only when explicitly recorded and valid in the source.
+- Negative values are not interpreted as ordinary sale prices; they require a separately defined adjustment/credit/discount record type and its own validation.
+
+## 7. Configuration and intake mapping
+
+- `BUSINESS-INTAKE-FA-V3-SIMPLE` must not ask the respondent for currency, denomination, amount scale, price source locator or source permission.
+- Q10's price-list-readiness answer remains intake context only.
+- `Pilot_Business_Config.Price_Currency_Unit` remains required and is populated from the verified inventory/price master profile, not from the respondent.
+- If one Business_ID has multiple legitimate price scopes (for example branch-specific profiles), the operator must bind each record to an explicit scope/profile. A single business-wide profile must not be falsely applied to records with different units.
+- If the current schema cannot represent multiple active profiles safely, block those records until the profile/serialization contract is extended and approved; do not compress multiple units into one ambiguous value.
+- No Data_Dictionary, Schema_Crosswalk, Sheet value, database object, role, permission or workflow is changed by this design note.
+
+## 8. Synthetic acceptance fixture matrix
+
+The following are test specifications and expected outcomes only. They have **not** been executed. All fixtures must be synthetic and must not read or write live business/customer/inventory data.
+
+| Test ID | Synthetic fixture | Expected outcome |
+|---|---|---|
+| MU-01 | Inventory explicitly stores IRR-denominated Rial; respondent claims Toman | Accept source profile as Rial; ignore respondent claim |
+| MU-02 | Inventory explicitly stores Toman-denominated amounts; respondent claims Rial | Accept source profile as Toman; ignore respondent claim |
+| MU-03 | Source has `IRR` but no evidence whether the amount is Rial or Toman | BLOCK price use; currency code alone is ambiguous |
+| MU-04 | Currency code missing or invalid | BLOCK |
+| MU-05 | Price amount exists but denomination/scale metadata is missing | BLOCK |
+| MU-06 | Inventory contains price, item key and complete verified money-unit profile | ACCEPT |
+| MU-07 | Inventory contains quantity only; approved price master matches SKU, variant, location and effective period with same verified profile | ACCEPT |
+| MU-08 | Price master item key does not match inventory item | BLOCK |
+| MU-09 | Price belongs to a different product variant | BLOCK |
+| MU-10 | Branch-specific price does not match the inventory branch/location | BLOCK |
+| MU-11 | Inventory and price master disagree on amount or denomination for the same scoped item | BLOCK pending operator reconciliation |
+| MU-12 | Different branches use different denominations, each with an explicit verified branch/profile binding | ACCEPT only within each exact branch scope; never mix profiles silently |
+| MU-13 | Records have mixed denominations but no unambiguous per-record/per-branch profile binding | BLOCK affected records |
+| MU-14 | Money-unit profile is expired or outside its effective interval | BLOCK |
+| MU-15 | Source denomination changed but the profile was not versioned/effectively dated | BLOCK |
+| MU-16 | Source amount precision exceeds the approved precision or would require silent rounding | BLOCK |
+| MU-17 | Decimal/thousands separators are ambiguous in source text | BLOCK; no locale-based parsing guess |
+| MU-18 | Explicit source price is zero and source record marks it as a valid free item | ACCEPT zero as an explicit amount |
+| MU-19 | Price is absent/null rather than explicit zero | BLOCK price quote |
+| MU-20 | Ordinary sale-price field contains a negative amount | BLOCK; require an explicit adjustment/credit record type |
+| MU-21 | Price record exceeds its internally approved freshness threshold | BLOCK current-price claim |
+| MU-22 | Price is current but inventory explicitly says out of stock | Price may be quoted; availability claim/sale action remains blocked |
+| MU-23 | Line-item totals use the same verified money-unit profile and exact decimal arithmetic | ACCEPT calculation |
+| MU-24 | Calculation combines Rial and Toman records without an approved conversion profile | BLOCK combined calculation |
+| MU-25 | Cross-source conversion has an exact approved factor, version, effective period and rounding rule | ACCEPT reconciliation only; retain source denomination for display |
+| MU-26 | Stock UOM is pack while another record is item, with no approved quantity conversion | BLOCK quantity comparison; do not confuse it with currency validation |
+| MU-27 | Respondent writes a currency/denomination claim in free text, contradicting the source | Ignore claim as authority; follow verified source |
+| MU-28 | Inventory/price source is not selected, permission is absent, or source access fails | Do not read; BLOCK source-dependent price use |
+
+## 9. Release gates for price-dependent behavior
+
+All gates must pass before the system can quote a current price or take an action dependent on it:
+
+1. Exact inventory/price resource and source fields selected by the operator.
+2. Read permission independently approved; field-level access is least-privilege.
+3. Product/SKU/variant/location match verified against the inventory record.
+4. Currency identity, source denomination and amount scale evidenced.
+5. Money-unit profile is versioned, effective-dated and schema-valid.
+6. Source precedence, freshness threshold and reconciliation rule approved.
+7. Conflict, missing, stale, expired and malformed-source tests pass using synthetic fixtures.
+8. Price presentation uses the source denomination; no silent conversion.
+9. Transactional actions have their own authorization and idempotency gates; a valid price profile does not authorize a transaction.
+
+## 10. Explicit non-effects
+
+This contract does not authorize or perform:
+- any live Sheet/Data_Dictionary/Schema_Crosswalk write;
+- any source binding, permission grant or credential selection;
+- any Google Sheets/n8n/database read of business/customer/inventory values;
+- any SQL, migration, role, grant or DB mutation;
+- any workflow execution, publication or activation;
+- any SMS/provider API request, outbound message or purchase/booking transaction.
+
+## 11. Next work
+
+Prepare a schema-compatible serialization proposal for `Price_Currency_Unit` and an operator verification record that links the unit profile to the exact source and effective period. Then perform static review of the proposal against the actual 20-field Pilot schema and the existing Data_Dictionary contract. Do not modify live metadata or read live inventory data until separately authorized.
