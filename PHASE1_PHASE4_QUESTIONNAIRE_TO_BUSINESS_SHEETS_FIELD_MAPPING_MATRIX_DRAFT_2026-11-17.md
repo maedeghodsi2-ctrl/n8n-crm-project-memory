@@ -278,4 +278,4 @@ The `Price_Currency_Unit` profile must not be sent directly to the legacy scalar
 
 The future path is: verified inventory/price source → strict versioned profile resolver + verification evidence → exact scoped price fact → deterministic source-preserving formatter → profile-aware answer guard. The LLM receives a locked display value and source references; it does not calculate or convert amounts. Until that path is approved and implemented, DEC-24 price use must remain blocked for legacy scalar-only values.
 
-See `PHASE1_PHASE4_PRICE_UNIT_PROFILE_TO_EXISTING_RESPONSE_GUARDS_COMPATIBILITY_AUDIT_DRAFT_2026-11-17.md`. Synthetic adapter reference cases CG-01…CG-10 passed 10/10 locally; no n8n integration was run and no current workflow changed.
+See `PHASE1_PHASE4_PRICE_UNIT_PROFILE_TO_EXISTING_RESPONSE_GUARDS_COMPATIBILITY_AUDIT_DRAFT_2026-11-17.md`. Synthetic adapter reference cases CG-01…CG-12 passed 12/12 locally, including strict versioned-unit-identifier checks; no n8n integration was run and no current workflow changed.
