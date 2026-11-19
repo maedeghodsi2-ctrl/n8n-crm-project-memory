@@ -387,3 +387,13 @@ A single-use approval contract is defined in `PHASE4_ONE_TIME_PERSONAL_DEVICE_SM
 The local synthetic reference checks OT-01…OT-28 (28 cases) and OS-01…OS-04 / DR-01…DR-04 (8 cases) passed 36/36. These do not exercise deployed n8n dispatch, provider APIs, the live line/template/permission rows or the atomic DB reservation mechanism.
 
 **Stop/go:** provider API read access PASS; internal sender-line registration BLOCKED (0 rows); approved template BLOCKED (0 rows); one-message cost NOT VERIFIED; personal recipient/one-off permission NOT ESTABLISHED; atomic one-time reservation NOT PROVEN; Sender POST nodes remain disabled; manual send authorization remains false. No actual message is authorized by this decision.
+
+## 37. DEC-26 implementation audit — static send lock and atomic reservation are different controls (2026-11-18)
+
+Read-only review of Sender Adapter `zYwfMU6WC4HgqDc2` found:
+- The input validator trusts supplied booleans `claim_verified`, `dispatch_authorized` and `attempt_persisted`; it does not itself perform an atomic single-use reservation.
+- `Hard Lock — Send Authorization Forced False` unconditionally writes `manual_send_authorized=false`; the IF gate requires it to be true, so the POST branches remain unreachable.
+- The parent Attempt no-send path conditionally updates a matching `Phase4_Message_Attempts` row by Attempt_ID + Business_ID + Action_Candidate_ID + Claim_Token + prepared status, then reads it back. This proves no-send finalization, not concurrent atomicity.
+- The synthetic parent harness inserts one fixture and verifies the blocked status; it does not race concurrent claims or prove unique idempotency/compare-and-set semantics.
+
+Consequently, atomic one-time reservation remains **NOT PROVEN**. No send lock, node, credential, workflow or Data Table was changed. The detailed audit and required concurrency cases are in `PHASE4_ONE_TIME_PERSONAL_DEVICE_SMOKE_TEST_AUTHORIZATION_AND_DELIVERY_CONTRACT_DRAFT_2026-11-18.md` section 12. A separate owner-approved implementation and concurrency acceptance are required before any real send.
