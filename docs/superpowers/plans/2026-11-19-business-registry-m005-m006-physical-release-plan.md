@@ -195,3 +195,10 @@
 - Production send/receive, Provider/Bale/SMS calls, credential changes, Docker/deployment changes or live customer/price/source data reads.
 
 **Execution gate:** This is a future physical-release plan. Task 0 is not yet satisfied. No SQL or migration implementation should start until the exact platform-owner decisions, trusted import manifest, retention policy values, roles and migration identity are recorded.
+
+
+## Migration responsibility clarification — no lifecycle event before M005
+
+The additive Business Registry prerequisite in Task 1 owns identity roots, approved Business_ID registration/import preflight, minimum status representation and tenant-root FKs only. It must not create ordinary Business lifecycle events or enable any lifecycle transition API that writes such events before M005 exists.
+
+M005 creates the lifecycle event ledger and exact business_lifecycle_audit assignment. The first operational Business bootstrap (Registry row + initial required Business policies + Platform governance audit + BUSINESS_REGISTERED event) happens only after the first Platform retention policy is installed and verified, in one transaction. Imported identity roots may remain non-operational until their complete required M005 policy set is seeded. Task 4 lifecycle transition APIs remain gated until Task 3's ledger/policy bootstrap passes.
