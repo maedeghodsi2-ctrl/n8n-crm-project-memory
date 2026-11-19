@@ -187,3 +187,14 @@
 - External-AI/source row disclosure, provider/Bale/SMS send/receive, credential rotation, Docker/deployment changes or live runtime release.
 
 **Execution gate:** Task 0 is not yet satisfied. No Resource Registry DDL, Source Reader credential, source binding, Qdrant collection or runtime integration should start based on this plan alone.
+
+
+## Dependency correction — C1 provisioning versus C2 runtime
+
+Separate Resource Registry provisioning from source-runtime enablement:
+
+- C1 may create Source Connection/Binding rows in PENDING_VERIFICATION/disabled state after Package A/M005, an approved exact source-owner manifest and explicit source Read permission. A restricted authenticated platform-verifier path may confirm the exact resource/schema/price field. It is not a customer resolver, normal Scheduler/Reader job, LLM path or Qdrant projection.
+- The customer Resource Resolver and C2 Source Sync Job/Reader require a valid pinned current Config revision with the relevant domain enabled, exact verified/active Binding, and all field/operation/External-AI/Qdrant permissions.
+- Because Price_Currency_Unit was last verified required/non-nullable, no real Config revision should be treated as active/price-ready with a placeholder/null value. Complete Package D money-unit profile/evidence/price-aware Guard before real Config activation. See PHASE1_PHASE4_MONEY_UNIT_PROFILE_PRICE_EVIDENCE_AND_GUARD_CANONICAL_BASELINE_V1_2026-11-19.md and docs/superpowers/plans/2026-11-19-money-unit-profile-price-evidence-guard-release-plan.md.
+
+If restricted operator verification is not approved, C1 remains pending; do not bypass the gate through a normal Source Reader execution.
