@@ -1,3 +1,45 @@
+# SHARED PHASE 1 / PHASE 4 IMPLEMENTATION CHECKPOINT — 2026-11-19
+
+The current documentation/architecture consolidation batch is complete. User asked that work proceed without step-by-step owner management and that outstanding problems be reported together at completion.
+
+## Canonical architecture
+
+- PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md — user-approved logical architecture baseline. All agents/phases/business bundles must use this one contract set.
+- PHASE1_PHASE4_IMPLEMENTATION_BASELINES_AND_GATED_EXECUTION_ROADMAP_V1_2026-11-19.md — A/B/C package map, dependencies, frozen invariants and release gates.
+- PHASE1_PHASE4_PLATFORM_OWNER_RELEASE_DECISION_PACKET_V1_2026-11-19.md — consolidated owner/platform decision list. Do not ask repeated questions in each phase; record decisions once and reuse them.
+
+## Package baselines and plans
+
+- A Business Registry / lifecycle / M005 / M006:
+  - PHASE1_PHASE4_BUSINESS_REGISTRY_M005_M006_CANONICAL_IMPLEMENTATION_BASELINE_V1_2026-11-19.md
+  - docs/superpowers/plans/2026-11-19-business-registry-m005-m006-physical-release-plan.md
+- B Business Profile / Behavior Config Revision Engine:
+  - PHASE1_PHASE4_BUSINESS_CONFIG_REVISION_ENGINE_CANONICAL_BASELINE_V1_2026-11-19.md
+  - docs/superpowers/plans/2026-11-19-business-config-revision-engine-release-plan.md
+- C Resource Binding / Resolver / Source Sync / Qdrant:
+  - PHASE1_PHASE4_RESOURCE_BINDING_REGISTRY_RESOLVER_CANONICAL_BASELINE_V1_2026-11-19.md
+  - docs/superpowers/plans/2026-11-19-resource-binding-resolver-source-sync-release-plan.md
+
+## Evidence and current state
+
+- Shared Runtime Conformance Harness OUxUYccgfxxBjqyf remains inactive/unpublished/manual-only/no-I/O; 12/12 synthetic reference cases passed. See SHARED_RUNTIME_CONFORMANCE_HARNESS_EXECUTION_REPORT_2026-11-18.md.
+- Phase 4 was reviewed but remains paused. V3 intake 38/38 and money-unit references 48/48 are synthetic only.
+- Main bale_crm 2 (5JoiNHqrA5YFLnYS) remains inactive/unpublished and unchanged. T-086 and extraction harnesses untouched.
+- No live Sheet/DB/source/customer/price/Qdrant/provider reads/writes; no SQL/migration, role/grant, credential, workflow, Docker or runtime changes were performed in this batch.
+- Sheets metadata revalidation last failed EAI_AGAIN; all 148 Crosswalk Read/Write flags remain FALSE. A001 Business/source mapping remains a proposal until exact owner/source manifest approval.
+- Main Phase 1 static gaps remain unmodified: hard-coded A001 Toman fallback; Gateway trusted Business_ID/source binding not proven; Customer_State User_ID-only lookup; direct sender path vs Outbox.
+- Package A physical gates precede Package B/C physical execution. Package B requires M005 Config snapshot/audit retention. Package C requires Business Registry + M005, approved current Config and exact source ownership/credential/Qdrant approval.
+- The old unmanifested database/migrations/005_phase1_provider_update_poll_state.sql remains excluded and must not be executed/renamed/transplanted.
+
+## Work rules for every agent
+
+1. Read the current shared architecture, this package map, CURRENT_STATE.md, NEXT_ACTION.md and relevant N8N_TOOL_OUTPUT_EFFICIENCY.md section before action.
+2. Distinguish static source/document evidence, synthetic reference tests, disposable database integration and live production integration. Never upgrade one class into another.
+3. No live mutation without its exact physical gate, owner authorization and preflight.
+4. Do not infer values, statuses, metadata tokens, permissions, resource IDs, credential selectors or migration IDs from draft examples.
+5. One fixture/test per bounded run where specified; no unbounded tests; re-read live state after timeouts before mutation.
+6. Preserve Phase 4 pause, main workflow inactive/unpublished and all production send/receive locks.
+
 # STAGING IMPORT PRECHECK — POWERSHELL ARRAY FALSE POSITIVE — 2026-11-13
 
 Owner re-ran the guarded staging-import script several days after the initial setup. Current output:
