@@ -96,7 +96,7 @@
           "text": "Synthetic customer question",
           "attachments": []
         },
-        "idempotency_key": "provider:channel-acct-synth-01:update:1003",
+        "idempotency_key": "synthetic_provider:channel-acct-synth-01:update:evt-1003",
         "payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "normalizer_version": "adapter-synth-v1"
       },
@@ -145,7 +145,7 @@
           "text": "Synthetic customer question",
           "attachments": []
         },
-        "idempotency_key": "provider:channel-acct-synth-01:update:1003",
+        "idempotency_key": "synthetic_provider:channel-acct-synth-01:update:evt-1003",
         "payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "normalizer_version": "adapter-synth-v1"
       },
@@ -170,7 +170,7 @@
         "computed_payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "existing_journal_event": {
           "event_ref": "event-synth-original-1003",
-          "idempotency_key": "provider:channel-acct-synth-01:update:1003",
+          "idempotency_key": "synthetic_provider:channel-acct-synth-01:update:evt-1003",
           "payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "event_status": "committed",
           "state_version_before": 7,
@@ -203,7 +203,7 @@
           "text": "Altered synthetic payload",
           "attachments": []
         },
-        "idempotency_key": "provider:channel-acct-synth-01:update:1003",
+        "idempotency_key": "synthetic_provider:channel-acct-synth-01:update:evt-1003",
         "payload_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "normalizer_version": "adapter-synth-v1"
       },
@@ -228,7 +228,7 @@
         "computed_payload_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "existing_journal_event": {
           "event_ref": "event-synth-original-1003",
-          "idempotency_key": "provider:channel-acct-synth-01:update:1003",
+          "idempotency_key": "synthetic_provider:channel-acct-synth-01:update:evt-1003",
           "payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "event_status": "committed",
           "state_version_before": 7,
