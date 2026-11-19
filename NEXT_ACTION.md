@@ -4042,3 +4042,12 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - V3-35…V3-38 passed 4/4 in an isolated synthetic reference-rule check. Combined V3 design acceptance: 38/38 accepted (34 earlier passes + 4 new bias-control cases). This does not test a live form or deployed workflow.
 - No further questionnaire category, role, provider, event or geography options need to be added. Keep respondent intake at 10 simple Persian questions; operator owns the technical configuration.
 - Resume DEC-24 only when the read-only Data_Dictionary read succeeds: verify exact Source_Of_Truth / Update_Method tokens and row ID; then review inventory/price source binding and the profile-aware adapter. Do not apply metadata or connect to inventory before those gates.
+
+# NEXT ACTION — Prepare one-time personal-device smoke test after provider registry gates (2026-11-18)
+
+- Read-only Production preflight succeeded in `oKNd6uVsOgo0wkjB` / execution `5114`: credit endpoint and line endpoint both HTTP 200/API status 1; 10 credit units returned (unit/cost not established); one line returned (identity intentionally masked). Workflow remains inactive and GET-only.
+- Both internal registries are empty: `Phase4_Outbound_Line_Registry=0`, `Phase4_Message_Template_Registry=0`. Therefore no sender line or template is currently eligible for Phase 4 dispatch.
+- Follow the one-time authorization/delivery contract in `PHASE4_ONE_TIME_PERSONAL_DEVICE_SMOKE_TEST_AUTHORIZATION_AND_DELIVERY_CONTRACT_DRAFT_2026-11-18.md`.
+- Next safe tasks: (1) establish the exact returned Production line identity and provider-method eligibility using provider/account evidence, then register only after operator verification; (2) establish one approved test content/template and method; (3) confirm the actual one-message cost/cap; (4) prove the atomic one-time Attempt reservation; (5) only then request the exact personal recipient and show the exact message preview for one-turn approval.
+- Do not read inbound SMS, do not populate registries by guess, do not add a test recipient without explicit owner permission, do not enable either POST node, do not change manual_send_authorized, do not retry an ambiguous provider outcome, and do not send until every gate passes.
+- Synthetic one-time gate checks OT 28/28 + outcome/delivery checks 8/8 = 36/36 reference decisions passed; no deployed dispatch or DB atomicity proof exists.
