@@ -4051,3 +4051,11 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Next safe tasks: (1) establish the exact returned Production line identity and provider-method eligibility using provider/account evidence, then register only after operator verification; (2) establish one approved test content/template and method; (3) confirm the actual one-message cost/cap; (4) prove the atomic one-time Attempt reservation; (5) only then request the exact personal recipient and show the exact message preview for one-turn approval.
 - Do not read inbound SMS, do not populate registries by guess, do not add a test recipient without explicit owner permission, do not enable either POST node, do not change manual_send_authorized, do not retry an ambiguous provider outcome, and do not send until every gate passes.
 - Synthetic one-time gate checks OT 28/28 + outcome/delivery checks 8/8 = 36/36 reference decisions passed; no deployed dispatch or DB atomicity proof exists.
+
+# NEXT ACTION — Prove single-use atomic reservation before one-time SMS (2026-11-18)
+
+- Static Sender Adapter review: `claim_verified`, `dispatch_authorized` and `attempt_persisted` are trusted input booleans, not an atomic reservation implementation.
+- Static hard lock unconditionally sets `manual_send_authorized=false`; the send IF gate requires true. Leave this hard lock untouched until a separate owner-approved guarded-dispatch implementation is reviewed.
+- Existing parent Attempt conditional update/readback demonstrates fail-closed no-send finalization, not two-worker atomicity or unique idempotency.
+- Required next proof: two concurrent executions race the same Authorization_ID/idempotency key; exactly one may reserve and create the durable Attempt, all others must stop before provider I/O. Test replay, timeout-unknown/no-retry, and exact binding to recipient/message/line/template/method/environment.
+- Do not replace this with non-atomic read-then-insert in a Data Table. Reuse an existing atomic DB capability only after proving its behavior. Current registry rows remain zero and no real SMS is eligible.
