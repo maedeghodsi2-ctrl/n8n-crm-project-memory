@@ -144,3 +144,23 @@ Next physical execution, only after the compact owner/platform gate packet is ap
 See PHASE1_PHASE4_PLATFORM_OWNER_RELEASE_DECISION_PACKET_V1_2026-11-19.md for the consolidated decision/approval items. User/Platform owner decisions do not need to be repeated per agent; all agents must consume the same approved record.
 
 **Classification:** Documentation-only roadmap. No runtime, schema, permission or source change was made.
+
+
+## 9. Package D — Money Unit Profile / Verified Price / Guard and corrected staged dependency
+
+The Money Unit package is now a separate implementation stream; do not bury it inside generic Config or Source Binding work.
+
+- Canonical baseline: PHASE1_PHASE4_MONEY_UNIT_PROFILE_PRICE_EVIDENCE_AND_GUARD_CANONICAL_BASELINE_V1_2026-11-19.md.
+- Physical plan: docs/superpowers/plans/2026-11-19-money-unit-profile-price-evidence-guard-release-plan.md.
+- Existing reference evidence is MU 28/28 + CG 12/12 + CE 8/8 = 48/48 synthetic decisions only. Legacy scalar Guard is incompatible with money-unit/v1 JSON.
+
+The corrected dependency sequence is:
+1. Package A Registry + M005 foundation.
+2. Package B Config Engine infrastructure/schema/CAS using synthetic snapshots; no real activation yet.
+3. Package C1 Source Connection/Binding registration and exact operator verification in PENDING_VERIFICATION/disabled state, with explicit read permission and restricted platform verifier. This does not authorize customer/LLM/source-sync/Qdrant use.
+4. Package D verifies source, money-unit profile and evidence, builds the decimal-safe adapter and price-aware Guard.
+5. Package B activates a real Config revision only after the required Price_Currency_Unit satisfies the freshly verified schema and matching evidence.
+6. Package C2 operational Resource Resolver / Source Sync / Qdrant projection is enabled only after current Config + relevant domain + verified active Binding gates pass.
+7. Separate main Answer Core integration follows only after all relevant adapter/evidence/Guard/DB tests pass.
+
+This staging resolves the apparent cycle between a required Config money-unit field, Source Binding verification and Config-gated Source Sync. If restricted platform-source verification is not approved, C1 remains pending and the chain stops; no normal Reader bypass is allowed.
