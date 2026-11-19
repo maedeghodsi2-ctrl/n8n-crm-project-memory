@@ -1,3 +1,14 @@
+# NEXT ACTION — Draft the first physical Control Plane package (docs-only) — 2026-11-19
+
+- Shared logical architecture baseline: `PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md`.
+- Shared logical conformance harness is complete: report `SHARED_RUNTIME_CONFORMANCE_HARNESS_EXECUTION_REPORT_2026-11-18.md`; workflow `OUxUYccgfxxBjqyf`; 12/12 synthetic fixture executions PASS; inactive/unpublished, no external I/O.
+- Phase 4 agent remains paused. Do not restart it or alter its runtime. Reuse its latest reviewed DEC-24/25, V3 and registry artifacts as the source material.
+- Next documentation task: consolidate Package A into one implementation-ready **Canonical Business Registry + trusted tenant identity + lifecycle API + M005/M006 migration dependency** package. Resolve contradictions between DEC-01, the Business Registry API draft, M005 retention/role matrix and unified Control Plane authorization contract. Mark each logical field, API, SQL object, migration order, lifecycle rule and permission as DECIDED/CANDIDATE/OPEN; keep any unresolved owner choice explicit.
+- Produce a bounded migration preflight, rollback/CI checklist, least-privilege matrix and synthetic acceptance matrix. Documentation only: do not generate/apply SQL, assign migration IDs as final, change DB/CI/checksums, update retention policy rows, or alter roles/grants.
+- After Package A, proceed to Config Revision/Config Engine and Source Binding/Resolver as separate contracts. Keep money-unit source adapter/Guard separate until exact inventory source, source binding and metadata vocabulary can be revalidated.
+- Preserve all release boundaries: no edits/executions/activation/publication of `bale_crm 2`; no Phase 4 workflow changes; no live Sheet/customer/price reads; no DB, Qdrant, Provider/Bale, credential, permission, Docker or deployment changes.
+- The earlier NEXT ACTION sections below are historical checkpoints and are superseded by this current section unless explicitly restated above.
+
 # NEXT ACTION — Review first shared-contract conformance harness plan (2026-11-18)
 
 - Final user-approved architecture baseline: `PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md`. This is the common reference for every agent, phase and business-specific workflow bundle. The earlier DESIGN_DRAFT file is marked SUPERSEDED.
