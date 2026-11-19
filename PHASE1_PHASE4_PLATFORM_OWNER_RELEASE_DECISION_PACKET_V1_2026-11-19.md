@@ -191,3 +191,31 @@ Until the relevant items above are explicitly approved and tested:
 - No unmanifested migration 005 poll prototype execution or migration.
 
 **Classification:** Consolidated platform-owner decision packet. No owner approval is inferred by its existence.
+
+
+## 7. Package D — Money Unit Profile / Price Evidence / Price-aware Guard
+
+### D1. Exact live metadata and Price_Currency_Unit serialization
+
+**Decision:** After Sheets connectivity is restored, approve the exact Data_Dictionary row, required/nullability/type and allowed Source_Of_Truth/Update_Method tokens; approve a strict money-unit/v1 serialization for the existing STRING field.
+
+**Recommendation:** Preserve the last-verified required/non-nullable constraint until a fresh read proves otherwise. No null, scalar guessed label or placeholder may be used to activate a real Config revision. No live Sheet write until exact metadata and downstream readers are approved.
+
+**Blocked:** Production Config activation and Price_Currency_Unit write.
+
+### D2. Operator verification and source evidence process
+
+**Decision:** Approve the authenticated platform-verifier principal/process for exact source/field/schema/denomination/effective-period proof and its evidence reference/retention mapping.
+
+**Recommendation:** Reuse the already-governed Source Binding and Config revision audit/provenance; no currency-only registry. A pending Binding is not permission for customer or normal Source Reader access.
+
+**Blocked:** Verified money-unit profile and any real price quote.
+
+### D3. Decimal-safe Price Adapter and final Guard
+
+**Decision:** Approve amount grammar/precision, source freshness, effective period, decimal arithmetic and any explicit rounding rules; approve the price-aware final Guard contract.
+
+**Recommendation:** Keep source denomination as default display. Never let the LLM convert/round/append a unit. Existing scalar Guard cannot consume money-unit/v1 JSON; never pass the object/string to it. No price-dependent output until a profile-aware adapter and Guard are released.
+
+**Blocked:** Current price quotation, price totals and price-dependent purchase/booking flows.
+
