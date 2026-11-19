@@ -411,3 +411,13 @@ The pre-existing synthetic Concurrent Claim A/B branch in `n8n crm phase 4` was 
 Accordingly, the earlier blanket phrase "no queue claim behavior demonstrated" is narrowed: sequential queue claim exclusion is demonstrated; true concurrent claim race remains OPEN. The separate one-time authorization reservation remains NOT PROVEN / NOT IMPLEMENTED. No live send, provider call, workflow activation or send-lock change occurred.
 
 Detailed timing and scope are recorded in section 13 of `PHASE4_ONE_TIME_PERSONAL_DEVICE_SMOKE_TEST_AUTHORIZATION_AND_DELIVERY_CONTRACT_DRAFT_2026-11-18.md`.
+
+## 39. DEC-26 compatibility with shared canonical Outbox (2026-11-19)
+
+Read-only source review found that the shared Phase 1/Phase 4 PostgreSQL Outbox SQL already specifies scoped idempotency constraints, Guard-approved-only intent creation, recipient/body derivation from the trusted conversation/result, conditional `pending → attempting` transition with attempt_count increment, stale attempt to `unknown`, and row-locked provider outcome reconciliation.
+
+A source-level checker passed **15/15 structural assertions** over Migration 001, Migration 002 and the atomic API contract. This is source inspection only; no PostgreSQL parser/server, migration, role/grant or two-session concurrency test was executed.
+
+**Important compatibility boundary:** the canonical `create_outbound_intent` requires a persisted Guard-approved response_result and derives its destination/body from a real trusted conversation. The operator's personal one-time smoke test has neither a customer conversation nor a Guard-approved response. Do not insert fake inbound/customer/Guard records or widen the normal Outbox function to accept an arbitrary recipient/message. A separate owner-approved platform-administration test capability would be needed, but no role/table/API is approved or created now.
+
+Two-session acceptance cases OBR-01…OBR-06 are now defined in the DEC-26 contract and remain NOT RUN. They must use an approved disposable PostgreSQL 17 database after Package A/DB release gates; no SMS.ir request is part of those tests.
