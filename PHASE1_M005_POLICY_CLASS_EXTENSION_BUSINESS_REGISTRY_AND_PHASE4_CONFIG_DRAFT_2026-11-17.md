@@ -62,7 +62,7 @@ This explicitly addresses bootstrapping without weakening the M005 rule that mis
 ## 6. Existing M005/M006 and source-registry classes that remain separate
 
 Keep the current policy classes distinct:
-- M006 `provider_poll_failure` and `provider_poll_operation_audit`.
+- M006 `provider_poll_failure_detail` and `provider_poll_operation_audit`.
 - Source-ingestion `source_event_receipt`, `source_binding_audit`, `source_sync_job`.
 - External Qdrant `catalog_projection_content`.
 - Identity history and identity-operation audit.
@@ -134,4 +134,4 @@ The final M005 row-level retention assignment must be protected by a composite F
 
 ## 13. Canonical class names
 
-The full reconciled class-key inventory is now in `PHASE1_M005_CANONICAL_RETENTION_RECORD_CLASS_CATALOG_DRAFT_2026-11-17.md`. Use `provider_poll_failure_detail` as the single candidate M006 failure class key; do not create a duplicate `provider_poll_failure` key. All other new class scopes remain Business or Platform as defined in that catalog.
+The full reconciled class-key inventory is now in `PHASE1_M005_CANONICAL_RETENTION_RECORD_CLASS_CATALOG_DRAFT_2026-11-17.md`. Use `provider_poll_failure_detail` as the single candidate M006 failure class key; do not create a duplicate `provider_poll_failure` key. The catalog also carries conditional `business_intake_answer_snapshot` and `business_intake_decision_audit` candidates; neither is approved for durable storage or has a retention value.
