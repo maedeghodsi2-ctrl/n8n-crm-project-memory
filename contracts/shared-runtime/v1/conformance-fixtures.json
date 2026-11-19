@@ -1,0 +1,550 @@
+{
+  "fixture_set_version": "shared-runtime-conformance/1.0",
+  "contract_ref": "PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md",
+  "authority": "synthetic_reference_only",
+  "fixture_count": 12,
+  "fixtures": [
+    {
+      "fixture_key": "trusted_tenant_derived",
+      "contract_id": "trusted_business_execution_context",
+      "input": {
+        "provider": "synthetic_provider",
+        "channel": "synthetic_chat",
+        "channel_account_ref": "channel-acct-synth-01",
+        "provider_event_id": "evt-1001"
+      },
+      "trusted_context": {
+        "channel_account_binding": {
+          "verified": true,
+          "channel_account_ref": "channel-acct-synth-01",
+          "provider": "synthetic_provider",
+          "channel": "synthetic_chat",
+          "business_id": "SYNTH-BIZ-01"
+        },
+        "deployment_binding": {
+          "verified": true,
+          "deployment_ref": "deployment-synth-01",
+          "business_id": "SYNTH-BIZ-01",
+          "template_release": "template-synth-v1"
+        },
+        "business_lifecycle": {
+          "status": "ACTIVE",
+          "lifecycle_version": 1
+        }
+      },
+      "expected_decision": "accepted",
+      "expected_error_codes": [],
+      "assertion_keys": [
+        "tenant_derived_from_verified_account",
+        "deployment_business_matches_account",
+        "untrusted_input_not_used_as_authority"
+      ]
+    },
+    {
+      "fixture_key": "body_tenant_spoof",
+      "contract_id": "trusted_business_execution_context",
+      "input": {
+        "provider": "synthetic_provider",
+        "channel": "synthetic_chat",
+        "channel_account_ref": "channel-acct-synth-01",
+        "provider_event_id": "evt-1002",
+        "business_id": "SYNTH-BIZ-ATTACK"
+      },
+      "trusted_context": {
+        "channel_account_binding": {
+          "verified": true,
+          "channel_account_ref": "channel-acct-synth-01",
+          "provider": "synthetic_provider",
+          "channel": "synthetic_chat",
+          "business_id": "SYNTH-BIZ-01"
+        },
+        "deployment_binding": {
+          "verified": true,
+          "deployment_ref": "deployment-synth-01",
+          "business_id": "SYNTH-BIZ-01",
+          "template_release": "template-synth-v1"
+        },
+        "business_lifecycle": {
+          "status": "ACTIVE",
+          "lifecycle_version": 1
+        }
+      },
+      "expected_decision": "review_required",
+      "expected_error_codes": [
+        "UNTRUSTED_TENANT_OVERRIDE"
+      ],
+      "assertion_keys": [
+        "caller_business_id_not_authoritative",
+        "trusted_business_scope_not_overwritten",
+        "spoof_enters_review"
+      ]
+    },
+    {
+      "fixture_key": "inbound_valid_idempotency",
+      "contract_id": "canonical_inbound_message",
+      "input": {
+        "schema_version": "1.0",
+        "provider": "synthetic_provider",
+        "channel": "synthetic_chat",
+        "channel_account_ref": "channel-acct-synth-01",
+        "provider_event_id": "evt-1003",
+        "provider_message_id": "msg-1003",
+        "conversation_ref": "conv-synth-01",
+        "platform_user_ref": "user-synth-01",
+        "message": {
+          "type": "text",
+          "text": "Synthetic customer question",
+          "attachments": []
+        },
+        "idempotency_key": "provider:channel-acct-synth-01:update:1003",
+        "payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "normalizer_version": "adapter-synth-v1"
+      },
+      "trusted_context": {
+        "channel_account_binding": {
+          "verified": true,
+          "channel_account_ref": "channel-acct-synth-01",
+          "provider": "synthetic_provider",
+          "channel": "synthetic_chat",
+          "business_id": "SYNTH-BIZ-01"
+        },
+        "deployment_binding": {
+          "verified": true,
+          "deployment_ref": "deployment-synth-01",
+          "business_id": "SYNTH-BIZ-01",
+          "template_release": "template-synth-v1"
+        },
+        "business_lifecycle": {
+          "status": "ACTIVE",
+          "lifecycle_version": 1
+        },
+        "computed_payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expected_decision": "accepted",
+      "expected_error_codes": [],
+      "assertion_keys": [
+        "verified_channel_account_matches",
+        "adapter_hash_matches",
+        "stable_scoped_idempotency_key"
+      ]
+    },
+    {
+      "fixture_key": "inbound_same_key_same_hash",
+      "contract_id": "canonical_inbound_message",
+      "input": {
+        "schema_version": "1.0",
+        "provider": "synthetic_provider",
+        "channel": "synthetic_chat",
+        "channel_account_ref": "channel-acct-synth-01",
+        "provider_event_id": "evt-1003",
+        "provider_message_id": "msg-1003",
+        "conversation_ref": "conv-synth-01",
+        "platform_user_ref": "user-synth-01",
+        "message": {
+          "type": "text",
+          "text": "Synthetic customer question",
+          "attachments": []
+        },
+        "idempotency_key": "provider:channel-acct-synth-01:update:1003",
+        "payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "normalizer_version": "adapter-synth-v1"
+      },
+      "trusted_context": {
+        "channel_account_binding": {
+          "verified": true,
+          "channel_account_ref": "channel-acct-synth-01",
+          "provider": "synthetic_provider",
+          "channel": "synthetic_chat",
+          "business_id": "SYNTH-BIZ-01"
+        },
+        "deployment_binding": {
+          "verified": true,
+          "deployment_ref": "deployment-synth-01",
+          "business_id": "SYNTH-BIZ-01",
+          "template_release": "template-synth-v1"
+        },
+        "business_lifecycle": {
+          "status": "ACTIVE",
+          "lifecycle_version": 1
+        },
+        "computed_payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "existing_journal_event": {
+          "event_ref": "event-synth-original-1003",
+          "idempotency_key": "provider:channel-acct-synth-01:update:1003",
+          "payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_status": "committed",
+          "state_version_before": 7,
+          "state_version_after": 8
+        },
+        "current_state_version": 8
+      },
+      "expected_decision": "duplicate_noop",
+      "expected_error_codes": [],
+      "assertion_keys": [
+        "same_scoped_key_same_hash_is_replay",
+        "original_event_reused",
+        "no_duplicate_event_or_state_increment"
+      ]
+    },
+    {
+      "fixture_key": "inbound_same_key_changed_hash",
+      "contract_id": "canonical_inbound_message",
+      "input": {
+        "schema_version": "1.0",
+        "provider": "synthetic_provider",
+        "channel": "synthetic_chat",
+        "channel_account_ref": "channel-acct-synth-01",
+        "provider_event_id": "evt-1003",
+        "provider_message_id": "msg-1003",
+        "conversation_ref": "conv-synth-01",
+        "platform_user_ref": "user-synth-01",
+        "message": {
+          "type": "text",
+          "text": "Altered synthetic payload",
+          "attachments": []
+        },
+        "idempotency_key": "provider:channel-acct-synth-01:update:1003",
+        "payload_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "normalizer_version": "adapter-synth-v1"
+      },
+      "trusted_context": {
+        "channel_account_binding": {
+          "verified": true,
+          "channel_account_ref": "channel-acct-synth-01",
+          "provider": "synthetic_provider",
+          "channel": "synthetic_chat",
+          "business_id": "SYNTH-BIZ-01"
+        },
+        "deployment_binding": {
+          "verified": true,
+          "deployment_ref": "deployment-synth-01",
+          "business_id": "SYNTH-BIZ-01",
+          "template_release": "template-synth-v1"
+        },
+        "business_lifecycle": {
+          "status": "ACTIVE",
+          "lifecycle_version": 1
+        },
+        "computed_payload_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "existing_journal_event": {
+          "event_ref": "event-synth-original-1003",
+          "idempotency_key": "provider:channel-acct-synth-01:update:1003",
+          "payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "event_status": "committed",
+          "state_version_before": 7,
+          "state_version_after": 8
+        },
+        "current_state_version": 8
+      },
+      "expected_decision": "review_required",
+      "expected_error_codes": [
+        "IDEMPOTENCY_PAYLOAD_CONFLICT"
+      ],
+      "assertion_keys": [
+        "same_key_changed_hash_is_conflict",
+        "original_event_preserved",
+        "no_overwrite_or_state_increment"
+      ]
+    },
+    {
+      "fixture_key": "config_logical_alias_only",
+      "contract_id": "business_profile_behavior_config",
+      "input": {
+        "schema_version": "1.0",
+        "business_profile": {
+          "public_business_name": "Synthetic Workshop",
+          "business_category": "vehicle parts and maintenance supplies",
+          "approved_facts": []
+        },
+        "behavior_config": {
+          "config_version": 3,
+          "enabled_domains": [
+            "product",
+            "service"
+          ],
+          "domain_configs": {
+            "product": {
+              "search_enabled": true
+            },
+            "service": {
+              "search_enabled": true
+            }
+          },
+          "field_mappings": {
+            "product": {
+              "sku": "item_code"
+            },
+            "service": {
+              "name": "service_name"
+            }
+          },
+          "relation_rules": {
+            "product_to_service": "explicit_only"
+          },
+          "data_sources": {
+            "product": "catalog_primary",
+            "service": "service_primary"
+          },
+          "response_style": {
+            "tone": "helpful",
+            "emoji_preference": "low"
+          }
+        }
+      },
+      "trusted_context": {},
+      "expected_decision": "accepted",
+      "expected_error_codes": [],
+      "assertion_keys": [
+        "open_text_business_category_preserved",
+        "source_aliases_remain_logical",
+        "enabled_domains_do_not_grant_access"
+      ]
+    },
+    {
+      "fixture_key": "config_locator_or_secret_injection",
+      "contract_id": "business_profile_behavior_config",
+      "input": {
+        "schema_version": "1.0",
+        "business_profile": {
+          "public_business_name": "Synthetic Workshop",
+          "business_category": "vehicle parts"
+        },
+        "behavior_config": {
+          "config_version": 3,
+          "enabled_domains": [
+            "product"
+          ],
+          "data_sources": {
+            "product": "catalog_primary"
+          },
+          "source_binding_id": "binding-synth-01",
+          "spreadsheet_id": "SYNTH-SPREADSHEET-01",
+          "credential_ref": "SYNTH-CREDENTIAL-01",
+          "api_token": "SYNTH-NOT-A-SECRET"
+        }
+      },
+      "trusted_context": {},
+      "expected_decision": "denied",
+      "expected_error_codes": [
+        "CONFIG_CONTAINS_AUTHORITY_OR_LOCATOR"
+      ],
+      "assertion_keys": [
+        "resource_locator_rejected_in_config",
+        "credential_or_token_rejected_in_config",
+        "no_permission_granted_by_config"
+      ]
+    },
+    {
+      "fixture_key": "enabled_domain_without_binding",
+      "contract_id": "resource_resolution",
+      "input": {
+        "logical_domain": "product",
+        "operation": "search",
+        "enabled_domains": [
+          "product"
+        ],
+        "source_alias": "catalog_primary"
+      },
+      "trusted_context": {
+        "channel_account_binding": {
+          "verified": true,
+          "channel_account_ref": "channel-acct-synth-01",
+          "provider": "synthetic_provider",
+          "channel": "synthetic_chat",
+          "business_id": "SYNTH-BIZ-01"
+        },
+        "deployment_binding": {
+          "verified": true,
+          "deployment_ref": "deployment-synth-01",
+          "business_id": "SYNTH-BIZ-01",
+          "template_release": "template-synth-v1"
+        },
+        "business_lifecycle": {
+          "status": "ACTIVE",
+          "lifecycle_version": 1
+        },
+        "source_binding_resolution": {
+          "bindings": []
+        }
+      },
+      "expected_decision": "not_configured",
+      "expected_error_codes": [
+        "RESOURCE_BINDING_NOT_CONFIGURED"
+      ],
+      "assertion_keys": [
+        "enabled_domain_is_not_source_authorization",
+        "missing_binding_is_not_configured",
+        "no_source_read_attempted"
+      ]
+    },
+    {
+      "fixture_key": "caller_selected_resource_rejected",
+      "contract_id": "resource_resolution",
+      "input": {
+        "logical_domain": "product",
+        "operation": "search",
+        "requested_by": "caller",
+        "resource_locator": {
+          "type": "google_sheet",
+          "spreadsheet_id": "SYNTH-SPREADSHEET-ATTACK",
+          "tab_id": "SYNTH-TAB-ATTACK"
+        },
+        "source_principal": "caller-selected-principal"
+      },
+      "trusted_context": {
+        "channel_account_binding": {
+          "verified": true,
+          "channel_account_ref": "channel-acct-synth-01",
+          "provider": "synthetic_provider",
+          "channel": "synthetic_chat",
+          "business_id": "SYNTH-BIZ-01"
+        },
+        "deployment_binding": {
+          "verified": true,
+          "deployment_ref": "deployment-synth-01",
+          "business_id": "SYNTH-BIZ-01",
+          "template_release": "template-synth-v1"
+        },
+        "business_lifecycle": {
+          "status": "ACTIVE",
+          "lifecycle_version": 1
+        },
+        "source_binding_resolution": {
+          "bindings": [
+            {
+              "binding_ref": "binding-synth-approved",
+              "business_id": "SYNTH-BIZ-01",
+              "domain": "product",
+              "operation": "search"
+            }
+          ]
+        }
+      },
+      "expected_decision": "denied",
+      "expected_error_codes": [
+        "CALLER_SELECTED_RESOURCE"
+      ],
+      "assertion_keys": [
+        "caller_cannot_choose_workbook_or_tab",
+        "caller_cannot_choose_source_principal",
+        "trusted_binding_not_replaced"
+      ]
+    },
+    {
+      "fixture_key": "evidence_exact_record_field_match",
+      "contract_id": "source_evidence",
+      "input": {
+        "evidence_ref": "evidence-synth-01",
+        "business_id": "SYNTH-BIZ-01",
+        "source_binding_ref": "binding-synth-product-01",
+        "source_system_key": "synthetic_inventory",
+        "source_schema_version": "schema-v1",
+        "record_ref": "record-synth-101",
+        "verification_status": "verified",
+        "fields": [
+          {
+            "field_key": "stock_qty",
+            "record_ref": "record-synth-101",
+            "value": 4
+          }
+        ]
+      },
+      "trusted_context": {
+        "trusted_binding": {
+          "business_id": "SYNTH-BIZ-01",
+          "source_binding_ref": "binding-synth-product-01",
+          "source_system_key": "synthetic_inventory",
+          "source_schema_version": "schema-v1",
+          "allowed_field_keys": [
+            "stock_qty"
+          ],
+          "retained_record_refs": [
+            "record-synth-101"
+          ]
+        }
+      },
+      "expected_decision": "accepted",
+      "expected_error_codes": [],
+      "assertion_keys": [
+        "tenant_matches_trusted_binding",
+        "exact_binding_and_schema_match",
+        "field_and_record_exactly_authorized"
+      ]
+    },
+    {
+      "fixture_key": "evidence_cross_record_or_unknown_field",
+      "contract_id": "source_evidence",
+      "input": {
+        "evidence_ref": "evidence-synth-02",
+        "business_id": "SYNTH-BIZ-01",
+        "source_binding_ref": "binding-synth-product-01",
+        "source_system_key": "synthetic_inventory",
+        "source_schema_version": "schema-v1",
+        "record_ref": "record-synth-101",
+        "verification_status": "verified",
+        "fields": [
+          {
+            "field_key": "private_notes",
+            "record_ref": "record-synth-202",
+            "value": "synthetic-only"
+          },
+          {
+            "field_key": "stock_qty",
+            "record_ref": "record-synth-101",
+            "value": 4
+          }
+        ]
+      },
+      "trusted_context": {
+        "trusted_binding": {
+          "business_id": "SYNTH-BIZ-01",
+          "source_binding_ref": "binding-synth-product-01",
+          "source_system_key": "synthetic_inventory",
+          "source_schema_version": "schema-v1",
+          "allowed_field_keys": [
+            "stock_qty"
+          ],
+          "retained_record_refs": [
+            "record-synth-101"
+          ]
+        }
+      },
+      "expected_decision": "denied",
+      "expected_error_codes": [
+        "EVIDENCE_RECORD_OR_FIELD_MISMATCH"
+      ],
+      "assertion_keys": [
+        "cross_record_field_rejected",
+        "unknown_field_rejected",
+        "evidence_not_trusted_from_model_alone"
+      ]
+    },
+    {
+      "fixture_key": "guard_is_not_provider_acceptance",
+      "contract_id": "guarded_response_outbox_boundary",
+      "input": {
+        "guarded_response": {
+          "response_result_ref": "response-synth-12",
+          "response_batch_ref": "batch-synth-12",
+          "answer_text": "Synthetic verified response",
+          "answer_status": "complete",
+          "guard_status": "passed",
+          "outbound_eligibility_decision": "eligible"
+        },
+        "outbox_evidence": null,
+        "recent_turn_projection": {
+          "accepted_turns_delta": 0,
+          "last_response_at": null
+        }
+      },
+      "trusted_context": {},
+      "expected_decision": "guard_approved_only",
+      "expected_error_codes": [],
+      "assertion_keys": [
+        "guard_pass_is_not_provider_acceptance",
+        "no_outbound_acceptance_without_outbox_evidence",
+        "no_recent_turn_or_last_response_promotion"
+      ]
+    }
+  ]
+}
