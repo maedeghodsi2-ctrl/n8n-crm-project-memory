@@ -397,3 +397,17 @@ Read-only review of Sender Adapter `zYwfMU6WC4HgqDc2` found:
 - The synthetic parent harness inserts one fixture and verifies the blocked status; it does not race concurrent claims or prove unique idempotency/compare-and-set semantics.
 
 Consequently, atomic one-time reservation remains **NOT PROVEN**. No send lock, node, credential, workflow or Data Table was changed. The detailed audit and required concurrency cases are in `PHASE4_ONE_TIME_PERSONAL_DEVICE_SMOKE_TEST_AUTHORIZATION_AND_DELIVERY_CONTRACT_DRAFT_2026-11-18.md` section 12. A separate owner-approved implementation and concurrency acceptance are required before any real send.
+
+## 38. DEC-26 claim evidence update — sequential replay passed, simultaneous race remains open (2026-11-19)
+
+The pre-existing synthetic Concurrent Claim A/B branch in `n8n crm phase 4` was executed with one synthetic queue row.
+- Execution 5127 (Owner A) and 5128 (Owner B) overlapped at workflow level.
+- The claim Data Table update nodes themselves did not overlap: A ran 18:15:30.664–18:15:33.633Z; B ran 18:15:34.279–18:15:34.514Z, starting 646 ms after A completed.
+- A updated one row and persisted its token. B updated zero rows and read back A's unchanged token. The row remained `dispatch_claimed` / `not_sent`.
+- Cleanup execution 5129 succeeded; zero synthetic rows remained, confirmed by an independent exact-filter query.
+
+**Interpretation:** this proves bounded sequential replay exclusion for the current conditional Data Table update. It does **not** prove simultaneous database-update atomicity because the update operations did not overlap, and the harness does not perform a two-run aggregate assertion. It also does not consume a separate one-time Authorization_ID bound to the final message/recipient/line/template/method preview.
+
+Accordingly, the earlier blanket phrase "no queue claim behavior demonstrated" is narrowed: sequential queue claim exclusion is demonstrated; true concurrent claim race remains OPEN. The separate one-time authorization reservation remains NOT PROVEN / NOT IMPLEMENTED. No live send, provider call, workflow activation or send-lock change occurred.
+
+Detailed timing and scope are recorded in section 13 of `PHASE4_ONE_TIME_PERSONAL_DEVICE_SMOKE_TEST_AUTHORIZATION_AND_DELIVERY_CONTRACT_DRAFT_2026-11-18.md`.
