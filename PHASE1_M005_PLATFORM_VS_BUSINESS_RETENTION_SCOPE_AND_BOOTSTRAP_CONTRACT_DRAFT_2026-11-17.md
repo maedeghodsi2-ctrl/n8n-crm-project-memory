@@ -158,7 +158,7 @@ A platform governance audit retention policy cannot place/release a tenant conte
 | `business_config_revision_snapshot` | Per Business_ID | business retention policies |
 | `business_config_revision_audit` | Per Business_ID | business retention policies |
 | `business_config_projection` (conditional) | Per Business_ID | business retention policies |
-| `provider_poll_failure` | Per Business_ID/channel account | business retention policies |
+| `provider_poll_failure_detail` | Per Business_ID/channel account | business retention policies |
 | `provider_poll_operation_audit` | Per Business_ID/channel account | business retention policies |
 | `source_event_receipt` | Per Business_ID/source binding | business retention policies |
 | `source_binding_audit` | Per Business_ID/source binding | business retention policies |
@@ -167,6 +167,10 @@ A platform governance audit retention policy cannot place/release a tenant conte
 | `retention_governance_audit` | Platform | platform retention policies |
 
 All existing M005 tenant content/audit classes remain business-scoped unless their owner-approved data model explicitly identifies a platform-level record class. The platform namespace must never be a tenant fallback.
+
+## 7.1 Canonical class-key alignment (2026-11-19)
+
+Use `PHASE1_M005_CANONICAL_RETENTION_RECORD_CLASS_CATALOG_DRAFT_2026-11-17.md` as the sole candidate key inventory. The M006 sanitized failure class is `provider_poll_failure_detail`; the former `provider_poll_failure` label is superseded. The conditional `business_intake_answer_snapshot` and `business_intake_decision_audit` keys are candidates only and require separate platform approval before durable intake storage.
 
 ## 8. Required tests after owner approval
 
