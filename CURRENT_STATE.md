@@ -637,3 +637,10 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Added `PHASE4_ONE_TIME_PERSONAL_DEVICE_SMOKE_TEST_AUTHORIZATION_AND_DELIVERY_CONTRACT_DRAFT_2026-11-18.md`: exact approval bound to recipient, message fingerprint, sender line, approved template/method, one-off permission, cost cap, Attempt and atomic reservation; one message/one attempt, no retries/fallback/bulk; accepted vs reported delivered vs owner-confirmed handset receipt separated.
 - Local synthetic reference checks passed OT-01…OT-28 + OS-01…OS-04 + DR-01…DR-04 = 36/36. Not an n8n dispatch/provider/DB integration test and does not prove atomic Attempt reservation.
 - Current blockers: outbound line registration, message template registration, exact message cost, personal recipient permission and atomic single-use reservation. Sender POST nodes remain disabled; manual send authorization remains false. No SMS was sent.
+
+# CURRENT STATE ADDENDUM — DEC-26 Sender Adapter atomicity audit (2026-11-18)
+
+- Read-only inspection of `zYwfMU6WC4HgqDc2` found that its validator trusts input booleans `claim_verified`, `dispatch_authorized`, and `attempt_persisted`; it does not itself implement atomic one-time reservation.
+- `Hard Lock — Send Authorization Forced False` permanently sets `manual_send_authorized=false`; the POST gate requires true, so POST branches remain blocked.
+- Parent Attempt conditional update/readback by Attempt_ID + Business_ID + Action_Candidate_ID + Claim_Token + prepared status verifies exact no-send finalization only. One synthetic insert/readback test does not prove concurrent atomicity or unique idempotency.
+- Atomic one-time reservation is therefore still NOT PROVEN. No workflow or Data Table was changed; all POST nodes and hard lock remain untouched.
