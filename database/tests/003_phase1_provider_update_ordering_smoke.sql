@@ -19,6 +19,9 @@ DECLARE
     v_ids text[];
     v_count bigint;
 BEGIN
+    INSERT INTO crm_control.business_registry (business_id, business_status, creation_reference)
+    VALUES ('SYNTHETIC_PROVIDER_ORDER', 'ACTIVE', 'synthetic:fixture:003');
+
     INSERT INTO crm_control.channel_accounts (
         business_id, channel, channel_account_id, provider_account_id,
         credential_reference, enabled, verification_status, verified_at,
@@ -771,6 +774,9 @@ BEGIN
         WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
     ) OR EXISTS (
         SELECT 1 FROM crm_identity.customer_channel_identities
+        WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
+    ) OR EXISTS (
+        SELECT 1 FROM crm_control.business_registry
         WHERE business_id = 'SYNTHETIC_PROVIDER_ORDER'
     ) THEN
         RAISE EXCEPTION 'Synthetic provider-order fixture rows survived rollback';
