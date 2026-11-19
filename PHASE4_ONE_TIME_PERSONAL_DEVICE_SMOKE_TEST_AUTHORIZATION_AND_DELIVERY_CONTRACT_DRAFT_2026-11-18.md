@@ -212,3 +212,31 @@ These are local reference-rule tests only. They did not call SMS.ir, send any SM
 ## 11. Explicit non-effects
 
 No line/template/permission registry row was inserted or changed. No customer or inbound message data was read. No outbound POST occurred. No delivery report was requested. No SMS was sent. No send node was enabled; no workflow was activated or published. No DB schema, role, permission, source binding, credential secret, Qdrant, or Google Sheet was changed.
+
+## 12. Read-only audit of the existing Sender Adapter — atomicity gap confirmed
+
+Workflow `Phase 4 — SMS.ir Outbound Sender Adapter (Locked)`, ID `zYwfMU6WC4HgqDc2`, was inspected read-only.
+
+Observed implementation:
+- `Validate Outbound Attempt, Consent and Provider Contract` requires input booleans `claim_verified=true`, `dispatch_authorized=true`, `attempt_persisted=true` and `attempt_status=prepared_before_send`. It validates the supplied state; it does not itself atomically reserve a single-use authorization.
+- `Hard Lock — Send Authorization Forced False` unconditionally sets `manual_send_authorized=false`.
+- `IF Contract Valid and Static Send Lock Open?` requires both `contract_valid=true` and `manual_send_authorized=true`. With the hard-lock node in place, the production and sandbox POST branches remain unreachable.
+- The parent Attempt static-lock path conditionally updates the matching `Phase4_Message_Attempts` row using Attempt_ID + Business_ID + Action_Candidate_ID + Claim_Token + `Attempt_Status=prepared_before_send`, then reads it back as `blocked_before_send`. This verifies exact no-send finalization; it is not evidence of an atomic one-time authorization reservation.
+- The synthetic parent Attempt harness inserts one synthetic row and checks the later blocked status. It does not execute two simultaneous claims, race two inserts with the same idempotency key, or prove a unique constraint/compare-and-set across concurrent workers.
+- No workflow node or send-lock setting was changed during this audit.
+
+### Required implementation gap before any live send
+
+The existing `claim_verified` and `attempt_persisted` inputs must not be treated as atomicity proof. Before one-time send is considered eligible, an approved implementation must demonstrate:
+1. Two simultaneous executions racing for the same Authorization_ID result in exactly one successful reservation.
+2. A second request with the same Authorization_ID/idempotency key is blocked before provider I/O.
+3. The durable Attempt is bound to the exact preview fingerprint, recipient reference, line, template, method and environment.
+4. The reservation and Attempt state are durable before the provider POST branch can run.
+5. An uncertain provider timeout becomes `send_outcome_unknown` and cannot trigger automatic replay.
+6. The static hard lock remains closed until a separate owner-approved guarded-dispatch implementation is reviewed and synthetically accepted.
+
+Do not implement this by inserting a new Data Table row after a non-atomic lookup. Reuse an existing atomic DB claim/unique-key capability only if its behavior is actually demonstrated. The known queue/claim concurrency guarantee is not yet proven, so the blocker remains open.
+
+### Additional local guard checks
+
+The reference evaluator already verifies that `atomic_reservation_available=false`, an already-consumed Authorization_ID, an existing Attempt, an unpersisted Attempt or a changed claim/line/method all block dispatch. Those are policy checks only; they do not prove the current deployment performs atomic reservation.
