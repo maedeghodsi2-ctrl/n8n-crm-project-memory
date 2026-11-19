@@ -302,3 +302,18 @@ Do not use the LLM to parse money values, infer denomination, convert/round, or 
 - PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md
 
 **Classification:** Documentation-only consolidation. No live inventory/price/customer row read, Data_Dictionary/Sheet change, DB object, role/grant, credential, n8n workflow, Qdrant collection/point, provider call, Docker or runtime mutation occurred.
+
+
+## 14. Evidence / revision hash ordering — avoid a self-referential hash
+
+The Operator Verification Evidence must not create a hash cycle with the Config snapshot that stores its evidence reference.
+
+V1 evidence binding:
+- bind exact Business_ID + Config_Version + Revision_ID (once allocated);
+- bind exact Source_Binding_ID + source system/field/schema + profile_version + unit_definition_id + full canonical Money Unit Profile hash + effective interval + trusted verifier/time/evidence reference;
+- the Config draft stores the resulting evidence_ref alongside the exact profile;
+- compute the final Config Snapshot_Hash only after both profile and evidence_ref are present;
+- the approval record approves that final Config Snapshot_Hash and Schema_Version;
+- after activation, the audit event may record the final Config Snapshot_Hash as a one-way link to the evidence object.
+
+Do not require the evidence object to contain the final Config Snapshot_Hash if doing so makes the snapshot hash depend on itself. If a later approved storage model needs the final hash in evidence, use a separate post-commit attestation/link record, not a cyclic field embedded in the hashed Config snapshot.
