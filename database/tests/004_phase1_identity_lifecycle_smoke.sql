@@ -30,6 +30,9 @@ DECLARE
     v_history_identity uuid;
     v_outbox_status text;
 BEGIN
+    INSERT INTO crm_control.business_registry (business_id, business_status, creation_reference)
+    VALUES ('SYNTHETIC_IDENTITY_004', 'ACTIVE', 'synthetic:fixture:004');
+
     INSERT INTO crm_control.channel_accounts (
         business_id,channel,channel_account_id,provider_account_id,
         credential_reference,enabled,verification_status,verified_at,
@@ -468,6 +471,11 @@ BEGIN
     WHERE business_id='SYNTHETIC_IDENTITY_004';
     IF v_count<>0 THEN
         RAISE EXCEPTION 'Identity lifecycle smoke cleanup failed; found % synthetic account rows',v_count;
+    END IF;
+    SELECT count(*) INTO v_count FROM crm_control.business_registry
+    WHERE business_id='SYNTHETIC_IDENTITY_004';
+    IF v_count<>0 THEN
+        RAISE EXCEPTION 'Identity lifecycle smoke cleanup failed; synthetic Business Registry row remains';
     END IF;
 END;
 $cleanup$;
