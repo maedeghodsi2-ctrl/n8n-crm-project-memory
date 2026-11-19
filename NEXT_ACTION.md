@@ -1,3 +1,29 @@
+# NEXT ACTION — Execute consolidated Package A/B/C1/D/B-activation/C2 gates in dependency order — 2026-11-19
+
+- Current static architecture/consolidation task is complete; do not redo design without new evidence/conflict.
+- User-approved shared architecture: PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md.
+- Integrated A/B/C/D map and corrected dependency: PHASE1_PHASE4_IMPLEMENTATION_BASELINES_AND_GATED_EXECUTION_ROADMAP_V1_2026-11-19.md.
+- Consolidated owner release decisions: PHASE1_PHASE4_PLATFORM_OWNER_RELEASE_DECISION_PACKET_V1_2026-11-19.md.
+- Static review: PHASE1_PHASE4_CROSS_PACKAGE_STATIC_CONSISTENCY_REVIEW_2026-11-19.md.
+- Package A baseline/plan: PHASE1_PHASE4_BUSINESS_REGISTRY_M005_M006_CANONICAL_IMPLEMENTATION_BASELINE_V1_2026-11-19.md and docs/superpowers/plans/2026-11-19-business-registry-m005-m006-physical-release-plan.md.
+- Package B baseline/plan: PHASE1_PHASE4_BUSINESS_CONFIG_REVISION_ENGINE_CANONICAL_BASELINE_V1_2026-11-19.md and docs/superpowers/plans/2026-11-19-business-config-revision-engine-release-plan.md.
+- Package C baseline/plan: PHASE1_PHASE4_RESOURCE_BINDING_REGISTRY_RESOLVER_CANONICAL_BASELINE_V1_2026-11-19.md and docs/superpowers/plans/2026-11-19-resource-binding-resolver-source-sync-release-plan.md.
+- Package D baseline/plan: PHASE1_PHASE4_MONEY_UNIT_PROFILE_PRICE_EVIDENCE_AND_GUARD_CANONICAL_BASELINE_V1_2026-11-19.md and docs/superpowers/plans/2026-11-19-money-unit-profile-price-evidence-guard-release-plan.md.
+
+Corrected physical sequence (do not reorder):
+1. Package A Task 0 decisions → additive Business Registry prerequisite → M005 retention + first-platform bootstrap → lifecycle APIs → M006 poll safe-ack; all on disposable PostgreSQL with exact migration manifest.
+2. Package B Config Engine infrastructure, schemas, revision ledger/current pointer/CAS and synthetic tests; no real Business revision activation yet.
+3. Package C1 operator-only Source Connection/Binding registration and restricted exact source verification, initially PENDING_VERIFICATION/disabled. No customer/LLM/normal Source Reader/Qdrant access.
+4. Package D exact inventory/price source evidence → money-unit/v1 profile + operator evidence → decimal-safe adapter + price-aware Guard.
+5. Package B activates the actual Business Config revision containing verified required Price_Currency_Unit by expected-current CAS; Sheet projection only after fresh metadata/Read/Write approval.
+6. Package C2 operational Resource Resolver / Source Sync / Qdrant candidate only after current Config domain + verified active Binding + exact operation/field/reader permissions.
+7. Separate bounded main Answer Core/Gateway/Customer_State/Outbox integration plan after relevant A/B/C/D tests and rollback pass.
+8. Provider/channel receive/send is a later independent release gate.
+
+No physical Task 0 begins until the relevant owner packet items are approved: Business_ID import/format, lifecycle/retention/bootstrap/roles/migration identity; Config source/cutover/status/JSON schemas/approvers; source ownership/principal/credential/allowlists; Data_Dictionary money-unit schema and verifier/Guard. If evidence is unavailable, leave the relevant state pending/fail-closed.
+
+Preserve Phase 4 pause, main bale_crm 2 inactive/unpublished, no live Sheet/customer/price/source reads, no DB/Qdrant/provider/credential/permission/Docker/deployment mutation and no provider send/receive. Do not execute/rename/transplant the unmanifested migration 005 poll prototype.
+
 # NEXT ACTION — Owner decision gate for consolidated Phase 1 / Phase 4 packages — 2026-11-19
 
 - **Current design task is complete.** Do not repeat architecture drafting unless new evidence or a real conflict appears.
