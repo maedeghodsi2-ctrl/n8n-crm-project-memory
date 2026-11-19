@@ -695,3 +695,11 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Cleanup execution 5129 passed; the cleanup path read zero remaining rows and an independent exact-filter query also returned count 0. The row stayed `not_sent`; no sender/POST/provider branch was called and no SMS was sent.
 - This queue-claim evidence does not implement the separate one-time Authorization_ID compare-and-set bound to exact preview details. `manual_send_authorized=false` and all POST-node disablements remain unchanged.
 - Next proof required: synchronize two independent claim-update nodes at a common barrier and assert exactly one update winner at the same time; or test the approved canonical PostgreSQL claim primitive on a disposable database after its release gates. No live DB or provider test is authorized by this evidence.
+
+# CURRENT STATE ADDENDUM — canonical Outbox compatibility and static review (2026-11-19)
+
+- Read-only inspection of canonical shared Migration 001/002 and database/functions/002_phase1_atomic_runtime_api_contract.md completed.
+- Structural source checks passed 15/15: scoped send idempotency constraints; one intent per Guard result; Guard-approved-only creation; trusted conversation-derived recipient and persisted-Guard-derived body; advisory idempotency locks; enabled/verified account and current identity checks; conditional pending→attempting update; stale attempt→unknown with SKIP LOCKED; locked provider outcomes; account-scoped receipt idempotency; SQL/provider I/O separation.
+- This is not PostgreSQL execution, two-session concurrency, role/grant validation or live deployment evidence. Migrations 001/002 remain unexecuted and owner-gated.
+- The standard Outbox is not valid for the personal-device test: it requires a real Guard-approved response result and derives recipient/body from a trusted conversation. Do not fabricate customer/inbound/Guard records or loosen the API. Any one-time operator SMS capability needs a distinct owner-approved control-plane permission; none exists or was created.
+- OBR-01…OBR-06 two-session PostgreSQL acceptance cases are defined but NOT RUN. No SQL, DB, roles, grants, migration, workflow, provider, Sheet or customer record was changed.
