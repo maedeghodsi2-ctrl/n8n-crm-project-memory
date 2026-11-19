@@ -153,3 +153,20 @@ This review was static documentation/repository verification only:
 - Main bale_crm 2 and Phase 4 remain under their existing inactive/paused safety boundaries.
 
 **Review result:** Package A/B/C/D documentation and dependency sequencing are internally consistent at the logical level after the recorded addenda. Physical readiness remains gated by the evidence/owner decisions in section 6.
+
+
+## 8. Final evidence-hash ordering correction — Package D
+
+## 8. Final evidence-hash ordering correction — Package D
+
+A further static pass found a potential self-reference if Operator Verification Evidence contained the final Config Snapshot_Hash while the Config snapshot itself stored the evidence_ref. This has been removed:
+
+1. Allocate Config draft Revision_ID and canonical Money Unit Profile.
+2. Hash the profile independently.
+3. Create evidence bound to Business_ID + Config_Version + Revision_ID + Source_Binding/source schema + profile hash + unit identifiers + effective period + trusted verifier/time/evidence reference.
+4. Add evidence_ref to the Config draft.
+5. Compute the final Config Snapshot_Hash over the completed snapshot.
+6. Approve/activate that exact final hash.
+7. Record the final snapshot hash as a one-way audit link if needed.
+
+The evidence/Config hash contract now avoids a circular dependency. The Package D baseline and physical plan contain the matching addenda.
