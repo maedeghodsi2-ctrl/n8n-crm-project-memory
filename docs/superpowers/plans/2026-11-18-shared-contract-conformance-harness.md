@@ -6,7 +6,9 @@
 
 **Architecture:** Create a new three-node manual-only workflow that accepts one fixture key, applies a deterministic pure validator and returns one structured decision. Keep the fixture set versioned in the canonical GitHub repository and keep the workflow inactive/unpublished with no credentials or external-service nodes. This first slice validates logical boundary rules only; it does not implement Control Plane, Resource Registry, database persistence, money-unit integration or provider delivery.
 
-**Tech Stack:** n8n Workflow SDK, Manual Trigger, Edit Fields (fixture selector), Code node (JavaScript), GitHub versioned fixture JSON, n8n node/workflow validation tools.\n\n**Status:** IMPLEMENTED AND VERIFIED — 12/12 PASS — SYNTHETIC REFERENCE ONLY. See `SHARED_RUNTIME_CONFORMANCE_HARNESS_EXECUTION_REPORT_2026-11-18.md`.
+**Tech Stack:** n8n Workflow SDK, Manual Trigger, Edit Fields (fixture selector), Code node (JavaScript), GitHub versioned fixture JSON, n8n node/workflow validation tools.
+
+**Status:** IMPLEMENTED AND VERIFIED — 12/12 PASS — SYNTHETIC REFERENCE ONLY. See `SHARED_RUNTIME_CONFORMANCE_HARNESS_EXECUTION_REPORT_2026-11-18.md`.
 
 **Spec:** `PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md`
 
@@ -202,6 +204,6 @@ No code or workflow implementation from these later packages is implied by this 
 
 Plan implemented directly under the user's instruction to avoid step-by-step owner management. Execution report: `SHARED_RUNTIME_CONFORMANCE_HARNESS_EXECUTION_REPORT_2026-11-18.md`.
 
-Created workflow `TEMP - Shared Runtime Contract Conformance (No I/O)` (`OUxUYccgfxxBjqyf`) in the personal project. Read-back confirms manual-only, 3 nodes, no credentials/external I/O, `active=false`, `activeVersionId=null`. All 12 fixtures completed as individual manual executions with 12/12 expected decisions. Restore fixture selector to the neutral `trusted_tenant_derived` key after the run.
+Created workflow `TEMP - Shared Runtime Contract Conformance (No I/O)` (`OUxUYccgfxxBjqyf`) in the personal project. Read-back confirms manual-only, 3 nodes, no credentials/external I/O, `active=false`, `activeVersionId=null`. All 12 fixtures completed as individual manual executions with 12/12 expected decisions. Final cleanup restored the fixture selector to the neutral `trusted_tenant_derived` key.
 
 This is synthetic logical reference evidence only. No main workflow, Phase 4 workflow, live Sheet, DB, Qdrant, credential, permission or provider state was changed. The workflow remains inactive and unpublished.
