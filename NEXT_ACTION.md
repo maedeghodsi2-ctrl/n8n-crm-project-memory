@@ -1,3 +1,18 @@
+# NEXT ACTION — Owner decision gate for consolidated Phase 1 / Phase 4 packages — 2026-11-19
+
+- **Current design task is complete.** Do not repeat architecture drafting unless new evidence or a real conflict appears.
+- Shared logical architecture: PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md.
+- Integrated package/dependency map: PHASE1_PHASE4_IMPLEMENTATION_BASELINES_AND_GATED_EXECUTION_ROADMAP_V1_2026-11-19.md.
+- Consolidated platform-owner decisions: PHASE1_PHASE4_PLATFORM_OWNER_RELEASE_DECISION_PACKET_V1_2026-11-19.md.
+- Package A baseline/plan: PHASE1_PHASE4_BUSINESS_REGISTRY_M005_M006_CANONICAL_IMPLEMENTATION_BASELINE_V1_2026-11-19.md and docs/superpowers/plans/2026-11-19-business-registry-m005-m006-physical-release-plan.md.
+- Package B baseline/plan: PHASE1_PHASE4_BUSINESS_CONFIG_REVISION_ENGINE_CANONICAL_BASELINE_V1_2026-11-19.md and docs/superpowers/plans/2026-11-19-business-config-revision-engine-release-plan.md.
+- Package C baseline/plan: PHASE1_PHASE4_RESOURCE_BINDING_REGISTRY_RESOLVER_CANONICAL_BASELINE_V1_2026-11-19.md and docs/superpowers/plans/2026-11-19-resource-binding-resolver-source-sync-release-plan.md.
+- Next physical sequence after the consolidated decision record is explicitly approved: A Business Registry + M005 foundation; B Config revision/current pointer; C Source Binding/Resolver + Source Sync; isolated Qdrant tenant projection; then separate main Answer Core/Gateway/Outbox integration release plan.
+- Do not begin Task 0 implementation until the required issuer/import manifest, Business lifecycle semantics, M005 policy values/Platform bootstrap, exact roles, migration identity/legacy 005 disposition, Config source cutover/JSON schemas/Status semantics, source ownership/principal/credential model and Qdrant candidate rollback are approved.
+- No SQL/DDL, migration/CI/checksum, DB data/schema/role/grant, live Sheets/Data_Dictionary/Crosswalk, source/customer/price rows, Source Reader credential, Source Binding, Qdrant points/collections, workflow, provider, Docker, deployment or runtime changes are authorized by the design documents alone.
+- Phase 4 remains paused; do not restart its agent. Main bale_crm 2 remains inactive/unpublished and unchanged. Shared Runtime Conformance Harness remains inactive/unpublished and its 12/12 result is reference-only.
+- Current blocker packet is consolidated; do not scatter these decisions into repeated per-agent questions. Record each owner answer once and all streams should inherit it.
+
 # NEXT ACTION — Draft the first physical Control Plane package (docs-only) — 2026-11-19
 
 - Shared logical architecture baseline: `PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md`.
