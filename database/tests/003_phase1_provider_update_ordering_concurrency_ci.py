@@ -118,6 +118,10 @@ def setup_account() -> None:
             conn.execute(f"SET LOCAL statement_timeout = '{TIMEOUT}'")
             conn.execute("SET LOCAL ROLE crm_owner")
             conn.execute(
+                "INSERT INTO crm_control.business_registry(business_id,business_status,creation_reference) VALUES (%s,%s,%s)",
+                (BUSINESS, "ACTIVE", "synthetic:ci:004a"),
+            )
+            conn.execute(
                 """
                 INSERT INTO crm_control.channel_accounts(
                     business_id,channel,channel_account_id,provider_account_id,
