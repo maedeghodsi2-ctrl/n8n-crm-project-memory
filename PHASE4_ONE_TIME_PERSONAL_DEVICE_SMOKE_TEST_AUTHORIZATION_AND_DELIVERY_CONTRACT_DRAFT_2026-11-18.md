@@ -1,0 +1,214 @@
+# Phase 4 — One-Time Personal Device Smoke-Test Authorization and Delivery Contract
+**Date:** 2026-11-18  
+**Status:** DESIGN / SYNTHETIC REFERENCE CHECK PASSED — NO LIVE SEND AUTHORIZED  
+**Decision:** DEC-26  
+**Purpose:** Safely prepare one real Production SMS test to the operator's own device after all provider, line, template, consent and one-time authorization gates pass.
+
+## 1. Current operational evidence
+
+A new inactive manual-only workflow was created and successfully executed:
+
+- Workflow: `SMS.ir — Production Preflight (Read Only, No Inbound)`
+- Workflow ID: `oKNd6uVsOgo0wkjB`
+- Execution ID: `5114`
+- Current workflow status: inactive; it has not been published or activated.
+- `GET /v1/credit`: HTTP 200, provider API status 1, credit field returned as numeric 10.
+- `GET /v1/line`: HTTP 200, provider API status 1, one line returned.
+- The exact line number is intentionally omitted from this design record.
+- The preflight made no POST request, read no inbound messages, wrote no provider/DB state and sent no SMS.
+
+The returned credit value is not interpreted as a currency, unit price or proof that one SMS is affordable. The provider's applicable one-message cost/plan must be independently established before a real send.
+
+Current internal registry counts:
+- `Phase4_Outbound_Line_Registry`: 0 rows.
+- `Phase4_Message_Template_Registry`: 0 rows.
+
+Therefore API reachability is proven, but no outbound line or message template is currently internally registered/approved for Phase 4. A line returned by `GET /line` is not automatically eligible for Bulk, Pattern/Verify, or any other provider method.
+
+## 2. Non-negotiable one-time test boundary
+
+The first live test, if eventually authorized, is one personal-device connectivity test only:
+
+- One recipient, one exact message, one provider method, one approved sender line, one approved template/policy and one durable Attempt.
+- Production is required for actual handset delivery. Sandbox acceptance is simulation only and is never delivery proof.
+- No bulk recipient list, broadcast, marketing, follow-up sequence, scheduled send, retry, fallback channel, alternate sender line or second message.
+- No inbound receive endpoint is called as part of this test.
+- No customer contact data is used; only the operator's explicitly confirmed personal destination.
+- The test message must be clearly identified as a one-time test. It must not invite an opt-in, imply ongoing consent, promise future contact or carry a commercial offer.
+- This authorization is not a continuing subscription/marketing consent and cannot be reused for future messages.
+
+## 3. Explicit just-in-time approval
+
+A prior general request to test SMS, a provider preflight success, an owner questionnaire approval or a generic workflow flag is not sufficient to dispatch.
+
+Before any real POST, the operator must receive a final preview showing:
+1. The exact destination (visible to the operator for confirmation, masked in logs).
+2. The exact message text, character count and encoding/segment count.
+3. The exact SMS.ir environment and provider account.
+4. The exact registered sender line identity and provider method.
+5. The exact approved template key/version/provider template reference.
+6. The estimated one-message charge and the maximum allowed charge.
+7. The exact purpose: one-time personal-device connectivity test.
+8. The warning that provider acceptance is not proof of handset delivery.
+
+The operator must then explicitly approve that exact preview in the current interaction. Any change to recipient, text, sender line, method, provider template, cost, environment or timing invalidates the approval and requires a new preview and approval.
+
+The user's current "continue" instruction authorizes continued design and diagnostics only; it does not authorize a live SMS send.
+
+## 4. One-time authorization envelope
+
+The authorization is an ephemeral capability bound to one Attempt, not a reusable permission flag. Minimum logical attributes:
+
+| Attribute | Rule |
+|---|---|
+| `Authorization_ID` | Unique, unpredictable identifier |
+| `Status` | `APPROVED` then atomically `RESERVED` then terminal `CONSUMED` / `UNKNOWN` / `REJECTED` |
+| `Owner_Approval_Reference` | Reference to the exact final approval and preview |
+| `Provider_Name` / `Environment` | SMS.ir / Production only |
+| `Provider_Account_Reference` | Exact internally verified account registration |
+| `Recipient_Reference` | Exact permission-resolver reference; never a recipient list |
+| `Message_Fingerprint` | Fingerprint of exact approved message bytes; changed text invalidates approval |
+| `Sender_Line_Reference` | Exact enabled, verified and method-eligible registry record |
+| `Template_Key` / version | Exact enabled, verified, approved and effective registry row |
+| `Provider_Method` | Exact method proven eligible by line + template + provider plan; never inferred |
+| `Consent_Record_ID` | Current, granted, verified, non-expired, non-suppressed and non-opted-out permission evidence scoped to this test |
+| `Max_Messages` | Exactly 1 |
+| `Max_Attempts` | Exactly 1 |
+| `Automatic_Retry` | FALSE |
+| `Fallback_Allowed` | FALSE |
+| `Issued_At` / `Expires_At` | Short validity window; target maximum 10 minutes after final approval |
+| `Idempotency_Key` | Unique and bound to Authorization_ID + exact Attempt |
+| `Attempt_ID` | Durable Attempt created before dispatch |
+| `Consumed_At` | Recorded when the one-time reservation is consumed |
+
+Do not persist raw API credentials, authorization secrets, the full phone number in execution logs, or duplicate copies of the message body in audit tables. The actual provider request necessarily receives the destination and exact message only at dispatch; execution-data retention and node output must be configured to avoid retaining those values.
+
+## 5. Atomic reservation and duplicate-send protection
+
+A one-time approval must not be implemented as a simple "read row, then insert row" sequence. Two concurrent executions could both observe an unused approval.
+
+Required behavior:
+- Atomically reserve/consume the authorization with a compare-and-set/unique durable key before provider I/O.
+- Persist exactly one Attempt with the exact recipient reference, message fingerprint, line, template, environment and idempotency key before POST.
+- The sender may proceed only after the durable Attempt and reservation are verified.
+- A second execution using the same Authorization_ID or idempotency key is blocked.
+- If the platform cannot prove atomic single-use reservation and duplicate exclusion, the live send remains blocked. Do not create a separate registry or claim atomicity without evidence.
+- Existing queue/Attempt machinery may be reused only after its unique-key and atomic claim behavior is independently demonstrated. An ordinary n8n Data Table lookup alone is not proof of atomicity.
+
+## 6. Pre-send gates
+
+Every gate is mandatory and fails closed:
+
+1. Exact final owner approval is current and bound to the preview.
+2. Authorization is unexpired and unused.
+3. Recipient reference resolves to exactly one destination, which the owner confirms is their personal device.
+4. The matching consent/permission record is current, verified, granted, effective, non-expired, not opted out and not suppressed.
+5. One outbound line row exists for the exact SMS.ir Production account, is enabled/verified/effective, and explicitly permits the selected method.
+6. Provider plan and sender identity/line capability are independently evidenced.
+7. One template row exists and is active, verified, provider-approved, effective and unexpired; its locale, channel, provider method, sender line/identity and message class match exactly.
+8. Message policy and opt-out policy references are verified and applicable to this exact content/purpose.
+9. The exact one-message cost and maximum permitted charge are known and within the configured cap. The numeric credit response alone does not satisfy this gate.
+10. The exact preview was shown and matches the stored message fingerprint, recipient reference, line, template and method.
+11. The atomic one-time reservation is proven and the durable Attempt is persisted.
+12. No other blocking rule, consent state, provider restriction or rate limit applies.
+
+The current registry row counts (zero outbound-line rows and zero template rows) mean gates 5–8 currently fail. No live recipient permission for this test has been established, and no exact recipient has been supplied. Do not bypass these conditions.
+
+## 7. Dispatch outcome state machine
+
+A successful HTTP response is not a delivery confirmation.
+
+| Provider result | Internal state | Retry |
+|---|---|---|
+| HTTP/API accepted + correlatable Message_ID | `provider_accepted_pending_receipt` | No |
+| Provider rejected | `provider_rejected` | No automatic retry |
+| Timeout/network break after POST may have reached provider | `send_outcome_unknown` | Never retry automatically |
+| Accepted but no Message_ID | `accepted_unreconciled_block` | No |
+| Sandbox accepted | `sandbox_simulation_accepted_not_delivered` | Not applicable |
+
+For an unknown outcome, do not send again. Reconcile by the exact Attempt and any available provider Message_ID; if no safe correlation exists, keep the result unknown and require operator review. Never treat a timeout as proof that no SMS was sent.
+
+## 8. Delivery evidence semantics
+
+Keep these states separate:
+
+- `provider_accepted`: provider API accepted the request.
+- `provider_reported_delivered`: authenticated report lookup returned a recognized delivered state matched to the exact Attempt, Message_ID, registered account and verified mapping.
+- `provider_reported_failed`: the matched provider report reports failure.
+- `provider_reported_pending`: the matched provider report reports a pending state.
+- `delivery_unknown`: missing/mismatched/unmapped/stale report, no Message_ID, inaccessible report endpoint or ambiguous provider response.
+- `operator_confirmed_device_received`: the operator separately confirms the message appeared on their handset.
+
+A provider's authenticated GET is not necessarily a cryptographic signature. Do not set `signature_verified=true` unless a separate signature-validation mechanism actually proves it. Do not equate provider-reported delivery with handset display. Sandbox never produces a real delivery receipt.
+
+## 9. Local synthetic reference-check
+
+An isolated local evaluator was run against 36 synthetic cases. **36/36 expected decisions passed**.
+
+### Pre-send authorization: 28 cases
+
+| ID | Case | Expected |
+|---|---|---|
+| OT-01 | Fully valid one-time authorization | Allow to dispatch gate only |
+| OT-02 | Missing/current owner approval absent | Block |
+| OT-03 | Exact message missing | Block |
+| OT-04 | Text changed after preview | Block |
+| OT-05 | Recipient changed after preview | Block |
+| OT-06 | Recipient ownership not verified | Block |
+| OT-07 | Consent unknown | Block |
+| OT-08 | Consent expired | Block |
+| OT-09 | Opt-out active | Block |
+| OT-10 | Sender line unverified | Block |
+| OT-11 | Line not eligible for selected method | Block |
+| OT-12 | Template not approved | Block |
+| OT-13 | Template expired | Block |
+| OT-14 | Provider plan not approved | Block |
+| OT-15 | One-message cost unknown | Block |
+| OT-16 | Atomic reservation not proven | Block |
+| OT-17 | Authorization already consumed | Block |
+| OT-18 | Prior Attempt exists | Block |
+| OT-19 | Environment is Sandbox | Block for real handset test |
+| OT-20 | More than one recipient | Block |
+| OT-21 | More than one message allowed | Block |
+| OT-22 | Automatic retry enabled | Block |
+| OT-23 | Fallback allowed | Block |
+| OT-24 | Authorization expired | Block |
+| OT-25 | Attempt not durably persisted before POST | Block |
+| OT-26 | Exact preview not shown | Block |
+| OT-27 | Sender line reference changed | Block |
+| OT-28 | Provider method changed | Block |
+
+### Provider outcome + delivery semantics: 8 cases
+
+| ID | Case | Expected |
+|---|---|---|
+| OS-01 | HTTP 200/API success + Message_ID | Provider accepted; receipt pending |
+| OS-02 | Timeout/network failure | Outcome unknown; no retry |
+| OS-03 | Accepted but no Message_ID | Unreconciled block; no retry |
+| OS-04 | Explicit provider rejection | Rejected; no automatic retry |
+| DR-01 | Sandbox response | No delivery receipt |
+| DR-02 | Matched authenticated report + verified mapping says delivered | Provider-reported delivered, not device-confirmed |
+| DR-03 | Report does not match exact Attempt | Unknown |
+| DR-04 | Delivery-state mapping unverified | Unknown |
+
+These are local reference-rule tests only. They did not call SMS.ir, send any SMS, read any contact/customer data, run an n8n dispatch node, or prove the deployed queue/Attempt database provides atomic reservation.
+
+## 10. Current stop/go result
+
+- Production API authentication and read access: **PASS** (workflow `oKNd6uVsOgo0wkjB`, execution `5114`).
+- Credit endpoint: **PASS**; returned numeric value 10, meaning/unit/cost not established.
+- Production line endpoint: **PASS**; one line returned, exact identity omitted from this document.
+- Internal verified outbound line registration: **BLOCKED** (0 rows).
+- Internal approved message template registration: **BLOCKED** (0 rows).
+- Exact one-message price/cost cap: **NOT VERIFIED**.
+- Personal recipient and one-off permission evidence: **NOT ESTABLISHED**.
+- Atomic one-time reservation: **NOT PROVEN**.
+- Sender POST nodes: **DISABLED**.
+- Manual send authorization: **FALSE**.
+- Actual SMS sent: **NO**.
+
+**Conclusion:** account connectivity works, but the first personal-device Production test is not yet safe or eligible to send. The next work is operator registration/evidence for the exact returned sender line and one approved message path, plus proving the existing atomic Attempt reservation. Only after those gates can the exact recipient and message preview be requested and the single-send approval collected.
+
+## 11. Explicit non-effects
+
+No line/template/permission registry row was inserted or changed. No customer or inbound message data was read. No outbound POST occurred. No delivery report was requested. No SMS was sent. No send node was enabled; no workflow was activated or published. No DB schema, role, permission, source binding, credential secret, Qdrant, or Google Sheet was changed.
