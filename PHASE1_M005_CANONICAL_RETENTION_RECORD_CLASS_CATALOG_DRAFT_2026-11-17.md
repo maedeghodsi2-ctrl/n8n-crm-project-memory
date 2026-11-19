@@ -45,6 +45,8 @@ The following keys preserve the existing M005 owner matrix names and add the new
 | business_config_revision_snapshot | Proposed immutable Business Config revision snapshot | BUSINESS | Separate from message/customer-state payloads |
 | business_config_revision_audit | Proposed config draft/validate/approve/activate/supersede/rollback/redact event evidence | BUSINESS | Separate retention from snapshots |
 | business_config_projection | Current Business Config Sheet/mirror payload, only if it stores independently retained content | BUSINESS | Conditional; omit as a distinct payload class if projection is pointer/hash-only |
+| business_intake_answer_snapshot | Versioned questionnaire answers and question-bank version; minimize original text and exclude credentials/unnecessary personal data | BUSINESS | Conditional candidate; include only if intake answers are durably retained beyond the controlled short-lived operator process |
+| business_intake_decision_audit | Operator classification/normalization, clarification, confirmation, guard and activation decision metadata | BUSINESS | Conditional candidate; separate from Config revision audit; retained fields and policy values remain open |
 
 ## 3. Canonical Platform-scoped class candidate
 
@@ -116,7 +118,7 @@ The questionnaire-only onboarding model introduces two potential durable Busines
 | `business_intake_answer_snapshot` | Versioned respondent answers, question-bank version, source/provenance and correction links; exclude credentials and unnecessary personal/customer data | Distinct from the final Config snapshot because an intake answer and the normalized/active configuration are not the same record |
 | `business_intake_decision_audit` | Operator classification, normalization, clarification, platform guard result, confirmation, approval and change/activation decision metadata | Distinct from respondent wording and Config lifecycle audit; actor/evidence fields need minimization |
 
-These are candidate keys only and are not yet part of an approved/frozen M005 class list. Before persistent production storage, the owner must decide whether both are needed, their clock starts, positive durations, expiry/disposition, retained metadata and legal-hold handling. Both are Business-scoped and require the exact Business_ID + record_class assignment; Platform governance policy is not a fallback. Do not collect passwords, access tokens or real customer datasets through the questionnaire.
+These keys are now listed in §2 for completeness, but remain **conditional candidates, not approved/frozen M005 classes**. Before persistent production storage, the platform owner must decide whether each is needed, its clock start, positive duration, expiry/disposition, retained metadata and legal-hold handling. Both are Business-scoped and require exact Business_ID + record_class assignment; Platform governance policy is not a fallback. Do not collect passwords, access tokens or real customer datasets through the questionnaire.
 
 
 ## 10. Bounded intake response snapshots — versioned questionnaire evidence
