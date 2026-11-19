@@ -192,3 +192,19 @@
 - Provider/Bale/SMS calls, purchase/booking/payment/stock mutation, Qdrant collection changes, credential rotation, Docker/deployment/runtime changes.
 
 **Execution gate:** Task 0 remains unsatisfied. No production price quote or physical money-unit implementation is authorized by this plan alone.
+
+
+## Evidence/hash ordering correction — avoid self-reference
+
+The evidence contract binds exact Business_ID + Config_Version + Revision_ID (once allocated) + Source_Binding_ID + source system/field/schema + profile_version + unit_definition_id + the canonical Money Unit Profile hash + effective interval + trusted verifier/time/evidence reference. It must not require the final Config Snapshot_Hash where doing so creates a self-reference.
+
+Safe ordering:
+1. Create the Config draft/Revision_ID and canonical money-unit profile.
+2. Compute the profile hash independently.
+3. Create operator evidence against Revision_ID/Config_Version + profile hash + exact Binding/source metadata.
+4. Add the returned evidence_ref to the Config draft.
+5. Compute final Config Snapshot_Hash over the completed snapshot including the evidence_ref.
+6. Approve and activate that exact final hash by expected-current CAS.
+7. Record the final snapshot hash as a one-way post-activation audit link if required.
+
+Do not build a cyclic hash dependency between evidence and the Config snapshot.
