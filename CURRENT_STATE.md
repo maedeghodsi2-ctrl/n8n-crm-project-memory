@@ -1,3 +1,7 @@
+## CURRENT STATE ADDENDUM — Package D evidence-hash ordering finalized — 2026-11-19
+
+- Package D evidence/Config hash ordering corrected: Operator Evidence binds Business_ID + Config_Version + Revision_ID + Source_Binding/source schema + independent Money Unit Profile hash; its evidence_ref is then stored in the Config draft; final Config Snapshot_Hash is computed afterwards and approved. No self-referential hash is required. See the final Package D baseline/plan and PHASE1_PHASE4_CROSS_PACKAGE_STATIC_CONSISTENCY_REVIEW_2026-11-19.md.
+
 # CURRENT STATE ADDENDUM — Package D Money Unit and cross-package consistency review — 2026-11-19
 
 - Package D canonical baseline created: PHASE1_PHASE4_MONEY_UNIT_PROFILE_PRICE_EVIDENCE_AND_GUARD_CANONICAL_BASELINE_V1_2026-11-19.md. It consolidates DEC-24/25 source authority, money-unit/v1 candidate profile, operator verification evidence, decimal-safe Price Evidence Adapter and price-aware final Guard. No currency-only registry is proposed.
