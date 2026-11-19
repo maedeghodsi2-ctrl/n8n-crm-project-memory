@@ -544,3 +544,15 @@ Reconciled supporting artifacts:
 - `database/sandbox/Apply-Phase1Migrations.ps1`, `Rollback-Phase1.ps1`, `Sandbox.Common.ps1`, `.github/workflows/phase1-postgres-validation.yml`
 
 **Classification:** Documentation-only reconciliation. No runtime/database/source/provider mutation occurred.
+
+
+## 15. Migration responsibility clarification — Registry root versus lifecycle writes
+
+The additive Business Registry prerequisite migration and M005 have a strict write-order boundary:
+- The Registry prerequisite creates the Business identity root, approved minimum lifecycle-state representation, registration/import preflight, and tenant-root FK relationships. It does not create ordinary Business lifecycle events or enable lifecycle transition APIs that require a retained lifecycle ledger.
+- M005 creates the Business lifecycle event ledger, exact business_lifecycle_audit policy assignment and Platform/Business retention namespaces/bootstrap.
+- No ordinary Business_Status transition, channel-account suspension fence, ACTIVE transition or first-business operational onboarding may execute until M005's required policy set is present and the lifecycle event + exact retention assignment can commit atomically.
+- The first operational Business registration is bootstrapped only after the first Platform policy exists and includes Registry row + required initial Business policies + Platform policy audit + BUSINESS_REGISTERED event in the single approved transaction.
+- Imported legacy Business_ID rows may exist as non-operational identity roots for controlled FK reconciliation, but remain blocked from normal runtime/lifecycle APIs until M005 policy bootstrap is complete.
+
+This prevents the Registry migration from creating audit events before their retention authority exists.
