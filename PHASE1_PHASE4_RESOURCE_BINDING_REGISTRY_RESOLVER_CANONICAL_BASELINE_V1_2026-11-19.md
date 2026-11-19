@@ -380,3 +380,19 @@ This document does not authorize any step above by itself.
 - PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md
 
 **Classification:** Documentation-only consolidation. No source row, Sheet, DB object, registry, role/grant, n8n workflow/credential, Qdrant collection/point, provider, Docker or runtime state was changed.
+
+
+## 14. Dependency clarification — staged Source Binding provisioning (2026-11-19)
+
+The Resource Registry and operational source-use APIs must not be conflated. Package C may create and review Source Connection/Binding metadata after Package A/M005 and exact source-owner/read-permission approval even when no real Config revision is active. Such records remain PENDING_VERIFICATION/disabled and authorize no customer query, LLM disclosure, normal Source Sync or Qdrant projection.
+
+A narrowly scoped platform-operator verification path may inspect only the exact approved headers/fields needed to verify source ownership/schema after separate source Read permission exists. It must use an authenticated platform verifier and must not reuse a normal customer-triggered resolver, source Scheduler/Reader job or LLM branch. If this restricted path is not approved/available, keep the Binding pending; do not bypass it.
+
+Normal customer Resource Resolver and Package C2 Source Sync require:
+- canonical Business Registry / M005;
+- a pinned current valid Config revision whose domain is enabled;
+- exact verified and active Source Binding/Connection;
+- exact operation/field/filter and External-AI/Qdrant permissions;
+- the dedicated runtime/reader identity and lease gates.
+
+For the required Pilot_Business_Config.Price_Currency_Unit field, a real Config revision cannot be treated as valid/active using null or an unverified placeholder while the last-known required/non-nullable contract stands. Package D must verify and serialize the money-unit profile before the Config Engine activates the real revision. See PHASE1_PHASE4_MONEY_UNIT_PROFILE_PRICE_EVIDENCE_AND_GUARD_CANONICAL_BASELINE_V1_2026-11-19.md.
