@@ -1,3 +1,7 @@
+## FINAL REPORT POINTER — 2026-11-19
+
+Persian completion/handoff report: [PHASE1_PHASE4_COMPLETION_AND_HANDOFF_REPORT_2026-11-19_FA.md](PHASE1_PHASE4_COMPLETION_AND_HANDOFF_REPORT_2026-11-19_FA.md). Use this as the summary of the current design batch and read NEXT_ACTION.md for the gated next step.
+
 ## Package D evidence ordering — 2026-11-19
 
 - Avoid circular hash dependency: allocate Config draft Revision_ID; hash Money Unit Profile; create operator evidence bound to Business_ID/Config_Version/Revision_ID/Source_Binding/profile hash; store evidence_ref in the draft; then hash/approve the completed Config snapshot. Any final snapshot hash link in evidence is post-commit audit-only.
