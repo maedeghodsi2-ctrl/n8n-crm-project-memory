@@ -682,3 +682,12 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - `Hard Lock — Send Authorization Forced False` permanently sets `manual_send_authorized=false`; the POST gate requires true, so POST branches remain blocked.
 - Parent Attempt conditional update/readback by Attempt_ID + Business_ID + Action_Candidate_ID + Claim_Token + prepared status verifies exact no-send finalization only. One synthetic insert/readback test does not prove concurrent atomicity or unique idempotency.
 - Atomic one-time reservation is therefore still NOT PROVEN. No workflow or Data Table was changed; all POST nodes and hard lock remain untouched.
+
+# CURRENT STATE ADDENDUM — Phase 4 queue-claim sequential replay evidence (2026-11-19)
+
+- Executed the existing synthetic Concurrent Claim Owner A/B test path in inactive `n8n crm phase 4` using one synthetic row in `Phase4_Followup_Action_Queue`.
+- Execution 5127 (A) updated one row and persisted token A. Execution 5128 (B) returned zero updated rows and read back token A unchanged. Both workflows overlapped, but the actual Data Table update nodes did not: A's node ended 646 ms before B's node began.
+- Thus sequential replay exclusion is verified for this exact synthetic conditional-update path; true simultaneous database-update atomicity is still OPEN. The test's readback checks are per-execution, not an aggregate synchronized pair assertion.
+- Cleanup execution 5129 passed; the cleanup path read zero remaining rows and an independent exact-filter query also returned count 0. The row stayed `not_sent`; no sender/POST/provider branch was called and no SMS was sent.
+- This queue-claim evidence does not implement the separate one-time Authorization_ID compare-and-set bound to exact preview details. `manual_send_authorized=false` and all POST-node disablements remain unchanged.
+- Next proof required: synchronize two independent claim-update nodes at a common barrier and assert exactly one update winner at the same time; or test the approved canonical PostgreSQL claim primitive on a disposable database after its release gates. No live DB or provider test is authorized by this evidence.
