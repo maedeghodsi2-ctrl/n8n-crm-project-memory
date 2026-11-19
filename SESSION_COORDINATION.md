@@ -1,3 +1,7 @@
+## Package D evidence ordering — 2026-11-19
+
+- Avoid circular hash dependency: allocate Config draft Revision_ID; hash Money Unit Profile; create operator evidence bound to Business_ID/Config_Version/Revision_ID/Source_Binding/profile hash; store evidence_ref in the draft; then hash/approve the completed Config snapshot. Any final snapshot hash link in evidence is post-commit audit-only.
+
 # SHARED PHASE 1 / PHASE 4 CHECKPOINT — Package D and cross-package QA — 2026-11-19
 
 The current documentation-only consolidation and static consistency review are complete.
