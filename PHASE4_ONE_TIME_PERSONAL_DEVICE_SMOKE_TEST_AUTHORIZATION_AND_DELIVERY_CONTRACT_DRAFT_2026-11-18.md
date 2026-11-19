@@ -273,3 +273,67 @@ Cleanup execution `5129` succeeded. Its readback found zero rows, and an indepen
 
 ### Required next concurrency proof
 Run two independent executions against the same synthetic row with both Data Table update nodes synchronized at a common barrier so their update windows demonstrably overlap. The aggregate assertion must prove exactly one update returned one row, exactly one token persisted, the loser returned zero updated rows, the loser did not modify or release the winner's lease, and delivery stayed `not_sent`. If exact synchronization cannot be achieved in the n8n Data Table path, use the approved disposable PostgreSQL path and test the canonical conditional/locking primitive there; do not infer production atomicity from sequential readback.
+
+## 14. Compatibility with the shared PostgreSQL Outbox — reuse boundaries
+
+The user-approved shared Phase 1/Phase 4 architecture establishes one canonical customer-response Outbox. Its physical SQL/API draft provides stronger primitives than the legacy Phase 4 Data Table queue, but it is still an unexecuted implementation candidate.
+
+### What the canonical draft already specifies
+
+- `outbound_outbox` has scoped uniqueness on `(business_id, channel, channel_account_id, send_idempotency_key)` and one intent per `response_result_id`.
+- `create_outbound_intent(response_result_id, send_idempotency_key)` accepts only the persisted Guard-approved response result. It obtains the destination from the trusted conversation endpoint and the exact body from the persisted approved response payload; it does not accept an arbitrary caller-supplied phone number or replacement body.
+- Intent creation uses transaction-scoped advisory locks for the response result and send idempotency key, checks existing intents and records changed-key/content conflicts instead of overwriting.
+- `claim_outbound_intent(business_id, channel, channel_account_id, worker_id)` checks the enabled/verified provider account and current identity, then performs one conditional update: only a row still in `send_status='pending'` can transition to `attempting`; the same update increments `attempt_count` and records worker/attempt timestamps before provider I/O.
+- `mark_stale_outbound_attempts_unknown` uses `FOR UPDATE SKIP LOCKED` and changes stale `attempting` rows to `unknown`; it does not requeue or automatically resend.
+- Provider outcome is reconciled against the exact Outbox row under row lock; provider acceptance, rejection and unknown remain distinct. Delivery/read receipt evidence is separately scoped and idempotent.
+
+### Why this cannot simply carry the personal-device smoke test
+
+The normal Outbox intentionally requires a Guard-approved customer response tied to a real accepted conversation batch and verified identity. It intentionally derives both destination and content from that trusted result. A manually chosen personal phone number and a one-off diagnostic text have no legitimate `response_result_id`, accepted batch or customer identity in this project.
+
+Do **not** create a fake customer, fake inbound message, fake Guard result or synthetic business conversation merely to get a personal test message through the normal Outbox. Do not loosen `create_outbound_intent` to accept arbitrary destination/body. That would break the canonical trust boundary.
+
+Therefore:
+- Reuse the shared Outbox for future real customer-facing Phase 4 messages after its migration, API, provider adapter and release gates are approved.
+- Treat the operator's one-time device smoke test as a separate platform-administration capability. Its exact actor authorization, ephemeral/single-use token, destination confirmation, one-message cap, approval audit, retention and provider method must be explicitly designed and approved in the platform control-plane packet before any implementation.
+- Do not automatically create a new table, endpoint, role or Data Table for that capability now. First check whether the approved control-plane authorization/audit mechanism can represent it. If not, record a separate owner decision for the minimum additive capability.
+
+## 15. Static review of the canonical Outbox source — 15/15 structural checks
+
+A read-only source-level checker reviewed Migration 001 schema, Migration 002 functions and the API contract. **15/15 expected structural assertions passed**, including:
+1. scoped send idempotency unique constraint;
+2. one intent per response result;
+3. Guard-approved response requirement;
+4. trusted conversation-derived recipient;
+5. stored Guard-result-derived message body;
+6. response/send-key advisory locks;
+7. enabled + verified account requirement;
+8. current verified-identity recheck;
+9. conditional `pending → attempting` update with attempt_count increment;
+10. stale-claim row locking with `FOR UPDATE SKIP LOCKED`;
+11. stale-attempt transition to `unknown`;
+12. accepted/rejected/unknown outcome enum;
+13. provider-outcome row locking;
+14. account-scoped receipt idempotency;
+15. explicit no-network/no-provider-I/O responsibility for SQL functions.
+
+This proves only that the expected constructs exist in the fetched source. It is **not** SQL parser/server execution, transaction isolation proof, a two-session concurrency test, a role/grant test or deployed-runtime evidence. Migrations 001/002 remain unexecuted on live `crm_state` and their physical release remains owner-gated.
+
+## 16. Required canonical Outbox two-session acceptance before provider release
+
+After the platform-owner package/migration gates permit a disposable PostgreSQL 17 target, add/run these focused cases without calling SMS.ir:
+
+| Case | Two-session scenario | Required result |
+|---|---|---|
+| OBR-01 | Two workers claim the same single pending intent after a synchronized barrier | Exactly one returns `attempting`; the other returns `no_pending_intent`; one row, one winner, attempt_count=1 |
+| OBR-02 | Same worker or another worker replays the same claim after winner commits | No second `attempting` transition and no second provider-eligible payload |
+| OBR-03 | Two concurrent intent creators use the same response result and send key/content | One intent; other returns `duplicate_noop`; no duplicate row |
+| OBR-04 | Concurrent creator reuses the same send key with a changed response/destination | One original intent remains; conflicting proposal is recorded/review-required |
+| OBR-05 | Sender dies after claim, before a definitive provider response | Sweeper changes `attempting → unknown`; row never becomes claimable again automatically |
+| OBR-06 | Receipt arrives before provider acceptance | Receipt is `pending_link`; exact provider message ID later links it without inventing a second send |
+
+For OBR-01, preserve both session start/barrier/update/commit timestamps and the exact returned outcomes. A single SQL transaction smoke script that calls the function twice sequentially cannot prove a concurrent race. Do not invoke a provider endpoint in these tests.
+
+### Current decision boundary
+
+The 15/15 structural review is complete. OBR-01…OBR-06 are **defined but not run**. No PostgreSQL connection, SQL apply, role/grant, migration, n8n workflow, provider request, Data Table or customer record was touched during this source review.
