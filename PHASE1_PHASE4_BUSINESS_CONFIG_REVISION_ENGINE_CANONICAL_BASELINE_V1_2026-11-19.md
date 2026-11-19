@@ -376,3 +376,20 @@ This document does not authorize any step above by itself.
 - PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md
 
 **Classification:** Documentation-only consolidation. No live Sheet/Data_Dictionary/Crosswalk, database, schema, policy, role/grant, workflow, credential, Qdrant, provider, Docker or runtime state was changed.
+
+
+## 15. Dependency clarification — required Price_Currency_Unit and Package D (2026-11-19)
+
+The last verified Pilot Data_Dictionary snapshot marks Price_Currency_Unit required/non-nullable. The generic Config Revision Engine and its synthetic schema/ledger/CAS tests may be implemented independently, but this does **not** authorize a real business Config revision to activate with a null, scalar guess, placeholder or unverified profile.
+
+The actual money-unit profile needs an exact verified Source Binding (Package C1) and is governed by the separate canonical Package D baseline: PHASE1_PHASE4_MONEY_UNIT_PROFILE_PRICE_EVIDENCE_AND_GUARD_CANONICAL_BASELINE_V1_2026-11-19.md and its plan docs/superpowers/plans/2026-11-19-money-unit-profile-price-evidence-guard-release-plan.md.
+
+Dependency order for a real Business activation:
+1. Package A Business Registry + M005 policy authority.
+2. Package B Config Revision Engine infrastructure and schemas (synthetic implementation/tests only; no real activation).
+3. Package C1 operator-only Source Connection/Binding registration and restricted verification, with Binding remaining PENDING_VERIFICATION/disabled until proof passes.
+4. Package D exact money-unit profile + source/operator evidence + deterministic adapter + price-aware Guard.
+5. Package B creates/validates/approves/activates the real Config revision containing the verified required Price_Currency_Unit by expected-current CAS.
+6. Package C2 operational Source Sync/Resolver enablement only after the active Config and relevant Binding gates pass.
+
+If a fresh live Data_Dictionary read changes the required/non-nullable contract, record that as an explicit owner-approved schema version update; do not weaken it by assumption. Non-price answers still require their own current Config/domain/source gates.
