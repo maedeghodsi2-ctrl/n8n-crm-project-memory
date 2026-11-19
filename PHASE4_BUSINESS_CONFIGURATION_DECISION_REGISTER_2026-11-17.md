@@ -375,3 +375,15 @@ The money-unit profile requires a matching internal evidence object, but V1 shou
 The implementation should reuse the already-governed source-binding and config-revision evidence mechanisms once their contracts are finalized. A new physical registry is not justified unless those existing mechanisms cannot represent the required evidence and a separate owner-approved schema decision is made.
 
 Synthetic evidence reference checks CE-01…CE-08 passed 8/8 locally. Combined reference-rule counts: MU-01…MU-28 (28/28), CG-01…CG-12 (12/12), CE-01…CE-08 (8/8) = 48/48 isolated reference decisions. This is not an end-to-end n8n/Sheets/inventory/DB integration test.
+
+## 36. DEC-26 — one-time personal-device SMS smoke-test authorization (2026-11-18)
+
+The Production read-only account preflight workflow `oKNd6uVsOgo0wkjB` completed successfully in execution `5114`: credit API HTTP 200/status 1 with numeric value 10; sender-line API HTTP 200/status 1 with one line returned. The number and raw response are intentionally not copied into the decision register. The workflow remains inactive and contains only GET credit, GET lines and a sanitized summary. No inbound receive, POST, provider write or SMS send occurred.
+
+The internal `Phase4_Outbound_Line_Registry` and `Phase4_Message_Template_Registry` each currently contain zero rows. API line visibility is not internal eligibility or approval. The 10-credit response does not prove cost or that one SMS is affordable.
+
+A single-use approval contract is defined in `PHASE4_ONE_TIME_PERSONAL_DEVICE_SMOKE_TEST_AUTHORIZATION_AND_DELIVERY_CONTRACT_DRAFT_2026-11-18.md`. It binds the final owner approval to one exact recipient reference, exact message fingerprint, one verified line, one approved template/method, current one-off permission, exact one-message cost, one durable Attempt and one atomic reservation. It requires one message and one attempt only, with no retries/fallback/bulk. Provider acceptance, provider-reported delivery and operator-confirmed handset receipt remain distinct states.
+
+The local synthetic reference checks OT-01…OT-28 (28 cases) and OS-01…OS-04 / DR-01…DR-04 (8 cases) passed 36/36. These do not exercise deployed n8n dispatch, provider APIs, the live line/template/permission rows or the atomic DB reservation mechanism.
+
+**Stop/go:** provider API read access PASS; internal sender-line registration BLOCKED (0 rows); approved template BLOCKED (0 rows); one-message cost NOT VERIFIED; personal recipient/one-off permission NOT ESTABLISHED; atomic one-time reservation NOT PROVEN; Sender POST nodes remain disabled; manual send authorization remains false. No actual message is authorized by this decision.
