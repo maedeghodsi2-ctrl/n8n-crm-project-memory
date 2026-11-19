@@ -629,3 +629,11 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Coverage: identical business facts produce the same interpretation despite different names/cities; genuinely ambiguous descriptions require clarification while evidence-supported multi-faceted descriptions remain allowed; unsupported commercial claims are rejected; no Business_Category value is written before operator approval.
 - The V3 acceptance plan now records 34 previously accepted cases + 4 new reference checks = 38/38 accepted. The four new checks were not a live form, workflow, database or provider integration test.
 - No real business/customer data, Google Sheet, DB, permission, source binding, n8n workflow, provider or runtime was used or changed by these checks.
+
+# CURRENT STATE ADDENDUM — DEC-26 personal-device SMS preflight and one-time authorization contract (2026-11-18)
+
+- Created inactive manual-only workflow `SMS.ir — Production Preflight (Read Only, No Inbound)`, ID `oKNd6uVsOgo0wkjB`. Manual execution `5114` succeeded: GET credit HTTP 200/API status 1/value 10; GET lines HTTP 200/API status 1/one line. Line ID omitted. Workflow reads no inbound messages and performs no POST, writes or SMS sends.
+- Internal `Phase4_Outbound_Line_Registry` row count = 0; `Phase4_Message_Template_Registry` row count = 0. The account API line is not yet an approved internal sender registration. Credit value 10 has no established unit/cost interpretation.
+- Added `PHASE4_ONE_TIME_PERSONAL_DEVICE_SMOKE_TEST_AUTHORIZATION_AND_DELIVERY_CONTRACT_DRAFT_2026-11-18.md`: exact approval bound to recipient, message fingerprint, sender line, approved template/method, one-off permission, cost cap, Attempt and atomic reservation; one message/one attempt, no retries/fallback/bulk; accepted vs reported delivered vs owner-confirmed handset receipt separated.
+- Local synthetic reference checks passed OT-01…OT-28 + OS-01…OS-04 + DR-01…DR-04 = 36/36. Not an n8n dispatch/provider/DB integration test and does not prove atomic Attempt reservation.
+- Current blockers: outbound line registration, message template registration, exact message cost, personal recipient permission and atomic single-use reservation. Sender POST nodes remain disabled; manual send authorization remains false. No SMS was sent.
