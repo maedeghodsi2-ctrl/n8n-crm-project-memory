@@ -1,3 +1,7 @@
+## NEXT ACTION ADDENDUM — Money evidence hash ordering — 2026-11-19
+
+- Package D evidence binds Revision_ID/Config_Version and the independent Money Unit Profile hash. Add its evidence_ref to the Config draft, compute the final Config Snapshot_Hash afterwards, then approve/activate that final hash. Never create a cyclic self-hash.
+
 # NEXT ACTION — Execute consolidated Package A/B/C1/D/B-activation/C2 gates in dependency order — 2026-11-19
 
 - Current static architecture/consolidation task is complete; do not redo design without new evidence/conflict.
