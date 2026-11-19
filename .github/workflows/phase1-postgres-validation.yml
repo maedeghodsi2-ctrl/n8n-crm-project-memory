@@ -2,6 +2,8 @@ name: Phase 1 PostgreSQL 17 validation
 
 on:
   push:
+    branches:
+      - main
     paths:
       - "database/migrations/**"
       - "database/functions/**"
