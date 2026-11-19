@@ -162,3 +162,14 @@
 - Any real customer/business/price/source data read or write, credential/permission change, Docker/deployment/runtime change during this documentation stage.
 
 **Execution gate:** Task 0 is not yet satisfied. No physical implementation may begin based only on this plan.
+
+
+## Dependency correction — Package D and real Config activation
+
+The base Config Engine infrastructure/schema validator/CAS/current-pointer APIs can be built and tested with synthetic snapshots after Package A/M005. However, the last verified Data_Dictionary snapshot marks Price_Currency_Unit required/non-nullable STRING. Therefore do not activate a real Business Config revision using null, placeholder, scalar guess or unverified money-unit data.
+
+Before a real Business Config revision is approved/activated, complete Package C1's operator-approved Source Binding verification and Package D:
+- Canonical money-unit contract: PHASE1_PHASE4_MONEY_UNIT_PROFILE_PRICE_EVIDENCE_AND_GUARD_CANONICAL_BASELINE_V1_2026-11-19.md
+- Physical plan: docs/superpowers/plans/2026-11-19-money-unit-profile-price-evidence-guard-release-plan.md
+
+Package D produces the exact profile + matching operator evidence; Config Engine then stores it in a new revision and activates through the same expected-current CAS. Package C2 Source Sync/runtime resolver remains gated until that active Config revision and its enabled domain exist.
