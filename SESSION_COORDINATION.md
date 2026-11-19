@@ -1,3 +1,57 @@
+# SHARED PHASE 1 / PHASE 4 CHECKPOINT — Package D and cross-package QA — 2026-11-19
+
+The current documentation-only consolidation and static consistency review are complete.
+
+## Canonical contracts and plans
+
+- User-approved shared logical architecture: PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md.
+- Integrated roadmap: PHASE1_PHASE4_IMPLEMENTATION_BASELINES_AND_GATED_EXECUTION_ROADMAP_V1_2026-11-19.md.
+- Consolidated owner packet: PHASE1_PHASE4_PLATFORM_OWNER_RELEASE_DECISION_PACKET_V1_2026-11-19.md.
+- Static consistency review: PHASE1_PHASE4_CROSS_PACKAGE_STATIC_CONSISTENCY_REVIEW_2026-11-19.md.
+- Package A: PHASE1_PHASE4_BUSINESS_REGISTRY_M005_M006_CANONICAL_IMPLEMENTATION_BASELINE_V1_2026-11-19.md; docs/superpowers/plans/2026-11-19-business-registry-m005-m006-physical-release-plan.md.
+- Package B: PHASE1_PHASE4_BUSINESS_CONFIG_REVISION_ENGINE_CANONICAL_BASELINE_V1_2026-11-19.md; docs/superpowers/plans/2026-11-19-business-config-revision-engine-release-plan.md.
+- Package C: PHASE1_PHASE4_RESOURCE_BINDING_REGISTRY_RESOLVER_CANONICAL_BASELINE_V1_2026-11-19.md; docs/superpowers/plans/2026-11-19-resource-binding-resolver-source-sync-release-plan.md.
+- Package D: PHASE1_PHASE4_MONEY_UNIT_PROFILE_PRICE_EVIDENCE_AND_GUARD_CANONICAL_BASELINE_V1_2026-11-19.md; docs/superpowers/plans/2026-11-19-money-unit-profile-price-evidence-guard-release-plan.md.
+
+## Corrected implementation sequence
+
+1. A Registry root + M005 (Business/Platform policies/bootstrap/lifecycle audit) + M006, all after Task 0 approvals.
+2. B Config Engine infrastructure and synthetic CAS/schema tests, no real activation.
+3. C1 Source Connection/Binding registration in PENDING_VERIFICATION/disabled state with an approved restricted operator-verifier path.
+4. D verified money-unit profile/evidence, decimal-safe adapter and price-aware Guard.
+5. B real Config revision activation with required verified Price_Currency_Unit using expected-current CAS.
+6. C2 normal Resource Resolver/Source Sync/Qdrant projection after current Config domain and active verified Binding gates.
+7. Separate main Answer Core/Gateway/identity/Outbox integration.
+8. Separate provider/channel ingress/send release.
+
+## Critical corrections
+
+- Registry prerequisite cannot write normal lifecycle events before M005's lifecycle event ledger and business_lifecycle_audit policy exists.
+- A pending Source Binding is not an operational permission. Normal source reader/customer/LLM/Qdrant use waits for Config activation and all exact permission gates.
+- Config engine may be built independently, but a real Business revision cannot use a null/placeholder Price_Currency_Unit while the last-known required/non-nullable metadata contract stands.
+- Profile/evidence is tied to exact Business_ID + Config revision + Source Binding + source system/field/schema; no currency-only registry.
+- Legacy scalar Guard is incompatible with money-unit/v1 JSON. Dedicated price-aware adapter and Guard are required.
+- Qdrant tenant filtering/point IDs remain a separate candidate integration; existing untagged collections untouched.
+
+## Evidence / boundaries
+
+- Shared Runtime Conformance Harness OUxUYccgfxxBjqyf: 12/12 synthetic reference fixtures PASS; inactive/unpublished/manual/no-I/O.
+- V3 intake references 38/38; money unit MU 28/28 + CG 12/12 + CE 8/8 = 48/48; synthetic only.
+- Main bale_crm 2 remains inactive/unpublished/unchanged by this documentation work; Phase 4 remains paused.
+- No SQL/DB/Sheet/source/customer/price/Qdrant/provider/workflow/credential/permission/Docker/runtime mutation took place in this pass.
+- Last Google Sheets metadata revalidation failed with EAI_AGAIN; all 148 Crosswalk Read/Write flags remain false.
+- A fresh live n8n status read timed out in final review; do not infer a changed state from this timeout. Last successful read had the main workflow inactive/unpublished.
+- Legacy unmanifested database/migrations/005_phase1_provider_update_poll_state.sql remains excluded and must not be executed/renamed/transplanted.
+
+## Agent rules
+
+- Read these checkpoints and the shared architecture before action.
+- Distinguish documentation, synthetic references, disposable DB tests, live source checks and production integration.
+- Do not promote a recommendation to an approved owner decision.
+- Do not derive identity/resource/permission/status/token values from draft examples or LLM/body/Sheet data.
+- Keep tests bounded, synthetic and exact; after tool timeout re-read live state before any mutation.
+- No main workflow or Phase 4 workflow change without its explicit physical release gate.
+
 # SHARED PHASE 1 / PHASE 4 IMPLEMENTATION CHECKPOINT — 2026-11-19
 
 The current documentation/architecture consolidation batch is complete. User asked that work proceed without step-by-step owner management and that outstanding problems be reported together at completion.
