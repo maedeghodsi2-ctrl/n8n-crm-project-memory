@@ -1,3 +1,7 @@
+## HANDOFF REPORT POINTER — 2026-11-19
+
+Read first: [PHASE1_PHASE4_COMPLETION_AND_HANDOFF_REPORT_2026-11-19_FA.md](PHASE1_PHASE4_COMPLETION_AND_HANDOFF_REPORT_2026-11-19_FA.md), then this file's current action section and the shared architecture/Package A-D baseline relevant to the next task.
+
 ## NEXT ACTION ADDENDUM — Money evidence hash ordering — 2026-11-19
 
 - Package D evidence binds Revision_ID/Config_Version and the independent Money Unit Profile hash. Add its evidence_ref to the Config draft, compute the final Config Snapshot_Hash afterwards, then approve/activate that final hash. Never create a cyclic self-hash.
