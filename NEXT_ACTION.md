@@ -4108,3 +4108,12 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Existing parent Attempt conditional update/readback demonstrates fail-closed no-send finalization, not two-worker atomicity or unique idempotency.
 - Required next proof: two concurrent executions race the same Authorization_ID/idempotency key; exactly one may reserve and create the durable Attempt, all others must stop before provider I/O. Test replay, timeout-unknown/no-retry, and exact binding to recipient/message/line/template/method/environment.
 - Do not replace this with non-atomic read-then-insert in a Data Table. Reuse an existing atomic DB capability only after proving its behavior. Current registry rows remain zero and no real SMS is eligible.
+
+# NEXT ACTION — canonical Outbox race tests and separate operator test capability (2026-11-19)
+
+- The canonical shared Outbox source review passed 15/15 structural assertions. Do not repeat this static scan unless Migration 001/002 changes.
+- Next DB acceptance, only after the platform-owner package and disposable-DB gates: run OBR-01…OBR-06 from section 16 of PHASE4_ONE_TIME_PERSONAL_DEVICE_SMOKE_TEST_AUTHORIZATION_AND_DELIVERY_CONTRACT_DRAFT_2026-11-18.md on a disposable PostgreSQL 17 target. OBR-01 must use two synchronized DB sessions; sequential SQL smoke calls are insufficient.
+- Do not run these against live crm_state, and do not call SMS.ir from DB tests.
+- The normal customer Outbox must not be used for the owner's personal test: its intent API deliberately requires a Guard-approved response result and derives body/destination from a real conversation. Do not fabricate a customer, message, Guard result or bypass that boundary.
+- Any one-time operator SMS requires a separately approved platform-administration capability with exact preview, recipient ownership, one-use reservation and audit. No role, API, table, workflow or credential is approved/created yet.
+- Existing SMS.ir state remains: Production GET preflight passed previously; internal outbound line/template registries remain empty; Sender POST nodes disabled; manual_send_authorized=false; no SMS sent.
