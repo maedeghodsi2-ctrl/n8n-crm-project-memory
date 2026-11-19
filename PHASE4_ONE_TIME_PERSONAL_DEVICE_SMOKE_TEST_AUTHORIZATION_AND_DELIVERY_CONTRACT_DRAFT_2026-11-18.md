@@ -240,3 +240,36 @@ Do not implement this by inserting a new Data Table row after a non-atomic looku
 ### Additional local guard checks
 
 The reference evaluator already verifies that `atomic_reservation_available=false`, an already-consumed Authorization_ID, an existing Attempt, an unpersisted Attempt or a changed claim/line/method all block dispatch. Those are policy checks only; they do not prove the current deployment performs atomic reservation.
+
+## 13. Evidence from two dispatch-claim executions — conditional replay only (2026-11-19)
+
+A single fully synthetic queue row was inserted into `Phase4_Followup_Action_Queue` using the pre-existing concurrent-claim test branch. No actual recipient or message was present; `Delivery_Status=not_sent`.
+
+Two manual executions of the existing main-workflow test triggers were launched:
+
+| Execution | Contender | Workflow interval (UTC) |
+|---|---|---|
+| `5127` | Owner A | 18:15:28.362–18:15:35.413 |
+| `5128` | Owner B | 18:15:32.809–18:15:35.973 |
+
+The workflow executions overlapped, but the actual Data Table update nodes did **not** overlap:
+- Owner A claim update: began 18:15:30.664Z, ran 2,969 ms and ended 18:15:33.633Z; its update output contained one row and the stored token was `P4-CLAIM-RACE-A::20261103-01`.
+- Owner B claim update: began 18:15:34.279Z, 646 ms after A's update completed; ran 235 ms and returned zero updated rows. Its readback saw Owner A's token and `Action_Status=dispatch_claimed`.
+- Both per-execution readback checks returned `readback_valid`; A was the persisted owner, B was not.
+
+Cleanup execution `5129` succeeded. Its readback found zero rows, and an independent exact-filter query also returned **0 rows**. The test left no synthetic fixture behind. `Delivery_Status` remained `not_sent`; no Attempt was dispatched, no sender branch was called and no SMS was sent.
+
+### What this proves
+- The existing filtered Data Table update blocks a second **sequential replay** after the row has left `queued_pending_scheduler`.
+- The losing execution does not overwrite the winner's token and can observe the already-claimed row.
+
+### What this does not prove
+- The two actual update operations did not overlap, so this is **not a concurrent database race test**.
+- The test-only `Claim Shared Synthetic Row — Conditional Update` uses additional Business_ID/source filters; the live `Claim Live Follow-up Action (Conditional)` has its own exact mapping and must still be validated against this result.
+- The test's per-execution readback validator accepts either valid contender token and does not itself assert one global winner across a synchronized pair.
+- This queue claim does not atomically consume the separate one-time owner authorization bound to the exact recipient, message fingerprint, line, template and method.
+
+**Status:** sequential claim replay = verified in this bounded synthetic run; true simultaneous-UPDATE behavior = **OPEN / NOT PROVEN**; one-time authorization consumption = **OPEN / NOT IMPLEMENTED**. The hard send lock remains untouched and all POST nodes remain disabled.
+
+### Required next concurrency proof
+Run two independent executions against the same synthetic row with both Data Table update nodes synchronized at a common barrier so their update windows demonstrably overlap. The aggregate assertion must prove exactly one update returned one row, exactly one token persisted, the loser returned zero updated rows, the loser did not modify or release the winner's lease, and delivery stayed `not_sent`. If exact synchronization cannot be achieved in the n8n Data Table path, use the approved disposable PostgreSQL path and test the canonical conditional/locking primitive there; do not infer production atomicity from sequential readback.
