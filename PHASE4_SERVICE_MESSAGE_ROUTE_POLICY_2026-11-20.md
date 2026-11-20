@@ -206,3 +206,19 @@ A multiple-ID response for a one-recipient request is deliberately ambiguous; it
 
 ### Scope limitation
 A positive per-recipient message ID only establishes provider acceptance for that recipient. It does not prove handset delivery; a correlated report or owner confirmation is still needed. A `0`/API115 blacklist result also must not be worked around through a different sender line. A `null` result is a provider rejection, not permission to rewrite or shorten a customer's message without policy review.
+
+
+## 11. Attempt-table persistence integration and cleanup — 2026-11-20
+
+- The synthetic-only persistence branch executed the actual node `Update Attempt After SMS.ir Provider Response` against one synthetic row in `Phase4_Message_Attempts`.
+- Final execution **5279**: **1/1 PASS**.
+  - Inserted one prepared synthetic Attempt with `Provider_Submission_Status` empty.
+  - Ran the actual Attempt update node with a synthetic known blacklist rejection.
+  - Read back and verified all of: `Attempt_Status=provider_rejected`, `Provider_Submission_Status=provider_rejected_recipient_blacklisted`, `Failure_Code=smsir_recipient_blacklisted`, synthetic flag true, exact Attempt/business/action/claim identity, and absence of a provider message ID.
+  - The no-retry result was `retry_permitted=false`, `manual_reconciliation_required=false` for this known provider rejection, `provider_called=false`, and `real_send_performed=false`.
+  - The synthetic Attempt was deleted. The cleanup verifier returned `verified_clean` and **0 rows remaining**.
+- An earlier test-only run exposed two readback references that pointed exclusively to the live Normalizer. Those references were made execution-aware so a live send uses the normalizer output and the isolated persistence test uses its synthetic fixture. The two temporary rows from those failed test runs were explicitly deleted and each cleanup independently read back as zero.
+- Final direct query of `Phase4_Message_Attempts` returned **0 rows**.
+- The one-off cleanup-only branch was removed after it completed; the reusable synthetic response-matrix and persistence-test branches remain.
+- No SMS.ir API call, HTTP POST, customer send, provider report lookup or automatic retry occurred during these persistence tests.
+
