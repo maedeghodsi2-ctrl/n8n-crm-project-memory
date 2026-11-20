@@ -760,6 +760,52 @@ BEGIN
 END;
 $function$;
 
+CREATE FUNCTION crm_control.place_platform_retention_hold(p_reason text,p_evidence_reference text)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE v_policy uuid; v_hold uuid; v_existing uuid;
+BEGIN
+ PERFORM crm_control.assert_platform_capability('crm_platform_admin');
+ SELECT platform_policy_id INTO v_policy FROM crm_control.platform_retention_policies
+ WHERE record_class='retention_governance_audit' AND policy_status='active';
+ IF NOT FOUND THEN RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='active Platform retention policy not found'; END IF;
+ SELECT hold_id INTO v_existing FROM crm_control.platform_retention_holds
+ WHERE record_class='retention_governance_audit' AND released_at IS NULL;
+ IF FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','duplicate_noop','hold_id',v_existing); END IF;
+ INSERT INTO crm_control.platform_retention_holds(record_class,platform_policy_id,reason,evidence_reference,placed_by)
+ VALUES('retention_governance_audit',v_policy,p_reason,p_evidence_reference,session_user::text)
+ RETURNING hold_id INTO v_hold;
+ INSERT INTO crm_control.retention_governance_audit(
+  platform_policy_id,event_type,actor_principal,reason,evidence_reference,event_metadata,retention_expires_at
+ ) VALUES (
+  v_policy,'platform_retention_hold_placed',session_user::text,p_reason,p_evidence_reference,
+  pg_catalog.jsonb_build_object('hold_id',v_hold),pg_catalog.clock_timestamp()+interval '365 days'
+ );
+ RETURN pg_catalog.jsonb_build_object('outcome','hold_placed','hold_id',v_hold);
+END;
+$function$;
+
+CREATE FUNCTION crm_control.release_platform_retention_hold(p_hold_id uuid,p_reason text,p_evidence_reference text)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE v_hold crm_control.platform_retention_holds%ROWTYPE;
+BEGIN
+ PERFORM crm_control.assert_platform_capability('crm_platform_admin');
+ SELECT * INTO v_hold FROM crm_control.platform_retention_holds WHERE hold_id=p_hold_id FOR UPDATE;
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','hold_not_found'); END IF;
+ IF v_hold.released_at IS NOT NULL THEN RETURN pg_catalog.jsonb_build_object('outcome','duplicate_noop','hold_id',p_hold_id); END IF;
+ UPDATE crm_control.platform_retention_holds SET released_by=session_user::text,released_at=pg_catalog.clock_timestamp(),
+  release_reason=p_reason WHERE hold_id=p_hold_id;
+ INSERT INTO crm_control.retention_governance_audit(
+  platform_policy_id,event_type,actor_principal,reason,evidence_reference,event_metadata,retention_expires_at
+ ) VALUES (
+  v_hold.platform_policy_id,'platform_retention_hold_released',session_user::text,p_reason,p_evidence_reference,
+  pg_catalog.jsonb_build_object('hold_id',p_hold_id),pg_catalog.clock_timestamp()+interval '365 days'
+ );
+ RETURN pg_catalog.jsonb_build_object('outcome','hold_released','hold_id',p_hold_id);
+END;
+$function$;
+
 CREATE FUNCTION crm_control.purge_business_retention(p_business_id text,p_record_class text,p_limit integer DEFAULT 100)
 RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,crm_control,crm_runtime,crm_identity
 AS $function$
@@ -892,11 +938,15 @@ REVOKE ALL ON FUNCTION crm_control.transition_business_lifecycle(text,text,bigin
 REVOKE ALL ON FUNCTION crm_control.place_business_retention_hold(text,text,text,text) FROM PUBLIC,crm_runtime,crm_migrator;
 REVOKE ALL ON FUNCTION crm_control.release_business_retention_hold(uuid,text,text) FROM PUBLIC,crm_runtime,crm_migrator;
 REVOKE ALL ON FUNCTION crm_control.purge_business_retention(text,text,integer) FROM PUBLIC,crm_runtime,crm_migrator;
+REVOKE ALL ON FUNCTION crm_control.place_platform_retention_hold(text,text) FROM PUBLIC,crm_runtime,crm_migrator;
+REVOKE ALL ON FUNCTION crm_control.release_platform_retention_hold(uuid,text,text) FROM PUBLIC,crm_runtime,crm_migrator;
 REVOKE ALL ON FUNCTION crm_control.purge_platform_retention(integer) FROM PUBLIC,crm_runtime,crm_migrator;
 GRANT EXECUTE ON FUNCTION crm_control.register_business(text,text) TO crm_platform_admin;
 GRANT EXECUTE ON FUNCTION crm_control.transition_business_lifecycle(text,text,bigint,text,text,text) TO crm_platform_admin;
 GRANT EXECUTE ON FUNCTION crm_control.place_business_retention_hold(text,text,text,text) TO crm_platform_admin;
 GRANT EXECUTE ON FUNCTION crm_control.release_business_retention_hold(uuid,text,text) TO crm_platform_admin;
+GRANT EXECUTE ON FUNCTION crm_control.place_platform_retention_hold(text,text) TO crm_platform_admin;
+GRANT EXECUTE ON FUNCTION crm_control.release_platform_retention_hold(uuid,text,text) TO crm_platform_admin;
 GRANT EXECUTE ON FUNCTION crm_control.purge_business_retention(text,text,integer) TO crm_retention_worker;
 GRANT EXECUTE ON FUNCTION crm_control.purge_platform_retention(integer) TO crm_retention_worker;
 
