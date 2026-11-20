@@ -1,3 +1,16 @@
+## PHASE 4 — SMS.ir service-route evidence review — 2026-11-20
+
+- Official SMS.ir docs now independently confirm the method boundary: Bulk sends from the account's dedicated line and will not reach the blacklist unless that line is service-enabled; Verify uses service-line routing, requires a panel-defined template, and is documented for OTP, purchase invoices, order status and similar high-priority dynamic messages.
+- Official line-service page lists prefix-specific requirements. 1000/3000 pathways require legal entities; 998/9000 list natural persons with business licenses as eligible. This does not prove conversion eligibility for the current Advertising line or bind a new line to this account.
+- Current account evidence remains: Production Bulk owner test execution 5238 returned provider message ID 829787243 and the owner confirmed handset receipt; tested line remains Advertising. This proves only that specific test delivery, not service reachability to advertising-blocked recipients.
+- Authenticated GET /v1/templates returned HTTP 200 / API status 1 with 0 templates in the inspected first page. No currently evidenced Verify template can be used.
+- Gmail audit found four outbound messages in the existing SMS.ir thread (Nov 1 ×3, Nov 8 ×1) and zero inbound replies from info@sms.ir through Nov 20. A focused account-specific reply draft was created in that thread but NOT sent.
+- Evidence and questions: [PHASE4_SMSIR_SERVICE_ROUTE_EVIDENCE_AND_SUPPORT_FOLLOWUP_2026-11-20.md](PHASE4_SMSIR_SERVICE_ROUTE_EVIDENCE_AND_SUPPORT_FOLLOWUP_2026-11-20.md).
+- Decision: customer service-message route remains BLOCKED pending written SMS.ir confirmation for this exact account/line, permitted message classes, blocked-recipient reachability, Verify template rules, 11/12 + لغو ۱۱ handling, and tariff. Do not populate registries or unlock any send path from public general documentation.
+- No n8n workflow/node/credential, provider configuration, customer row, registry or send path was changed in this review.
+
+---
+
 ## PHASE 4 — Inbound command / processor acceptance and fixture cleanup — 2026-11-20
 
 - Latest synthetic inbound processor acceptance: execution **5343**, workflow `aU3vPUFBROQ6hmuY`, final draft `4bb851e6-cd99-449e-b4f3-6e9808fd2d92`; **10/10 PASS**.
