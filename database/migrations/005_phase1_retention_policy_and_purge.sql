@@ -419,18 +419,25 @@ BEGIN
    RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Retention policy class/clock/disposition is not in the fixed catalog';
   END IF;
  END IF;
- IF TG_TABLE_NAME='retention_policies' AND EXISTS (
-  SELECT 1 FROM crm_control.retention_policies p WHERE p.business_id=NEW.business_id AND p.record_class=NEW.record_class
-   AND p.policy_id IS DISTINCT FROM NEW.policy_id
-   AND tstzrange(p.effective_from,coalesce(p.effective_until,'infinity'::timestamptz),'[)') &&
-       tstzrange(NEW.effective_from,coalesce(NEW.effective_until,'infinity'::timestamptz),'[)')
- ) THEN RAISE EXCEPTION USING ERRCODE='23P01',MESSAGE='Overlapping Business retention policy intervals are not permitted'; END IF;
- IF TG_TABLE_NAME='platform_retention_policies' AND EXISTS (
-  SELECT 1 FROM crm_control.platform_retention_policies p WHERE p.record_class=NEW.record_class
-   AND p.platform_policy_id IS DISTINCT FROM NEW.platform_policy_id
-   AND tstzrange(p.effective_from,coalesce(p.effective_until,'infinity'::timestamptz),'[)') &&
-       tstzrange(NEW.effective_from,coalesce(NEW.effective_until,'infinity'::timestamptz),'[)')
- ) THEN RAISE EXCEPTION USING ERRCODE='23P01',MESSAGE='Overlapping Platform retention policy intervals are not permitted'; END IF;
+ IF TG_TABLE_NAME='retention_policies' THEN
+  IF EXISTS (
+   SELECT 1 FROM crm_control.retention_policies p WHERE p.business_id=NEW.business_id AND p.record_class=NEW.record_class
+    AND p.policy_id IS DISTINCT FROM NEW.policy_id
+    AND tstzrange(p.effective_from,coalesce(p.effective_until,'infinity'::timestamptz),'[)') &&
+        tstzrange(NEW.effective_from,coalesce(NEW.effective_until,'infinity'::timestamptz),'[)')
+  ) THEN
+   RAISE EXCEPTION USING ERRCODE='23P01',MESSAGE='Overlapping Business retention policy intervals are not permitted';
+  END IF;
+ ELSE
+  IF EXISTS (
+   SELECT 1 FROM crm_control.platform_retention_policies p WHERE p.record_class=NEW.record_class
+    AND p.platform_policy_id IS DISTINCT FROM NEW.platform_policy_id
+    AND tstzrange(p.effective_from,coalesce(p.effective_until,'infinity'::timestamptz),'[)') &&
+        tstzrange(NEW.effective_from,coalesce(NEW.effective_until,'infinity'::timestamptz),'[)')
+  ) THEN
+   RAISE EXCEPTION USING ERRCODE='23P01',MESSAGE='Overlapping Platform retention policy intervals are not permitted';
+  END IF;
+ END IF;
  RETURN NEW;
 END;
 $function$;
@@ -1019,7 +1026,7 @@ REVOKE ALL ON FUNCTION crm_control.validate_retention_policy_interval() FROM PUB
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('005_phase1_retention_policy_and_purge',
  'Add Business/Platform retention namespaces, lifecycle audit, bootstrap, holds and bounded content purge',
- '64e251e509638e626d1aa2d09f6b8f4b94965f9671e9e8e7f6e66970420d43b9');
+ '7531a28bc641f369af96e1ae39c02b1749fb09fe169bfbb44bfe917ff0a42012');
 
 COMMIT;
 
