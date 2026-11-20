@@ -472,3 +472,17 @@ Read-only inspection of Poller `Verify Unique Provider Account and Sender Regist
 - Shared provider account, plan, report entitlement, state-map, opt-out, enablement and effective-period checks apply to both.
 
 Local synthetic reference checks PRM-01…PRM-06 passed 6/6. This does not prove a real registry row or provider account is eligible. No live rows, workflows, settings or provider endpoints were changed. This closes the static route-shape question; it does not close the report PII-retention or missing-event-timestamp blockers in DEC-28.
+
+## 44. DEC-29 — receipt event timestamps and execution PII controls refined (2026-11-19)
+
+A complete read-only review of Poller `2rlMlzo1YZHG0Swq`, Receipt Reconciler `H1yPYnB5CYSSmrNz` and Sender Adapter `zYwfMU6WC4HgqDc2` refined DEC-28:
+
+1. **No current manual live-report route:** Poller's manual trigger enters a synthetic fixture path; the non-synthetic manual branch is blocked by `Hard Lock — Provider Report Lookup Authorization False`. The live report GET is reachable only from the Sender Adapter's Execute Workflow Trigger after exact accepted Attempt/Message_ID persistence. Both workflows are inactive, the report GET and sender POST nodes are disabled, and the send/report hard locks remain closed. No live PII exposure was observed.
+2. **Production persistence controls:** Poller and Sender Adapter currently set manual saving true, success/error production saving none and progress false. A future live production path must retain success/error none and progress false. Manual triggers must remain synthetic-only. If a future one-time manual live-send path is approved, it needs a no-save/restricted execution path and a separate privacy review.
+3. **Redaction availability corrected:** Official n8n documentation states execution-data redaction is Enterprise-only for both Cloud and self-hosted. It also redacts when reading/viewing, not by deleting or encrypting the stored DB payload. Do not use redaction as a required mitigation or assume this instance has it.
+4. **Timestamp correction:** authenticated report mode may have nullable Provider_Event_At; neither Poller nor Receipt Reconciler may substitute poll/processing time. Receipt_Received_At is platform observation time; Queue Delivered_At stays blank without a provider event time.
+5. **Attempt lifecycle correction:** `Update Attempt From Verified Receipt` currently overwrites `Request_Finished_At` with `Receipt_Received_At`. Remove that field from the receipt update; keep `Receipt_Reconciled_At` as the separate receipt-processing timestamp.
+
+The refined audit contains 25 timestamp/lifecycle reference cases TS-01…TS-25 and four Attempt timestamp ownership checks AF-01…AF-04; **29/29 passed in isolated local evaluation**. These are intended-patch contract tests, not current workflow execution. The actual node changes remain open.
+
+Detailed evidence is in `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md` sections 11–13. No n8n workflow, setting, provider endpoint, execution record, DB row, registry, credential or permission was changed.
