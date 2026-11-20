@@ -1,3 +1,13 @@
+## Latest Package B Config Engine CI — 2026-11-20
+
+PR #6 merged: `b3f09a09f09388f178a3188ce7a59f9afb3a7c54`. GitHub Actions run [44734364718](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44734364718) passed all three jobs.
+
+- The PostgreSQL 17.11 sandbox explicitly applies the nine-migration chain 001–008 (including 004a), runs all rollback-only smoke fixtures including the 21-class Retention matrix and Config lifecycle/evidence/pinning tests, rolls back 008→001, and verifies clean Phase 1 schemas.
+- The concurrency job runs the existing identity/ingress/outbox, provider ordering and M005 lifecycle suites, plus the two-session Config draft idempotency and activation CAS harness.
+- Windows PowerShell 5.1 syntax/checksum and PowerShell 7 checksum checks pass.
+- The physical Package B migration named `006_phase1_business_config_revision_engine` is distinct from the deferred polling-safe-ack M006 design.
+- This is GitHub-hosted ephemeral PostgreSQL evidence only. No local Docker rehearsal or live `crm_state` application is claimed.
+
 ## Latest M005 redaction-matrix CI — 2026-11-20
 
 PR #5 merged: `e69d0241a16c5939222c4a75aea0688239163da9`. GitHub Actions run [44721655340](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44721655340), run #61, PASS across all 3 jobs. The rollback-only matrix executes all 17 active Business retention classes plus Platform governance (18 total), checks redaction/preserved metadata and verifies unresolved/unknown records—including a review-required provider receipt—remain unexpired and unredacted. PostgreSQL 17.11 apply/rollback/clean schema, concurrency suites, and Windows PowerShell 5.1/7 checks all PASS.
@@ -25,7 +35,7 @@ This is GitHub-hosted ephemeral CI; it does not replace the owner's local PowerS
 
 ## V1 Package A addendum — migration 004a
 
-The current V1 rehearsal sequence is **001 → 002 → 003 → 004 → 004a_business_registry → 005_phase1_retention_policy_and_purge**. The additive migration creates an empty canonical Business Registry, enforces new/updated tenant rows with NOT VALID foreign keys, adds exact identity-operation scope integrity, and blocks channel enablement unless Business_Status is ACTIVE. Its rollback refuses to remove any registered Business_ID.
+The current explicit V1 rehearsal sequence is **001 → 002 → 003 → 004 → 004a_business_registry → 005_phase1_retention_policy_and_purge → 006_phase1_business_config_revision_engine → 007_phase1_business_config_guarded_evidence_and_pinning → 008_phase1_config_evidence_reverification**. The additive migration creates an empty canonical Business Registry, enforces new/updated tenant rows with NOT VALID foreign keys, adds exact identity-operation scope integrity, and blocks channel enablement unless Business_Status is ACTIVE. Its rollback refuses to remove any registered Business_ID.
 
 The PowerShell scripts and GitHub Actions matrix include 004a. Historical CI run records below describe the earlier 001–004 source revision; the new PR run must pass before 004a is marked validated. No live database or real Business_ID import is part of this step.
 
@@ -48,7 +58,7 @@ The database is disposable. Removing the container removes the tmpfs data. Do no
 
 ## PowerShell sequence
 
-Run these commands from a local clone of this repository. The file-only verification step checks the normalized SHA-256 of all six exact migration files and does not require Docker:
+Run these commands from a local clone of this repository. The file-only verification step checks the normalized SHA-256 of all nine exact migration files and does not require Docker:
 
 ```powershell
 .\database\sandbox\Verify-Phase1MigrationFiles.ps1
@@ -57,9 +67,9 @@ Run these commands from a local clone of this repository. The file-only verifica
 .\database\sandbox\Run-Phase1SmokeTests.ps1
 ```
 
-The apply and rollback scripts require exact typed confirmations. Before applying, the script checks all six GitHub-frozen migration checksums, and after applying or before smoke/rollback it compares the database migration ledger against the approved checksums. Current apply order is 001 → 002 → 003 → 004 → 004a_business_registry → 005_phase1_retention_policy_and_purge. The identity lifecycle fixture runs after migrations 001–004. Smoke tests run with `psql -v ON_ERROR_STOP=1` and the fixtures roll back their synthetic data.
+The apply and rollback scripts require exact typed confirmations. Before applying, the script checks all nine GitHub-frozen migration checksums, and after applying or before smoke/rollback it compares the database migration ledger against the approved checksums. Current apply order is 001 → 002 → 003 → 004 → 004a_business_registry → 005_phase1_retention_policy_and_purge → 006_phase1_business_config_revision_engine → 007_phase1_business_config_guarded_evidence_and_pinning → 008_phase1_config_evidence_reverification. The identity lifecycle fixture runs after migrations 001–004. Smoke tests run with `psql -v ON_ERROR_STOP=1` and the fixtures roll back their synthetic data.
 
-Then run the bounded two-session rehearsals in the disposable database: [provider update ordering](../tests/003_phase1_provider_update_ordering_concurrency_runbook.md), [identity/ingress/outbox ordering](../tests/004_phase1_identity_lifecycle_concurrency_runbook.md), and [M005 registration/lifecycle CAS](../tests/005_phase1_retention_lifecycle_concurrency_runbook.md). The latter covers accept-vs-rebind, concurrent provision idempotency, and outbox claim-vs-rebind; neither runbook is executed by the scripts above.
+Then run the bounded two-session rehearsals in the disposable database: [provider update ordering](../tests/003_phase1_provider_update_ordering_concurrency_runbook.md), [identity/ingress/outbox ordering](../tests/004_phase1_identity_lifecycle_concurrency_runbook.md), and [M005 registration/lifecycle CAS](../tests/005_phase1_retention_lifecycle_concurrency_runbook.md). The latter covers accept-vs-rebind, concurrent provision idempotency, and outbox claim-vs-rebind. The Package B Config idempotency/activation CAS harness is run by GitHub Actions in the ephemeral PostgreSQL 17.11 concurrency job.
 
 ## Two separate disposable runs are required
 
