@@ -1,6 +1,6 @@
 ## MULTI-TURN PRIOR PURCHASE + EXPLICIT OVERRIDE REGRESSION — 2026-11-20
 
-- Current interactive pilot: `TEMP - Answer Core Interactive Pilot (Read-only / No Send)`, ID `SOCV6GS0ZXJKUJTj`, 27 nodes, current draft `f4d4997b-094c-4a3d-a380-225330767d9b`, inactive/unpublished. Main `bale_crm 2` remains 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished/untouched.
+- Current interactive pilot: `TEMP - Answer Core Interactive Pilot (Read-only / No Send)`, ID `SOCV6GS0ZXJKUJTj`, 27 nodes, current draft `da04138f-ef63-45e0-ae79-67a0c40acd48`, inactive/unpublished. Main `bale_crm 2` remains 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished/untouched.
 - New selectable synthetic customer scenario: `مشتری بازگشتی با خرید قبلی روغن 10W40 (ساختگی)`. It seeds two prior turns plus a synthetic purchase history for Product 1004 (Castrol, 10W40, Peugeot 206). No real Customer_State/CRM_Final rows are read.
 - Vehicle alias matcher normalizes `Peugeot 206` and `پژو 206`, so the synthetic history resolves against the actual fixed Product source label.
 - Execution 5231 — same-as-before request after the prior-purchase context was seeded: only Product 1004 returned; CRM identified vehicle/grade/brand/last purchase as already known; `ask_now=null`; answer complete; Guard passed; CRM delta only a candidate (`buying_signals[]` repeat_purchase_1004); persistence=false.
@@ -10,6 +10,7 @@
 - Execution 5241 — repeated same-as-before request after the final code change: only Product 1004 returned; no repeated question (`ask_now=null`); answer complete; Guard passed; CRM delta no_change; persistence=false.
 - In all runs the Form response explicitly reports `crm_state_saved=false` and `message_sent=false`. No Sheet/CRM/database writes, Qdrant operations, provider calls, deployment, activation or publication occurred.
 - Customer-state transaction remains design-only: canonical Customer_ID and trusted inbound identity still unresolved; a dedicated state projection + append-only event/delta journal, state_version CAS, idempotency/payload-hash replay and commit receipt are required. Do not confuse coordinator row_version/lease_generation with customer state_version. No database schema/table/function or synthetic persistence write is authorized by this pilot.
+- Latest post-test n8n readback at 2026-11-20 14:20:54 confirms pilot draft `da04138f-ef63-45e0-ae79-67a0c40acd48`, 27 nodes, inactive, no active version; main `bale_crm 2` remains 79 nodes at `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished.
 - Next: continue synthetic multi-turn regression coverage (clarification when prior item is absent; same item; explicit change; conflict/correction; complaint suppression), then refine the transaction design using the existing PostgreSQL boundary docs without applying DDL or performing writes.
 
 ---
