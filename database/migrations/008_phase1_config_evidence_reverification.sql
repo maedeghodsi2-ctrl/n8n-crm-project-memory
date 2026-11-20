@@ -30,12 +30,7 @@ BEGIN
  FROM pg_catalog.pg_constraint c
  WHERE c.conrelid='crm_control.business_config_activation_evidence'::regclass
   AND c.contype='u'
-  AND c.conkey=ARRAY[
-   (SELECT a.attnum FROM pg_catalog.pg_attribute a
-    WHERE a.attrelid=c.conrelid AND a.attname='business_id' AND NOT a.attisdropped),
-   (SELECT a.attnum FROM pg_catalog.pg_attribute a
-    WHERE a.attrelid=c.conrelid AND a.attname='revision_id' AND NOT a.attisdropped)
-  ]::smallint[];
+  AND pg_catalog.pg_get_constraintdef(c.oid)='UNIQUE (business_id, revision_id)';
  IF v_constraint IS NULL THEN
   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='M008 could not find the exact Business_ID/Revision_ID unique constraint';
  END IF;
