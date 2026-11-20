@@ -7,7 +7,9 @@ $files = @(
     "database/tests/003_phase1_provider_update_ordering_smoke.sql",
     "database/tests/004_phase1_identity_lifecycle_smoke.sql",
     "database/tests/004a_business_registry_smoke.sql",
-    "database/tests/005_phase1_retention_policy_lifecycle_smoke.sql"
+    "database/tests/005_phase1_retention_policy_lifecycle_smoke.sql",
+    "database/tests/005_phase1_retention_purge_class_matrix_smoke.sql",
+    "database/tests/006_phase1_business_config_revision_engine_smoke.sql"
 )
 foreach ($file in $files) {
     Write-Host "Running rollback-only fixture: $file"
