@@ -80,9 +80,9 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - [ ] **Step 4: Verify the NOT VALID FK behavior.** Legacy rows may remain pending reconciliation, but every new or updated row must satisfy the Registry and composite identity constraints.
 - [ ] **Step 5: Verify channel/lifecycle guards.** A channel cannot be enabled for an unregistered or non-ACTIVE business; a business cannot leave ACTIVE while any channel remains enabled.
 - [ ] **Step 6: Verify guarded rollback on a clean disposable target.** It must refuse if Registry rows or dependent references remain; no CASCADE and no live database.
-- [ ] **Step 7: Verify the existing normalized checksum exactly matches `01195a1ec9aa86274a4cfbb9d6dc583699f3398c3a5e7a9b31af00e5834a6b8a` in `Sandbox.Common.ps1`; confirm the same digest is embedded in the migration ledger entry.
-- [ ] **Step 8: Run the current explicit 001→002→003→004→004a manifest in a fresh disposable PostgreSQL 17.11 sandbox, then run the focused tests.
-- [ ] **Step 9: Record 004a as verified existing baseline. Do not import any real legacy Business_ID until its trusted provisioning manifest is available; use synthetic IDs for the sandbox.
+- [ ] **Step 7: Verify the existing normalized checksum exactly matches `01195a1ec9aa86274a4cfbb9d6dc583699f3398c3a5e7a9b31af00e5834a6b8a` in `Sandbox.Common.ps1`; confirm the same digest is embedded in the migration ledger entry.**
+- [ ] **Step 8: Run the current explicit 001→002→003→004→004a manifest in a fresh disposable PostgreSQL 17.11 sandbox, then run the focused tests.**
+- [ ] **Step 9: Record 004a as the verified existing baseline. Do not import any real legacy Business_ID until its trusted provisioning manifest is available; use synthetic IDs for the sandbox.**
 
 ## Task 2: Update the explicit migration runner, rollback, checksum and CI manifests as one change
 
@@ -101,7 +101,7 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - Produces: one coherent explicit apply/verify/rollback/CI manifest for the complete chain 001→002→003→004→004a→005→006.
 
 - [ ] **Step 1: Add only the new M005 and M006 IDs/paths/checksums to the common map. Keep the existing 004a entry byte-for-byte and semantically unchanged.**
-- [ ] **Step 2: Update Apply order.** Keep exact order M001→M002→M003→M004→new Business Registry→M005→M006. Do not use wildcard discovery.
+- [ ] **Step 2: Update Apply order.** Keep exact order M001→M002→M003→M004→existing 004a Business Registry→M005→M006. Do not use wildcard discovery.
 - [ ] **Step 3: Update Rollback in exact reverse dependency order.** Verify installed checksum before each rollback and refuse on durable references.
 - [ ] **Step 4: Update the smoke runner and both CI jobs.** Update checksum arrays, file lists, expected migration count, apply order, smoke fixtures, rollback order and final clean-schema checks.
 - [ ] **Step 5: Preserve frozen hashes.** Verify the normalized M001–M004 hashes are unchanged.
