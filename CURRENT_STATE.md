@@ -1149,3 +1149,14 @@ This addendum supersedes earlier "no send / owner test pending" statements above
 - Main Phase 4 and Sender Adapter remain inactive. Customer POST nodes remain disabled; `manual_send_authorized=false`. Owner test workflow remains inactive and its POST disabled.
 - Full technical evidence/specification: `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`.
 - Customer sends remain **BLOCKED** pending provider evidence for service-line/recipient reachability, exact message-purpose approval, plan/tariff, and opt-out compliance. The owner handset test is not that authorization.
+
+
+# CURRENT STATE ADDENDUM — SMS.ir per-recipient Bulk outcomes (2026-11-20)
+
+- Added `Provider_Submission_Status` to `Phase4_Message_Attempts`; main Phase 4 initializes it blank and verifies the pre-send state.
+- Sender Adapter now distinguishes positive message ID (provider accepted / pending receipt), result `0` or API 115 (recipient blacklisted), result `null` (invalid mobile or text too long), explicit provider HTTP/API rejection, and ambiguous/missing/multiple IDs.
+- Known rejections are `provider_rejected`; ambiguous replies are `submission_unknown` and require manual reconciliation. All paths prohibit retries. Only exact positive one-recipient acceptance may proceed to the report-poll gate.
+- Synthetic execution 5273 passed **6/6** with the actual response normalizer. Synthetic cases used no provider call, no DB Attempt write and no HTTP POST.
+- `Phase4_Message_Attempts` remains **0 rows**. Main workflow and Sender Adapter remain inactive; both Sender Adapter POST nodes are disabled; static send lock remains false; owner workflow and report Poller remain inactive/disabled.
+- Provider result mapping is documented with an explicit caveat that source semantics come from an unofficial community API transcription, not a provider support response.
+- Details: `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`.
