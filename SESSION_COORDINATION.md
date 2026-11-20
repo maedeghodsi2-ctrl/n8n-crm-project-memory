@@ -1,3 +1,11 @@
+## FINAL HANDOFF STATE — CRM Delta pilot — 2026-11-20
+
+Current isolated pilot is `SOCV6GS0ZXJKUJTj`, latest version `5dc9e8fd-79af-49d8-8f3d-c6377fc12455`, 20 nodes / 5 groups, Manual-only, inactive/unpublished, synthetic Product + Service fixture restored. Execution 5171 verifies same-value no-op; Execution 5172 is the final successful baseline after adding inbound idempotency correlation. Execution 5170 is not counted because the scenario selector remained on baseline. All tests and the opt-out failure/fix are detailed in `PHASE1_ANSWER_CORE_SYNTHETIC_CRM_DELTA_PILOT_REPORT_2026-11-20_FA.md`.
+
+Main `bale_crm 2` remains unchanged at 79 nodes/version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished. No persistence, real source, Sheets, DB, Qdrant, Provider/Bale or send/receive integration was done.
+
+---
+
 ## LATEST SESSION POINTER — CRM Delta synthetic pilot — 2026-11-20
 
 Read first: `PHASE1_ANSWER_CORE_SYNTHETIC_CRM_DELTA_PILOT_REPORT_2026-11-20_FA.md`, then `PHASE1_ANSWER_CORE_SYNTHETIC_PILOT_REPORT_2026-11-20_FA.md` for the original six-role Answer Core baseline.
