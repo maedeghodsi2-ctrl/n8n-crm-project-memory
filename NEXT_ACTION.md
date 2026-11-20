@@ -4117,3 +4117,14 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - The normal customer Outbox must not be used for the owner's personal test: its intent API deliberately requires a Guard-approved response result and derives body/destination from a real conversation. Do not fabricate a customer, message, Guard result or bypass that boundary.
 - Any one-time operator SMS requires a separately approved platform-administration capability with exact preview, recipient ownership, one-use reservation and audit. No role, API, table, workflow or credential is approved/created yet.
 - Existing SMS.ir state remains: Production GET preflight passed previously; internal outbound line/template registries remain empty; Sender POST nodes disabled; manual_send_authorized=false; no SMS sent.
+
+# NEXT ACTION — resolve method-specific SMS.ir route evidence before personal test (2026-11-19)
+
+- Use PHASE4_SMSIR_METHOD_AWARE_REQUEST_RESPONSE_CONTRACT_DRAFT_2026-11-19.md as the current adapter contract. Verify has no numeric lineNumber request field; Bulk does.
+- First inspect the authenticated SMS.ir panel for the exact account's available Fast Send templates and the provider-approved service-route/content-purpose scope. Confirm whether the selected personal test content is eligible under the account plan and service-line approval.
+- If Verify is eligible, obtain the exact provider template ID and parameter keys; do not invent or change placeholders.
+- If Verify is not eligible but Bulk is allowed, use only the exact enabled numeric line from GET /line with matching line-registry/purpose evidence and a one-recipient cap.
+- Do not assume the raw credit value 10 is a number of messages or monetary balance; confirm its unit and one-message cost from the account panel/provider.
+- Keep both registry tables empty until real provider/account evidence is verified. No automatic method fallback.
+- No phone number or final message preview is needed yet. First settle the account/method/template/route evidence; only then request the exact personal destination and show the final preview for a one-time explicit approval.
+- Existing POST nodes remain disabled and manual_send_authorized=false; no send is authorized.
