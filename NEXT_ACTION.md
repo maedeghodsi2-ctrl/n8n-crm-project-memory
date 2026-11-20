@@ -4746,3 +4746,12 @@ Next priorities:
 5. Keep all customer POSTs, customer workflows and automatic lifecycle dispatch disabled until provider, consent, recipient, template, tariff and opt-out gates are evidenced.
 
 Do not repeat the 31-case command matrix, 10-case processor integration, 19-case resolver integration, or Owner handset delivery unless relevant logic changes or the user explicitly authorizes a new test. No further owner-device retest is needed.
+
+
+# NEXT ACTION ADDENDUM — latest public compliance evidence (2026-11-20)
+
+- The latest located regulator-attributed notice states prior subscriber permission is required for bulk advertising, informational and value-added SMS; service-information messages must end with `لغو ۱۱`, with 11 stop and 12 re-subscribe. Do not silently replace internal CRM `شروع` / `توقف`; obtain SMS.ir/operator confirmation for this account's exact handling.
+- SMS.ir's April 8, 2026 public-relations statement about promotional sending resuming from active business lines is historical and does not approve the account's Advertising line as a service route. The public API reference remains explicitly unofficial; the account's previously observed Verify template inventory remains empty.
+- Next provider step is still written/account-specific evidence for sender-line purpose, promotional-block recipient reachability, templates/content class and tariff. Do not create live registry approvals from public statements alone.
+- Continue technical work on durable privacy-preserving suppression for unknown-sender STOP; the current resolver correctly classifies the command but deliberately performs no customer mutation when sender mapping is absent. A future contact import must consult such a durable suppression record before any send.
+- Updated analysis: `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`.
