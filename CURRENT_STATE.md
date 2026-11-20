@@ -1,3 +1,14 @@
+## PHASE 4 — Inbound command / processor acceptance and fixture cleanup — 2026-11-20
+
+- Latest synthetic inbound processor acceptance: execution **5343**, workflow `aU3vPUFBROQ6hmuY`, final draft `4bb851e6-cd99-449e-b4f3-6e9808fd2d92`; **10/10 PASS**.
+- The harness now deletes its exact TEST-only contacts, invitation, inbox receipts and action confirmations after recording evidence, then verifies all four scopes. Final verification: **0 / 0 / 0 / 0** remaining. No provider call or real SMS.
+- Inbound command acceptance remains **31/31 PASS** (`SMSIR-INBOUND-CMD-2026-11-20-01`); contract stays `شروع`=internal join, `توقف`=immediate internal opt-out, `11`=provider stop, `12`=unverified provider reactivation only.
+- Processor and atomic-claim child workflows were temporarily published with strict caller allowlists for the synthetic run, then both were unpublished. All acceptance, processor and claim workflows are now inactive. Test execution saving was restored to NONE/OFF.
+- SMS.ir service route remains **BLOCKED**: account line last evidenced as Advertising; template GET returned 0; no written provider approval. Regulatory reporting indicates `لغو ۱۱` and separate 11/12 behavior, but SMS.ir account-specific implementation remains unconfirmed.
+- Full evidence and next provider questions: [PHASE4_INBOUND_COMMAND_AND_PROCESSOR_ACCEPTANCE_2026-11-20.md](PHASE4_INBOUND_COMMAND_AND_PROCESSOR_ACCEPTANCE_2026-11-20.md).
+
+---
+
 ## CURRENT DRAFT REVALIDATION — execution 5320 — 2026-11-20
 
 - Revalidated the current 7-node isolated harness draft `f379f47e-3b47-448b-90ce-b36c65b33218` (workflow `t96SgIGIbTQutYC1`) with execution 5320: SUCCESS. Workflow remains inactive/unpublished; every node has no credential.
