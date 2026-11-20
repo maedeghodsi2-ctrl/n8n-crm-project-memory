@@ -4144,3 +4144,12 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Clarify `delivery_confirmed` as provider-reported delivery; a separate operator confirmation is required to claim handset display.
 - Run synthetic cases for State 1 with/without timestamp, states 2–7 with null timestamp, State 8, null/invalid state, Message_ID mismatch, invalid HTTP/API status and redaction of Mobile/MessageText from persisted execution data.
 - Only after static changes and synthetic tests pass may the report lock/release packet be reviewed. Do not call live report GET, enable GET nodes, change hard lock or activate workflows now.
+
+# NEXT ACTION — isolate live report GET from saved manual executions (2026-11-19)
+
+- Do not use the existing saved manual test path for live SMS.ir report GET while Poller `saveManualExecutions=true`.
+- n8n data redaction hides execution payloads in the UI/API but does not remove/encrypt the underlying DB data. Treat it as visibility defense-in-depth only, not at-rest minimization.
+- Before any report GET, either disable manual execution data saving on the live-capable Poller path or separate the live GET into a restricted production-only subworkflow, with success/error execution data not saved. Keep synthetic/manual harness free of provider I/O and real PII.
+- Verify child and caller execution persistence separately; sanitized subworkflow return does not prove raw HTTP output was not stored in the child run.
+- Then fix timestamp semantics in Poller + Reconciler: no Date.now fallback into Provider_Event_At; Receipt_Received_At remains observation time; Delivered_At stays blank without provider DeliveryDateTime.
+- Keep both report GET nodes disabled and the hard authorization lock false until the privacy, timestamp and receipt-correlation synthetic tests pass.
