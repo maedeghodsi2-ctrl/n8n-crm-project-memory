@@ -202,3 +202,12 @@ Execution 5298 succeeded. Adapter: 18 fixtures / 523 assertions PASS. Answer Con
 The B002 cases are product-only, service-only and combined product+service. The combined request retains exactly product and service, selecting Product P-B-001 and Service S-B-003. Product Name/Specification and service Availability/Duration/Source_Ref survive into Writer Context. Price/currency/amount and stock/inventory stay out of the source evidence. Writer context sizes are 6,780 / 6,877 / 8,397 characters.
 
 Important: the role outputs are synthetic deterministic mocks. This validates the current Planning/Writer context code and source filtering, but does not verify real LLM reasoning or generated-answer quality. No credentials, network, live customer/source reads, writes or provider actions occurred.
+## 12. Full synthetic no-I/O pipeline — execution 5307
+
+The isolated contract harness now runs the CRM adapter, the exact A001 Answer Context/Planning Context/Writer Context code, the exact Response Guard code, and the exact CRM State Delta Candidate code with controlled synthetic inputs.
+
+Execution 5307 passed all stages: Adapter 523/523; Answer Context 334/334; Planning/Writer Context 46/46; Guard integration 3/3; Guard persistence-claim contract 8/8 across 6 cases; Delta Candidate 8/8 across 3 scenarios.
+
+The Delta Candidate tests show: an explicit durable negative preference may produce a customer-reported `candidate_only` proposal; a transient product request is suppressed and produces no durable preference change; and explicit purchase intent produces a `buying_signals` candidate only. Every case keeps persistence attempted/persisted false. The Guard blocks future-memory promises without a successful receipt and allows current-conversation-only wording.
+
+All of this is synthetic and no-I/O; agent outputs are deterministic mock inputs. It does not replace a real six-role LLM/Form execution. Groq TPD is still the remaining execution blocker for model-level verification. The 7-node test workflow and 27-node A001 pilot remain inactive; main `bale_crm 2` remains unchanged and inactive.
