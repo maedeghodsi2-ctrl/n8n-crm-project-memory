@@ -157,4 +157,14 @@ This stage verifies editable query input, fixed-source read-only retrieval, synt
 - Maps the current Candidate output to the PostgreSQL atomic commit boundary; defines trusted identity, idempotency/payload-hash replay, expected `state_version` CAS, event/delta journal, conflict outcomes and commit receipt.
 - The design is intentionally not an implementation: no DDL, tables, functions, role/grants, runtime Postgres node or write rehearsal was created or executed.
 - Blocking gates remain: trusted provider/account identity, canonical Customer_ID mapping, approved retention/event contract, least-privilege runtime role and explicit isolated-target write authorization.
-- Final n8n readback at this checkpoint: interactive pilot draft `69816ed5-28ee-4d58-ab64-98ebaf15b011`, 27 nodes, inactive/unpublished. Main `bale_crm 2` remains unchanged, 79 nodes, inactive/unpublished.
+- Final n8n readback at this checkpoint: interactive pilot draft `9265bd32-6dc1-491d-aed9-637f0aa455e5`, 27 nodes, inactive/unpublished. Main `bale_crm 2` remains unchanged, 79 nodes, inactive/unpublished.
+
+
+## 11. Stale prior-purchase source mismatch — Stage 5
+
+- Added form scenario `مشتری بازگشتی با خرید قبلی خارج از فهرست فعلی (ساختگی)` with a synthetic prior purchase ID 9999, absent from the current Product tab.
+- Execution 5256 failed in `Connected Pilot Fixture` with `SyntaxError: Unexpected token 'else'`; root cause was a missing assignment terminator at the end of the new synthetic customer branch. The exact syntax issue was fixed.
+- Execution 5258 completed successfully after the fix: Product=20 rows, Services=50 rows, previous Product_ID=9999 produced zero current Product matches. Final Guard returned `unable_to_verify` / `review_required`, unresolved `previous_oil_reference`; no other product was suggested as a substitute.
+- Final form output reported `crm_state_saved=false` and `message_sent=false`.
+- Latest draft readback: `9265bd32-6dc1-491d-aed9-637f0aa455e5`, 27 nodes, inactive/unpublished. Main `bale_crm 2` remains 79 nodes, `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished.
+- No Sheet/CRM/PostgreSQL writes, DDL, credentials/roles/grants, Qdrant, Provider/Bale, activation, publication or deployment occurred.
