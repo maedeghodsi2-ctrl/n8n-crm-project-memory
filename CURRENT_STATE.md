@@ -1111,3 +1111,6 @@ This addendum supersedes earlier "no send / owner test pending" statements above
 - Owner-device connectivity: **PASS — DELIVERED (owner-confirmed)**.
 - Customer dispatch: **BLOCKED** pending provider-approved service route and message-purpose eligibility, plan/line registration, approved content/template, account-specific cost controls, legal/provider opt-out handling, and fresh synthetic acceptance of any changed sender logic.
 - Keep all customer sends and lifecycle routes disabled until these gates are evidenced.
+
+
+- Detailed service-route, message-purpose, recipient-reachability, and opt-out gate design: `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`. Design-only; no runtime changes or provider approvals asserted.
