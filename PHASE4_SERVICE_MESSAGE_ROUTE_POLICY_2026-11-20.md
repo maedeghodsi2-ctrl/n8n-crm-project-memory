@@ -153,3 +153,56 @@ This section records an internal n8n hardening change. It does **not** declare t
 - No actual SMS.ir sender-line or message-policy scope row has been inserted. The account's real sender route remains Advertising unless SMS.ir confirms otherwise.
 - Recipient reachability remains a separate unimplemented provider-evidence gate. A valid message class must **not** imply the line can reach advertising-blocked recipients.
 - Service/transactional route approval, recipient blacklist scope, provider plan/tariff, and regulatory/provider unsubscribe handling remain unresolved. Customer dispatch therefore remains **BLOCKED**.
+
+
+## 10. Per-recipient SMS.ir Bulk result semantics and persistence — 2026-11-20
+
+### Provider response semantics
+
+The independent, unofficial SMS.ir API transcription documents per-recipient `data.messageIds` for Bulk:
+- A positive numeric message ID identifies an accepted message submission for that recipient.
+- `0` denotes a recipient on the SMS.ir blacklist.
+- `null` denotes an invalid mobile number or text too long for that recipient.
+- Provider/API status `115` is also mapped to a blacklist rejection.
+
+Reference (unofficial community transcription, not account-specific provider confirmation): https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+
+These per-recipient outcomes must not be collapsed into the top-level HTTP 200 / API status 1 envelope. For the one-recipient Bulk adapter, the exact outcomes are now represented separately:
+
+| Provider response evidence | `Provider_Submission_Status` | `Attempt_Status` | Failure code |
+|---|---|---|---|
+| One positive message ID | `provider_accepted_message_id_verified` | `sent_pending_receipt` | empty |
+| Exactly one result ID `0`, or API status 115 | `provider_rejected_recipient_blacklisted` | `provider_rejected` | `smsir_recipient_blacklisted` |
+| Exactly one result ID `null` | `provider_rejected_recipient_invalid_or_oversize` | `provider_rejected` | `smsir_recipient_invalid_or_text_too_long` |
+| HTTP/API request rejection other than the explicit blacklist mapping | `provider_rejected_provider_error` | `provider_rejected` | `smsir_provider_rejected_http_*_api_*` |
+| Missing, multiple or malformed per-recipient result IDs | `submission_unknown_requires_manual_reconciliation` | `submission_unknown` | `provider_submission_unknown_no_auto_retry` |
+
+A multiple-ID response for a one-recipient request is deliberately ambiguous; it must not be treated as the first message ID, as a blacklist result, or as acceptance. A missing response item is likewise unknown. All classifications keep `retry_permitted=false`; a known rejection is not a reason to send again or switch routes.
+
+### Implemented persistence
+
+- Added `Provider_Submission_Status` (string) to `Phase4_Message_Attempts`.
+- Main Phase 4 initializes it blank before the provider request and verifies that it is blank in the pre-send Attempt readback.
+- Sender Adapter normalizes the one-recipient Bulk result, writes `Provider_Submission_Status` with `Attempt_Status`, failure code and request timestamps, then verifies the exact status on readback.
+- The accepted branch reaches the delivery-report gate only when the Attempt readback is verified, status is `sent_pending_receipt`, provider submission status is `provider_accepted_message_id_verified`, and a positive message ID exists.
+- Explicit provider rejection goes to the no-retry result branch and does not start report polling. Known blacklist/invalid/provider rejections are distinguished from unknown outcomes; only unknown outcomes require manual reconciliation.
+- No API key, raw phone number, or message body is added to these result records.
+
+### Synthetic-only validation
+
+- Sender Adapter manual synthetic execution **5273**: **6/6 PASS** using the same `Normalize Provider Response — Message ID Only` node that processes real Bulk responses.
+- Cases: positive message ID; per-recipient `0`; per-recipient `null`; API status 115; multiple IDs on a one-recipient call; and the single `messageId` property response shape.
+- All six had `provider_called=false`, `real_send_performed=false`, `retry_permitted=false`.
+- The synthetic branch is isolated: after the normalizer, the synthetic output goes only to `Verify Synthetic Bulk Item Result Matrix`. It does not connect to the Attempt update node or either HTTP POST node.
+- Test result: all expected submission statuses, Attempt statuses and failure codes matched. No request payload or PII was exposed.
+
+### Safety state after change
+- `Phase4_Message_Attempts` currently has **0 rows**; no synthetic Attempt was persisted.
+- Main Phase 4 and customer Sender Adapter remain inactive.
+- Both Sandbox and Production POST nodes in Sender Adapter remain disabled; static `manual_send_authorized=false`.
+- Owner-device workflow remains inactive and its POST remains disabled.
+- Delivery Report Poller remains inactive; Sandbox and Production report GET nodes remain disabled.
+- No live SMS.ir provider request, customer message or retry was made by this change.
+
+### Scope limitation
+A positive per-recipient message ID only establishes provider acceptance for that recipient. It does not prove handset delivery; a correlated report or owner confirmation is still needed. A `0`/API115 blacklist result also must not be worked around through a different sender line. A `null` result is a provider rejection, not permission to rewrite or shorten a customer's message without policy review.
