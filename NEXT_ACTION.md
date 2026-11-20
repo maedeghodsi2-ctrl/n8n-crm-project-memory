@@ -1,3 +1,18 @@
+## LATEST CONTINUATION — Answer Core + synthetic CRM State Delta — 2026-11-20
+
+- Detailed report: `PHASE1_ANSWER_CORE_SYNTHETIC_CRM_DELTA_PILOT_REPORT_2026-11-20_FA.md`. The earlier six-role pilot report remains as the base report.
+- Isolated n8n workflow `TEMP - Answer Core Pilot (Synthetic / No Send)`, ID `SOCV6GS0ZXJKUJTj`, is now 20 nodes / 5 canvas groups; latest draft `ac210e08-175a-4305-a2a7-9bee28187b08`; Manual Trigger only; inactive/unpublished.
+- Added `Build CRM State Delta Candidate` after Response Guard. It validates existing CRM Prioritizer memory-update proposals by allowlisted path, exact quote in current message, provenance/certainty, duplicates and version-aware conflict handling. Output contract `customer-state-delta-candidate/0.1.0` is synthetic candidate-only, not an approved schema and not a commit instruction.
+- Tests in the report: 5159 baseline/no change; 5162 self-reported vehicle + quality preference; 5163 customer-reported delay complaint; 5164 conditional buying signal; 5165 existing-value conflict -> review_required; 5166 exposed a false opt-out confirmation (FAIL, not accepted); 5167 verified correction -> no permission delta, unable_to_verify + review_required; 5168 greeting/no change; 5169 final Product + Service baseline, Guard=passed and no_change.
+- The only connected external model service is Groq inference using synthetic fixture data. No real customer/business/source values were sent.
+- No CRM persistence is implemented: `attempted=false`, `persisted=false`. No Sheets/DB/Qdrant/Outbox/provider integration.
+- Opt-out/contact permissions require a separate authority. Until it exists, the pilot must not claim that marketing preferences were saved; the request stays unresolved and requires review.
+- End-state verified: no Sheets, PostgreSQL, Qdrant, HTTP Request, Webhook, Execute Workflow, Data Table or provider/send nodes. Main `bale_crm 2` remains 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished and unchanged. Phase 4 remains paused.
+- Next safe task: continue only bounded synthetic contract tests (e.g. same-value duplicate/no-op and invalid-path/quote rejection). Do not connect persistence or live sources until owner approvals and the Package A/B/C/D release gates are met.
+- Execution IDs above are n8n execution references, not T-series/TEST_INDEX acceptance IDs.
+
+## SUPERSEDED CONTINUATION POINTER — six-role synthetic Answer Core — 2026-11-20
+
 ## LATEST CONTINUATION — isolated Answer Core pilot — 2026-11-20
 
 - Read the synthetic pilot report first: `PHASE1_ANSWER_CORE_SYNTHETIC_PILOT_REPORT_2026-11-20_FA.md`.
