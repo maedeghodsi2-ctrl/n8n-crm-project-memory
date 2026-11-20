@@ -1139,3 +1139,267 @@ BEGIN
 END;
 $function$;
 
+
+
+-- Re-verification creates a new evidence row; old evidence remains auditable/revocable.
+ALTER TABLE crm_control.business_config_activation_evidence
+ DROP CONSTRAINT business_config_activation_evidence_business_id_revision_id_key;
+CREATE INDEX business_config_activation_evidence_revision_idx
+ ON crm_control.business_config_activation_evidence(business_id,revision_id,evidence_status,verified_at DESC);
+
+CREATE FUNCTION crm_control.protect_business_config_activation_evidence()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE v_revision crm_control.business_config_revisions%ROWTYPE;
+ v_validation jsonb; v_unit_text text; v_now timestamptz:=pg_catalog.clock_timestamp();
+BEGIN
+ IF TG_OP='DELETE' THEN
+  RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Config activation evidence is retained and revoked, never deleted';
+ END IF;
+ IF TG_OP='INSERT' THEN
+  PERFORM crm_control.assert_platform_capability('crm_platform_admin');
+  SELECT * INTO v_revision FROM crm_control.business_config_revisions
+  WHERE business_id=NEW.business_id AND revision_id=NEW.revision_id FOR SHARE;
+  IF NOT FOUND OR v_revision.revision_status NOT IN ('VALIDATED','APPROVED')
+   OR v_revision.retention_redacted_at IS NOT NULL
+   OR v_revision.config_version<>NEW.config_version
+   OR v_revision.snapshot_hash<>NEW.snapshot_hash THEN
+   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='activation evidence must bind the exact validated Config revision and hash';
+  END IF;
+  v_validation:=crm_control.validate_business_config_snapshot(v_revision.config_snapshot);
+  IF v_validation->>'outcome'<>'valid' THEN
+   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='activation evidence cannot bind an invalid Config snapshot';
+  END IF;
+  v_unit_text:=v_revision.config_snapshot->>'price_currency_unit';
+  IF v_unit_text IS NULL OR crm_control.business_config_text_hash(v_unit_text)<>NEW.money_unit_profile_hash THEN
+   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Money Unit Profile hash does not match the exact Config snapshot value';
+  END IF;
+  IF NEW.evidence_status<>'VERIFIED' OR NEW.revoked_at IS NOT NULL THEN
+   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='new activation evidence must enter as VERIFIED with no revocation';
+  END IF;
+  NEW.verified_by:=session_user::text;
+  NEW.verified_at:=v_now;
+  RETURN NEW;
+ END IF;
+ IF NOT pg_catalog.pg_has_role(session_user,'crm_platform_admin','MEMBER') THEN
+  RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Config evidence status changes require the trusted platform admin capability';
+ END IF;
+ IF NEW.evidence_id IS DISTINCT FROM OLD.evidence_id
+  OR NEW.business_id IS DISTINCT FROM OLD.business_id
+  OR NEW.revision_id IS DISTINCT FROM OLD.revision_id
+  OR NEW.config_version IS DISTINCT FROM OLD.config_version
+  OR NEW.snapshot_hash IS DISTINCT FROM OLD.snapshot_hash
+  OR NEW.source_binding_id IS DISTINCT FROM OLD.source_binding_id
+  OR NEW.source_system_key IS DISTINCT FROM OLD.source_system_key
+  OR NEW.source_schema_version IS DISTINCT FROM OLD.source_schema_version
+  OR NEW.source_field_key IS DISTINCT FROM OLD.source_field_key
+  OR NEW.money_unit_profile_hash IS DISTINCT FROM OLD.money_unit_profile_hash
+  OR NEW.unit_definition_id IS DISTINCT FROM OLD.unit_definition_id
+  OR NEW.evidence_reference IS DISTINCT FROM OLD.evidence_reference
+  OR NEW.verified_by IS DISTINCT FROM OLD.verified_by
+  OR NEW.verified_at IS DISTINCT FROM OLD.verified_at THEN
+  RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='activation evidence binding fields are immutable';
+ END IF;
+ IF OLD.evidence_status<>'VERIFIED'
+  OR NEW.evidence_status NOT IN ('STALE','EXPIRED','REVOKED','MISMATCH','REVIEW_REQUIRED') THEN
+  RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='activation evidence may only move from VERIFIED to a restrictive state';
+ END IF;
+ IF NEW.evidence_status='REVOKED' THEN
+  NEW.revoked_at:=v_now;
+  IF pg_catalog.btrim(coalesce(NEW.revoked_reason,''))='' THEN
+   RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='evidence revocation requires a bounded reason';
+  END IF;
+ ELSE
+  NEW.revoked_at:=NULL;
+  NEW.revoked_reason:=NULL;
+ END IF;
+ RETURN NEW;
+END;
+$function$;
+CREATE TRIGGER business_config_activation_evidence_protect
+BEFORE INSERT OR UPDATE OR DELETE ON crm_control.business_config_activation_evidence
+FOR EACH ROW EXECUTE FUNCTION crm_control.protect_business_config_activation_evidence();
+
+-- Replace the initial trigger body with strict per-transition field allowlists.
+CREATE OR REPLACE FUNCTION crm_control.protect_business_config_revision()
+RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE v_policy uuid; v_days integer; v_now timestamptz:=pg_catalog.clock_timestamp();
+ v_allowed text[];
+BEGIN
+ IF TG_OP='DELETE' THEN
+  RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Config revision history is redacted, never deleted';
+ END IF;
+ IF TG_OP='INSERT' THEN
+  IF NEW.revision_status<>'DRAFT' THEN
+   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='new Config revisions must start as DRAFT';
+  END IF;
+  SELECT policy_id,retention_days INTO v_policy,v_days FROM crm_control.retention_policies
+  WHERE business_id=NEW.business_id AND record_class='business_config_revision_snapshot' AND policy_status='active';
+  IF NOT FOUND THEN RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='active Config snapshot retention policy is missing'; END IF;
+  NEW.revision_id:=pg_catalog.gen_random_uuid();
+  NEW.created_by:=session_user::text; NEW.created_at:=v_now; NEW.updated_at:=v_now;
+  NEW.snapshot_hash:=crm_control.business_config_snapshot_hash(NEW.config_snapshot);
+  NEW.retention_policy_id:=v_policy; NEW.retention_record_class:='business_config_revision_snapshot';
+  NEW.retention_terminal_at:=NULL; NEW.retention_expires_at:=NULL; NEW.retention_redacted_at:=NULL;
+  NEW.validated_by:=NULL; NEW.validated_at:=NULL; NEW.approved_by:=NULL; NEW.approved_at:=NULL;
+  NEW.approval_reference:=NULL; NEW.approved_snapshot_hash:=NULL;
+  NEW.activated_by:=NULL; NEW.activated_at:=NULL; NEW.activation_evidence_id:=NULL; NEW.superseded_at:=NULL;
+  RETURN NEW;
+ END IF;
+
+ IF pg_catalog.pg_has_role(session_user,'crm_retention_worker','MEMBER')
+  AND OLD.retention_redacted_at IS NULL AND NEW.retention_redacted_at IS NOT NULL
+  AND NEW.config_snapshot='{}'::jsonb
+  AND (pg_catalog.to_jsonb(NEW)-ARRAY['config_snapshot','retention_redacted_at']::text[])
+   =(pg_catalog.to_jsonb(OLD)-ARRAY['config_snapshot','retention_redacted_at']::text[]) THEN
+  NEW.retention_redacted_at:=v_now;
+  RETURN NEW;
+ END IF;
+ IF OLD.retention_redacted_at IS NOT NULL THEN
+  RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='redacted Config snapshot cannot be changed or restored';
+ END IF;
+ IF NEW.revision_id IS DISTINCT FROM OLD.revision_id
+  OR NEW.business_id IS DISTINCT FROM OLD.business_id
+  OR NEW.revision_sequence IS DISTINCT FROM OLD.revision_sequence
+  OR NEW.config_version IS DISTINCT FROM OLD.config_version
+  OR NEW.schema_version IS DISTINCT FROM OLD.schema_version
+  OR NEW.previous_revision_id IS DISTINCT FROM OLD.previous_revision_id
+  OR NEW.rollback_source_revision_id IS DISTINCT FROM OLD.rollback_source_revision_id
+  OR NEW.source_system_key IS DISTINCT FROM OLD.source_system_key
+  OR NEW.source_record_id IS DISTINCT FROM OLD.source_record_id
+  OR NEW.legacy_source_updated_at IS DISTINCT FROM OLD.legacy_source_updated_at
+  OR NEW.retention_policy_id IS DISTINCT FROM OLD.retention_policy_id
+  OR NEW.retention_record_class IS DISTINCT FROM OLD.retention_record_class
+  OR NEW.retention_terminal_at IS DISTINCT FROM OLD.retention_terminal_at
+  OR NEW.retention_expires_at IS DISTINCT FROM OLD.retention_expires_at
+  OR NEW.retention_redacted_at IS DISTINCT FROM OLD.retention_redacted_at THEN
+  RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Config revision identity, provenance and retention assignment are immutable';
+ END IF;
+
+ IF OLD.revision_status='DRAFT' AND NEW.revision_status='DRAFT' THEN
+  v_allowed:=ARRAY['config_snapshot','snapshot_hash','change_reason','effective_at','expires_at','updated_at'];
+  IF (pg_catalog.to_jsonb(NEW)-v_allowed) IS DISTINCT FROM (pg_catalog.to_jsonb(OLD)-v_allowed) THEN
+   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='only DRAFT snapshot, reason and validity window may be edited';
+  END IF;
+  NEW.snapshot_hash:=crm_control.business_config_snapshot_hash(NEW.config_snapshot);
+  NEW.updated_at:=v_now;
+  RETURN NEW;
+ END IF;
+
+ IF NEW.revision_status IS DISTINCT FROM OLD.revision_status THEN
+  IF OLD.revision_status='DRAFT' AND NEW.revision_status='VALIDATED' THEN
+   PERFORM crm_control.assert_platform_capability('crm_platform_admin');
+   v_allowed:=ARRAY['revision_status','validated_by','validated_at','updated_at'];
+   NEW.validated_by:=session_user::text; NEW.validated_at:=v_now;
+  ELSIF OLD.revision_status='DRAFT' AND NEW.revision_status='CANCELLED' THEN
+   PERFORM crm_control.assert_platform_capability('crm_platform_admin');
+   v_allowed:=ARRAY['revision_status','retention_terminal_at','retention_expires_at','updated_at'];
+  ELSIF OLD.revision_status='VALIDATED' AND NEW.revision_status='APPROVED' THEN
+   PERFORM crm_control.assert_platform_capability('crm_config_approver');
+   IF OLD.created_by=session_user::text OR NEW.approval_reference IS NULL OR pg_catalog.btrim(NEW.approval_reference)='' THEN
+    RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='independent approval with exact evidence is required';
+   END IF;
+   v_allowed:=ARRAY['revision_status','approval_reference','approved_by','approved_at','approved_snapshot_hash','updated_at'];
+   NEW.approved_by:=session_user::text; NEW.approved_at:=v_now; NEW.approved_snapshot_hash:=OLD.snapshot_hash;
+  ELSIF OLD.revision_status='VALIDATED' AND NEW.revision_status='REJECTED' THEN
+   PERFORM crm_control.assert_platform_capability('crm_config_approver');
+   IF OLD.created_by=session_user::text THEN
+    RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='independent rejection actor is required';
+   END IF;
+   v_allowed:=ARRAY['revision_status','retention_terminal_at','retention_expires_at','updated_at'];
+  ELSIF OLD.revision_status='APPROVED' AND NEW.revision_status='ACTIVE' THEN
+   PERFORM crm_control.assert_platform_capability('crm_config_activator');
+   IF OLD.created_by=session_user::text OR OLD.approved_by=session_user::text OR NEW.activation_evidence_id IS NULL THEN
+    RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='independent activation and verified source/money-unit evidence are required';
+   END IF;
+   v_allowed:=ARRAY['revision_status','activation_evidence_id','activated_by','activated_at','updated_at'];
+   NEW.activated_by:=session_user::text; NEW.activated_at:=v_now;
+  ELSIF OLD.revision_status='ACTIVE' AND NEW.revision_status='SUPERSEDED' THEN
+   PERFORM crm_control.assert_platform_capability('crm_config_activator');
+   v_allowed:=ARRAY['revision_status','superseded_at','retention_terminal_at','retention_expires_at','updated_at'];
+   NEW.superseded_at:=v_now;
+  ELSE
+   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='invalid Config revision state transition';
+  END IF;
+  IF (pg_catalog.to_jsonb(NEW)-v_allowed) IS DISTINCT FROM (pg_catalog.to_jsonb(OLD)-v_allowed) THEN
+   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Config revision lifecycle transition attempted an unauthorized field change';
+  END IF;
+  NEW.updated_at:=v_now;
+  IF NEW.revision_status IN ('SUPERSEDED','REJECTED','CANCELLED') THEN
+   SELECT retention_days INTO v_days FROM crm_control.retention_policies WHERE policy_id=OLD.retention_policy_id;
+   NEW.retention_terminal_at:=v_now;
+   NEW.retention_expires_at:=v_now+pg_catalog.make_interval(days=>v_days);
+  END IF;
+  RETURN NEW;
+ END IF;
+ RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Config revision permits only DRAFT edits or a legal lifecycle transition';
+END;
+$function$;
+
+CREATE FUNCTION crm_control.cancel_business_config_draft(
+ p_business_id text,p_revision_id uuid,p_idempotency_key text,p_reason text
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE v_revision crm_control.business_config_revisions%ROWTYPE; v_fp text; v_existing jsonb;
+BEGIN
+ PERFORM crm_control.assert_platform_capability('crm_platform_admin');
+ v_fp:=crm_control.business_config_snapshot_hash(pg_catalog.jsonb_build_object(
+  'op','cancel','business_id',p_business_id,'revision_id',p_revision_id,'reason',p_reason
+ ));
+ v_existing:=crm_control.find_business_config_request(p_business_id,p_idempotency_key,v_fp);
+ IF v_existing IS NOT NULL THEN RETURN v_existing; END IF;
+ SELECT * INTO v_revision FROM crm_control.business_config_revisions
+ WHERE business_id=p_business_id AND revision_id=p_revision_id FOR UPDATE;
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','revision_not_found'); END IF;
+ IF v_revision.revision_status<>'DRAFT' THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','revision_not_cancellable');
+ END IF;
+ UPDATE crm_control.business_config_revisions SET revision_status='CANCELLED'
+ WHERE business_id=p_business_id AND revision_id=p_revision_id;
+ PERFORM crm_control.record_business_config_audit(
+  p_business_id,p_revision_id,'CONFIG_CANCELLED',p_idempotency_key,v_fp,p_reason,
+  pg_catalog.jsonb_build_object('outcome','cancelled','revision_id',p_revision_id)
+ );
+ RETURN pg_catalog.jsonb_build_object('outcome','cancelled','revision_id',p_revision_id);
+END;
+$function$;
+
+CREATE FUNCTION crm_control.reject_business_config_revision(
+ p_business_id text,p_revision_id uuid,p_idempotency_key text,p_reason text
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE v_revision crm_control.business_config_revisions%ROWTYPE; v_fp text; v_existing jsonb;
+BEGIN
+ PERFORM crm_control.assert_platform_capability('crm_config_approver');
+ v_fp:=crm_control.business_config_snapshot_hash(pg_catalog.jsonb_build_object(
+  'op','reject','business_id',p_business_id,'revision_id',p_revision_id,'reason',p_reason
+ ));
+ v_existing:=crm_control.find_business_config_request(p_business_id,p_idempotency_key,v_fp);
+ IF v_existing IS NOT NULL THEN RETURN v_existing; END IF;
+ SELECT * INTO v_revision FROM crm_control.business_config_revisions
+ WHERE business_id=p_business_id AND revision_id=p_revision_id FOR UPDATE;
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','revision_not_found'); END IF;
+ IF v_revision.revision_status<>'VALIDATED' THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','revision_not_rejectable');
+ END IF;
+ IF v_revision.created_by=session_user::text THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','independent_rejection_required');
+ END IF;
+ UPDATE crm_control.business_config_revisions SET revision_status='REJECTED'
+ WHERE business_id=p_business_id AND revision_id=p_revision_id;
+ PERFORM crm_control.record_business_config_audit(
+  p_business_id,p_revision_id,'CONFIG_REJECTED',p_idempotency_key,v_fp,p_reason,
+  pg_catalog.jsonb_build_object('outcome','rejected','revision_id',p_revision_id)
+ );
+ RETURN pg_catalog.jsonb_build_object('outcome','rejected','revision_id',p_revision_id);
+END;
+$function$;
+
