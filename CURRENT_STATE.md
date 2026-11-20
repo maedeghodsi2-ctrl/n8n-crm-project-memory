@@ -1,3 +1,21 @@
+## PACKAGE B CONFIG ENGINE — SYNTHETIC POSTGRESQL CI PASS — 2026-11-20
+
+- PR #6 merged to main: \`b3f09a09f09388f178a3188ce7a59f9afb3a7c54\`.
+- GitHub Actions [run 44734364718](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44734364718) all three jobs PASS.
+- PostgreSQL 17.11 applied Migrations 001–008; rollback-only Config lifecycle/evidence/pinning Smoke, expanded 21-class Retention matrix, full reverse rollback 008→001 and clean-schema assertion passed.
+- Two-session concurrency: same draft request created one Revision/one audit event; competing activations produced exactly one \`activated\` and one \`version_conflict\`. Existing identity/ingress/outbox, provider ordering and M005 lifecycle concurrency suites passed.
+- Windows PowerShell 5.1 syntax parse/checksum and PowerShell 7 checksum passed. Report: \`PHASE1_PACKAGE_B_CONFIG_ENGINE_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md\`.
+- Package B is infrastructure-only and synthetic. No real Config was activated, no real Source Binding/Money Unit evidence was created, no Sheet/Qdrant/provider/credential/grant was accessed, and no production database/workflow was changed.
+- Next: Package C1 disabled/PENDING_VERIFICATION Source Connection/Binding foundation with synthetic tests. Then D Money Unit/Evidence/Guard; actual Config activation remains gated on exact C1/D evidence. C2 and Answer Core integration follow later.
+- Physical Package B Migration \`006_phase1_business_config_revision_engine\` is not the deferred polling-safe-ack M006 design. Polling remains deferred.
+- Main \`bale_crm 2\` remains inactive/unpublished/unchanged; Phase 4 remains paused. No local Docker rehearsal or live \`crm_state\` evidence is claimed.
+
+---
+
+
+
+---
+
 ## M005 RETENTION CLASS MATRIX CI PASS — 2026-11-20
 
 - PR #5 merged: `e69d0241a16c5939222c4a75aea0688239163da9`.
