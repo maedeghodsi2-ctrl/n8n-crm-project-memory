@@ -767,3 +767,16 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - The actual active code defect is timestamp substitution: absent DeliveryDateTime becomes Poll time in Poller and again in Reconciler. Recommended source-scoped patch is recorded in the audit; missing provider event time must stay null for authenticated lookup, Receipt_Received_At remains observation time, Delivered_At stays blank.
 - A local independent reference evaluator passed TS-01…TS-23 (23/23). This tests proposed semantics, not deployed n8n integration.
 - No workflow node/setting, table, registry, provider endpoint, customer record or DB was changed.
+
+# CURRENT STATE ADDENDUM — final four-node receipt timestamp patch specification (2026-11-19)
+
+This latest addendum supersedes earlier CURRENT_STATE lines that reported only TS-01…TS-23 or described the Queue Delivered_At mapping as already writing a blank when Provider_Event_At is null.
+
+- Final patch touches four existing mappings only: (1) Poller Build SMS.ir Authenticated Receipt Request; (2) Reconciler Normalize and Validate Provider Delivery Receipt; (3) Reconciler Update Queue From Verified Receipt; (4) Reconciler Update Attempt From Verified Receipt.
+- Authenticated report lookup may carry nullable Provider_Event_At; signed callback rules remain unchanged. Poller/Reconciler must not substitute poll/processing time.
+- Queue Delivered_At mapping must require both normalized_status=delivered and a valid non-empty provider_event_at; otherwise write empty string. The current expression returns null when status is delivered and event time is null.
+- Attempt reconciliation must remove Request_Finished_At from its update mapping; keep Receipt_Reconciled_At separate.
+- Receipt_Received_At remains platform observation time. No new table/column is required.
+- Reference checks: TS 25/25 + AF 4/4 + QF 4/4 = **33/33**. These validate intended patch logic only; n8n nodes remain unchanged.
+- Privacy path was refined: manual Poller tests are synthetic-only; non-synthetic manual branch remains blocked. Live report GET is callable only from the Sender Adapter after exact accepted Attempt/Message_ID persistence. Both workflows inactive; GET/POST nodes disabled. Production success/error execution data saving remains none, progress false. Redaction is Enterprise-only and is not assumed available.
+- No n8n workflow/node/settings, provider endpoint, database, registry, credential, permission or customer record was changed.
