@@ -25,6 +25,7 @@ BEGIN
  IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='crm_platform_admin')
  OR NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='crm_config_approver')
  OR NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='crm_config_activator')
+ OR NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='crm_source_verifier')
  OR NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='crm_runtime')
  OR NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='crm_retention_worker') THEN
   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='M006 requires pre-provisioned NOLOGIN Config and existing capability roles';
@@ -1166,7 +1167,7 @@ BEGIN
   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Config activation evidence is retained and revoked, never deleted';
  END IF;
  IF TG_OP='INSERT' THEN
-  PERFORM crm_control.assert_platform_capability('crm_platform_admin');
+  PERFORM crm_control.assert_platform_capability('crm_source_verifier');
   SELECT * INTO v_revision FROM crm_control.business_config_revisions
   WHERE business_id=NEW.business_id AND revision_id=NEW.revision_id FOR SHARE;
   IF NOT FOUND OR v_revision.revision_status NOT IN ('VALIDATED','APPROVED')
@@ -1190,8 +1191,8 @@ BEGIN
   NEW.verified_at:=v_now;
   RETURN NEW;
  END IF;
- IF NOT pg_catalog.pg_has_role(session_user,'crm_platform_admin','MEMBER') THEN
-  RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Config evidence status changes require the trusted platform admin capability';
+ IF NOT pg_catalog.pg_has_role(session_user,'crm_source_verifier','MEMBER') THEN
+  RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Config evidence status changes require the trusted source verifier capability';
  END IF;
  IF NEW.evidence_id IS DISTINCT FROM OLD.evidence_id
   OR NEW.business_id IS DISTINCT FROM OLD.business_id
@@ -1497,7 +1498,7 @@ REVOKE ALL ON TABLE
  crm_control.business_config_stream,
  crm_control.business_config_activation_evidence,
  crm_control.business_config_revision_audit
- FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
+ FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_source_verifier,crm_retention_worker;
 
 REVOKE ALL ON FUNCTION crm_control.business_config_snapshot_hash(jsonb) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
 REVOKE ALL ON FUNCTION crm_control.business_config_text_hash(text) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
