@@ -221,3 +221,12 @@ After the model quota is available, rerun the exact execution-5255 input on the 
 - The source workbook defines 18 adapter fixtures; this run covers a focused deterministic subset, not all 18.
 - The A001 Answer Core pilot was restored to 27 nodes at c2e6a2af-c0f6-4f98-b77c-634817b46d84; the main bale_crm 2 remains unchanged/inactive at 29891f5a-6702-43e5-a485-e6567da7a465.
 - Groq TPD still blocks fresh end-to-end LLM verification of the final memory-promise Guard and German-language Answer Core smoke tests. The isolated guard unit test remains the only fresh verification for that final change.
+## 10. Config-driven canonical field mapper — execution 5263
+
+The standalone B002 test workflow now uses a reusable mapSourceRecord(row, mapping) function rather than direct source-column reads in the mapping logic. Synthetic A001 mappings use columns such as Name/Specification/Inventory/Duration/Availability; synthetic B002 mappings use Product_Name/Variant_or_Spec/Stock_Status/Duration_Value/Availability_Status. Both map to the same canonical Product/Service keys.
+
+The adapter also uses filterByBusinessId(rows, businessId), which throws when Business_ID is missing before any source filtering. Mixed input includes explicit A001 decoy rows, and they are excluded from B002.
+
+Execution 5263 succeeded with 14/14 assertions PASS, including: different header mapping across A001/B002; missing mapping rejection; missing Business_ID rejection; tenant row isolation; unknown stock; unknown vs unavailable; 45-minute service duration; 24h preorder lead time not duration; blocked price absent verified money-unit evidence; composite customer identity; completed/refunded/pending transaction distinctions; last five complete exchanges; and omission of unverified price/stock/currency from the model-facing projection.
+
+Important boundary: field_mappings are embedded synthetic configuration for this harness. This is not yet an actual Config Engine or Source Binding/Resource Resolver integration, not a live B002 data-source connection, and not a runtime pass of all 18 adapter fixtures. No live customer/source reads, writes, LLM or provider actions occurred.
