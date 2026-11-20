@@ -7,11 +7,34 @@ BEGIN
  INSERT INTO crm_control.business_registry(business_id,business_status,creation_reference)
  VALUES('SYNTHETIC_REGISTRY_004A','ACTIVE','synthetic:004a'),
        ('SYNTHETIC_REGISTRY_OTHER','ACTIVE','synthetic:other'),
-       ('SYNTHETIC_REGISTRY_REGISTERED','REGISTERED','synthetic:registered');
+       ('SYNTHETIC_REGISTRY_REGISTERED','REGISTERED','synthetic:registered'),
+       ('A001','REGISTERED','synthetic:legacy-exact'),
+       ('a001','REGISTERED','synthetic:case-distinct'),
+       ('001','REGISTERED','synthetic:text-numeric'),
+       ('1','REGISTERED','synthetic:text-number');
  BEGIN
   INSERT INTO crm_control.business_registry(business_id,creation_reference) VALUES('   ','synthetic:blank');
   RAISE EXCEPTION 'blank Business_ID should fail';
  EXCEPTION WHEN check_violation THEN NULL;
+ END;
+ BEGIN
+  INSERT INTO crm_control.business_registry(business_id,creation_reference) VALUES(' A001','synthetic:leading-space');
+  RAISE EXCEPTION 'leading whitespace must not be silently normalized';
+ EXCEPTION WHEN check_violation THEN NULL;
+ END;
+ BEGIN
+  INSERT INTO crm_control.business_registry(business_id,creation_reference) VALUES('A001 ','synthetic:trailing-space');
+  RAISE EXCEPTION 'trailing whitespace must not be silently normalized';
+ EXCEPTION WHEN check_violation THEN NULL;
+ END;
+ IF (SELECT count(*) FROM crm_control.business_registry WHERE business_id IN ('A001','a001','001','1'))<>4
+ OR (SELECT count(DISTINCT business_id) FROM crm_control.business_registry WHERE business_id IN ('A001','a001','001','1'))<>4 THEN
+  RAISE EXCEPTION 'Business_ID must retain exact case-sensitive TEXT identity without numeric coercion';
+ END IF;
+ BEGIN
+  INSERT INTO crm_control.business_registry(business_id,creation_reference) VALUES('A001','synthetic:duplicate');
+  RAISE EXCEPTION 'duplicate exact Business_ID must fail';
+ EXCEPTION WHEN unique_violation THEN NULL;
  END;
  INSERT INTO crm_control.channel_accounts(
   business_id,channel,channel_account_id,provider_account_id,credential_reference,
