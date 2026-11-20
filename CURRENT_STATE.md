@@ -1,3 +1,15 @@
+## PHASE 4 — Final inbound Resolver integration checkpoint — 2026-11-20
+
+- Latest inbound Resolver acceptance execution **5489**: **19/19 PASS**; exact `شروع`/`توقف` are normalized before customer identity resolution. Exact START still requires verified command config and prior invitation/consent. `11` and `12` remain separate provider/operator commands.
+- Unknown sender `توقف` now reaches `stop_unmatched_sender_suppression` with no customer mutation, but it is **not durably applied as a global suppression**. The current intake blocks it, and no privacy-safe stable sender token/ledger yet connects it to future sends. This is a release blocker, not a PASS for future send suppression.
+- Resolver cleanup isolated: its line fixtures use `synthetic-inbound-resolver-line-test`; its cleanup deletes and verifies only its own four scopes. Resolver cleanup no longer touches the separate line-routing suite.
+- Final destination-line routing acceptance row id 4: **5/5 PASS**, cleanup verified, 0 leftovers, no provider call/send. Processor 5343 remains **10/10 PASS**. Existing command matrix remains **31/31 PASS**.
+- Exact worker-contact cleanup ran as workflow execution **5461**. Final full-table readback: Contact_Permissions **0**, Inbound_Invitation_Registry **0**, Inbound_Line_Registry **0**, Business_Config_Registry **0**, operational Message_Attempts **0**.
+- Final safety: all acceptance/processor/claim/resolver/inbound-intake workflows inactive; Resolver caller policy = `none`; inbound destructive GET disabled; Sender Adapter Sandbox/Production POST disabled; Owner One-Time Production POST disabled. No provider call or real SMS.
+- Detailed evidence and the unmatched STOP privacy gate: [PHASE4_INBOUND_COMMAND_AND_PROCESSOR_ACCEPTANCE_2026-11-20.md](PHASE4_INBOUND_COMMAND_AND_PROCESSOR_ACCEPTANCE_2026-11-20.md).
+
+---
+
 ## PHASE 4 — SMS.ir service-route evidence review — 2026-11-20
 
 - Official SMS.ir docs now independently confirm the method boundary: Bulk sends from the account's dedicated line and will not reach the blacklist unless that line is service-enabled; Verify uses service-line routing, requires a panel-defined template, and is documented for OTP, purchase invoices, order status and similar high-priority dynamic messages.
