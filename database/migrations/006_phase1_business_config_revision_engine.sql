@@ -652,6 +652,10 @@ SET search_path=pg_catalog,crm_control
 AS $function$
 DECLARE v_event crm_control.business_config_revision_audit%ROWTYPE;
 BEGIN
+ -- Serialize equal Business/idempotency-key requests before checking the audit ledger.
+ PERFORM pg_catalog.pg_advisory_xact_lock(
+  pg_catalog.hashtext(p_business_id),pg_catalog.hashtext(p_idempotency_key)
+ );
  SELECT * INTO v_event FROM crm_control.business_config_revision_audit
  WHERE business_id=p_business_id AND idempotency_key=p_idempotency_key
  ORDER BY occurred_at,event_id LIMIT 1;
@@ -721,6 +725,11 @@ BEGIN
  SELECT * INTO v_stream FROM crm_control.business_config_stream
  WHERE business_id=p_business_id FOR UPDATE;
  IF v_stream.current_revision_id IS DISTINCT FROM p_expected_current_revision_id THEN
+  PERFORM crm_control.record_business_config_audit(
+   p_business_id,NULL,'CONFIG_DRAFT_CREATE_BLOCKED',p_idempotency_key,v_fp,p_change_reason,
+   pg_catalog.jsonb_build_object('outcome','version_conflict',
+    'current_revision_id',v_stream.current_revision_id,'pointer_version',v_stream.pointer_version)
+  );
   RETURN pg_catalog.jsonb_build_object('outcome','version_conflict',
    'current_revision_id',v_stream.current_revision_id,'pointer_version',v_stream.pointer_version);
  END IF;
@@ -1027,6 +1036,10 @@ BEGIN
  VALUES(p_business_id) ON CONFLICT(business_id) DO NOTHING;
  SELECT * INTO v_stream FROM crm_control.business_config_stream WHERE business_id=p_business_id FOR UPDATE;
  IF v_stream.current_revision_id IS DISTINCT FROM p_expected_current_revision_id THEN
+  PERFORM crm_control.record_business_config_audit(
+   p_business_id,NULL,'CONFIG_ROLLBACK_DRAFT_BLOCKED',p_idempotency_key,v_fp,p_reason,
+   pg_catalog.jsonb_build_object('outcome','version_conflict','current_revision_id',v_stream.current_revision_id)
+  );
   RETURN pg_catalog.jsonb_build_object('outcome','version_conflict','current_revision_id',v_stream.current_revision_id);
  END IF;
  SELECT * INTO v_source FROM crm_control.business_config_revisions
