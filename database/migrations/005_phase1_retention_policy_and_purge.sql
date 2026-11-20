@@ -171,6 +171,7 @@ CREATE TABLE crm_control.business_lifecycle_events (
  actor_principal text NOT NULL,
  reason text NOT NULL,
  evidence_reference text NOT NULL,
+ event_metadata jsonb NOT NULL DEFAULT '{}'::jsonb CHECK(pg_catalog.jsonb_typeof(event_metadata)='object'),
  occurred_at timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
  retention_policy_id uuid NOT NULL,
  retention_record_class text NOT NULL DEFAULT 'business_lifecycle_audit' CHECK(retention_record_class='business_lifecycle_audit'),
@@ -282,6 +283,27 @@ UPDATE crm_runtime.outbound_receipt_conflicts c SET business_id=p.business_id
 FROM crm_runtime.outbound_delivery_receipts p WHERE p.receipt_id=c.receipt_id;
 UPDATE crm_runtime.customer_state_event_conflicts c SET business_id=p.business_id
 FROM crm_runtime.customer_state_events p WHERE p.customer_state_event_id=c.customer_state_event_id;
+
+-- Composite parent keys make tenant scope part of every child-conflict relationship.
+ALTER TABLE crm_runtime.inbound_messages ADD CONSTRAINT inbound_messages_retention_parent_uq UNIQUE(inbound_message_id,business_id);
+ALTER TABLE crm_runtime.provider_update_journal ADD CONSTRAINT provider_update_journal_retention_parent_uq UNIQUE(provider_update_journal_id,business_id);
+ALTER TABLE crm_runtime.response_results ADD CONSTRAINT response_results_retention_parent_uq UNIQUE(response_result_id,business_id);
+ALTER TABLE crm_runtime.outbound_outbox ADD CONSTRAINT outbound_outbox_retention_parent_uq UNIQUE(outbound_intent_id,business_id);
+ALTER TABLE crm_runtime.outbound_delivery_receipts ADD CONSTRAINT outbound_receipts_retention_parent_uq UNIQUE(receipt_id,business_id);
+ALTER TABLE crm_runtime.customer_state_events ADD CONSTRAINT customer_state_events_retention_parent_uq UNIQUE(customer_state_event_id,business_id);
+
+ALTER TABLE crm_runtime.inbound_conflicts ADD CONSTRAINT inbound_conflicts_parent_scope_fk
+ FOREIGN KEY(inbound_message_id,business_id) REFERENCES crm_runtime.inbound_messages(inbound_message_id,business_id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+ALTER TABLE crm_runtime.provider_update_conflicts ADD CONSTRAINT provider_update_conflicts_parent_scope_fk
+ FOREIGN KEY(provider_update_journal_id,business_id) REFERENCES crm_runtime.provider_update_journal(provider_update_journal_id,business_id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+ALTER TABLE crm_runtime.response_result_conflicts ADD CONSTRAINT response_result_conflicts_parent_scope_fk
+ FOREIGN KEY(response_result_id,business_id) REFERENCES crm_runtime.response_results(response_result_id,business_id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+ALTER TABLE crm_runtime.outbound_intent_conflicts ADD CONSTRAINT outbound_intent_conflicts_parent_scope_fk
+ FOREIGN KEY(outbound_intent_id,business_id) REFERENCES crm_runtime.outbound_outbox(outbound_intent_id,business_id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+ALTER TABLE crm_runtime.outbound_receipt_conflicts ADD CONSTRAINT outbound_receipt_conflicts_parent_scope_fk
+ FOREIGN KEY(receipt_id,business_id) REFERENCES crm_runtime.outbound_delivery_receipts(receipt_id,business_id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+ALTER TABLE crm_runtime.customer_state_event_conflicts ADD CONSTRAINT customer_state_event_conflicts_parent_scope_fk
+ FOREIGN KEY(customer_state_event_id,business_id) REFERENCES crm_runtime.customer_state_events(customer_state_event_id,business_id) ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 -- Assign immutable policy snapshots to existing rows. Unresolved rows deliberately have no expiry yet.
 UPDATE crm_runtime.inbound_messages t SET retention_record_class='inbound_payload',
@@ -464,6 +486,16 @@ BEGIN
   NEW.business_id:=v_business_id;
   NEW.retention_record_class:=v_class;
   NEW.retention_policy_id:=(v_old->>'retention_policy_id')::uuid;
+  -- Lifecycle clocks are database-owned; caller-supplied timestamps never replace them.
+  NEW.retention_terminal_at:=OLD.retention_terminal_at;
+  NEW.retention_expires_at:=OLD.retention_expires_at;
+  IF OLD.retention_redacted_at IS NOT NULL THEN
+   NEW.retention_redacted_at:=OLD.retention_redacted_at;
+  ELSIF NEW.retention_redacted_at IS NOT NULL THEN
+   NEW.retention_redacted_at:=pg_catalog.clock_timestamp();
+  ELSE
+   NEW.retention_redacted_at:=NULL;
+  END IF;
  ELSE
   SELECT policy_id,retention_days INTO v_policy_id,v_days
   FROM crm_control.retention_policies
@@ -476,9 +508,12 @@ BEGIN
   NEW.business_id:=v_business_id;
   NEW.retention_record_class:=v_class;
   NEW.retention_policy_id:=v_policy_id;
+  NEW.retention_terminal_at:=NULL;
+  NEW.retention_expires_at:=NULL;
+  NEW.retention_redacted_at:=NULL;
  END IF;
  SELECT retention_days INTO v_days FROM crm_control.retention_policies WHERE policy_id=NEW.retention_policy_id;
- IF TG_OP='UPDATE' AND NEW.retention_terminal_at IS NOT NULL THEN
+ IF NEW.retention_terminal_at IS NOT NULL THEN
   v_terminal:=NEW.retention_terminal_at;
  ELSIF v_parent<>'direct' THEN
   v_terminal:=v_parent_terminal;
@@ -836,7 +871,7 @@ BEGIN
   WHEN 'identity_operation_audit' THEN v_table:='crm_identity.identity_operations'; v_set:='request_payload=''{}''::jsonb,result_payload=''{}''::jsonb';
   WHEN 'provider_update_operation_audit' THEN v_table:='crm_runtime.provider_update_operations'; v_set:='operation_metadata=''{}''::jsonb';
   WHEN 'coordinator_event_detail' THEN v_table:='crm_runtime.coordinator_events'; v_set:='event_metadata=''{}''::jsonb';
-  WHEN 'business_lifecycle_audit' THEN v_table:='crm_control.business_lifecycle_events'; v_set:='reason=''[redacted]'',evidence_reference=''[redacted]''';
+  WHEN 'business_lifecycle_audit' THEN v_table:='crm_control.business_lifecycle_events'; v_set:='event_metadata=''{}''::jsonb';
   WHEN 'purge_operation_audit' THEN v_table:='crm_control.retention_purge_operations'; v_set:='operation_metadata=''{}''::jsonb';
   ELSE RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='record class is not enabled for Business purge';
  END CASE;
@@ -943,7 +978,7 @@ WHERE record_class='retention_governance_audit' AND policy_status='active';
 REVOKE ALL ON TABLE crm_control.retention_record_class_catalog,crm_control.retention_policies,
  crm_control.platform_retention_policies,crm_control.retention_holds,crm_control.platform_retention_holds,
  crm_control.retention_governance_audit,crm_control.business_lifecycle_events,crm_control.retention_purge_operations
- FROM PUBLIC,crm_runtime,crm_migrator;
+ FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_retention_worker;
 REVOKE ALL ON FUNCTION crm_control.assign_business_retention_policy() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_retention_worker;
 REVOKE ALL ON FUNCTION crm_control.propagate_retention_terminal_to_children() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_retention_worker;
 REVOKE ALL ON FUNCTION crm_control.bootstrap_business_retention() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_retention_worker;
