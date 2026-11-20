@@ -8,7 +8,7 @@ $script:Phase1ExpectedChecksums = @{
     "004a_business_registry" = "01195a1ec9aa86274a4cfbb9d6dc583699f3398c3a5e7a9b31af00e5834a6b8a"
     "005_phase1_retention_policy_and_purge" = "606720a46107644d3cb83bed92d8848993452e0a7ecc6c3e826b6b6ccf1e6d0a"
     "006_phase1_business_config_revision_engine" = "ac1dd77f9191b765158083cbae03c2c5e14daffcf3a862c8f849ae861daeaf72"
-    "007_phase1_business_config_guarded_evidence_and_pinning" = "064e1fbede9d3ddb69ef82e0c8373ce11966b1a03823f8420b070fd0045dca43"
+    "007_phase1_business_config_guarded_evidence_and_pinning" = "9a169791def46566db9c659ade27dad87fca47fb0f46ffcf9e22b4facc3ec23d"
     "008_phase1_config_evidence_reverification" = "346ba7376de9c0ad351abdb512a999d951a92263956f4e05eab885a1aac23060"
 }
 
