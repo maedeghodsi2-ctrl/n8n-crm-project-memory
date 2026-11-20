@@ -149,3 +149,12 @@ This stage verifies editable query input, fixed-source read-only retrieval, synt
 - No Sheet/CRM/PostgreSQL writes, DDL, Qdrant operations, Provider/Bale calls, activation, publication or deployment occurred.
 - The PostgreSQL state-write contract remains design-only, with identity mapping, least-privilege runtime capability and isolated write authorization still unresolved.
 
+
+
+## 10. Customer State transactional commit adapter design — design only
+
+- Design: [PHASE1_ANSWER_CORE_CUSTOMER_STATE_COMMIT_ADAPTER_DESIGN_2026-11-20_FA.md](PHASE1_ANSWER_CORE_CUSTOMER_STATE_COMMIT_ADAPTER_DESIGN_2026-11-20_FA.md).
+- Maps the current Candidate output to the PostgreSQL atomic commit boundary; defines trusted identity, idempotency/payload-hash replay, expected `state_version` CAS, event/delta journal, conflict outcomes and commit receipt.
+- The design is intentionally not an implementation: no DDL, tables, functions, role/grants, runtime Postgres node or write rehearsal was created or executed.
+- Blocking gates remain: trusted provider/account identity, canonical Customer_ID mapping, approved retention/event contract, least-privilege runtime role and explicit isolated-target write authorization.
+- Final n8n readback at this checkpoint: interactive pilot draft `69816ed5-28ee-4d58-ab64-98ebaf15b011`, 27 nodes, inactive/unpublished. Main `bale_crm 2` remains unchanged, 79 nodes, inactive/unpublished.
