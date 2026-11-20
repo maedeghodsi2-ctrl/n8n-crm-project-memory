@@ -757,7 +757,7 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Execution-data Redaction is Enterprise-only for self-hosted and Cloud; it also hides payloads at read time rather than deleting/encrypting DB contents. Do not rely on it for this installation.
 - Timestamp audit found `Update Attempt From Verified Receipt` overwrites `Request_Finished_At` with `Receipt_Received_At`. Receipt updates must leave `Request_Finished_At` untouched and use `Receipt_Reconciled_At` for processing time.
 - Authenticated report lookup must permit null Provider_Event_At, preserve null in the receipt record, use Receipt_Received_At for observation time, and leave Queue Delivered_At blank when DeliveryDateTime is missing/invalid. Signed callback time requirements remain unchanged.
-- Refined reference checks: TS-01…TS-25 and AF-01…AF-04 passed 29/29 isolated checks. They are patch-contract tests, not current workflow integration tests.
+- Refined reference checks: TS-01…TS-25 + AF-01…AF-04 + QF-01…QF-04 passed 33/33 isolated checks. They are patch-contract tests, not current workflow integration tests.
 - Detailed findings are in `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md` sections 11–13. No workflow/node, setting, provider request, registry, DB row, credential or permission was changed.
 
 # CURRENT STATE ADDENDUM — Poller manual path topology correction and timestamp acceptance (2026-11-19)
