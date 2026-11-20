@@ -4136,3 +4136,11 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - First settle panel template/account-plan/service-route or Bulk line eligibility and credit/cost semantics. No number or exact message preview is needed until the route is evidenced.
 - Keep automatic method fallback disabled. Do not use the legacy URL/query-credential endpoint.
 - The additional owner-test policy checks passed 4/4; method-aware request/response checks passed 22/22. No live send or n8n integration was performed.
+
+# NEXT ACTION — fix report Poller timestamp and execution-history PII gates (2026-11-19)
+
+- Before any live SMS.ir report GET, address the raw-response PII risk: the Poller currently saves manual execution data, and the raw report HTTP node exposes Mobile + MessageText before the normalizer strips them. Disable manual execution data saving for live Poller runs or validate an exact deployed-version redaction policy that demonstrably covers the raw HTTP node output and child execution. Keep synthetic fixture tests only.
+- Correct timestamp semantics in both Poller and parent Receipt Reconciler: missing nullable DeliveryDateTime must remain null/blank in Provider_Event_At; do not substitute poll time. Receipt_Received_At is the observation time. Queue Delivered_At must stay blank if the provider did not supply delivery time.
+- Clarify `delivery_confirmed` as provider-reported delivery; a separate operator confirmation is required to claim handset display.
+- Run synthetic cases for State 1 with/without timestamp, states 2–7 with null timestamp, State 8, null/invalid state, Message_ID mismatch, invalid HTTP/API status and redaction of Mobile/MessageText from persisted execution data.
+- Only after static changes and synthetic tests pass may the report lock/release packet be reviewed. Do not call live report GET, enable GET nodes, change hard lock or activate workflows now.
