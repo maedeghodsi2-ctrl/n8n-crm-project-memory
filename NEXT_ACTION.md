@@ -1,3 +1,21 @@
+## FINAL MOCKED PIPELINE — RESPONSE GUARD + CRM STATE DELTA — 2026-11-20
+
+- Standalone test workflow: `TEMP - CRM Customer Context Adapter Contract Test (Synthetic / No I-O)`, ID `t96SgIGIbTQutYC1`, version `f379f47e-3b47-448b-90ce-b36c65b33218`, 7 nodes, inactive/unpublished (`active=false`, `activeVersionId=null`). All seven nodes remain credential-free. Nodes: Manual Trigger, 18-fixture CRM Context Adapter, exact A001 Build Answer Context projection, exact Planning/Writer Context mocks, full Response Guard mock, persistence-guard block test, and CRM State Delta Candidate test.
+- Final execution: `5308`, `success`. Every stage is PASS; no stage used Groq/LLM or external I/O.
+- Adapter: 18 fixture cases, 523/523 assertions PASS.
+- Answer Context: 17 contexts, 334/334 assertions PASS. This includes 14 accepted customer-context fixtures plus B002 product-only, service-only and combined product+service requests.
+- Planning/Writer Context: 3 B002 scenarios, 46/46 assertions PASS. The three cases are product-only, service-only and combined. The combined request retains both P-B-001 and S-B-003; requested domains are only product+service. Source refs survive into Writer Context. Price, currency, amounts, stock and inventory remain absent.
+- Full Response Guard: 4/4 synthetic cases PASS. Future-memory promise without receipt is rewritten to disclose no save and set partial/review_required; current-conversation-only wording is unchanged; synthetic success receipt permits the claim; and a future-memory promise without any CRM candidate is also blocked.
+- Persistence-guard block: 6 cases, 8/8 assertions PASS. Saved/future-memory claims without receipts are blocked, including when no candidate exists; current-turn-only wording and candidate-only acknowledgement are left unchanged; a simulated success receipt permits the saved claim. The receipt is synthetic test input, not an actual persistence event.
+- CRM State Delta Candidate: 3 scenarios, 8/8 assertions PASS. Explicit durable negative preference becomes `candidate_only`; transient preference is suppressed; explicit buying intent becomes a `buying_signals` candidate. For all scenarios `persistence.attempted=false`, `persisted=false`, status `not_attempted_no_write_node`.
+- Latest A001 Answer Core pilot version: `ca7c454f-a54a-483d-879d-0117b0e09732`, 27 nodes, inactive/unpublished. The final guard condition now protects customer-state claims without requiring a prior memory_update_candidate: a successful customer-state persistence receipt is mandatory.
+- Main `bale_crm 2`: version `29891f5a-6702-43e5-a485-e6567da7a465`, 79 nodes, inactive/unpublished and untouched.
+- Groq: the earlier 5259 failure was an org-level `openai/gpt-oss-120b` TPD limit: 200,000 limit / 197,054 used / 2,984 requested, with organization-level rate-limit response. The extra role-named Groq credentials are visible but model discovery returned `verified:false` for each, so credential validity was not established. No credential assignments were changed. Key rotation alone is not assumed to bypass this org-level limit.
+- All current tests are synthetic. No live customer rows, live Sheets source, credentials, network, CRM/Sheets/Postgres writes, Qdrant, provider send, LLM calls or persistence attempt occurred.
+- Next: keep A001/main inactive. When Groq TPD headroom is available (or the owner provides a distinct verified organization/quota), run one small six-role smoke test for A001/fa-IR and one B002/de-DE. Do not treat mock outputs as proof of real LLM quality or activate any write/send path.
+
+---
+
 ## FULL SYNTHETIC PIPELINE — GUARD + CRM DELTA CANDIDATES — PASS 2026-11-20
 
 - Final run: execution 5307, status success, on isolated test workflow `t96SgIGIbTQutYC1`, current draft `0bde79fd-5f5f-4a11-b8ea-4fef143d949b`, 7 nodes, inactive/unpublished, no credentials on any node.
