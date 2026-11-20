@@ -1,3 +1,10 @@
+## M006 SCOPE SIMPLIFICATION — 2026-11-20
+
+M006 is conditional on introducing a provider polling receive adapter or cutover. Current initial receive architecture remains webhook-based, so the critical path is 004a → M005 → B → C1 → D → B activation → C2 → separate durable webhook Answer Core integration. Preserve the M006 safe-ack design but do not implement it now. The existing webhook early-ack flaw must be addressed through commit-before-ack using the durable inbound API, not by switching to polling.
+
+Next execution: verify existing 004a in disposable PostgreSQL 17.11 and proceed with M005. Legacy 005 poll prototype remains excluded/unchanged.
+
+---
 ## LATEST ARCHITECTURE DEFAULTS / CONTINUATION — 2026-11-20
 
 Read `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md` before continuing Package A. Owner clarification: do not return routine technical parameters to the owner; choose the simplest structurally compatible V1 while preserving safety/capabilities.
