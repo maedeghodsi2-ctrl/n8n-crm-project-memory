@@ -1,3 +1,14 @@
+## LIVE IMPLEMENTATION ADDENDUM — synthetic Answer Core pilot — 2026-11-20
+
+- Created a separate n8n workflow `TEMP - Answer Core Pilot (Synthetic / No Send)` (ID `SOCV6GS0ZXJKUJTj`), 19 nodes, 4 canvas groups, manual-only, current draft `40ea54f6-33a7-4219-aac9-48ca95c5ef37`, inactive and unpublished.
+- Reuses six roles: Customer State, CRM Questions, Product Evidence, Service Evidence, Response Strategy and Response Writer, plus deterministic context builders, analysis merge and Response Guard. Six separate role-specific Groq credential IDs are present.
+- No Sheets, PostgreSQL, Qdrant, HTTP Request, Webhook, Execute Workflow, Data Table, provider or message-sender nodes. External network egress during tests was Groq model inference only, with wholly synthetic fixture inputs.
+- Synthetic test matrix: baseline 5158 PASS; greeting 5150 PASS; open complaint/factual price 5151 PASS with sales suppression; missing Price/Inventory 5149 unable_to_verify/no unsupported claims; empty product result 5140/5142 no false out-of-stock; partial Product coverage 5152 partial + disclosure; Service duration/Availability missing 5154 canonical unresolved `service_availability`; price conflict 5155 partial/unresolved + `requested_field_conflict_preserved`. See `PHASE1_ANSWER_CORE_SYNTHETIC_PILOT_REPORT_2026-11-20_FA.md`.
+- Final fixture is restored to the base synthetic Product/Service case. This pilot is a bounded test bench, NOT a live business deployment or channel-connected pilot.
+- Main `bale_crm 2` re-read in this session: 79 nodes, draft `29891f5a-6702-43e5-a485-e6567da7a465`, `active=false`, `activeVersionId=null`; no edits or executions. Phase 4 remains paused.
+- No live Sheet/source/customer/price read, DB/SQL/migration/role/grant change, Qdrant mutation, Provider/Bale call, Docker/deployment/permission change, or credential-secret read occurred. Six Groq requests with synthetic test data did occur.
+- Physical Package A/B/C/D and live integration remain blocked by the explicit approval/evidence items in `PHASE1_PHASE4_PLATFORM_OWNER_RELEASE_DECISION_PACKET_V1_2026-11-19.md`; recommendations are not approvals.
+
 ## LIVE n8n STATUS REVALIDATION — 2026-11-19
 
 Read-only n8n MCP refresh after the earlier timeout:
