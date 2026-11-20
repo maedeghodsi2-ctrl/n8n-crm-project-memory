@@ -163,3 +163,12 @@ The B002 harness has moved from direct column mapping to a generic reusable mapp
 Execution 5263 succeeded with 14/14 assertions. A001 decoy catalog rows were included in the mixed input and did not cross into B002. Existing checks still prove that unknown inventory is not converted to zero, unknown service access differs from unavailable, 24-hour preorder time is not service duration, EUR alone does not authorize price display, completed/refunded/pending events stay distinct, and only the last five complete exchanges are selected.
 
 Scope remains synthetic: the mappings are embedded examples, not live Config Engine/registry lookup or Source Binding authorization. The test does not claim all 18 adapter fixtures have passed. Both test workflow and A001 Answer Core pilot are inactive; main bale_crm 2 remains untouched.
+## 11. Customer Context Adapter → Answer Core Context integration — execution 5287
+
+The standalone test workflow now has 3 nodes: Manual CRM Customer Context Test Trigger, CRM Customer Context Adapter + 18 Fixture Assertions, and Answer Core Build Answer Context + Projection Assertions. The final Code node contains the exact Build Answer Context code copied from the A001 Answer Core pilot and wraps it for all accepted synthetic fixtures.
+
+Execution 5287 passed 18 CRM fixtures / 523 assertions and 14 accepted Answer Core contexts / 266 assertions. The 4 rejected/blocked contexts are intentionally not projected. All 14 accepted contexts produced `answer-context/0.1.0`; the context budget policy passed with serialized sizes from 3,214 through 4,556 characters.
+
+Verified projection includes A001 fa-IR and B002 de-DE config, Customer Context field mapping, recent turns, summaries, opt-out/contact preference, delivery lifecycle, no implicit product/service retrieval, and context budget enforcement. Canonical identity stays in `customer.context.metadata.identity_scope` (Business_ID, Customer_ID, Channel, Channel_Account_ID, Platform_User_ID, Identity_Binding_ID), while the existing Answer Core `customer.user_id` continues to carry Platform_User_ID.
+
+No LLM, live data, credential, Sheets/CRM/Postgres/Qdrant write, provider send, activation or publication was involved. This establishes compatibility of the synthetic adapter projection with the current Build Answer Context interface; it does not authorize C1/Source Binding or real customer-row access.
