@@ -87,3 +87,17 @@ Execution IDهای بالا شناسهٔ اجرای n8n هستند، نه Accept
 - هیچ owner gate، Package A/B/C/D، source binding، migration، permission یا integration حقیقی با این کار تصویب/اجرا نشده است.
 
 **نتیجه:** پاسخ‌ساز اکنون در یک پایلوت مستقل، علاوه بر پاسخ Guard‌شده، یک Customer State Delta پیشنهاد می‌دهد که با نقل‌قول و منشأ و allowlist اعتبارسنجی می‌شود. این خروجی برای طراحی/آزمون مرحلهٔ بعد مفید است، اما هیچ داده‌ای را ذخیره نمی‌کند و هنوز مجاز به اتصال به Customer State واقعی نیست.
+
+
+## 7. بازبینی تکمیلی و نسخهٔ نهایی — 2026-11-20
+
+پس از ثبت اولیهٔ این گزارش، دو کنترل تکمیلی و یک شناسهٔ هم‌بستگی رویداد اضافه شد:
+
+- سناریوی «مشتری بازگشتی، مقدار همان خودرو قبلاً در CRM موجود است» در Execution `5171` واقعاً با Fixture انتخاب‌شده اجرا شد. Prioritizer مقدار موجود `Peugeot 206` را در `already_known_fields` تشخیص داد و هیچ memory update جدیدی تولید نکرد؛ Candidate=`no_change`.
+- یک اجرای قبلی با ID `5170` به‌علت انتخابگر باقی‌مانده روی `baseline` عملاً سناریوی same-value را اجرا نکرد؛ آن اجرا صریحاً از شواهد آزمون same-value حذف می‌شود.
+- خروجی Delta اکنون `inbound_idempotency_key` را از رویداد ورودی (در اینجا ساختگی) کنار `inbound_event_ref` حفظ می‌کند تا هم‌بستگی و idempotency در قرارداد تراکنش آینده از دست نرود. این تغییر ذخیره‌سازی ایجاد نمی‌کند.
+- اجرای نهایی پس از این تغییر، Execution `5172`: Fixture پایهٔ Product + Service، پاسخ `complete`، Guard=`passed`، Candidate=`no_change`؛ خروجی شامل `SYNTH-EVENT-BASELINE` و `SYNTH-IDEMPOTENCY-BASELINE` بود.
+- نسخهٔ نهایی بازخوانی‌شدهٔ پایلوت در n8n: `5dc9e8fd-79af-49d8-8f3d-c6377fc12455`؛ 20 نود، 5 گروه، فقط Manual Trigger، `active=false` و `activeVersionId=null`، Fixture روی `baseline`.
+- بازخوانی پایانی نودها هیچ نود Google Sheets، PostgreSQL، Qdrant، HTTP Request، Webhook، Execute Workflow، Data Table، Provider/Bale یا Send نشان نداد.
+- بازخوانی نهایی `bale_crm 2`: 79 نود، نسخهٔ `29891f5a-6702-43e5-a485-e6567da7a465`، غیرفعال/منتشرنشده؛ بدون تغییر.
+
