@@ -1,3 +1,25 @@
+## PACKAGE B COMPLETE — NEXT: PACKAGE C1 — 2026-11-20
+
+PR #6 is merged: \`b3f09a09f09388f178a3188ce7a59f9afb3a7c54\`. Final GitHub Actions run [44734364718](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44734364718) passed all three jobs:
+
+- PostgreSQL 17.11 sandbox: 001–008 apply, all rollback-only fixtures including Config lifecycle/evidence/pinning and 21-class Retention matrix, reverse rollback 008→001, clean schema.
+- PostgreSQL concurrency: existing suites, M005 registration/lifecycle, Config idempotency (one Revision/one audit event) and activation CAS (one winner + one version_conflict).
+- Windows PowerShell 5.1 parse/checksum and PowerShell 7 checksum.
+
+Persian evidence report: \`PHASE1_PACKAGE_B_CONFIG_ENGINE_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md\`.
+
+**Continue with Package C1**: additive Source Connection/Binding schema and exact APIs, initially disabled/PENDING_VERIFICATION, synthetic data only. Do not read live Sheet/customer/price/source data, create real credentials or enable source readers until the exact source owner/principal/resource/field/metadata evidence gates are satisfied. Package D Money Unit/Profile/Evidence/Guard follows; real Config activation is still gated. C2/Resolver/Qdrant and Answer Core integration remain later.
+
+No local Docker rehearsal or live \`crm_state\` application is claimed. No live source, Sheet, Qdrant, provider, credential, grant, deployment or n8n workflow changed. Phase 4 paused; \`bale_crm 2\` inactive/unpublished/unchanged. Physical Package B Migration 006 is distinct from deferred polling-safe-ack M006.
+
+**Mandatory:** read \`CHAT_RESPONSE_STATUS_PROTOCOL.md\` first and end every response with exactly one prescribed status tag.
+
+---
+
+
+
+---
+
 ## M005 RETENTION CLASS MATRIX — COMPLETE / CI PASS — 2026-11-20
 
 PR #5 merged to main: `e69d0241a16c5939222c4a75aea0688239163da9`. GitHub Actions run [44721655340](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44721655340), run #61, PASS across all jobs:
