@@ -24,7 +24,7 @@ The Poller currently:
 2. Passes the complete HTTP node output to `Normalize Authenticated Report Snapshot — Strip PII`.
 3. Removes `mobile` and `messageText` from the normalized output.
 
-The normalizer's output is PII-minimized, but the raw HTTP node has already produced an execution item before the Code node strips it. The current Poller workflow settings are:
+The normalizer's output is PII-minimized, but the raw HTTP node has already produced an in-memory execution item before the Code node strips it. If a live request were run in a saved manual execution, the raw response could be retained. The exact current graph, however, keeps manual runs on the synthetic-only branch and blocks any non-synthetic manual request at a static false hard lock; the live GET path is only callable from the Sender Adapter after accepted-Attempt persistence. No such live request has occurred. The current Poller workflow settings are:
 
 | Setting | Current value |
 |---|---|
@@ -147,7 +147,7 @@ The current official n8n documentation states that:
 - **redaction does not encrypt or change the execution data in the database**; a person with direct database access can still read stored values.
 
 Therefore, for a report response containing Mobile and MessageText:
-- `redactionPolicy=manual-only` or `all` can limit visibility in the n8n execution viewer but does not, by itself, satisfy data-at-rest minimization.
+- On Enterprise only, `redactionPolicy=manual-only` or `all` can limit visibility in the n8n execution viewer, but it does not satisfy data-at-rest minimization. Redaction is not available on Community self-hosted plans.
 - Stronger V1 boundary: ensure no manual/saved execution path can call the live report GET. Keep synthetic/manual tests in a separate branch/workflow with no provider I/O. Permit live GET only from the restricted production caller path with success/error execution data configured not to save and no console logging/raw error echo.
 - If the deployed exact version supports redaction, enable it as defense-in-depth and test it. Do not claim that it removes raw execution data from the database.
 - Verify child and caller executions independently; do not assume that sanitizing the sub-workflow return payload removes the child HTTP node output from the child's execution record.
