@@ -1,3 +1,30 @@
+## CUSTOMER-STATE DURABILITY + PRIOR-ITEM RESOLUTION + MEMORY-PROMISE GUARD — 2026-11-20
+
+- Live isolated pilot: `TEMP - Answer Core Interactive Pilot (Read-only / No Send)`, workflow ID `SOCV6GS0ZXJKUJTj`, draft `9265bd32-6dc1-491d-aed9-637f0aa455e5`, 27 nodes, updated `2026-11-20T14:36:25.822Z`, `active:false`, `activeVersionId:null`. No activation/publication. Current form synthetic scenarios: `مشتری جدید (ساختگی)`; `مشتری بازگشتی با خودروی شناخته‌شده (ساختگی)`; `مشتری دارای شکایت باز (ساختگی)`; `اصلاح خودروی قبلی از ۲۰۶ به ۲۰۷ (ساختگی)`; `مشتری بازگشتی با خرید قبلی روغن 10W40 (ساختگی)`; `مشتری بازگشتی با خرید قبلی خارج از فهرست فعلی (ساختگی)`.
+- Main `bale_crm 2` remains ID `5JoiNHqrA5YFLnYS`, 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished and untouched.
+- Customer State Delta extractor is now `customer-state-delta-proposal/0.1.3`. It only emits candidate proposals; there is still no persistence node, no customer-row read, and no successful customer-state persistence receipt.
+- Durable preference rules: one-off product browsing/requested grade cannot be converted into a lasting `preferences.*` value; explicit long-term positive preferences may become candidates; explicit long-term negative preferences (for example, avoid 5W30) may also become candidates when the user clearly asks that the constraint be retained for future conversations. A temporary preference or mere mention remains suppressed.
+- Buying-intent rules: a clear, non-negated purchase/booking intention creates a `buying_signals[]` candidate only; negated purchase intent is suppressed. This does not indicate that a purchase, order, payment, booking, or service was completed.
+- Memory-only preference input is separated from catalog lookup: an explicit request to remember a preference no longer triggers unsolicited Product retrieval unless the same message also asks to list, compare, recommend, or otherwise inspect products.
+- Previous-item references are resolved only against a synthetic/verified prior purchase record and its Product_ID. If no prior purchase is in context, the Guard asks for the name/brand rather than listing all catalog products; if the recorded Product_ID does not exist in the current Product source, the Guard returns unable_to_verify and asks for a source-matchable description.
+- Verified runs:
+  - 5239 and 5252: explicit new 5W30 request overrides synthetic prior 10W40 filter; Products 1001 and 1006 returned, previous purchase not imposed as a filter.
+  - 5241 and 5250: “same as previous” with synthetic prior purchase Product 1004 returns only Product 1004; no repeated customer question.
+  - 5243: one-off 5W30 request did not update the stored 10W40 preference; candidate suppressed/no_change.
+  - 5244: explicit durable positive preference became a candidate; at that point catalog was also searched. This was later refined by the memory-only parser rule.
+  - 5247: explicit, non-negated “قصد خرید دارم” generated a candidate-only `buying_signals[]` entry even though the LLM omitted it; no order/purchase completion was claimed.
+  - 5248: “قصد خرید ندارم” generated no buying-intent candidate; answer complete, Guard passed, no_change.
+  - 5251: “same previous oil” with known vehicle but no purchase history returned a clarification asking for name/brand; no broad catalog list, Guard passed.
+  - 5253: memory-only positive preference request caused no Product/Service domain retrieval; durable preference candidate_ready; answer explicitly limited it to the current conversation; no save/send.
+  - 5255: explicit negative durable preference produced candidate `preferences.oil_preference=avoid_5W30`; this run exposed a future-memory promise in the answer despite no write.
+  - 5258: synthetic prior Product_ID 9999 absent from current catalog produced unable_to_verify with a request for name/brand; Guard review_required; no false match.
+- No-save honesty guard was broadened after 5255 to detect future-memory claims, including wording like `در مکالمات بعدی ... در نظر گرفته خواهد شد`. Current live check: all 9 Code-node scripts compile; isolated regex check matches that future promise and does not match “در گفت‌وگوی فعلی آن را در نظر می‌گیریم”. However, this final guard change has NOT yet been verified end-to-end: 5257 was an intermediate Connected Pilot Fixture syntax failure, and 5259 stopped at Response Strategy because Groq returned a daily TPD rate-limit error before Response Guard ran. Do not call this final guard behavior fully tested until a fresh successful end-to-end execution verifies it.
+- 5256/5257 were intermediate-draft errors, not current syntax status. Fresh live syntax check after those changes found all 9 Code nodes parse successfully. 5242 (and earlier 5235/5236) were transient Google Sheets DNS errors; a later retry succeeded.
+- Every verified Form projection still reports `crm_state_saved:false` and `message_sent:false`. The pilot only reads the fixed A001 Product (20 rows) and Service (50 rows) tabs, excludes Product Price/Inventory and Service Availability from model context, and uses synthetic customer context only. No Customer_State/CRM_Final rows, Sheets/CRM writes, DDL, Qdrant, external send, Provider/Bale call, activation or deployment occurred.
+- Next actions: (1) after Groq model quota is available, rerun the exact 5255 negative-preference input on the latest version and verify the final Guard removes future-memory promises and changes status appropriately; (2) test a neutral positive preference on the same version; (3) continue no-history / history-not-in-current-catalog / explicit-override regressions; (4) inspect the optional brand-question behavior on listing requests before deciding whether to tighten CRM question policy. Keep the workflow inactive and do not cross the C1/real-customer/persistence boundary.
+
+---
+
 ## STALE PRIOR-PURCHASE SOURCE MATCH GUARD — 2026-11-20
 
 - Latest interactive pilot draft: `9265bd32-6dc1-491d-aed9-637f0aa455e5`, 27 nodes, inactive/unpublished/no active version. Main `bale_crm 2` remains 79 nodes at `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished.
