@@ -23,39 +23,6 @@ BEGIN
 END;
 $preflight$;
 
-DO $drop_revision_unique$
-DECLARE v_constraint name;
-BEGIN
- SELECT c.conname INTO v_constraint
- FROM pg_catalog.pg_constraint c
- WHERE c.conrelid='crm_control.business_config_activation_evidence'::regclass
-  AND c.contype='u'
-  AND pg_catalog.array_length(c.conkey,1)=2
-  AND (
-   SELECT a.attname
-   FROM pg_catalog.pg_attribute a
-   WHERE a.attrelid=c.conrelid AND a.attnum=c.conkey[1] AND NOT a.attisdropped
-  )='business_id'
-  AND (
-   SELECT a.attname
-   FROM pg_catalog.pg_attribute a
-   WHERE a.attrelid=c.conrelid AND a.attnum=c.conkey[2] AND NOT a.attisdropped
-  )='revision_id';
- IF v_constraint IS NULL THEN
-  RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='M008 could not find the exact Business_ID/Revision_ID unique constraint';
- END IF;
- EXECUTE pg_catalog.format(
-  'ALTER TABLE crm_control.business_config_activation_evidence DROP CONSTRAINT %I',
-  v_constraint
- );
-END;
-$drop_revision_unique$;
-
-CREATE INDEX business_config_activation_evidence_revision_idx
- ON crm_control.business_config_activation_evidence(
-  business_id,revision_id,evidence_status,verified_at DESC
- );
-
 CREATE FUNCTION crm_control.set_business_config_activation_evidence_status(
  p_business_id text,p_evidence_id uuid,p_new_status text,
  p_idempotency_key text,p_reason text
