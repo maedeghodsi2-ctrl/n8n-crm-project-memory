@@ -1,3 +1,10 @@
+## M005 IMPLEMENTATION SLICE SELECTED — 2026-11-20
+
+Use `PHASE1_M005_V1_RETENTION_LIFECYCLE_IMPLEMENTATION_SLICE_V1_2026-11-20_FA.md` as the focused authoring contract for M005. It selects the minimum active V1 class set, 90/30/365 retention tiers, automatic DB-owned policy assignment, Business/Platform policy separation, lifecycle/bootstrap, manual holds and bounded redaction. Optional intake, Config, source/Qdrant and poll classes remain disabled until their consumers exist.
+
+Next: author M005 SQL + rollback + finite fixtures on an isolated branch and validate through GitHub-hosted PostgreSQL 17.11 CI. Keep M001–M004/004a frozen. M006 remains future-only for polling; webhook durability is commit-before-ack through the inbound PostgreSQL API.
+
+---
 ## 004a VERIFIED / M005 NEXT — 2026-11-20
 
 PR #3 added exact-text Business_ID assertions to the existing 004a rollback-only fixture and was merged (`677ed63ac0e89babf4f403db2a6923a092f92142`). GitHub Actions run `44708193528` completed SUCCESS across all three jobs. It applied migration chain 001–004a in disposable PostgreSQL 17.11, ran all smoke fixtures, rolled back and verified clean schema; two concurrency harnesses and Windows PowerShell 5.1/7 preflight passed. The exact A001/case/numeric-text/whitespace/duplicate semantics are now tested. Report: `PHASE1_004A_BUSINESS_REGISTRY_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
