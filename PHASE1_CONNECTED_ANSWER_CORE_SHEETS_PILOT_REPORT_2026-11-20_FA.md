@@ -1,6 +1,6 @@
-# گزارش پایلوت متصل Answer Core با Google Sheets — 2026-11-20
+# گزارش پایلوت تعاملی Answer Core با Google Sheets — 2026-11-20
 
-**وضعیت:** مسیر محدود و دستی Connected Read-only Pilot در n8n با موفقیت اجرا شد؛ ورکفلو اصلی دست‌نخورده و غیرفعال باقی مانده است.
+**وضعیت:** پایلوت تعاملی Form-based و Connected Read-only در n8n با اجرای موفق تست‌های Product، Service و سناریوهای ساختگی Customer State بررسی شده است؛ ورکفلو اصلی دست‌نخورده و غیرفعال باقی مانده است.
 
 ## 1. تصمیم معماری ثبت‌شده از طرف مالک پروژه
 
@@ -14,10 +14,10 @@
 
 ورکفلو آزمایشی مستقل:
 
-- Name: `TEMP - Answer Core Pilot (Read-only Sheets / No Send)`
+- Name: `TEMP - Answer Core Interactive Pilot (Read-only / No Send)`
 - Workflow ID: `SOCV6GS0ZXJKUJTj`
-- Current version at checkpoint: `bf72b82a-c332-4413-adbd-47fa8f32d62b`
-- 25 nodes; one Manual Trigger; inactive and unpublished.
+- Current version at checkpoint: `11405eea-ec61-4bba-95d4-a5a9e13325d2`
+- 27 nodes; one Manual Trigger plus one Form Trigger; inactive and unpublished. The Form Trigger accepts a free-text customer message and a synthetic customer-scenario choice.
 - URL: https://desktop-60tp8ff.tail10f800.ts.net/workflow/SOCV6GS0ZXJKUJTj
 
 دو نود Google Sheets به شکل read-only و با Credential ثابتِ متصل به این پایلوت اضافه شد:
@@ -83,3 +83,40 @@
 3. تکمیل mappingهای generic بر اساس راه‌اندازی per-business، بدون اتصال مسیر ارسال و بدون نوشتن داده تا transactional Customer State API و release gates مربوط آماده شوند.
 
 این گزارش فقط وضعیت پایلوت دستیِ read-only را اثبات می‌کند؛ استقرار چندکسب‌وکاری یا اتصال end-to-end به کانال پیام را اثبات نمی‌کند.
+
+
+## 7. Interactive Form + Synthetic Customer Context — Stage 2
+
+**Current workflow**
+- Name: `TEMP - Answer Core Interactive Pilot (Read-only / No Send)`
+- ID: `SOCV6GS0ZXJKUJTj`
+- Current draft: `11405eea-ec61-4bba-95d4-a5a9e13325d2`
+- 27 nodes; Manual Synthetic trigger and Form Trigger; inactive/unpublished.
+- Test form fields: `message` (required textarea), `customer_scenario` (required dropdown).
+- Form output projection returns only answer, answer status, Guard status, unresolved requests, synthetic customer-context marker, CRM candidate status and explicit `crm_state_saved=false` / `message_sent=false`.
+
+**Synthetic Customer State scenarios**
+- New synthetic customer.
+- Returning synthetic customer with known Peugeot 206 fact and a recent turn.
+- Synthetic open complaint; no real order or case lookup is connected.
+- Synthetic stored Peugeot 206 with a new Peugeot 207 correction proposal.
+- No actual Customer_State or CRM_Final rows are read.
+
+**Verified executions**
+- 5218 — complaint follow-up: after a false-promise regression was found, Writer and Guard were tightened. Final answer clearly states order status/follow-up is not connected; `unable_to_verify`, unresolved `order_status_follow_up`, Guard `review_required`. No follow-up was claimed.
+- 5220 — service-only query for engine oil change on Peugeot 206: Product domain skipped, gearbox service excluded, service records 2001/2002 retained, 30-minute answer, complete, Guard passed.
+- 5221 — form input for 10W40: only Product 1004 (Castrol) selected; final form projection returned the answer and explicit no-save/no-send flags.
+- 5222 — price + inventory query for Product 1004: Price and Inventory absent from model context; both preserved as unresolved; answer partial, Guard review_required; no fabricated amount or stock.
+- 5224 — existing Peugeot 206 corrected to Peugeot 207: candidate conflict marked `review_required` / `manual_review`; no persisted change. The Writer no longer claims profile update.
+- 5226 — combined 5W30 Products + engine oil service: Product IDs 1001/1006 and Service ID 2001; complete answer; Guard passed. Persian-digit evidence quote normalization prevents a false rejection.
+- 5227 — explicit statement “my car is Peugeot 206”: extracted `facts.vehicle_model` proposal; `candidate_ready`; Persian-digit quote validated; `persistence.attempted=false`, `persisted=false`.
+
+**Source / capability boundaries**
+- Every form execution reads Product and Services once using the fixed static credential; no real customer rows are read.
+- Product Price/Inventory and Service Availability remain excluded from the model context.
+- Order-status lookup, customer-case follow-up, Customer State read/write, booking and message send capabilities are explicitly disabled in this pilot.
+- No Google Sheets writes, CRM persistence, PostgreSQL/DDL/permission changes, Qdrant operation, Provider/Bale call or deployment occurred.
+- The test form is not a production URL: the workflow remains inactive/unpublished. Use the Form Trigger's test mode in the n8n editor to manually test.
+- A pre-existing non-blocking canvas warning remains: 10 top-level boxes with all groups collapsed. The executions above completed successfully.
+
+This stage verifies editable query input, fixed-source read-only retrieval, synthetic customer-state handling, guarded response generation and candidate-only CRM extraction. It does not verify real customer-row access, transactional persistence, public form deployment or end-to-end messaging.
