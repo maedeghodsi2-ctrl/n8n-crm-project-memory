@@ -1,3 +1,11 @@
+## Latest M005 lifecycle/retention CI — 2026-11-20
+
+PR #4 merged `005_phase1_retention_policy_and_purge.sql` (`75498c72afb4bda3a59facb434166cb5289c21fa`). Normalized migration SHA-256: `7df523759b6e0efdb647543c44a828faba74b6958d80452f94f189f5f87f4fd2`. GitHub Actions run `44718103678` / #51 completed SUCCESS: PostgreSQL 17.11 apply 001–005, rollback-only Smoke, reverse rollback 005→001 and clean-schema verification; two-session identity/ingress/outbox, provider ordering and M005 registration/lifecycle CAS concurrency; Windows PowerShell 5.1 parse/checksum and PowerShell 7 checksum. Full report: `PHASE1_M005_RETENTION_LIFECYCLE_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
+
+M005 has not been applied to live `crm_state`. This CI does not replace local PowerShell/Docker rehearsal; Remote Desktop Commander was disconnected during this work. Smoke currently validates one Business redaction class (identity operation) plus Platform governance redaction; all active class-specific payload/conflict/receipt/customer-state branches still need individual fixtures before live activation.
+
+---
+
 ## Latest 004a conformance CI — 2026-11-20
 
 PR #3 (`677ed63ac0e89babf4f403db2a6923a092f92142`) extended `004a_business_registry_smoke.sql` with exact TEXT/case/numeric-lookalike/whitespace/duplicate assertions. GitHub Actions run `44708193528` completed SUCCESS: PostgreSQL 17 sandbox apply/smoke/reverse rollback/cleanup, two-session identity+ingress+outbox and provider update ordering concurrency, and Windows PowerShell 5.1/PowerShell 7 preflight all passed. See `PHASE1_004A_BUSINESS_REGISTRY_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
@@ -9,7 +17,7 @@ This is GitHub-hosted ephemeral CI; it does not replace the owner's local PowerS
 
 ## V1 Package A addendum — migration 004a
 
-The current V1 rehearsal sequence is **001 → 002 → 003 → 004 → 004a_business_registry**. The additive migration creates an empty canonical Business Registry, enforces new/updated tenant rows with NOT VALID foreign keys, adds exact identity-operation scope integrity, and blocks channel enablement unless Business_Status is ACTIVE. Its rollback refuses to remove any registered Business_ID.
+The current V1 rehearsal sequence is **001 → 002 → 003 → 004 → 004a_business_registry → 005_phase1_retention_policy_and_purge**. The additive migration creates an empty canonical Business Registry, enforces new/updated tenant rows with NOT VALID foreign keys, adds exact identity-operation scope integrity, and blocks channel enablement unless Business_Status is ACTIVE. Its rollback refuses to remove any registered Business_ID.
 
 The PowerShell scripts and GitHub Actions matrix include 004a. Historical CI run records below describe the earlier 001–004 source revision; the new PR run must pass before 004a is marked validated. No live database or real Business_ID import is part of this step.
 
@@ -32,7 +40,7 @@ The database is disposable. Removing the container removes the tmpfs data. Do no
 
 ## PowerShell sequence
 
-Run these commands from a local clone of this repository. The file-only verification step checks the normalized SHA-256 of all five exact migration files and does not require Docker:
+Run these commands from a local clone of this repository. The file-only verification step checks the normalized SHA-256 of all six exact migration files and does not require Docker:
 
 ```powershell
 .\database\sandbox\Verify-Phase1MigrationFiles.ps1
@@ -41,9 +49,9 @@ Run these commands from a local clone of this repository. The file-only verifica
 .\database\sandbox\Run-Phase1SmokeTests.ps1
 ```
 
-The apply and rollback scripts require exact typed confirmations. Before applying, the script checks all four GitHub-frozen migration checksums, and after applying or before smoke/rollback it compares the database migration ledger against the approved checksums. Current apply order is 001 → 002 → 003 → 004 → 004a_business_registry. The identity lifecycle fixture runs after migrations 001–004. Smoke tests run with `psql -v ON_ERROR_STOP=1` and the fixtures roll back their synthetic data.
+The apply and rollback scripts require exact typed confirmations. Before applying, the script checks all six GitHub-frozen migration checksums, and after applying or before smoke/rollback it compares the database migration ledger against the approved checksums. Current apply order is 001 → 002 → 003 → 004 → 004a_business_registry → 005_phase1_retention_policy_and_purge. The identity lifecycle fixture runs after migrations 001–004. Smoke tests run with `psql -v ON_ERROR_STOP=1` and the fixtures roll back their synthetic data.
 
-Then run both bounded two-session rehearsals in the disposable database: [provider update ordering](../tests/003_phase1_provider_update_ordering_concurrency_runbook.md) and [identity/ingress/outbox ordering](../tests/004_phase1_identity_lifecycle_concurrency_runbook.md). The latter covers accept-vs-rebind, concurrent provision idempotency, and outbox claim-vs-rebind; neither runbook is executed by the scripts above.
+Then run the bounded two-session rehearsals in the disposable database: [provider update ordering](../tests/003_phase1_provider_update_ordering_concurrency_runbook.md), [identity/ingress/outbox ordering](../tests/004_phase1_identity_lifecycle_concurrency_runbook.md), and [M005 registration/lifecycle CAS](../tests/005_phase1_retention_lifecycle_concurrency_runbook.md). The latter covers accept-vs-rebind, concurrent provision idempotency, and outbox claim-vs-rebind; neither runbook is executed by the scripts above.
 
 ## Two separate disposable runs are required
 
@@ -78,8 +86,9 @@ These scripts are not executed by authoring them. Running them is a local owner 
 
 ## Automated PostgreSQL 17 validation
 
-The repository now includes `.github/workflows/phase1-postgres-validation.yml`. On relevant pushes and pull requests it provisions a disposable PostgreSQL 17.11 service, verifies normalized UTF-8 checksums for migrations 001–004, applies all four migrations, runs rollback-only smoke fixtures 002/003/004, then rolls back 004→001 and asserts the schemas are gone. It uses only synthetic CI data and a temporary service password. `workflow_dispatch` is also enabled. The workflow completed successfully in run `42832849433` (commit `ff4347a1196e782da8b0e2588e2b7d6702c05dc9`). Migrations 001–004, smoke 002/003/004, reverse rollback 004→001 and final schema cleanup all passed in the ephemeral PostgreSQL 17.11 database. Run `42846452845` also passed identity/ingress/outbox A/B/C/D1/D2 and provider-ordering A/B/C/D/E concurrency harnesses. Migration 004 identity/ingress/outbox and Migration 003 provider-ordering two-session CI harnesses also passed on PostgreSQL 17.11 in runs `42845176747` and `42846452845`. These runs use separate ephemeral services and are not manual PowerShell Docker rehearsals. The two-terminal runbooks have not been manually run on the owner's host.
+The workflow `.github/workflows/phase1-postgres-validation.yml` provisions two isolated GitHub-hosted PostgreSQL 17.11 services and a Windows preflight job. Latest full-chain result: run `44718103678` / #51, SUCCESS. The sandbox job verified normalized UTF-8 checksums, applied 001–005, ran rollback-only smoke fixtures 002/003/004/004a/005, rolled back 005→001, and confirmed clean schemas. The concurrency job applied the same chain and passed identity/ingress/outbox, provider update ordering, and M005 registration/lifecycle CAS two-session scripts. The Windows job parsed sandbox PowerShell scripts with Windows PowerShell 5.1 and verified migration checksums with PowerShell 5.1 and PowerShell 7.
 
+The test services use synthetic data and are disposed after each run. They are not local owner-host Docker rehearsals and do not access `crm_state`. Detailed M005 evidence: `PHASE1_M005_RETENTION_LIFECYCLE_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
 
 ## Windows PowerShell preflight (source and checksum only)
 
