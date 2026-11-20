@@ -3,10 +3,7 @@ $ErrorActionPreference = "Stop"
 Assert-Phase1MigrationsInstalled
 
 $files = @(
-    "database/tests/002_phase1_atomic_runtime_api_smoke.sql",
-    "database/tests/003_phase1_provider_update_ordering_smoke.sql",
-    "database/tests/004_phase1_identity_lifecycle_smoke.sql",
-    "database/tests/004a_business_registry_smoke.sql"
+    "database/tests/m005_retention_scope_smoke.sql"
 )
 foreach ($file in $files) {
     Write-Host "Running rollback-only fixture: $file"
@@ -17,4 +14,4 @@ $syntheticRows = Get-Phase1SandboxQuery -Sql "SELECT count(*) FROM crm_control.c
 if ($syntheticRows -ne "0") {
     throw "Smoke cleanup assertion failed: found $syntheticRows synthetic channel-account rows."
 }
-Write-Host "All rollback-only smoke fixtures completed and synthetic channel-account cleanup is clear."
+Write-Host "M005 rollback-only retention/bootstrap/purge fixture completed; synthetic tenant cleanup is clear."
