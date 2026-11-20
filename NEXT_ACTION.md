@@ -4128,3 +4128,11 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Keep both registry tables empty until real provider/account evidence is verified. No automatic method fallback.
 - No phone number or final message preview is needed yet. First settle the account/method/template/route evidence; only then request the exact personal destination and show the final preview for a one-time explicit approval.
 - Existing POST nodes remain disabled and manual_send_authorized=false; no send is authorized.
+
+# NEXT ACTION — settle SMS.ir method and owner-device authorization separately (2026-11-19)
+
+- Use the method-aware SMS.ir contract: Verify requires exact template + service-route/content-purpose evidence; Bulk requires an explicit verified numeric line and one recipient.
+- Use a platform-owner one-time test authorization for the operator's own phone; never create or reuse a customer Phase4_Contact_Permissions row for this self-test.
+- First settle panel template/account-plan/service-route or Bulk line eligibility and credit/cost semantics. No number or exact message preview is needed until the route is evidenced.
+- Keep automatic method fallback disabled. Do not use the legacy URL/query-credential endpoint.
+- The additional owner-test policy checks passed 4/4; method-aware request/response checks passed 22/22. No live send or n8n integration was performed.
