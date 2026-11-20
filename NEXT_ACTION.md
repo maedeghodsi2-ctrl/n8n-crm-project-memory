@@ -4587,3 +4587,23 @@ Completed:
 - Synthetic cleanup verified and `Phase4_Message_Attempts` returned to 0 rows.
 
 Next work remains on provider-evidenced service-line eligibility and recipient reachability for advertising-blocked numbers, plus plan/cost and operator/provider opt-out requirements. Do not activate customer sends or route around a blacklist response. No need to rerun 5273 or 5279 unless their relevant code changes.
+
+
+# NEXT ACTION ADDENDUM — after 11-case provider response classifier (2026-11-20)
+
+Completed:
+- Exact one-recipient and method-specific Bulk/Verify response handling.
+- Known blacklist / invalid-or-oversize outcomes separated from ambiguous provider submission.
+- 11/11 synthetic cases passed on the actual response normalizer (execution 5280); acceptance stored separately.
+- Manual execution data retention disabled on the Sender Adapter; all current synthetic fixtures cleaned; operational Attempts remain 0.
+
+Do not repeat execution 5280, the 12-case Message_Class/sender scope suite, the 14-case timestamp suite, the receipt tests, or the prior sender contract suite unless relevant code changes.
+
+Next priority remains provider/account evidence:
+1. Confirm whether the existing Advertising line can be authorized as a service/transactional line and what exact steps/plan are required.
+2. Confirm service-route delivery to recipients who blocked promotional SMS; a Bulk success or owner handset test is not proof.
+3. Confirm which approved route applies to each service-message class (including whether a provider-approved Verify template is required/available).
+4. Settle 11/12 service opt-out compatibility with the finalized CRM `شروع`/`توقف` commands.
+5. Only after written/provider-panel evidence, populate the real provider/template registries and extend tests for service vs. marketing and ordinary vs. advertising-blocked recipients.
+
+Keep every customer POST and Phase 4 customer dispatch path locked until those provider and consent gates are proven.
