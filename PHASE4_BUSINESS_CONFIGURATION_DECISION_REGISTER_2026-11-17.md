@@ -517,3 +517,14 @@ Platform owner approved the exact existing-node corrections and synthetic-only a
 Acceptance completed: U01…U11 local reference checks 11/11; three n8n synthetic scenarios 3/3 (valid, absent, invalid timestamp); total 14/14. All fixture cleanup counts were zero. The absent timestamp is permitted only for authenticated report lookup with explicit status=absent; signed callback remains strict. Invalid timestamp is blocked before reconciliation. Request_Finished_At is preserved; Receipt_Reconciled_At remains distinct.
 
 This closes the receipt timestamp patch for the inactive synthetic path. It does not authorize Production GET/POST, message sending, provider line/template approval, or workflow activation. Poller and Reconciler remain inactive; all relevant GET/POST nodes and hard locks remain unchanged. See the SMS.ir report audit sections 15–16.
+
+
+## 47. DEC-31 — Owner-only one-time SMS test is separate from customer consent (2026-11-19)
+
+For the first pilot proof, the platform may support one explicitly authorized test message to the platform owner's own verified destination. This is not a customer communication and must not be represented by a synthetic Customer_ID, customer opt-in, Contact_Permissions row, invitation record, or customer business queue event.
+
+The one-time authorization is bound to the exact destination, message text or approved template ID+parameters, sender identity/line, provider method, provider environment and one dispatch attempt. Any change to one of those values invalidates the authorization and requires a new preview/approval. No retry is allowed after a provider timeout or ambiguous result; status remains unknown until a report is checked.
+
+Method precedence is conditional, not permissive: Bulk is the first candidate for a custom free-text owner test only if the real Production line and plan are confirmed eligible for that message purpose. Verify is allowed only when an already approved template and exact parameter schema are verified and the plan/purpose permits it. Verify must never be used to bypass line, plan, content or message-class restrictions.
+
+This decision does not open the Sender Adapter hard lock or authorize a provider POST. The exact one-time preview and authorization remain a later gate.
