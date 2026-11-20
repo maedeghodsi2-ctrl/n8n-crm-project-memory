@@ -1,3 +1,12 @@
+## PHASE 4 — Synthetic HMAC algorithm vectors prepared — 2026-11-20
+
+- Local Crypto v2 schema check confirmed HMAC / SHA256 / HEX and credential reference type `crypto`; project credential inventory = 0 existing `crypto` credentials.
+- Added deterministic synthetic HMAC reference vectors to the privacy design draft for same-identity repeat, business isolation, recipient change and separate provider scope. The synthetic key is not a production secret and must never be reused.
+- Actual n8n Crypto execution remains untested: no credential creation action is exposed through the connected n8n tools and no Desktop Commander device is connected. The host's `N8N_ENCRYPTION_KEY` source and backup recovery are unverified.
+- No HMAC credential, production secret, suppression table or workflow node was created. Durable unmatched-sender STOP suppression remains a release gate.
+
+---
+
 ## PHASE 4 — Local Crypto v2 schema verification — 2026-11-20
 
 - Connected n8n node registry confirms `n8n-nodes-base.crypto` v2 exposes HMAC, SHA256, HEX/BASE64 and credential reference `crypto`. No assumption from a different n8n release is used.
