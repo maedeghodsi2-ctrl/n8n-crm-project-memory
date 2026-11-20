@@ -796,3 +796,25 @@ This latest addendum supersedes earlier CURRENT_STATE lines that reported only T
 - Required: remove Request_Finished_At from the Receipt Reconciler Attempt update. Keep original send request times; use Receipt_Received_At for report observation and Receipt_Reconciled_At for reconciliation time. Existing fields suffice; no new column needed.
 - Six isolated timestamp-separation cases AT-01…AT-06 passed 6/6. Combined with event-time reference tests TS-01…TS-23 (23/23), 29/29 local reference decisions passed. Not an n8n integration test.
 - The deployed workflow still has both timestamp defects: false provider-event fallback and request-finish overwrite. No workflow/DB/table/provider changes were made.
+
+
+# CURRENT STATE ADDENDUM — receipt timestamp patch applied and integrated tests passed (2026-11-19)
+
+- Platform owner explicitly approved the five-node timestamp correction and synthetic integration tests.
+- Updated five operational nodes across the inactive Poller and Receipt Reconciler workflows:
+  1. Poller Normalize Authenticated Report Snapshot — Strip PII: classifies DeliveryDateTime as valid / absent / invalid; malformed, zero, negative, unsafe, or milliseconds-like values block the snapshot.
+  2. Poller Build SMS.ir Authenticated Receipt Request: preserves provider_event_at as null only when timestamp_status=absent; attests valid/absent status; no poll-time substitution.
+  3. Reconciler Normalize and Validate Provider Delivery Receipt: permits explicit null only for a fully matched authenticated report lookup with status=absent; signed callback and other sources retain the required valid timestamp; no Date.now fallback.
+  4. Reconciler Update Queue From Verified Receipt: Delivered_At is set only for delivered + valid provider_event_at; otherwise writes an empty string.
+  5. Reconciler Update Attempt From Verified Receipt: Request_Finished_At removed from receipt update; Receipt_Reconciled_At remains the separate reconciliation time.
+- One additional existing Poller test-only node, Verify Authenticated Poll Receipt Integration, was updated to evaluate the expected blocked/cleanup branch for invalid timestamp fixtures. This is test harness behavior, not production logic.
+- Re-fetched both workflow definitions after updates and confirmed all five operational mappings/code changes are present. Both workflows remain inactive; GET/POST provider nodes remain disabled; hard locks unchanged; no schema/table/credential/permission/activation changes.
+- Focused local reference checks U01…U11: 11/11 passed.
+- Three n8n synthetic end-to-end scenarios passed:
+  - Execution 5132 — valid provider timestamp: receipt persisted/reconciled; queue and Attempt verified; cleanup counts zero.
+  - Execution 5134 — missing provider timestamp: authenticated report accepted with Provider_Event_At=null; Queue Delivered_At blank; Request_Finished_At preserved; Receipt_Reconciled_At separate; cleanup counts zero.
+  - Execution 5137 — milliseconds timestamp: report blocked with provider_delivery_time_invalid before Reconciler; queue/Attempt not mutated; cleanup counts zero.
+- Total focused acceptance: 14/14 (11 local checks + 3 n8n integration scenarios). No real SMS.ir GET/POST/provider request was made; provider_called=false and real_send_performed=false in all synthetic runs. No PII was exposed.
+- Intermediate execution 5136 exercised the invalid-time branch and cleaned all fixtures, but the old test-only verifier incorrectly expected the successful branch and reported an error. The verifier was corrected and execution 5137 passed. No test rows remained after either run.
+- Keep production success/error execution data save=none and progress=false; keep manual test routes synthetic-only. No reliance on n8n execution redaction.
+- Timestamp patch is complete. Do not rerun these 14 tests unless relevant code changes.
