@@ -1,3 +1,12 @@
+## PHASE 4 — HMAC host-key recovery preflight — 2026-11-20
+
+- Privacy-safe unmatched STOP design is documented, but not implemented.
+- The local Windows host-side check for `N8N_ENCRYPTION_KEY` persistence and backup recoverability is **UNVERIFIED** because no Desktop Commander device was connected at the time of inspection.
+- No HMAC credential, suppression ledger or workflow node was created. The next host inspection must return presence/source/backup status only, never the key value.
+- Unknown sender `توقف` remains recognized but is not proven to block future outbound sends durably. Customer dispatch remains blocked.
+
+---
+
 ## PHASE 4 — Suppression privacy design and SMS.ir follow-up status — 2026-11-20
 
 - Added [PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md). It proposes a business-scoped HMAC-SHA-256 identity for unknown-sender `توقف` using an n8n Crypto credential; this is a design draft only. No secret, credential, suppression ledger or workflow node was created.
