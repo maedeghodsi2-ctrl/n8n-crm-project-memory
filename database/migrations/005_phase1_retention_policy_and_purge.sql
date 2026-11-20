@@ -983,7 +983,7 @@ REVOKE ALL ON FUNCTION crm_control.validate_retention_policy_interval() FROM PUB
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('005_phase1_retention_policy_and_purge',
  'Add Business/Platform retention namespaces, lifecycle audit, bootstrap, holds and bounded content purge',
- '0000000000000000000000000000000000000000000000000000000000000000');
+ '403f056d7ba7d2d4c3663677abd0ffb9a65c5cfd955a97a4bd1562262b9280fa');
 
 COMMIT;
 
