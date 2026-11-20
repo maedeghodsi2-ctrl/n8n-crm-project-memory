@@ -1,3 +1,16 @@
+## B002 ISOLATED ADAPTER CONTRACT TEST — 2026-11-20
+
+- The A001 Answer Core interactive pilot was restored to its original 27-node graph after the temporary in-graph B002 branch was removed. Current draft c2e6a2af-c0f6-4f98-b77c-634817b46d84, workflow SOCV6GS0ZXJKUJTj, active=false, activeVersionId=null. No B002 nodes or extra Manual Trigger remain in the Answer Core pilot.
+- A separate, isolated manual/code-only workflow was created: TEMP - B002 Genericity Contract Test (Synthetic / No I-O), ID t96SgIGIbTQutYC1, draft dde5b720-bf07-414b-bc6d-627c3eaa052e, 2 nodes, inactive/unpublished. It was created in the personal project Eren work; no folder assigned. Neither node has credentials.
+- Execution 5261 succeeded. All 12 of 12 deterministic assertions passed. The harness embeds only selected synthetic fixture fields; it does not connect to Google Sheets or any live business/customer source.
+- Assertions passed: B002 cafe/de-DE/Berlin/webchat context; canonical Product_Name/Variant_or_Spec mapping; tenant source filtering with explicit A001 decoy product and service rows; unknown stock remains unknown; service unknown differs from unavailable; 45-minute coffee tasting duration; 24-hour cake pre-order is lead time, not service duration; EUR price remains blocked without verified Money Unit evidence; same provider user ID 777001 maps to separate A001/B002 customers by full composite identity; completed/refunded/pending purchases remain distinct; last five complete exchanges are selected and incomplete turn 007 is excluded; model-facing projections omit unverified price, stock and currency.
+- Test result reports 4 B002 products, 4 B002 services, 2 identity bindings, 3 purchase events, 7 conversation turns. The source workbook contains 18 adapter fixture definitions, but this harness covers a focused subset only; it does not claim all 18 fixtures were run.
+- Explicit test safety output: network=false, credentials=false, live_source_read=false, customer_rows_read=false, Sheets/CRM/Postgres writes=false, Qdrant=false, provider_send=false, llm_calls=false.
+- Main bale_crm 2 remains untouched: ID 5JoiNHqrA5YFLnYS, 79 nodes, version 29891f5a-6702-43e5-a485-e6567da7a465, inactive/unpublished.
+- Next bounded work: build a reusable config-driven field-mapping function from the approved logical contract without creating source permissions; add focused tests for all mapping edge cases in FX-001..FX-018; when Groq TPD is available, perform two German-language B002 Answer Core smoke tests (product listing and service availability) using the same six roles, still without price display. Keep both new test and A001 pilot inactive; do not enable customer rows or writes.
+
+---
+
 ## CUSTOMER-STATE DURABILITY + PRIOR-ITEM RESOLUTION + MEMORY-PROMISE GUARD — 2026-11-20
 
 - Live isolated pilot: `TEMP - Answer Core Interactive Pilot (Read-only / No Send)`, workflow ID `SOCV6GS0ZXJKUJTj`, draft `9265bd32-6dc1-491d-aed9-637f0aa455e5`, 27 nodes, updated `2026-11-20T14:36:25.822Z`, `active:false`, `activeVersionId:null`. No activation/publication. Current form synthetic scenarios: `مشتری جدید (ساختگی)`; `مشتری بازگشتی با خودروی شناخته‌شده (ساختگی)`; `مشتری دارای شکایت باز (ساختگی)`; `اصلاح خودروی قبلی از ۲۰۶ به ۲۰۷ (ساختگی)`; `مشتری بازگشتی با خرید قبلی روغن 10W40 (ساختگی)`; `مشتری بازگشتی با خرید قبلی خارج از فهرست فعلی (ساختگی)`.
