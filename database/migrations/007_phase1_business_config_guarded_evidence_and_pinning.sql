@@ -186,6 +186,18 @@ CREATE TRIGGER business_config_evidence_retention_clock
 AFTER UPDATE OF revision_status ON crm_control.business_config_revisions
 FOR EACH ROW EXECUTE FUNCTION crm_control.propagate_business_config_evidence_retention_clock();
 
+CREATE FUNCTION crm_control.business_config_object_length(p_object jsonb)
+RETURNS integer
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+SET search_path=pg_catalog
+AS $function$
+ SELECT CASE
+  WHEN pg_catalog.jsonb_typeof(p_object)='object'
+   THEN (SELECT pg_catalog.count(*)::integer FROM pg_catalog.jsonb_object_keys(p_object))
+  ELSE 0
+ END;
+$function$;
+
 CREATE OR REPLACE FUNCTION crm_control.validate_business_config_snapshot(p_snapshot jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER
@@ -251,7 +263,7 @@ BEGIN
    OR NOT (v_entry ?& ARRAY['schema_version','enabled_domains'])
    OR v_entry->>'schema_version' IS DISTINCT FROM '1.0'
    OR pg_catalog.jsonb_typeof(v_entry->'enabled_domains') IS DISTINCT FROM 'array'
-   OR pg_catalog.jsonb_object_length(v_entry)<>2 THEN
+   OR crm_control.business_config_object_length(v_entry)<>2 THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','enabled_domains_schema_invalid');
   END IF;
   FOR v_item IN SELECT value FROM pg_catalog.jsonb_array_elements(v_entry->'enabled_domains') AS x(value) LOOP
@@ -285,10 +297,10 @@ BEGIN
    OR NOT (v_entry ?& ARRAY['schema_version','domains'])
    OR v_entry->>'schema_version' IS DISTINCT FROM '1.0'
    OR pg_catalog.jsonb_typeof(v_entry->'domains') IS DISTINCT FROM 'object'
-   OR pg_catalog.jsonb_object_length(v_entry)<>2 THEN
+   OR crm_control.business_config_object_length(v_entry)<>2 THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','domain_configs_schema_invalid');
   END IF;
-  IF pg_catalog.jsonb_object_length(v_entry->'domains')>16 THEN
+  IF crm_control.business_config_object_length(v_entry->'domains')>16 THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','domain_configs_too_many');
   END IF;
   FOR v_domain,v_entry IN
@@ -296,7 +308,7 @@ BEGIN
   LOOP
    IF pg_catalog.jsonb_typeof(v_entry)<>'object'
     OR NOT (v_entry ?& ARRAY['config_schema_version','settings'])
-    OR pg_catalog.jsonb_object_length(v_entry)<>2
+    OR crm_control.business_config_object_length(v_entry)<>2
     OR pg_catalog.jsonb_typeof(v_entry->'settings') IS DISTINCT FROM 'object' THEN
     RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','domain_settings_shape_invalid','domain',v_domain);
    END IF;
@@ -332,8 +344,8 @@ BEGIN
    OR NOT (v_entry ?& ARRAY['schema_version','aliases'])
    OR v_entry->>'schema_version' IS DISTINCT FROM '1.0'
    OR pg_catalog.jsonb_typeof(v_entry->'aliases') IS DISTINCT FROM 'object'
-   OR pg_catalog.jsonb_object_length(v_entry)<>2
-   OR pg_catalog.jsonb_object_length(v_entry->'aliases')>16 THEN
+   OR crm_control.business_config_object_length(v_entry)<>2
+   OR crm_control.business_config_object_length(v_entry->'aliases')>16 THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_sources_schema_invalid');
   END IF;
   FOR v_alias,v_entry IN
@@ -342,7 +354,7 @@ BEGIN
    IF v_alias !~ '^[a-z][a-z0-9_]{0,31}$'
     OR pg_catalog.jsonb_typeof(v_entry)<>'object'
     OR NOT (v_entry ?& ARRAY['source_type','source_name'])
-    OR pg_catalog.jsonb_object_length(v_entry)<>2
+    OR crm_control.business_config_object_length(v_entry)<>2
     OR pg_catalog.jsonb_typeof(v_entry->'source_type') IS DISTINCT FROM 'string'
     OR pg_catalog.jsonb_typeof(v_entry->'source_name') IS DISTINCT FROM 'string'
     OR (v_entry->>'source_type') !~ '^[a-z][a-z0-9_]{0,31}$'
@@ -373,7 +385,7 @@ BEGIN
   IF pg_catalog.jsonb_typeof(v_unit) IS DISTINCT FROM 'object'
    OR NOT (v_unit ?& ARRAY['schema','profile_version','currency_code','unit_definition_id',
        'source_denomination','base_unit','factor_to_base','amount_precision'])
-   OR pg_catalog.jsonb_object_length(v_unit)<>8
+   OR crm_control.business_config_object_length(v_unit)<>8
    OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
    OR pg_catalog.jsonb_typeof(v_unit->'profile_version') IS DISTINCT FROM 'number'
    OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
@@ -657,6 +669,7 @@ END;
 $function$;
 
 REVOKE ALL ON TABLE crm_control.response_batch_config_pin_authorizations FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_source_verifier,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.business_config_object_length(jsonb) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_source_verifier,crm_retention_worker;
 REVOKE ALL ON FUNCTION crm_control.propagate_business_config_evidence_retention_clock() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_source_verifier,crm_retention_worker;
 REVOKE ALL ON FUNCTION crm_control.guard_response_batch_config_pin() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_source_verifier,crm_retention_worker;
 REVOKE ALL ON FUNCTION crm_control.create_business_config_activation_evidence(text,uuid,text,uuid,text,text,text,text,text,text,timestamptz,text,text) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
