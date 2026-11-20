@@ -700,6 +700,11 @@ BEGIN
   WHERE c.record_class IS NULL OR c.availability<>'FEATURE') THEN
   RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Feature list must use explicit FEATURE classes, not conditional candidates';
  END IF;
+ IF EXISTS(SELECT 1 FROM pg_catalog.jsonb_array_elements(p_policy_set) p(value)
+  JOIN crm_control.retention_record_class_catalog c ON c.record_class=p.value->>'record_class'
+  WHERE c.availability='CONDITIONAL') THEN
+  RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Conditional Config projection/intake classes are not part of V1 Business bootstrap';
+ END IF;
  INSERT INTO crm_control.business_registry(business_id,business_status,lifecycle_version,creation_reference)
  VALUES(p_business_id,'REGISTERED',1,p_creation_reference);
  FOR v_policy IN SELECT value FROM pg_catalog.jsonb_array_elements(p_policy_set) LOOP
@@ -810,7 +815,7 @@ CREATE FUNCTION crm_control.purge_expired_business_content(p_business_id text,p_
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,crm_control,crm_runtime,crm_identity
 AS $function$
 DECLARE v_now timestamptz:=pg_catalog.clock_timestamp(); v_run uuid; v_request jsonb; v_old record;
- v_count integer:=0; v_extra integer:=0; v_result jsonb;
+ v_count integer:=0; v_extra integer:=0; v_result jsonb; v_target_disposition text;
 BEGIN
  IF p_business_id IS NULL OR p_record_class IS NULL OR p_max_rows IS NULL OR p_max_rows NOT BETWEEN 1 AND 100
   OR btrim(coalesce(p_idempotency_key,''))='' THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Purge requires exact Business/class, a 1..100 bound and idempotency'; END IF;
@@ -825,6 +830,13 @@ BEGIN
   RETURN pg_catalog.jsonb_build_object('outcome','idempotency_conflict');
  END IF;
  PERFORM 1 FROM crm_control.resolve_business_retention_policy(p_business_id,'purge_operation_audit',v_now);
+ SELECT expiry_disposition INTO v_target_disposition
+ FROM crm_control.resolve_business_retention_policy(p_business_id,p_record_class,v_now);
+ IF v_target_disposition<>'REDACT_CONTENT' THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','policy_requires_separate_archive_or_disposition',
+   'business_id',p_business_id,'record_class',p_record_class,'purged_count',0,
+   'required_disposition',v_target_disposition);
+ END IF;
  PERFORM pg_catalog.set_config('crm.retention_purge','on',true);
 
  IF p_record_class='inbound_canonical_payload' THEN
@@ -1007,7 +1019,7 @@ REVOKE ALL ON FUNCTION crm_control.validate_retention_policy_interval() FROM PUB
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('005_phase1_retention_policy_and_purge',
  'Add Business/Platform retention namespaces, lifecycle audit, bootstrap, holds and bounded content purge',
- '54317e3ab1e7e2fa48de21bbfe984110ca2bc130e81cc17fbfb777a899fcead1');
+ '64e251e509638e626d1aa2d09f6b8f4b94965f9671e9e8e7f6e66970420d43b9');
 
 COMMIT;
 
