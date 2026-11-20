@@ -1,3 +1,15 @@
+## M005 MERGED AND CI-VERIFIED — 2026-11-20
+
+PR #4 merged to main: `75498c72afb4bda3a59facb434166cb5289c21fa`. M005 migration checksum: `7df523759b6e0efdb647543c44a828faba74b6958d80452f94f189f5f87f4fd2`. GitHub Actions run [44718103678](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44718103678), run #51, completed SUCCESS across all three jobs: PostgreSQL 17.11 Apply/Smoke/Reverse Rollback/Clean Schema; two-session identity+ingress+outbox and provider ordering plus new M005 registration/lifecycle CAS; Windows PowerShell 5.1 parse/checksum and PowerShell 7 checksum.
+
+Report: `PHASE1_M005_RETENTION_LIFECYCLE_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`. Local Desktop Commander was disconnected, so no local Docker rehearsal is claimed. M005 is merged in repository but not applied to live `crm_state`; no legacy Business_ID import, Sheet/Qdrant/provider/credential/live grants/deployment/n8n workflow changes occurred.
+
+Important tested corrections: composite same-Business parent FKs for six conflict relations; database-owned terminal/expiry clocks; preserve lifecycle reason/evidence while redacting optional event_metadata; guarded rollback removes retention and tenant-scope constraints before columns. M001–M004/004a remain frozen. Legacy `005_phase1_provider_update_poll_state.sql` remains unchanged/excluded; M006 remains deferred for polling only.
+
+Coverage limit: current smoke exercises identity-operation Business redaction and Platform governance redaction plus registration/lifecycle/holds, but does not independently fixture every table-specific payload/conflict/receipt/customer-state redaction branch. Expand class-by-class redaction smoke before production activation. Then continue Package B Config Engine → C1 disabled Source Binding → D Money Unit/Evidence/Guard → B Config activation → C2 Resolver/Sync/Qdrant → separate durable webhook Answer Core integration. Phase 4 remains paused; main `bale_crm 2` remains inactive/unpublished/unchanged.
+
+---
+
 ## M005 IMPLEMENTATION SLICE SELECTED — 2026-11-20
 
 Use `PHASE1_M005_V1_RETENTION_LIFECYCLE_IMPLEMENTATION_SLICE_V1_2026-11-20_FA.md` as the focused authoring contract for M005. It selects the minimum active V1 class set, 90/30/365 retention tiers, automatic DB-owned policy assignment, Business/Platform policy separation, lifecycle/bootstrap, manual holds and bounded redaction. Optional intake, Config, source/Qdrant and poll classes remain disabled until their consumers exist.
