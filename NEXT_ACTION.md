@@ -4577,3 +4577,13 @@ Next:
 4. After verified provider evidence, update only the registry/specific sender test contracts affected by the evidence. Keep all customer POSTs and workflows locked until all gates pass.
 
 Do not repeat execution 5273 or the 12-case scope matrix unless relevant code changes. Owner-device connectivity is already complete.
+
+
+# NEXT ACTION ADDENDUM — per-recipient result and persistence tests complete (2026-11-20)
+
+Completed:
+- Per-recipient SMS.ir Bulk status mapping (6/6 PASS, execution 5273).
+- Real Attempt update-node persistence and exact readback (1/1 PASS, execution 5279).
+- Synthetic cleanup verified and `Phase4_Message_Attempts` returned to 0 rows.
+
+Next work remains on provider-evidenced service-line eligibility and recipient reachability for advertising-blocked numbers, plus plan/cost and operator/provider opt-out requirements. Do not activate customer sends or route around a blacklist response. No need to rerun 5273 or 5279 unless their relevant code changes.
