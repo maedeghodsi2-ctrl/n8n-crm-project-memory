@@ -4515,3 +4515,6 @@ The first owner-device Production SMS test is complete and must not be repeated.
 7. After those gates are verified, update the provider registration/line resolver and sender tests, run only the new/affected synthetic cases, and prove two things separately: permitted transactional sends and blocked marketing/blacklist cases. No live customer send during these steps.
 
 Current proven capability: one Production Bulk message was delivered to the owner's handset. Current unproven capability: compliant service delivery to opt-out/advertising-blocked customer numbers. Therefore production customer dispatch remains **BLOCKED**.
+
+
+Detailed gate specification is now documented in `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`. Use it as the working checklist for the next Phase 4 implementation pass; no old test suite should be repeated without a relevant code change.
