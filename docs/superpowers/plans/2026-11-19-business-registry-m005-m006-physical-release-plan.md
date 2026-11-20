@@ -27,7 +27,7 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - Business and Platform retention never share a namespace or fallback; every Business row uses a same-Business/same-class composite policy FK.
 - Runtime receives exact function EXECUTE rights only; no direct table DML/DDL and no blanket future-function grants.
 - No Business suspension/activation operation changes customer/contact consent.
-- GRACEFUL_DRAIN is the V1 candidate; no claim that an already-claimed external send can be recalled.
+- GRACEFUL_DRAIN is the selected V1 behavior; no claim that an already-claimed external send can be recalled.
 - No SQL or migration is executed against live `crm_state`; rehearsal uses the isolated PostgreSQL 17.11 tmpfs sandbox only.
 - All tests use synthetic IDs and do not create global T-series acceptance IDs unless a separate approved register adds them.
 
@@ -46,7 +46,7 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 **Files:**
 - Review: `PHASE1_PHASE4_BUSINESS_REGISTRY_M005_M006_CANONICAL_IMPLEMENTATION_BASELINE_V1_2026-11-19.md`
 - Review: frozen `database/migrations/001...` through `004...` and the existing `004a_business_registry.sql`/rollback/checksum manifest.
-- Review: the authoritative, approved Business_ID provisioning/import manifest supplied through the platform's trusted control-plane process.
+- Review: the authoritative Business_ID provisioning/import manifest only if existing legacy identifiers must be backfilled; synthetic sandbox tests do not require a production import manifest.
 - Review: the selected M005 Business/Platform retention tiers and the enabled class set in `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md`.
 
 **Interfaces:**
@@ -54,7 +54,7 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - Produces: a verified 004a baseline, M005/M006 additive implementation package, exact manifests/tests and separate sandbox evidence.
 
 - [ ] **Step 1: Verify repository and target preconditions.** Read current branch and frozen M001–M004 checksum values; do not infer live DB contents from the repository.
-- [ ] **Step 2: Obtain the authoritative Business_ID import manifest.** It must include provenance and approved import mode; operational-table DISTINCT values and Sheet rows are not accepted as an issuer.
+- [ ] **Step 2: Resolve legacy import evidence separately.** Obtain a trusted provisioning manifest only for existing Business_ID backfill. Never infer IDs from workflow constants, operational-table DISTINCT values or Sheet rows. Continue synthetic build/test work without that manifest.
 - [ ] **Step 3: Apply the selected lifecycle defaults.** Use the five-state V1 graph and GRACEFUL_DRAIN from the engineering-defaults addendum. No separate owner approval form is required; write tests for every allowed and denied transition.
 - [ ] **Step 4: Apply the selected M005 retention baseline.** Use 90 days for terminal content, 30 days for resolved diagnostics and 365 days for audit metadata, with the class-specific clock starts and redaction/hold rules in the engineering-defaults addendum. Seed only classes needed by enabled capabilities. Intake answer/decision storage and Package C/Qdrant classes remain disabled.
 - [ ] **Step 5: Apply the selected principal layout.** Use `crm_owner`, `crm_migrator`, `crm_runtime`, one restricted `crm_platform_admin`, and separate exact `crm_poll_runtime` / `crm_retention_worker` capabilities. Use one authenticated platform administrator for V1 request/apply while retaining distinct audit fields. Bind the actual login outside migrations; do not add audit-reader, dual-approval or Package C roles before a real consumer exists.
@@ -74,15 +74,15 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - Consumes: frozen M001–M004 source, existing 004a SQL/rollback and synthetic tenant fixtures.
 - Produces: static consistency evidence and a disposable PostgreSQL 17.11 rehearsal result. Legacy import remains a separate manifest-backed operation; the rehearsal uses synthetic IDs only.
 
-- [ ] **Step 1: Write failing synthetic SQL assertions first.** Cover blank ID, exact-match TEXT behavior, duplicate ID, mutable/re-key attempt, unregistered tenant root and identity tuple mismatch.
-- [ ] **Step 2: Run the fixture against the pre-migration disposable PostgreSQL target.** Confirm the new constraints are absent and each test fails for the expected missing constraint/API.
-- [ ] **Step 3: Verify the minimal Registry root.** Confirm the existing 004a schema contains only the canonical Business_ID/lifecycle root and tenant FKs; do not add Profile/Config/resource/credential/workflow/customer/consent values to it.
-- [ ] **Step 4: Apply the approved import manifest.** Preserve verified legacy IDs exactly; reject missing/duplicate/ambiguous source mappings. Do not derive rows from operational-table distinct values.
-- [ ] **Step 5: Add direct root FKs.** channel_accounts.business_id, customer_state.business_id and identity_operations.business_id reference the Business Registry with RESTRICT/NO ACTION semantics.
-- [ ] **Step 6: Add identity tuple integrity.** Create the unique candidate key on customer_channel_identities(identity_id,business_id,channel,channel_account_id), preflight every identity_operations tuple, then add the composite FK. M004 remains untouched.
-- [ ] **Step 7: Re-run targeted smoke tests.** Verify all negative/positive assertions, child composite FKs and the no-cascade behavior.
-- [ ] **Step 8: Write rollback guards.** Refuse destructive rollback if Registry rows or account/customer/identity/policy/event references remain. Never CASCADE-delete Business identity/history.
-- [ ] **Step 9: Verify checksums and static SQL review.** Do not update the active manifest until the full Task 2 package is ready.
+- [ ] **Step 1: Review the committed 004a SQL and rollback.** Confirm it creates only the Registry root, immutability/channel guards, count-only FK preflight and required NOT VALID tenant/scope constraints. Do not create a second Registry migration.
+- [ ] **Step 2: Verify immutability and exact TEXT behavior.** In synthetic fixtures, prove blank/whitespace-only IDs are rejected, exact strings are preserved, Business_ID cannot be updated/deleted and duplicate IDs fail.
+- [ ] **Step 3: Verify the count-only preflight.** Confirm unregistered tenant roots and identity tuple mismatches are reported as counts only; do not expose business/customer/provider identifiers or payloads.
+- [ ] **Step 4: Verify the NOT VALID FK behavior.** Legacy rows may remain pending reconciliation, but every new or updated row must satisfy the Registry and composite identity constraints.
+- [ ] **Step 5: Verify channel/lifecycle guards.** A channel cannot be enabled for an unregistered or non-ACTIVE business; a business cannot leave ACTIVE while any channel remains enabled.
+- [ ] **Step 6: Verify guarded rollback on a clean disposable target.** It must refuse if Registry rows or dependent references remain; no CASCADE and no live database.
+- [ ] **Step 7: Verify the existing normalized checksum exactly matches `01195a1ec9aa86274e5a7f4d895917e5a6b7b???` only if sourced from the authoritative manifest; use the exact digest in `Sandbox.Common.ps1` rather than copying a placeholder.
+- [ ] **Step 8: Run the current explicit 001→002→003→004→004a manifest in a fresh disposable PostgreSQL 17.11 sandbox, then run the focused tests.
+- [ ] **Step 9: Record 004a as verified existing baseline. Do not import any real legacy Business_ID until its trusted provisioning manifest is available; use synthetic IDs for the sandbox.
 
 ## Task 2: Update the explicit migration runner, rollback, checksum and CI manifests as one change
 
@@ -112,7 +112,7 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 ## Task 3: Author M005 retention namespaces, row assignments and first-business bootstrap
 
 **Files:**
-- Create: `database/migrations/005_phase1_retention_policy_and_purge.sql` (final filename/ID must match Task 0 approval)
+- Create: `database/migrations/005_phase1_retention_policy_and_purge.sql`
 - Create: `database/migrations/005_phase1_retention_policy_and_purge.rollback.sql`
 - Test: `database/tests/m005_retention_scope_smoke.sql`
 - Test: `database/tests/business_first_bootstrap_smoke.sql`
@@ -164,7 +164,7 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - Test: `database/tests/m006_poll_concurrency_ci.py`
 
 **Interfaces:**
-- Consumes: verified channel-account binding, active M005 poll-failure/operation policies, M003 durable journal/conflict evidence and approved poller/operator principals.
+- Consumes: verified channel-account binding, active M005 poll-failure/operation policies, M003 durable journal/conflict evidence and the selected restricted `crm_poll_runtime` capability.
 - Produces: M006 poll cursor, singleton lease/generation, safe-ack API, sanitized failure/operation audit and coordinated recovery operations.
 
 - [ ] **Step 1: Write failing cursor-independence tests.** M006 safe-ack is independent from M003 terminal processing status.
