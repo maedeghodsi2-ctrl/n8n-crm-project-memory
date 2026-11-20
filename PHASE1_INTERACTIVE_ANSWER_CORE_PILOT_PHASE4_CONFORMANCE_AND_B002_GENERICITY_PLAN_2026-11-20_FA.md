@@ -172,3 +172,12 @@ Execution 5287 passed 18 CRM fixtures / 523 assertions and 14 accepted Answer Co
 Verified projection includes A001 fa-IR and B002 de-DE config, Customer Context field mapping, recent turns, summaries, opt-out/contact preference, delivery lifecycle, no implicit product/service retrieval, and context budget enforcement. Canonical identity stays in `customer.context.metadata.identity_scope` (Business_ID, Customer_ID, Channel, Channel_Account_ID, Platform_User_ID, Identity_Binding_ID), while the existing Answer Core `customer.user_id` continues to carry Platform_User_ID.
 
 No LLM, live data, credential, Sheets/CRM/Postgres/Qdrant write, provider send, activation or publication was involved. This establishes compatibility of the synthetic adapter projection with the current Build Answer Context interface; it does not authorize C1/Source Binding or real customer-row access.
+## 12. B002 catalog domain smoke tests through Answer Context — execution 5290
+
+Latest execution 5290 passed 18/18 CRM adapter fixtures (523/523 assertions) and 16/16 downstream Answer Context inputs (310/310 assertions). The 16 inputs include 14 accepted Customer Context fixtures and two additional source-backed synthetic catalog requests for B002.
+
+The product smoke requests only `product`: House Blend Coffee is mapped from `Product_Name` to canonical Name and `Variant_or_Spec` to Specification (`250g`). The service smoke requests only `service`: Coffee Workshop has Availability=`unavailable` and Duration=`90 minutes`. Unverified price/currency/stock/inventory data is intentionally absent from the model-facing context.
+
+The exact A001 pilot Build Answer Context Code runs on both B002 requests under locale de-DE and passes its context budget guard. Customer identity remains split correctly between provider Platform_User_ID and canonical identity_scope (Business_ID, Customer_ID, Channel, Channel_Account_ID, Identity_Binding_ID).
+
+This verifies adapter-to-Answer-Context contract compatibility only. No six-role Groq model execution, B002 live Google Sheets binding, real customer access, persistence, Qdrant, provider send, activation or publication occurred. The newest future-memory Guard still lacks fresh end-to-end LLM verification due Groq TPD.
