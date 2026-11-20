@@ -1,3 +1,27 @@
+## Implementation progress addendum — 2026-11-20
+
+**Status:** Package B infrastructure slice implemented and CI-verified; source binding, real Config activation, Sheet projection and runtime adoption remain gated.
+
+PR #6 merged as \`b3f09a09f09388f178a3188ce7a59f9afb3a7c54\`. Final CI run [44734364718](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44734364718) passed PostgreSQL 17.11 apply/smoke/reverse rollback/concurrency and Windows PowerShell 5.1/7 preflight.
+
+Physical additions:
+- \`006_phase1_business_config_revision_engine\`: revision ledger, strict V1 snapshot validator, Revision lifecycle APIs, audit, expected-current CAS, rollback-draft creation and Response Batch Config pin/read.
+- \`007_phase1_business_config_guarded_evidence_and_pinning\`: Evidence retention, bounded redaction, source-verifier write path and transaction-bound pin authorization.
+- \`008_phase1_config_evidence_reverification\`: restrictive Evidence status API and re-verification/replacement for the same immutable revision.
+- Retention matrix: 21 classes covered by rollback-only fixture and synthetic CI.
+
+This completes the **infrastructure + synthetic SQL/API acceptance slice**, not the whole Package B release plan. Still gated/not implemented:
+1. Exact live Data_Dictionary/Crosswalk/header/row/token revalidation and approved single source/cutover mapping.
+2. Package C1 real Source Connection/Binding ownership, principal, credential and resource/field allowlists. Binding must initially be disabled and PENDING_VERIFICATION.
+3. Package D verified Money Unit Profile/source evidence, decimal-safe adapter and price-aware Guard.
+4. Real Business Config Revision approval/activation with exact C1/D evidence and owner/source release gates.
+5. Pilot Sheet current projection/outbox/reconciliation and any runtime reader integration.
+6. C2 Resolver/Sync/Qdrant and separate Answer Core/Gateway/Customer State/Outbox integration.
+
+Do not interpret CI synthetic evidence as a live Source Binding or as approval to activate Config. No live DB, Sheet, source, Qdrant, provider, credential, grant, workflow, or deployment was changed.
+
+---
+
 # Phase 1 + Phase 4 — Business Profile / Behavior Config Revision Engine Baseline v1
 
 **Date:** 2026-11-19  
