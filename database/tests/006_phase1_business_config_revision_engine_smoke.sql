@@ -133,16 +133,16 @@ BEGIN
   'm006-valid-create-001',v_effective,NULL
  );
  IF v_result->>'outcome'<>'draft_created'
-  OR v_result->>'config_version'<>'r'||(v_result->>'revision_sequence') THEN
+  OR v_result->>'config_version' IS DISTINCT FROM ('r'||(v_result->>'revision_sequence')) THEN
   RAISE EXCEPTION 'M006 smoke: valid draft creation failed: %',v_result;
  END IF;
  v_revision:=(v_result->>'revision_id')::uuid;
  v_hash:=v_result->>'snapshot_hash';
- INSERT INTO pg_temp.m006_config_test_context(business_id,revision_id,snapshot_hash)
- VALUES(v_business,v_revision,v_hash)
- ON CONFLICT DO NOTHING;
  UPDATE pg_temp.m006_config_test_context
  SET revision_id=v_revision,snapshot_hash=v_hash WHERE business_id=v_business;
+ IF NOT FOUND THEN
+  RAISE EXCEPTION 'M006 smoke: original context row disappeared before draft registration';
+ END IF;
 
  v_replay:=crm_control.create_business_config_draft(
   v_business,NULL,v_snapshot,'synthetic valid Config draft',
