@@ -721,3 +721,13 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Owner destination ownership, the exact one-time approval, provider account/service-route policy, and atomic dispatch reservation are separate gates.
 - Added four isolated reference checks for this boundary; 4/4 passed. Combined with the 22 method-aware SMS.ir checks, 26/26 reference checks passed. Not a live provider or n8n test.
 - No customer permission row, registry record, workflow, provider request, database or credential was changed. Sender POST remains disabled and manual_send_authorized=false.
+
+# CURRENT STATE ADDENDUM — SMS.ir Poller PII and event timestamp audit (2026-11-19)
+
+- Read-only static audit completed for Poller `2rlMlzo1YZHG0Swq` and parent Receipt Reconciler `H1yPYnB5CYSSmrNz`.
+- **PII risk:** SMS.ir report includes Mobile and MessageText. A later node strips them from normalized output, but the raw HTTP node runs first. Poller settings are `saveManualExecutions=true`, success/error save none, progress false, no explicit redactionPolicy. Manual live report execution may retain raw PII in child execution history. No live report was fetched. Do not manually run live report GET until manual data saving is disabled or exact-version redaction is validated.
+- **Timestamp bug:** Poller builder changes missing provider DeliveryDateTime to poll time; parent Receipt Reconciler requires provider_event_at and also falls back to Date.now(). This may write false Provider_Event_At / Delivered_At values. For authenticated report lookup, preserve provider_event_at as null/blank; use Receipt_Received_At for platform observation time. Receipt table Provider_Event_At is optional string.
+- `delivery_confirmed=true` for State 1 is provider-reported delivery, not owner-confirmed handset receipt; clarify the field semantic before any UI exposure.
+- A 10-case isolated reference review passed 10/10 and reproduced timestamp fallback in PR-02…PR-08. State 8 remains unreconciled and null delivery state blocks. This is not deployed n8n integration.
+- Audit file: `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md`.
+- No n8n nodes/settings, credentials, DB, tables, provider requests or report rows were changed. Poller and Reconciler remain inactive; GET nodes disabled; report hard lock closed.
