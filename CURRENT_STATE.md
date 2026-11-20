@@ -731,3 +731,12 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - A 10-case isolated reference review passed 10/10 and reproduced timestamp fallback in PR-02…PR-08. State 8 remains unreconciled and null delivery state blocks. This is not deployed n8n integration.
 - Audit file: `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md`.
 - No n8n nodes/settings, credentials, DB, tables, provider requests or report rows were changed. Poller and Reconciler remain inactive; GET nodes disabled; report hard lock closed.
+
+# CURRENT STATE ADDENDUM — Redaction is visibility control, not at-rest minimization (2026-11-19)
+
+- Updated the Poller PII audit after rechecking official n8n redaction documentation.
+- Per-workflow execution redaction is available from n8n 2.16.0; instance-level enforcement from 2.26.0. Manual and production redaction are independent.
+- Crucial limitation: redaction hides node payloads in the execution viewer/API but does not encrypt or change the underlying execution data stored in the database. Direct DB access can still read it.
+- Therefore the Poller's `saveManualExecutions=true` risk cannot be solved solely by setting `redactionPolicy=manual-only`. Before any live report GET, either disable saving manual execution data on the live-capable path or separate live GET into a restricted production-only subworkflow with success/error execution data not saved. Redaction can be defense-in-depth only.
+- Synthetic/manual report tests must stay isolated from provider GET and contain no real Mobile/MessageText.
+- No workflow setting, DB data, node or provider endpoint was changed. Report GET remains disabled.
