@@ -147,3 +147,31 @@ These registries are separate from customer, contact-permission, opt-in, and nor
 4. Only after approval of that exact one-attempt envelope may a separate controlled Production send be considered. Timeout/ambiguous response means unknown; no retry or fallback.
 
 No live send, provider POST, inbound read, workflow activation, or publishing occurred in this section.
+
+
+## Owner-device SMS authorization response — 2026-11-20
+
+### Explicit owner approval received
+The owner explicitly approved the exact one-message preview for:
+- Destination: the owner's supplied mobile number (masked in all records and reports).
+- Exact message body: `سلام این پیام از طرف سامانه هوشمند crm ممدگرام برای شما ارسال شده`
+- Provider/method/environment: SMS.ir / Bulk / Production.
+- Scope: one recipient, one expected segment, one attempt, no retry or fallback.
+- Purpose: one-time owner-device connectivity check only; not customer messaging and not proof of service-line eligibility.
+
+This approval is specific to that exact destination and body. Do not broaden the recipient set, change the message, use a different line or route, or treat it as authorization for later customer sends.
+
+### Dispatch was not executed
+No Production POST was made and no SMS was sent. Two technical gates remain open:
+1. **The current owner-authorization claim workflow is not a sender.** Read-back of workflow `6SAmIuAWpfvu94D5` confirms it has no HTTP Request/provider node and explicitly returns `dispatch_allowed=false`, `provider_called=false`, and `real_send_performed=false`. It is a reservation/audit workflow only. The existing customer Sender Adapter remains hard-locked and is not to be repurposed with fabricated customer or consent data.
+2. **The exact charge ceiling remains unverified.** The last authenticated panel observation displayed a 10-SMS balance and 26,000 IRR, but that does not prove the price of this specific one-segment Bulk message or the maximum debit. The Browser session failed twice when attempting to re-read the authenticated SMS.ir panel. The owner authorization validator requires a positive, explicit one-message Rial cost and a maximum Rial cap; neither may be invented from the balance or from third-party tariff estimates.
+
+The retry to read the authenticated panel failed; no provider request was made as part of that attempt. The owner approval has not been consumed into an authorization row or Attempt audit because the required verified cost cap and a separately controlled dispatch implementation are not ready. No execution should infer that an SMS was sent.
+
+### Next required work — continue without asking the owner to repeat the same approval
+- Restore authenticated panel read access and establish the account-specific one-segment Bulk debit/cost ceiling, using panel/provider evidence.
+- Implement a separate, minimal owner-only dispatch step that accepts only the exact already-approved envelope, checks and consumes its one-time authorization before the provider request, issues exactly one Production POST, and records provider acceptance/result without persisting the API key or full destination in execution logs.
+- Keep the customer Sender Adapter, all automatic routes, retries, fallback, inbound reads, and lifecycle sends disabled.
+- Before any POST, read back the final dispatch path and its exact inputs/credentials/locks. The already-granted owner approval applies only to the exact message and destination above; do not request it again unless any approved attribute changes or the authorization expires.
+
+**Current state:** owner approval received; no send; no authorization consumed; dispatch implementation and account-specific cost cap remain open.
