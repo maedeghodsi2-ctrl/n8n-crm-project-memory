@@ -82,7 +82,7 @@ BEGIN
   ) VALUES(v_business_a,'retention_governance_audit',1,10,'occurred_at','RETAIN_TOMBSTONE',
    '{}'::jsonb,true,pg_catalog.clock_timestamp(),session_user,pg_catalog.clock_timestamp(),'synthetic:wrong-scope');
   RAISE EXCEPTION 'Platform class must not be insertable into Business namespace';
- EXCEPTION WHEN foreign_key_violation THEN NULL;
+ EXCEPTION WHEN check_violation THEN NULL;
  END;
 
  BEGIN
@@ -92,7 +92,7 @@ BEGIN
   ) VALUES('inbound_canonical_payload',1,10,'received_at','REDACT_CONTENT',
    '{}'::jsonb,true,pg_catalog.clock_timestamp(),session_user,pg_catalog.clock_timestamp(),'synthetic:wrong-scope');
   RAISE EXCEPTION 'Business class must not be insertable into Platform namespace';
- EXCEPTION WHEN foreign_key_violation THEN NULL;
+ EXCEPTION WHEN check_violation THEN NULL;
  END;
 
  -- A Business policy ID cannot be substituted for the Platform policy on a governance row.
