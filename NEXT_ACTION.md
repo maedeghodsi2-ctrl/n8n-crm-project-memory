@@ -1,3 +1,12 @@
+## PHASE 4 — Host-side HMAC key recovery preflight remains unverified — 2026-11-20
+
+- The unmatched-STOP HMAC proposal is design-only. Before creating any Crypto credential, inspect the local Windows deployment read-only for `N8N_ENCRYPTION_KEY` presence/source and verify that the matching value is recoverable from the protected backup set.
+- The Desktop Commander device list returned **no connected device**, so Compose/env-file/backup inspection could not be performed. Do not infer key persistence or recoverability from public n8n documentation.
+- The future host-side check must not print or copy the key value. It should return only whether it is configured, where it is sourced from, whether a secure backup reference exists, and whether a controlled restore check has passed.
+- Do not implement the HMAC suppression table or credential until key custody, recovery, access ownership, key rotation, retention and business-vs-provider scope are resolved.
+
+---
+
 ## PHASE 4 — Next bounded actions after inbound Resolver acceptance — 2026-11-20
 
 1. **Unmatched internal STOP privacy design:** review [PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md). It proposes business-scoped HMAC tokens using an n8n Crypto credential, never raw phone storage or a plain unsalted hash. Design only: do not create the credential, ledger, or workflow nodes until secret custody, encrypted backup/recovery, owner access, key rotation, retention and scope are approved. Unknown-sender `توقف` is recognized but is not yet a durable future-send suppression.
