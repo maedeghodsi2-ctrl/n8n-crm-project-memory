@@ -1,3 +1,12 @@
+## LATEST SAFE TEST CONTINUATION — CRM Delta validator regressions — 2026-11-20
+
+- Added fixture-only candidate injection to the isolated manual pilot; no production path or persistence was added.
+- 5173 rejected prohibited `permissions.is_admin` path; 5174 rejected a fabricated quote absent from the current message; both returned `review_required` with zero validated proposals.
+- 5175 accepted only one of two identical proposals and recorded the second as `duplicate_proposal` no-op.
+- 5176 restored baseline Product + Service fixture and passed: answer complete, Guard=passed, Delta=no_change.
+- See `PHASE1_ANSWER_CORE_SYNTHETIC_CRM_DELTA_PILOT_REPORT_2026-11-20_FA.md` for details.
+- Next architectural gate is no longer another routine validator case by default: the candidate contract remains unapproved and non-persistent. Moving to real Customer State/commit requires owner-approved Package A and the separate transaction/API release gates; do not silently cross them.
+
 ## MANDATORY RESPONSE STATUS PROTOCOL — 2026-11-20
 
 Before continuing, read `CHAT_RESPONSE_STATUS_PROTOCOL.md`. Every assistant response in every project chat must end with exactly one final-line status tag: `[STATUS: CONTINUE]`, `[STATUS: USER_DECISION]`, or `[STATUS: GEMINI_TASK]`. Never omit it. The meanings and selection rules are canonical in the protocol file.
