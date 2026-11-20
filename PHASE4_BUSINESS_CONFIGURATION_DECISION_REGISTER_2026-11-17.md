@@ -486,3 +486,16 @@ A complete read-only review of Poller `2rlMlzo1YZHG0Swq`, Receipt Reconciler `H1
 The refined audit contains 25 timestamp/lifecycle reference cases TS-01…TS-25 and four Attempt timestamp ownership checks AF-01…AF-04; **29/29 passed in isolated local evaluation**. These are intended-patch contract tests, not current workflow execution. The actual node changes remain open.
 
 Detailed evidence is in `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md` sections 11–13. No n8n workflow, setting, provider endpoint, execution record, DB row, registry, credential or permission was changed.
+
+## 44. DEC-28 correction — Poller manual PII path is synthetic-only under current locks (2026-11-19)
+
+A full graph/control-flow recheck narrows the previous PII finding:
+- Poller's own manual trigger always creates synthetic fixtures and sets the exact authenticated-report test scenario. Its branch calls a local synthetic response builder, not the provider GET.
+- The non-synthetic Execute Workflow Trigger path passes through the hard-lock node that sets report_lookup_authorized=false; the next IF requires true and fails closed.
+- Poller caller allowlist is Sender Adapter only. Sender Adapter hard-locks manual_send_authorized=false; the IF requires true; both POST nodes are disabled; the report-poller call is downstream of a verified provider-accepted Attempt after that path.
+- Thus no current manual trigger can reach a live report GET under the inspected graph. saveManualExecutions=true is not evidence of a current raw-PII exposure, because manual Poller executions use synthetic payloads only.
+- Keep the release condition: before any lock/GET is enabled, preserve success/error execution saving none and execution progress false on child/caller, prohibit raw console/error echo, and prove child+caller persistence with synthetic secret markers. n8n redaction is Enterprise-only and viewer-level, not at-rest minimization; do not depend on it.
+
+The active defect remains the timestamp fallback: Poller builder substitutes poll time when DeliveryDateTime is absent, and parent Reconciler requires non-empty event time then falls back to Date.now(). A local reference evaluator passed TS-01…TS-23 (23/23) for the proposed semantics: nullable provider event time only for authenticated report lookup, strict invalid timestamp rejection, platform Receipt_Received_At, and no false Delivered_At.
+
+Updated detail: PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md sections 11–13. No n8n workflow, node, provider endpoint, permission or registry was changed.
