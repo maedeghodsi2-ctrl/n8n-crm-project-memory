@@ -139,15 +139,17 @@ FROM pg_temp.m005_context;
 INSERT INTO crm_identity.identity_operations(
  business_id,channel,channel_account_id,identity_id,operation_type,actor,reason,
  evidence_reference,approval_reference,idempotency_key,request_payload,result_payload,
- retention_policy_id,retention_record_class
+ retention_policy_id,retention_record_class,occurred_at
 )
 SELECT business_id,'test_channel','m005-account',identity_id,'provisioned','synthetic-actor',
  'synthetic identity operation','synthetic:evidence:identity','synthetic:approval:identity',
  'm005-identity-op-001','{"private":"synthetic"}'::jsonb,'{"result":"synthetic"}'::jsonb,
- pg_catalog.gen_random_uuid(),'outbound_message_content'
+ pg_catalog.gen_random_uuid(),'outbound_message_content',pg_catalog.clock_timestamp()-interval '366 days'
 FROM pg_temp.m005_context;
+-- Attempts to push the expiry into the future are ignored by the assignment trigger.
 UPDATE crm_identity.identity_operations
-SET retention_expires_at=pg_catalog.clock_timestamp()-interval '1 day'
+SET retention_terminal_at=pg_catalog.clock_timestamp()+interval '10 years',
+    retention_expires_at=pg_catalog.clock_timestamp()+interval '10 years'
 WHERE idempotency_key='m005-identity-op-001';
 RESET ROLE;
 
@@ -161,6 +163,9 @@ BEGIN
    ON p.policy_id=io.retention_policy_id AND p.business_id=io.business_id AND p.record_class=io.retention_record_class
   WHERE io.idempotency_key='m005-identity-op-001'
     AND io.business_id=v_id AND io.retention_record_class='identity_operation_audit'
+    AND io.retention_terminal_at<=pg_catalog.clock_timestamp()-interval '365 days'
+    AND io.retention_expires_at<pg_catalog.clock_timestamp()
+    AND io.retention_redacted_at IS NULL
  ) THEN
   RAISE EXCEPTION 'DB did not assign the fixed same-Business identity audit policy';
  END IF;
@@ -211,6 +216,8 @@ BEGIN
   SELECT 1 FROM crm_identity.identity_operations
   WHERE idempotency_key='m005-identity-op-001' AND request_payload='{}'::jsonb
    AND result_payload='{}'::jsonb AND retention_redacted_at IS NOT NULL
+   AND actor='synthetic-actor' AND reason='synthetic identity operation'
+   AND evidence_reference='synthetic:evidence:identity'
  ) THEN
   RAISE EXCEPTION 'expired Identity audit detail was not redacted while preserving its row';
  END IF;
