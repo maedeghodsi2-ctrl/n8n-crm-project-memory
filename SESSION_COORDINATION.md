@@ -1,3 +1,11 @@
+## LATEST CRM DELTA VALIDATOR REGRESSION — 2026-11-20
+
+The isolated Answer Core pilot now includes fixture-only tests for prohibited customer-state paths, invalid quote provenance, and duplicate candidate proposals. Executions 5173 and 5174 rejected the invalid path/quote; 5175 retained one of two identical proposals and recorded the other as a duplicate no-op; 5176 restored and passed the baseline Product + Service fixture. Full details: `PHASE1_ANSWER_CORE_SYNTHETIC_CRM_DELTA_PILOT_REPORT_2026-11-20_FA.md`.
+
+Final pilot draft: `60dc2283-3060-4215-bad3-f8fa330b52da`, 20 nodes / 5 groups, manual-only, inactive/unpublished, baseline fixture restored. Main `bale_crm 2` remains 79 nodes/version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished/unchanged. No persistence or live source/CRM/channel integration exists. Next step is gated by owner approval and the transactional Customer State API; do not treat the synthetic candidate contract as approved.
+
+---
+
 ## MANDATORY CROSS-CHAT RESPONSE RULE — owner instruction, 2026-11-20
 
 **Read first:** [CHAT_RESPONSE_STATUS_PROTOCOL.md](CHAT_RESPONSE_STATUS_PROTOCOL.md). This is compulsory for every new project chat, continuation, and agent handoff. Each assistant response must end with exactly one final-line tag: `[STATUS: CONTINUE]`, `[STATUS: USER_DECISION]`, or `[STATUS: GEMINI_TASK]`. Use the protocol's exact definitions; do not omit the tag even in short acknowledgements. After reading it, re-read this file, `NEXT_ACTION.md`, and `CURRENT_STATE.md`.
