@@ -759,3 +759,11 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Authenticated report lookup must permit null Provider_Event_At, preserve null in the receipt record, use Receipt_Received_At for observation time, and leave Queue Delivered_At blank when DeliveryDateTime is missing/invalid. Signed callback time requirements remain unchanged.
 - Refined reference checks: TS-01…TS-25 and AF-01…AF-04 passed 29/29 isolated checks. They are patch-contract tests, not current workflow integration tests.
 - Detailed findings are in `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md` sections 11–13. No workflow/node, setting, provider request, registry, DB row, credential or permission was changed.
+
+# CURRENT STATE ADDENDUM — Poller manual path topology correction and timestamp acceptance (2026-11-19)
+
+- Corrected the earlier privacy assessment after tracing all trigger-to-GET paths. Poller's manual trigger builds a synthetic attempt/registration/report fixture and branches to the local synthetic response node. The non-synthetic Execute Workflow Trigger passes through report_lookup_authorized=false. Sender Adapter is the only allowed caller; its hard send lock is false, POST nodes are disabled and the Poller call is downstream of an accepted provider Attempt. No current manual path reaches a live report GET.
+- Therefore saveManualExecutions=true does not currently create an active raw-report PII exposure. Keep a future release gate: no manual live GET; preserve production success/error save=none and progress=false for child/caller; no raw logging/error echo. n8n redaction is Enterprise-only and does not remove stored data.
+- The actual active code defect is timestamp substitution: absent DeliveryDateTime becomes Poll time in Poller and again in Reconciler. Recommended source-scoped patch is recorded in the audit; missing provider event time must stay null for authenticated lookup, Receipt_Received_At remains observation time, Delivered_At stays blank.
+- A local independent reference evaluator passed TS-01…TS-23 (23/23). This tests proposed semantics, not deployed n8n integration.
+- No workflow node/setting, table, registry, provider endpoint, customer record or DB was changed.
