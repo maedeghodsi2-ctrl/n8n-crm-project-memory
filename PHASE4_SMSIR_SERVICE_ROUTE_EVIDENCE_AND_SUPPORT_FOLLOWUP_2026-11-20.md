@@ -1,3 +1,14 @@
+## Latest Gmail follow-up verification — 2026-11-20
+
+- Rechecked the existing SMS.ir thread `1a195a4cb75892a4`: it still contains only the four owner-sent messages dated Nov 1 (three messages) and Nov 8 (one message). No reply from `info@sms.ir` was found in the last 60 days.
+- Rechecked the follow-up draft. It had initially been addressed to the owner's own mailbox; this addressing error was corrected on 2026-11-20.
+- Current draft: `r-3020035260771406759`, thread `1a195a4cb75892a4`, recipient `info@sms.ir`. The recipient was read back after the correction.
+- **The draft remains unsent.** No Gmail reply/send action was performed.
+- The draft asks for an account-specific written answer on service-enabling the current line or a suitable replacement line, Bulk vs Verify eligibility for lifecycle messages, reachability to advertising-blocked recipients, template limits, `لغو ۱۱` / 11 / 12 handling, plan and tariff.
+- Preferred next path is an authenticated SMS.ir support ticket (so it can be routed to Web Service technical support and Line/Operator affairs). Alternatively, the corrected Gmail draft is ready; do not send it without the owner's explicit authorization.
+
+---
+
 # Phase 4 — SMS.ir service-route evidence review and support follow-up
 **Date:** 2026-11-20  
 **Status:** Official public documentation reviewed; account-specific provider decision still pending. Follow-up email draft prepared, not sent. Customer dispatch remains BLOCKED.
