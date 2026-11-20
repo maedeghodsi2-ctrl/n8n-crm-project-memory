@@ -1,3 +1,22 @@
+## FOUR-STAGE SYNTHETIC CRM → ANSWER CORE → PLANNING → WRITER CONTEXT PASS — 2026-11-20
+
+- Standalone harness: `TEMP - CRM Customer Context Adapter Contract Test (Synthetic / No I-O)`, workflow ID `t96SgIGIbTQutYC1`, latest draft `8a7f6223-7430-4aa2-9604-a573ad21fc78`, 4 nodes, inactive/unpublished (`active=false`, `activeVersionId=null`), and no credentials on any node.
+- Final clean execution: `5298` (`success`). All three processing stages passed.
+- CRM Customer Context Adapter: 18 fixture cases, 523 assertions, 523 PASS / 0 FAIL. Rejected/blocked cases do not emit downstream customer context.
+- Answer Core Build Answer Context: 17 contexts (14 accepted CRM contexts + 3 B002 catalog smoke contexts), 334 assertions, 334 PASS / 0 FAIL. The test executes the exact `Build Answer Context` code from the A001 pilot.
+- Planning + Writer Context (deterministic mocked agents, no LLM): 3 B002 scenarios, 46 assertions, 46 PASS / 0 FAIL. Executes the exact current Planning Context and Writer Context Code against mocked role outputs.
+- B002 product-only scenario: product `P-B-001` House Blend Coffee, Specification `250g`; selected Product ID correct; Writer source record retains `Source_Ref`; no price/currency/amount or stock/inventory fields.
+- B002 service-only scenario: service `S-B-003` Coffee workshop, Availability `unavailable`, Duration `90 minutes`; selected Service ID correct; Writer source record retains `Source_Ref`; no price/currency fields.
+- B002 combined scenario: requested domains exactly `product` + `service`; selected Product `P-B-001` and Service `S-B-003` simultaneously. Both source records and source refs survive Planning/Writer; no unrelated domain, price, currency, stock or inventory is introduced.
+- Context sizes: Answer Context 3,214–5,225 serialized characters across 17 contexts; Planning Context 6,012 / 6,081 / 7,565 chars for the three scenarios; Writer Context 6,780 / 6,877 / 8,397 chars. All pass their context-budget assertions.
+- B002 retains locale `de-DE`; A001 remains `fa-IR`. Canonical Business_ID + Customer_ID + Channel + Channel_Account_ID + Platform_User_ID + Identity_Binding_ID stay grouped in `metadata.identity_scope`, separate from Answer Core `customer.user_id`.
+- Deterministic role outputs are synthetic mocks. This stage validates context schemas, evidence filtering, candidate retention, selection and writer-source linkage—not LLM reasoning, generated answer quality, final Guard quality or real outbound delivery.
+- Safety: no network, credentials, live source read, real customer rows, Google Sheets/CRM/Postgres writes, Qdrant, provider send or LLM calls.
+- A001 Answer Core pilot remains 27 nodes, version `c2e6a2af-c0f6-4f98-b77c-634817b46d84`, inactive/unpublished. Main `bale_crm 2` remains 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished and untouched.
+- Next gate: when Groq TPD quota is available, run real six-role A001/fa-IR and B002/de-DE smoke turns through Response Guard using these same synthetic contexts. The future-memory Guard still needs fresh end-to-end LLM verification. Do not enable real customer-row reads, persistence or sending.
+
+---
+
 ## CRM ADAPTER → ANSWER CORE → PLANNING → WRITER CONTEXT — PASS 2026-11-20
 
 - Final verification run: execution 5296, status success, workflow `t96SgIGIbTQutYC1`, current draft `af8643e1-0b24-488b-b77a-8d302535217b`, 4 nodes, `active=false`, `activeVersionId=null`, all nodes have no credentials.
