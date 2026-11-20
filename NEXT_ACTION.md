@@ -1,3 +1,14 @@
+## FINAL VERIFICATION ADDENDUM — CRM Delta pilot — 2026-11-20
+
+- Latest pilot draft re-read: `5dc9e8fd-79af-49d8-8f3d-c6377fc12455`; 20 nodes / 5 groups; Manual Trigger only; inactive/unpublished; fixture restored to `baseline`.
+- Additional test 5171: same synthetic value already exists in customer facts; Prioritizer recognized it and Delta returned `no_change`. Execution 5170 had remained on baseline due a selector setup omission and is not counted.
+- Builder now carries `inbound_idempotency_key` alongside `inbound_event_ref`. Final post-change baseline 5172 passed with Guard=passed, answer_status=complete and Delta=no_change.
+- Final read of `bale_crm 2`: 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished; unchanged.
+- Full details and the initial opt-out failure/fix are recorded in `PHASE1_ANSWER_CORE_SYNTHETIC_CRM_DELTA_PILOT_REPORT_2026-11-20_FA.md`.
+- These are n8n execution IDs, not official TEST_INDEX/T-series acceptance tests. No persistence, live source access or release gate was performed.
+
+## PREVIOUS LATEST CONTINUATION — Answer Core + synthetic CRM State Delta — 2026-11-20
+
 ## LATEST CONTINUATION — Answer Core + synthetic CRM State Delta — 2026-11-20
 
 - Detailed report: `PHASE1_ANSWER_CORE_SYNTHETIC_CRM_DELTA_PILOT_REPORT_2026-11-20_FA.md`. The earlier six-role pilot report remains as the base report.
