@@ -740,3 +740,12 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Therefore the Poller's `saveManualExecutions=true` risk cannot be solved solely by setting `redactionPolicy=manual-only`. Before any live report GET, either disable saving manual execution data on the live-capable path or separate live GET into a restricted production-only subworkflow with success/error execution data not saved. Redaction can be defense-in-depth only.
 - Synthetic/manual report tests must stay isolated from provider GET and contain no real Mobile/MessageText.
 - No workflow setting, DB data, node or provider endpoint was changed. Report GET remains disabled.
+
+# CURRENT STATE ADDENDUM — Poller method-specific Verify/Bulk guard checked (2026-11-19)
+
+- Read-only review confirmed the Poller account/route validator keeps Verify and Bulk separate.
+- Verify: requires Pattern_Eligible, template ID, exact template sender-identity/route-reference match, and rejects any numeric Bulk line number.
+- Bulk: requires Bulk_Eligible, valid numeric line and exact line-number match.
+- Six synthetic route-guard cases PRM-01…PRM-06 passed 6/6. Not a live registry/provider test.
+- This static method-routing question is closed. Remaining report blockers are manual execution PII retention and false event-time fallback when DeliveryDateTime is absent.
+- No workflow, registry, provider or DB mutation was performed.
