@@ -1,3 +1,18 @@
+## Implementation progress addendum — 2026-11-20
+
+The minimum synthetic infrastructure slice is now implemented and merged via PR #6, merge commit \`b3f09a09f09388f178a3188ce7a59f9afb3a7c54\`. Final PostgreSQL 17.11 / Windows CI run [44734364718](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44734364718) passed all three jobs.
+
+Implemented physical migration IDs:
+- \`006_phase1_business_config_revision_engine\`
+- \`007_phase1_business_config_guarded_evidence_and_pinning\`
+- \`008_phase1_config_evidence_reverification\`
+
+CI covers migration Apply and reverse rollback, strict Config snapshot validation, Draft/Validate/Approve/Activation gates, synthetic Source Evidence, Evidence stale/replacement, Response Batch pin/read and direct runtime storage denial, the expanded 21-class retention matrix, two-session idempotent draft creation and competing Activation CAS.
+
+**This does not close Task 0 or the full release plan.** Current live Sheets metadata and source/cutover contract remain UNKNOWN/not revalidated; no real Source Binding or Money Unit verification exists. Package C1 and D must provide exact trusted evidence before any actual Business Config activation. Sheet projection/reconciliation, runtime adoption and C2/Answer Core integration remain separate follow-on work. Do not treat this implementation milestone as production authorization or as a completion mark for those open tasks.
+
+---
+
 # Business Config Revision Engine — Physical Release Plan
 
 > **For agentic workers:** Implement only after Task 0's owner/source/retention gates are satisfied. Use a disposable PostgreSQL sandbox and synthetic Config snapshots. Never write active Google Sheets or live runtime state during this plan.
