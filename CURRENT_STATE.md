@@ -1343,3 +1343,12 @@ This classification is based on an unofficial transcription of SMS.ir's API refe
 - The detailed SMS.ir API transcription remains explicitly unofficial; its warning about service-line activation for Bulk and its template-based Verify description are risk signals, not provider approval. Public SMS.ir-domain search did not expose account-specific route terms; the public root page timed out. The prior authenticated `GET /v1/templates` still returned zero.
 - Therefore method availability, line-purpose approval, blocked-recipient reachability, approved templates/content, prior consent, external 11/12 handling, and plan/tariff remain separate gates. No customer dispatch or registry approvals are authorized by these public sources.
 - Updated analysis: `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`.
+
+
+# CURRENT STATE ADDENDUM — unknown-sender STOP suppression prerequisite (2026-11-20)
+
+- A temporary read-only PostgreSQL capability check found PostgreSQL 17.1, role `crm_app`, no `pgcrypto` extension, and no available/executable `hmac(bytea,bytea,text)` function. The temporary SELECT-only branch was removed; no extension, role, schema, data or secret was changed.
+- The current receipt ledger keeps `sender_reference` as text and has no raw sender mobile/HMAC key. The known-customer confirmation table is not a durable unknown-sender suppression registry.
+- Unknown-sender exact STOP is currently classified as `stop_unmatched_sender_suppression` with `action=no_customer_mutation`, but no durable global/business suppression record is written. Do not claim this is persisted suppression.
+- A plain mobile SHA-256/MD5 digest is not an acceptable substitute. A keyed HMAC design is documented, but deployment is blocked until a high-entropy HMAC secret can be safely supplied through a protected credential/secret store outside workflow JSON, rows, logs and execution data.
+- Design and required acceptance tests: `PHASE4_INBOUND_UNKNOWN_SENDER_SUPPRESSION_DESIGN_2026-11-20.md`.
