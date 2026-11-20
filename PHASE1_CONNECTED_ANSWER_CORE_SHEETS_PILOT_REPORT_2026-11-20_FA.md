@@ -212,3 +212,12 @@ After the model quota is available, rerun the exact execution-5255 input on the 
 - The exact persistence-guard block was executed in a local unit harness using a synthetic CRM memory proposal and the 5255 future-memory wording. It rewrote the claim to state that customer changes are not saved in this pilot, set `answer_status=partial`, added unresolved `customer_state_update`, and changed Guard to `review_required`.
 - A contrasting sentence that only said the preference would be considered in the current conversation remained unchanged with `answer_status=complete` and Guard `passed`.
 - This validates the isolated code block only. A complete Form execution still must be rerun after Groq's TPD allowance is available; execution 5259 stopped before Response Guard.
+## 9. B002 Genericity Contract Harness — execution 5261
+
+- A separate inactive 2-node workflow was created: TEMP - B002 Genericity Contract Test (Synthetic / No I-O), ID t96SgIGIbTQutYC1, draft dde5b720-bf07-414b-bc6d-627c3eaa052e, no credentials.
+- Execution 5261 completed successfully; 12/12 deterministic assertions passed.
+- Covered: B002 German café context; canonical Product/Service field mapping; tenant source filtering with A001 decoy rows; unknown stock; unknown vs unavailable; duration vs pre-order lead time; price blocked without verified money-unit evidence; composite A001/B002 identity; completed/refunded/pending purchase states; last five complete turns; and omission of unverified money/stock fields from model projection.
+- Harness uses embedded synthetic data only: no live Sheets/CRM/customer reads, no credentials, network, LLM calls, writes, Qdrant or provider/send operations.
+- The source workbook defines 18 adapter fixtures; this run covers a focused deterministic subset, not all 18.
+- The A001 Answer Core pilot was restored to 27 nodes at c2e6a2af-c0f6-4f98-b77c-634817b46d84; the main bale_crm 2 remains unchanged/inactive at 29891f5a-6702-43e5-a485-e6567da7a465.
+- Groq TPD still blocks fresh end-to-end LLM verification of the final memory-promise Guard and German-language Answer Core smoke tests. The isolated guard unit test remains the only fresh verification for that final change.
