@@ -283,3 +283,20 @@ The three B002 scenarios verify product-only, service-only and combined product+
 Planning and Writer context budgets passed: 6,012 / 6,081 / 7,565 and 6,780 / 6,877 / 8,397 serialized characters for the product, service and combined scenarios respectively. Answer Context serialized lengths range from 3,214 to 5,225 characters.
 
 Scope remains deterministic/synthetic: role outputs were mocks, not Groq/LLM. This proves current context and evidence-filtering interfaces, not LLM answer quality or outbound Guard behavior. No live data, credentials, network, customer rows, persistence, Qdrant or provider/send calls occurred.
+## 12. Full synthetic pipeline including Guard and CRM Delta Candidate — execution 5307
+
+**Workflow**: `TEMP - CRM Customer Context Adapter Contract Test (Synthetic / No I-O)`, ID `t96SgIGIbTQutYC1`, draft `0bde79fd-5f5f-4a11-b8ea-4fef143d949b`, 7 nodes, inactive/unpublished, no credentials.
+
+**Execution 5307: SUCCESS**
+- CRM Customer Context Adapter: 18 fixtures; 523/523 assertions PASS.
+- Build Answer Context: 17 accepted inputs; 334/334 assertions PASS.
+- Planning + Writer Context: 3 B002 product/service/multi-domain scenarios; 46/46 assertions PASS with mocked agent outputs.
+- Response Guard synthetic integration: 3/3 checks PASS.
+- Response Guard persistence-claim contract node: 6 cases; 8/8 checks PASS. It distinguishes current-turn wording from future-memory promises and requires a successful customer-state persistence receipt before a save claim is allowed.
+- Exact Build CRM State Delta Candidate code: 3 scenarios; 8/8 checks PASS. Durable negative preference yields a candidate-only proposal; a transient product request suppresses the preference proposal; explicit purchase intent yields a `buying_signals` candidate, not a completed transaction. All three retain `persistence.attempted=false` and `persisted=false`.
+
+**Important limitations**
+- Customer State/CRM agent outputs and Response Strategy output are deterministic mock fixtures, not LLM responses. This does not yet test six-role reasoning, actual Writer quality, a live Form end-to-end execution, or German final-response quality.
+- The exact Guard and Delta code paths are tested synthetically, but no actual state persistence receipt or write exists.
+- No network, credentials, live source/customer reads, Sheets/CRM/Postgres writes, Qdrant, provider/send, LLM call or persistence attempt occurred.
+- Groq TPD remains the blocker for a fresh actual six-role Form run. Keep all workflows inactive/unpublished and do not attach real Customer_State/CRM_Final.
