@@ -1,3 +1,21 @@
+## PHASE 4 — Unknown STOP business-scope propagation verified — 2026-11-20
+
+- Fixed the Resolver output for `stop_unmatched_sender_suppression`: when the destination line is uniquely verified, retain its `Business_ID` even when no contact exists. `Customer_ID` and `Recipient_Reference` remain null. No customer is created or mutated.
+- Latest Resolver acceptance row id **13** (`PH4-INBOUND-SENDER-RESOLVER-2026-11-20-05`) is **19/19 PASS**; execution **5529** persisted the minimized evidence showing Business_ID `TEST-BIZ-RED`, no customer/reference, unique verified line, and no raw phone/message exposure.
+- Destination-line routing post-change execution **5549**: **5/5 PASS**, latest evidence row id **5**, cleanup verified, zero leftovers.
+- Resolver final draft version `b17189b8-1358-49c2-a09b-8b27ddcee284`; inactive/unpublished, caller policy `none`. Both acceptance workflows are inactive/unpublished. No provider call or real send.
+- This closes business-scope propagation only. Durable unmatched STOP suppression remains **NOT IMPLEMENTED**.
+
+## PHASE 4 — HMAC integration design refined — 2026-11-20
+
+- Updated the design with exact insertion points: HMAC in the Resolver before raw number discard; sanitized token passed to the inbound receipt ledger; dedicated unmatched-STOP branch in the Processor persists/readbacks an idempotent ledger entry; Sender Adapter checks the same token before Attempt creation.
+- Explicitly avoid overloading `sender_reference`; add dedicated receipt token/scope/key-version fields only after the credential and database migration are approved.
+- Added strict canonicalization gates because the current `replace(/\\D/g,"")` implementation is too permissive for a cryptographic identity key. Only explicitly enumerated Iranian mobile forms should be accepted, canonicalized to E.164, and all malformed inputs rejected.
+- Crypto v2 remains untested at runtime. The connected node schema exposes HMAC/SHA256/HEX and a `crypto` credential reference, but its generated schema omitted the documented HMAC Value field. Credential inventory is zero. Desktop Commander remains disconnected; `N8N_ENCRYPTION_KEY` backup/recovery is unverified.
+- No Crypto credential, production secret, suppression table or HMAC workflow node was created. The design draft and latest test evidence are linked in [NEXT_ACTION.md](NEXT_ACTION.md).
+
+---
+
 ## PHASE 4 — Synthetic HMAC algorithm vectors prepared — 2026-11-20
 
 - Local Crypto v2 schema check confirmed HMAC / SHA256 / HEX and credential reference type `crypto`; project credential inventory = 0 existing `crypto` credentials.
