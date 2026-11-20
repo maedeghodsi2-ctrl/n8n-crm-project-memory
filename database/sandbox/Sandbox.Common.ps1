@@ -8,8 +8,8 @@ $script:Phase1ExpectedChecksums = @{
     "004a_business_registry" = "01195a1ec9aa86274a4cfbb9d6dc583699f3398c3a5e7a9b31af00e5834a6b8a"
     "005_phase1_retention_policy_and_purge" = "606720a46107644d3cb83bed92d8848993452e0a7ecc6c3e826b6b6ccf1e6d0a"
     "006_phase1_business_config_revision_engine" = "ac1dd77f9191b765158083cbae03c2c5e14daffcf3a862c8f849ae861daeaf72"
-    "007_phase1_business_config_guarded_evidence_and_pinning" = "67cb969c6932e3bc57d699ef197cb07915fc7c790559e037705e76f0f1f34f55"
-    "008_phase1_config_evidence_reverification" = "2f38aeb631902a9baabae0dd40bcb66d1261a4882bb1c958a5e255498b40f2fb"
+    "007_phase1_business_config_guarded_evidence_and_pinning" = "064e1fbede9d3ddb69ef82e0c8373ce11966b1a03823f8420b070fd0045dca43"
+    "008_phase1_config_evidence_reverification" = "42c69d5f3e08476312973baa019754d171694ef49d2de0aa3c4f989ff93912ae"
 }
 
 function Invoke-Phase1Compose {
