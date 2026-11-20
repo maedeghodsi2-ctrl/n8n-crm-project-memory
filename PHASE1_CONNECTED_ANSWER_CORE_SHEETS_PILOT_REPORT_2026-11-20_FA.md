@@ -241,3 +241,12 @@ The actual `Build Answer Context` Code produced `answer-context/0.1.0` for 14/14
 Canonical identity is preserved separately from the provider user ID: `customer.user_id` stays Platform_User_ID for the existing Answer Core contract; `customer.context.metadata.identity_scope` retains Business_ID, Customer_ID, Channel, Channel_Account_ID, Platform_User_ID and Identity_Binding_ID together, protecting it against the 12-key top-level metadata compaction limit.
 
 The integration is synthetic-only and no-I/O. It does not read real Customer_State/CRM_Final rows, perform Sheet/CRM/Postgres/Qdrant operations, call Groq/LLM, or send messages. Main `bale_crm 2` remains untouched and all workflows remain inactive/unpublished.
+## 12. Final B002 Product/Service → Answer Context smoke test — execution 5290
+
+Execution 5290 is the latest complete run of the isolated 3-node synthetic harness. Adapter stage passed 18/18 fixtures and 523/523 assertions. Answer Core projection passed 16 contexts and 310/310 assertions.
+
+The 16 projected inputs are the 14 accepted/accepted-with-warning CRM customer-context fixtures plus two explicit B002 smoke contexts. `B002-PRODUCT-SMOKE-001` requests only product and carries House Blend Coffee / 250g. `B002-SERVICE-SMOKE-001` requests only service and carries Coffee Workshop / unavailable / 90 minutes. Both are in locale de-DE. Price, currency, stock and inventory are excluded from the model-facing projection.
+
+The bridge executes the exact `Build Answer Context` Code from the isolated A001 pilot. It passed the existing `answer-context/0.1.0` contract and `response-context-budget/1.0.0` guard for all 16 inputs. Canonical tenant identity remains separately stored under `customer.context.metadata.identity_scope` and is not conflated with provider Platform_User_ID.
+
+All operations remain synthetic/no-I-O: no live source, real customer rows, credentials, network, LLM/Groq, writes, Qdrant or provider/send calls. This is context-contract verification, not a six-role model run. Groq TPD previously blocked end-to-end verification of the newest final memory-promise Guard; that remains open.
