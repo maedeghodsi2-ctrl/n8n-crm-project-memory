@@ -1171,3 +1171,19 @@ This addendum supersedes earlier "no send / owner test pending" statements above
 - Main and Sender Adapter remain inactive. Sandbox and Production POST nodes remain disabled. Static send authorization remains false. Owner dispatcher and delivery report Poller remain inactive/locked.
 - No provider calls or real customer messages occurred during these tests.
 - Full specification and evidence: `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`.
+
+
+# CURRENT STATE ADDENDUM — method-specific SMS.ir response classifier hardened (2026-11-20)
+
+- Sender Adapter `zYwfMU6WC4HgqDc2` now enforces exact request/response method shape and exactly one requested recipient before classifying a positive provider result.
+- Bulk only accepts a one-element `data.messageIds[]` result. Verify only accepts the single `data.messageId` result. A wrong response shape is not treated as success.
+- Bulk `messageIds[0] = 0` and provider API status 115 are classified as a known blacklist rejection. Bulk `messageIds[0] = null` is classified as invalid-number-or-message-too-long; the source does not distinguish those causes.
+- Malformed/ambiguous responses, an incorrect recipient count, and HTTP 5xx remain `submission_unknown_requires_manual_reconciliation`. Every path has automatic retry disabled.
+- Synthetic execution **5280**: **11/11 PASS** using the actual response normalizer. It included valid Bulk, blacklist zero, null, API 115, multiple IDs, wrong Bulk single-ID shape, empty array, valid Verify single-ID, wrong Verify array shape, HTTP 500, and a request with multiple mobiles.
+- Acceptance row recorded in `Phase4_SMSir_Bulk_Response_Acceptance`: `PH4-SMSIR-PROVIDER-RESULT-CLASSIFIER-2026-11-20`. `Provider_Called=false`, `Real_Send_Performed=false`, `Raw_PII_Exposed=false`; no operational Attempt or customer permission was created.
+- Sender Adapter manual execution saving is now false. Execution progress, success data and error data saving are also false/none.
+- Read-back after execution: outbound-line registry=0, template registry=0, contact permissions=0, operational `Phase4_Message_Attempts`=0. Owner test Attempt history remains two separate historical owner-only rows.
+- Sender Adapter remains inactive; both Sandbox and Production POST nodes remain disabled; immutable manual-send lock remains false.
+- Full detail: `PHASE4_SMSIR_PROVIDER_RESULT_CLASSIFIER_2026-11-20.md`.
+
+This classification is based on an unofficial transcription of SMS.ir's API reference and still requires provider/account confirmation. It does not approve service-line reachability or authorize customer sends.
