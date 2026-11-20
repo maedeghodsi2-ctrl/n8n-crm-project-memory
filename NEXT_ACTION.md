@@ -4193,3 +4193,12 @@ The exact four-node patch is:
 4. Receipt Reconciler `Update Attempt From Verified Receipt`: remove Request_Finished_At from mapping; retain separate Receipt_Reconciled_At.
 
 Reference checks: TS 25/25 + AF 4/4 + QF 4/4 = **33/33**. They verify intended patch behavior only; no n8n node was changed or run. Keep all GET/POST nodes and hard locks unchanged, and do not fetch a live report or send SMS. The refined static privacy-path assessment is: manual Poller path synthetic-only; live GET behind production child-call and current hard locks; production execution save success/error none + progress false; Enterprise-only Redaction is not a required dependency.
+
+# NEXT ACTION — apply two timestamp corrections under approved Phase 4 release gate (2026-11-19)
+
+- Two active mapping defects are now proven by read-only code review:
+  1. Poller and Receipt Reconciler substitute poll/processing time for a missing nullable SMS.ir DeliveryDateTime. Fix: null Provider_Event_At for authenticated report lookup when timestamp is absent; Receipt_Received_At remains observation time; Delivered_At remains blank.
+  2. Receipt Reconciler overwrites Attempt Request_Finished_At (originally set and verified by Sender Adapter as send-request completion) with Receipt_Received_At. Fix: remove Request_Finished_At from the receipt update; retain existing Receipt_Reconciled_At for reconciliation.
+- Manual PII exposure finding was narrowed: manual Poller branch is synthetic-only; live GET path is hard-locked; no current manual route reaches provider report GET. Keep production no-save settings and prevent future manual live GET before releasing the lock.
+- Synthetic reference checks: TS-01…TS-23 23/23 + AT-01…AT-06 6/6 = 29/29. Not deployed integration evidence.
+- Next physical step only after platform-owner release gate: apply these two small node-level corrections; run synthetic Poller→Reconciler tests for timestamp present/absent/invalid and verify Request_Finished_At preserved; confirm cleanup count zero. Do not enable provider GET, change report lock or activate workflows.
