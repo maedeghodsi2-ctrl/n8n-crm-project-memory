@@ -6,6 +6,7 @@ CREATE TEMP TABLE m006_config_test_context (
  business_id text NOT NULL,
  revision_id uuid,
  snapshot_hash text,
+ money_hash text,
  evidence_id uuid,
  response_batch_id uuid,
  invalid_revision_id uuid
@@ -116,7 +117,7 @@ RESET SESSION AUTHORIZATION;
 SET SESSION AUTHORIZATION phase1_config_editor_test;
 DO $create_draft$
 DECLARE v_business text; v_result jsonb; v_snapshot jsonb; v_hash text; v_revision uuid;
- v_replay jsonb; v_conflict jsonb; v_cas jsonb;
+ v_replay jsonb; v_conflict jsonb; v_cas jsonb; v_effective timestamptz:=pg_catalog.clock_timestamp();
  v_profile text:='{"schema":"money-unit/v1","profile_version":1,"currency_code":"EUR","unit_definition_id":"EUR_CENT_V1","source_denomination":"EUR_CENT","base_unit":"EUR_CENT","factor_to_base":"1","amount_precision":2}';
 BEGIN
  SELECT business_id INTO v_business FROM pg_temp.m006_config_test_context;
@@ -129,9 +130,10 @@ BEGIN
  );
  v_result:=crm_control.create_business_config_draft(
   v_business,NULL,v_snapshot,'synthetic valid Config draft',
-  'm006-valid-create-001',pg_catalog.clock_timestamp(),NULL
+  'm006-valid-create-001',v_effective,NULL
  );
- IF v_result->>'outcome'<>'draft_created' OR v_result->>'config_version'<>'r1' THEN
+ IF v_result->>'outcome'<>'draft_created'
+  OR v_result->>'config_version'<>'r'||(v_result->>'revision_sequence') THEN
   RAISE EXCEPTION 'M006 smoke: valid draft creation failed: %',v_result;
  END IF;
  v_revision:=(v_result->>'revision_id')::uuid;
@@ -144,7 +146,7 @@ BEGIN
 
  v_replay:=crm_control.create_business_config_draft(
   v_business,NULL,v_snapshot,'synthetic valid Config draft',
-  'm006-valid-create-001',pg_catalog.clock_timestamp(),NULL
+  'm006-valid-create-001',v_effective,NULL
  );
  IF v_replay->>'revision_id'<>v_revision::text OR v_replay->>'snapshot_hash'<>v_hash THEN
   RAISE EXCEPTION 'M006 smoke: exact idempotent replay did not return original revision: %',v_replay;
@@ -152,7 +154,7 @@ BEGIN
  v_conflict:=crm_control.create_business_config_draft(
   v_business,NULL,v_snapshot||'{"response_style_json":{"schema_version":"1.0","greeting_enabled":false}}'::jsonb,
   'changed request with same idempotency key','m006-valid-create-001',
-  pg_catalog.clock_timestamp(),NULL
+  v_effective,NULL
  );
  IF v_conflict->>'outcome'<>'idempotency_conflict' THEN
   RAISE EXCEPTION 'M006 smoke: changed request key did not conflict: %',v_conflict;
@@ -257,6 +259,14 @@ END;
 $blocked_activation$;
 RESET SESSION AUTHORIZATION;
 
+-- Compute the profile hash using the schema owner; runtime/source roles cannot call hash helpers directly.
+SET ROLE crm_owner;
+UPDATE pg_temp.m006_config_test_context c
+SET money_hash=crm_control.business_config_text_hash(r.config_snapshot->>'price_currency_unit')
+FROM crm_control.business_config_revisions r
+WHERE r.business_id=c.business_id AND r.revision_id=c.revision_id;
+RESET ROLE;
+
 -- Only the restricted synthetic source-verifier principal may create exact evidence.
 SET SESSION AUTHORIZATION phase1_source_verifier_test;
 DO $record_evidence$
@@ -267,10 +277,7 @@ BEGIN
   c.business_id,c.revision_id,c.snapshot_hash,
   'aaaaaaaa-0000-4000-8000-000000000007'::uuid,
   'synthetic_test_source','synthetic-schema-v1','sale_price',
-  crm_control.business_config_text_hash(
-   (SELECT config_snapshot->>'price_currency_unit'
-    FROM crm_control.business_config_revisions WHERE revision_id=c.revision_id)
-  ),
+  c.money_hash,
   'EUR_CENT_V1','synthetic:evidence:m006','2030-01-01 00:00:00+00'::timestamptz,
   'm006-source-evidence-001','synthetic source profile verified'
  );
