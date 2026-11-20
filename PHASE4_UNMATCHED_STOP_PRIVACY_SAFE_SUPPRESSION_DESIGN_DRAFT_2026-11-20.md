@@ -107,6 +107,43 @@ No raw phone, message body, customer name or destination-line number is stored. 
 7. Outbound dispatch computes the corresponding token for the candidate recipient and checks every applicable scope before creating/sending an Attempt. Any HMAC credential failure, missing key version, lookup error, duplicate/ambiguous token row, or unavailable suppression ledger blocks dispatch; no fallback route or bypass.
 8. Keep suppression checks independent from marketing/service message class and from the SMS.ir line-eligibility gate. Passing one does not imply the other.
 
+### 5.1 Concrete integration point in the existing Phase 4 workflows
+
+The current graph has this order:
+
+`SMS.ir latest receipt → Parse → Normalize Inbound SMS and Command → Resolve Unique Verified Inbound Business Line → Resolve Unique Inbound Sender Contact → Evaluate Inbound Command Eligibility → Build PII-Minimized Inbox Record → Insert into inbound_receipt_ledger → Claim / Processor`.
+
+The Resolver runs before raw mobile is discarded from the minimized receipt. It is therefore the correct place to compute the HMAC; do not try to reconstruct identity later from `sender_reference` because an unmatched sender has no CRM recipient reference.
+
+Verified change already made: for `stop_unmatched_sender_suppression`, the Resolver now returns the `Business_ID` from the uniquely verified inbound line while keeping `Customer_ID=null` and `Recipient_Reference=null`. Synthetic Resolver acceptance row id 13 confirms this exact behavior at 19/19 PASS. This is business-scope propagation only, not suppression persistence.
+
+Planned node/data flow (not implemented):
+1. In `Evaluate Inbound Command Eligibility`, emit a temporary HMAC input only when `status=stop_unmatched_sender_suppression`, the inbound line is uniquely verified, and a Business_ID exists. The canonical HMAC input is `PH4|SUPPRESSION|v1|business|{Business_ID}|sms|{canonical_E164}`.
+2. Immediately run Crypto v2 HMAC SHA256/HEX using the dedicated Crypto credential. The HMAC input must come from the temporary item field, not from a static literal. Do not create the token for malformed mobiles, missing/ambiguous lines, unknown business, `شروع`, unrecognized text, or unsupported `11` scope.
+3. Immediately follow the HMAC node with a sanitizing Code node that builds a strict allowlist output. It must discard `normalized_mobile`, raw mobile, destination line number and the temporary HMAC input; retain only `Business_ID`, `Suppression_Scope`, `Recipient_Token`, `Key_Version`, `Provider_Receive_ID`, command/status and opaque line reference. Never log the intermediate item.
+4. Add explicit columns to `phase4_smsir.inbound_receipt_ledger` for the token, scope and key version, or define another atomic hand-off table. Do not overload `sender_reference`, which is the existing CRM opaque reference and must stay null for an unknown sender.
+5. In the Processor, branch after an active claim but **before** `Read Current Contact Permission` when the claimed row is an unmatched STOP with a verified business scope and token. Upsert the suppression ledger using a unique idempotency constraint, read the exact row back, and finalize the inbox receipt only after token persistence is verified. If any persistence/readback/claim condition fails, leave the receipt blocked/retryable under the claim policy and block outbound.
+6. In the Sender Adapter, compute the same token for the candidate Business_ID + SMS recipient and query all applicable active suppression scopes before creating the outbound Attempt. The check must be fail-closed: unavailable credential, no key version, Crypto error, missing ledger, query error, or ambiguous duplicate active rows means **no Attempt and no send**.
+7. Keep the existing contact-permission mutation for known STOP senders. The HMAC ledger is the additional unmatched-sender control. Provider/operator `11` remains a separate scope, awaiting provider confirmation; do not implement a provider-global key namespace yet.
+
+The Processor currently expects a verified Customer_ID and a unique Contact Permission row before its contact mutation code. An unmatched STOP must therefore get a dedicated no-customer branch; do not weaken the existing contact identity checks to make it pass.
+
+### 5.2 Strict mobile canonicalization is required before HMAC
+
+The current Resolver normalizer maps Persian/Arabic digits and uses `replace(/\\D/g,"")`. This is acceptable for the existing synthetic contract cases but is too permissive as the final HMAC identity canonicalizer because arbitrary unexpected characters can be silently stripped.
+
+Before any production token:
+- Map only the documented Persian/Arabic digits to ASCII.
+- Permit only explicitly agreed formatting characters (for example, a single leading `+`, ASCII/Persian/Arabic digits, spaces, parentheses and hyphens); reject all letters, extensions, extra plus signs and other punctuation.
+- After removing only permitted separators, accept only explicitly enumerated Iranian mobile forms: `+989xxxxxxxxx`, `00989xxxxxxxxx`, `989xxxxxxxxx`, `09xxxxxxxxx`, and (only if SMS.ir actually returns it) `9xxxxxxxxx`.
+- Canonicalize every accepted form to `+98` plus the same ten-digit national mobile suffix. Do not guess country codes or add fuzzy repair.
+- The output value may exist only transiently for HMAC calculation. Persist only the HMAC token. Reject malformed input before creating a token.
+- Add positive tests for every accepted format/digit set and negative tests for letters, embedded junk, multiple plus signs, extensions, extra/short digits, foreign country codes and ambiguous formats. Verify that all accepted forms for the same number produce the same token.
+
+### 5.3 HMAC vector verification status
+
+The five test vectors in §7.1 were independently recomputed with the standard HMAC-SHA-256 implementation and match their recorded HEX values. This verifies the reference arithmetic and UTF-8/input-scope definition only. It does **not** prove the local n8n Crypto v2 node's runtime configuration, credential binding, UI field mapping, or encryption-key recovery.
+
 ## 6. Key rotation and retention
 
 HMAC tokens cannot be re-keyed from the old token alone. A future rotation plan must therefore:
