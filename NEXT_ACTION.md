@@ -1,3 +1,33 @@
+## PHASE 4 — Next actions under one-business-per-workflow architecture — 2026-11-20
+
+Architecture fixed by owner:
+- Each deployed Phase 4 workflow serves **one business only**.
+- Each business has its own workflow and Google Drive/storage connection; initial setup is manual.
+- One fixed Business_ID is entered at setup. No runtime customer-to-business selection, tenant resolution, or cross-workflow search.
+- The inbound line registry validates the line registered for this one workflow; all line records in the installation must use the same fixed Business_ID.
+
+Completed and do not rerun unless code changes:
+- Single-business Resolver acceptance: execution **5589**, evidence row **15**, run `PH4-INBOUND-SENDER-RESOLVER-2026-11-20-07`: **27/27 PASS**.
+- Strict Iranian mobile canonicalization: +98 / 0098 / 09 forms, Persian and Arabic digits and permitted separators accepted; letters, multiple plus signs, extension and short input rejected.
+- Post-change single-business inbound line validation: execution **5583**, evidence row **6**, run `PH4-INBOUND-LINE-ROUTING-2026-11-20-02`: **5/5 PASS**.
+- Resolver, acceptance harness and line routing harness inactive/unpublished; Resolver caller policy `none`. Test fixture tables return zero.
+
+Next work, in order:
+1. **Host-side encryption-key recovery:** when Desktop Commander connects, inspect only whether `N8N_ENCRYPTION_KEY` is configured persistently, its source, backup reference and restore-test status. Never reveal or copy the key value.
+2. **Crypto v2 UI/runtime proof:** verify the live HMAC Value field and dedicated `crypto` credential reference using a disposable synthetic credential. No Crypto credential currently exists and no connected tool can create one. Do not use a workflow text parameter for the secret.
+3. **Implement one-installation STOP suppression only after gates 1–2 and retention approval:** use the fixed Business_ID from manual setup in `PH4|SUPPRESSION|v1|installation|{Configured_Business_ID}|sms|{Canonical_E164}`; create one ledger for this business workflow, add explicit token/key-version handoff fields, branch unmatched STOP in the Processor, verify idempotent persistence, and check the same token in the Sender Adapter before Attempt creation. Any Crypto/lookup/readback failure blocks dispatch.
+4. **Keep `11` and `12` separate** under the existing command contract. Do not add provider-wide cross-installation suppression or a multi-business namespace unless SMS.ir/operator gives a written requirement and the owner approves it.
+5. **Independent SMS.ir approval gate:** obtain written confirmation for service-line eligibility, message purpose/route, advertising-blocked recipients, Verify templates, `لغو ۱۱` / 11 / 12 handling and tariff. Correct Gmail draft `r-3020035260771406759` to `info@sms.ir` remains UNSENT; no reply exists.
+
+Do not activate inbound live GET, customer Sender Adapter, Owner dispatch or report retrieval. Do not create a production key, Credential or suppression ledger until key backup/recovery, Crypto runtime, retention and owner key custody are proven. No customer SMS is authorized.
+
+Detailed evidence:
+- [Inbound command/Resolver acceptance](PHASE4_INBOUND_COMMAND_AND_PROCESSOR_ACCEPTANCE_2026-11-20.md)
+- [Single-business unmatched STOP HMAC design](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md)
+- [SMS.ir service route evidence](PHASE4_SMSIR_SERVICE_ROUTE_EVIDENCE_AND_SUPPORT_FOLLOWUP_2026-11-20.md)
+
+---
+
 ## PHASE 4 — Next bounded actions after unknown STOP business-scope fix — 2026-11-20
 
 Completed since the prior checkpoint:
