@@ -1,3 +1,19 @@
+## INTERACTIVE ANSWER CORE PILOT — FORM INPUT + SYNTHETIC CRM CONTEXT — 2026-11-20
+
+- Owner architecture: each Business uses its own Google account/data space; onboarding staff choose exact workbook/tabs; bind a fixed credential to that Business workflow; keep immutable Business_ID. No fuzzy runtime source discovery or arbitrary dynamic credential selection.
+- Current isolated pilot: `TEMP - Answer Core Interactive Pilot (Read-only / No Send)`, workflow ID `SOCV6GS0ZXJKUJTj`, 27 nodes, current draft `11405eea-ec61-4bba-95d4-a5a9e13325d2`, inactive and unpublished. It has a Manual Trigger for synthetic regression and a Form Trigger `Pilot Message Form` with a required customer-message textarea and a synthetic customer-scenario dropdown.
+- The Form path reads only the fixed A001 Product (20 rows) and Services (50 rows) tabs, through the already-connected static Google Sheets credential. It projects allowlisted non-price fields before model analysis. Product Price/Inventory and Service Availability are excluded. It reads no real Customer_State/CRM_Final rows.
+- Synthetic customer scenarios: new customer; returning customer with known Peugeot 206; open synthetic complaint; correction conflict from stored Peugeot 206 to proposed Peugeot 207. Customer profiles/case examples are explicitly synthetic and never treated as real order/customer records.
+- Verified form runs: 5218 complaint safe refusal (no false follow-up claim; unable_to_verify); 5220 service-only lookup (service domain only; engine oil service rows 2001/2002; 30-minute answer; Guard PASS); 5221 Product 10W40 (only Product 1004; Guard PASS; clean final form response); 5222 missing price/inventory (partial, both unresolved; no fabricated values); 5224 conflicting vehicle correction (candidate review_required, no persistence); 5226 combined Product+Service (Products 1001/1006 + Service 2001; complete, Guard PASS); 5227 explicit vehicle fact extraction (candidate_ready, Persian digit quote validated, no persistence).
+- Main positive combined answer: two registered Peugeot 206 5W30 options and 30-minute engine-oil service. Dynamic form input is used; the previous fixed question is no longer used in the connected path.
+- CRM delta is candidate-only. The tested form output explicitly reports `crm_state_saved=false` and `message_sent=false`. No sheet writes, real customer-row reads, database/DDL/permission changes, Qdrant operations, Provider/Bale calls, live send/receive or deployment occurred.
+- C1 boundary remains: this is only the owner-directed, exact-tab, fixed-credential, read-only A001 catalog pilot. It does not change Crosswalk flags or authorize C1 registry DDL/real rows, a general Source Reader/Scheduler, real Customer_State reads, or CRM persistence.
+- Main `bale_crm 2` (ID `5JoiNHqrA5YFLnYS`) remains 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished/untouched.
+- Report: `PHASE1_CONNECTED_ANSWER_CORE_SHEETS_PILOT_REPORT_2026-11-20_FA.md`.
+- Next safe work: improve the form's reusable regression coverage and simulated multi-turn customer-state handling; keep actual customer-row access and transactional persistence outside this pilot until their explicit source/transaction boundaries are ready.
+
+---
+
 ## CONNECTED ANSWER CORE SHEETS PILOT — OWNER MODEL RECORDED / READ-ONLY PASS — 2026-11-20
 
 - Owner architecture decision: each Business has a separate Google account and data space; exact workbook/tabs are selected by our team at initial onboarding; use fixed static credential and business-specific workflow; generate display names from company metadata if helpful, but keep immutable Business_ID as internal identity. Do not add runtime fuzzy resource discovery or arbitrary dynamic Credential selection.
