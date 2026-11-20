@@ -1,3 +1,12 @@
+## SUPERSEDING V1 SIMPLIFICATION — M006 is conditional, not an initial prerequisite
+
+The initial Phase 1 receive mode remains webhook-based. M006's independent poll safe-ack cursor is only required for a polling adapter or webhook-to-polling cutover. Therefore remove M006 from the critical path for the first V1 platform/Answer Core. Preserve its design as a future contract and build it only when polling is introduced.
+
+Current core order: existing 004a Registry → M005 retention/lifecycle → B Config → C1 disabled Source Binding → D Money Unit/evidence/Guard → B real Config activation → C2 Resolver/Sync/Qdrant → separate durable webhook Answer Core/Gateway/Customer State/Outbox integration. M006 comes later only for a polling release.
+
+The durable webhook early-ack defect must be solved by commit-before-ack through the existing inbound PostgreSQL API; M006 does not solve it. The unmanifested legacy 005 poll prototype remains excluded and unchanged.
+
+---
 ## SUPERSEDING ENGINEERING DEFAULTS — 2026-11-20
 
 The platform owner has instructed engineering to choose routine technical defaults from the existing architecture and structural constraints, selecting the simplest effective V1 without removing required capability. This document's older wording that sends routine A1–A6 settings, retention tiers, role names or migration labels back to the owner is superseded by `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md`.
