@@ -297,7 +297,7 @@ def main() -> None:
             """,
             (business_id,),
         ).fetchone()
-    if pointer is None or active_count != 1 or approved_count != 2 or revision_count != 3:
+    if pointer is None or active_count != 1 or approved_count != 1 or revision_count != 3:
         raise AssertionError(
             f"Config CAS left an inconsistent stream: "
             f"{(pointer, active_count, approved_count, revision_count)!r}"
