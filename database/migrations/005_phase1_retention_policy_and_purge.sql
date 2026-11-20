@@ -46,7 +46,7 @@ VALUES
 ('provider_update_conflict_detail','BUSINESS','BASE',true,true,ARRAY['disposition_at'],ARRAY['REDACT_CONTENT','ARCHIVE_THEN_REDACT'],'M003 conflict detail after explicit disposition'),
 ('inbound_canonical_payload','BUSINESS','BASE',true,true,ARRAY['received_at','terminal_at'],ARRAY['REDACT_CONTENT','ARCHIVE_THEN_REDACT'],'Customer inbound canonical payload'),
 ('inbound_conflict_detail','BUSINESS','BASE',true,true,ARRAY['disposition_at'],ARRAY['REDACT_CONTENT','ARCHIVE_THEN_REDACT'],'Conflicting inbound payload and diagnostics'),
-('response_content','BUSINESS','BASE',true,true,ARRAY['created_at'],ARRAY['REDACT_CONTENT','ARCHIVE_THEN_REDACT'],'Response and content-bearing Guard data'),
+('response_content','BUSINESS','BASE',true,true,ARRAY['created_at','first_seen_at'],ARRAY['REDACT_CONTENT','ARCHIVE_THEN_REDACT'],'Response and content-bearing Guard data'),
 ('outbound_message_content','BUSINESS','BASE',true,true,ARRAY['terminal_at'],ARRAY['REDACT_CONTENT','ARCHIVE_THEN_REDACT'],'Prepared outbound message body'),
 ('provider_receipt_detail','BUSINESS','BASE',true,true,ARRAY['applied_at'],ARRAY['REDACT_CONTENT','ARCHIVE_THEN_REDACT'],'Provider delivery/read receipt detail'),
 ('customer_state_delta_detail','BUSINESS','BASE',true,true,ARRAY['terminal_at'],ARRAY['REDACT_CONTENT','ARCHIVE_THEN_REDACT'],'Committed/no-change extraction delta and provenance'),
@@ -395,24 +395,37 @@ ALTER TABLE crm_identity.identity_operations ADD CONSTRAINT identity_operation_r
 CREATE FUNCTION crm_control.validate_retention_policy_interval()
 RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,crm_control
 AS $function$
+DECLARE v_scope_key text;
 BEGIN
- IF TG_OP<>'INSERT' THEN
-  RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Retention policy versions are immutable in V1';
+ IF TG_TABLE_NAME='retention_policies' THEN v_scope_key:=NEW.business_id;
+ ELSIF TG_TABLE_NAME='platform_retention_policies' THEN v_scope_key:='<PLATFORM>';
+ ELSE RAISE EXCEPTION USING ERRCODE='0A000',MESSAGE='Unknown retention policy namespace';
  END IF;
- IF NOT EXISTS (SELECT 1 FROM crm_control.retention_record_class_catalog c
-  WHERE c.record_class=NEW.record_class AND c.retention_scope=NEW.retention_scope
-   AND NEW.clock_start_rule=ANY(c.allowed_clock_start_rules)
-   AND NEW.expiry_disposition=ANY(c.allowed_expiry_dispositions)) THEN
-  RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Retention policy class/clock/disposition is not in the fixed catalog';
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_scope_key||chr(31)||NEW.record_class,9051));
+ IF TG_OP='UPDATE' THEN
+  IF OLD.effective_until IS NOT NULL OR NEW.effective_until IS NULL OR NEW.effective_until<=OLD.effective_from
+   OR (pg_catalog.to_jsonb(NEW)-'effective_until') IS DISTINCT FROM (pg_catalog.to_jsonb(OLD)-'effective_until') THEN
+   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='A retention policy version may only be closed once; all other fields are immutable';
+  END IF;
+ ELSIF TG_OP='DELETE' THEN
+  RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Retention policy versions cannot be deleted';
+ ELSE
+  IF NOT EXISTS (SELECT 1 FROM crm_control.retention_record_class_catalog c
+   WHERE c.record_class=NEW.record_class AND c.retention_scope=NEW.retention_scope
+    AND NEW.clock_start_rule=ANY(c.allowed_clock_start_rules)
+    AND NEW.expiry_disposition=ANY(c.allowed_expiry_dispositions)) THEN
+   RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Retention policy class/clock/disposition is not in the fixed catalog';
+  END IF;
  END IF;
- PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(coalesce(NEW.business_id,'<PLATFORM>')||chr(31)||NEW.record_class,9051));
  IF TG_TABLE_NAME='retention_policies' AND EXISTS (
   SELECT 1 FROM crm_control.retention_policies p WHERE p.business_id=NEW.business_id AND p.record_class=NEW.record_class
+   AND p.policy_id IS DISTINCT FROM NEW.policy_id
    AND tstzrange(p.effective_from,coalesce(p.effective_until,'infinity'::timestamptz),'[)') &&
        tstzrange(NEW.effective_from,coalesce(NEW.effective_until,'infinity'::timestamptz),'[)')
  ) THEN RAISE EXCEPTION USING ERRCODE='23P01',MESSAGE='Overlapping Business retention policy intervals are not permitted'; END IF;
  IF TG_TABLE_NAME='platform_retention_policies' AND EXISTS (
   SELECT 1 FROM crm_control.platform_retention_policies p WHERE p.record_class=NEW.record_class
+   AND p.platform_policy_id IS DISTINCT FROM NEW.platform_policy_id
    AND tstzrange(p.effective_from,coalesce(p.effective_until,'infinity'::timestamptz),'[)') &&
        tstzrange(NEW.effective_from,coalesce(NEW.effective_until,'infinity'::timestamptz),'[)')
  ) THEN RAISE EXCEPTION USING ERRCODE='23P01',MESSAGE='Overlapping Platform retention policy intervals are not permitted'; END IF;
@@ -539,6 +552,8 @@ BEGIN
   IF TG_TABLE_NAME='outbound_delivery_receipts' AND NEW.apply_status='applied' THEN v_start:=NEW.applied_at; END IF;
  ELSIF v_rule='closed_at' THEN
   IF TG_TABLE_NAME='customer_channel_identities' AND NEW.verification_status IN ('revoked','superseded') THEN v_start:=NEW.closed_at; END IF;
+ ELSIF v_rule='first_seen_at' THEN
+  IF TG_TABLE_NAME='response_result_conflicts' THEN v_start:=NEW.first_seen_at; END IF;
  ELSIF v_rule='terminal_at' THEN
   IF TG_TABLE_NAME='inbound_messages' AND NEW.processing_status='completed' THEN v_start:=v_now;
   ELSIF TG_TABLE_NAME='provider_update_journal' AND NEW.handling_status IN ('dispatched','ignored') THEN v_start:=coalesce(NEW.handled_at,v_now);
@@ -753,7 +768,7 @@ BEGIN
   p_reason_code,p_approval_reference,p_idempotency_key,v_payload,session_user);
  INSERT INTO crm_control.retention_governance_audit(affected_business_id,event_type,actor_principal,approval_reference,
   idempotency_key,request_payload,event_metadata)
- VALUES(p_business_id,'LEGAL_HOLD_PLACED',session_user,p_approval_reference,p_idempotency_key,v_payload,
+ VALUES(p_business_id,'LEGAL_HOLD_PLACED',session_user,p_approval_reference,'HOLD:'||coalesce(p_business_id,'PLATFORM')||':'||p_idempotency_key,v_payload,
   pg_catalog.jsonb_build_object('retention_hold_id',v_hold))
  RETURNING retention_governance_event_id INTO v_event;
  RETURN pg_catalog.jsonb_build_object('outcome','held','retention_hold_id',v_hold,'governance_event_id',v_event);
@@ -776,7 +791,7 @@ BEGIN
  WHERE retention_hold_id=p_retention_hold_id;
  INSERT INTO crm_control.retention_governance_audit(affected_business_id,event_type,actor_principal,approval_reference,
   idempotency_key,request_payload,event_metadata)
- VALUES(v_hold.business_id,'LEGAL_HOLD_RELEASED',session_user,p_approval_reference,p_idempotency_key,v_payload,
+ VALUES(v_hold.business_id,'LEGAL_HOLD_RELEASED',session_user,p_approval_reference,'HOLD_RELEASE:'||coalesce(v_hold.business_id,'PLATFORM')||':'||p_idempotency_key,v_payload,
   pg_catalog.jsonb_build_object('record_class',v_hold.record_class,'target_record_key',v_hold.target_record_key))
  RETURNING retention_governance_event_id INTO v_event;
  RETURN pg_catalog.jsonb_build_object('outcome','released','retention_hold_id',p_retention_hold_id,'governance_event_id',v_event);
@@ -983,7 +998,7 @@ REVOKE ALL ON FUNCTION crm_control.validate_retention_policy_interval() FROM PUB
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('005_phase1_retention_policy_and_purge',
  'Add Business/Platform retention namespaces, lifecycle audit, bootstrap, holds and bounded content purge',
- '403f056d7ba7d2d4c3663677abd0ffb9a65c5cfd955a97a4bd1562262b9280fa');
+ '8e901d1d3cf62720e3ce40373c83279ede52971c077f55cad2a57a08cd5f11e6');
 
 COMMIT;
 
