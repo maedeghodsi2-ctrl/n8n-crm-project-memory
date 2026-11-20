@@ -5,13 +5,13 @@ The platform owner has instructed engineering to choose routine technical defaul
 Do not ask the owner to complete a technical decision form. Use the selected defaults in that addendum. Only evidence-dependent items (especially a trusted legacy Business_ID import manifest) or a real external legal/business requirement remain gates. No live migration, purge, source access, production activation or provider send/receive is implied.
 
 ---
-# Business Registry + M005 + M006 Physical Release Plan
+# Business Registry + M005 Physical Release Plan (M006 deferred)
 
 > **For agentic workers:** Implement this plan task-by-task only after the pre-implementation gates in Task 0 have been satisfied. Use synthetic fixtures and a disposable PostgreSQL 17.11 sandbox. Never apply this plan to the live database.
 
-**Goal:** Implement the canonical Business Registry, tenant-root integrity, lifecycle API, M005 retention namespaces and M006 provider safe-ack contract without modifying frozen migrations M001–M004 or weakening tenant/policy isolation.
+**Goal:** Verify the existing canonical Business Registry and implement M005 retention/lifecycle foundations without modifying frozen migrations M001–M004 or weakening tenant/policy isolation. M006 poll safe-ack is a separate future release only if polling is introduced.
 
-**Architecture:** The additive Business Registry prerequisite is already represented by `004a_business_registry.sql`, matching guarded rollback, checksum and explicit sandbox Apply/Rollback entries. Keep M001–M004 frozen, then add M005 retention and M006 poll safe-ack. Business and Platform retention use separate policy namespaces; all Business row assignments use the composite `(policy_id, business_id, record_class)` FK. Existing dedicated per-Business workflow bundles and shared Answer Core remain unchanged.
+**Architecture:** The additive Business Registry prerequisite is already represented by `004a_business_registry.sql`, matching guarded rollback, checksum and explicit sandbox Apply/Rollback entries. Keep M001–M004 frozen, then add M005 retention/lifecycle. M006 poll safe-ack is deferred unless polling is introduced. Business and Platform retention use separate policy namespaces; all Business row assignments use the composite `(policy_id, business_id, record_class)` FK. Existing dedicated per-Business workflow bundles and shared Answer Core remain unchanged.
 
 **Tech Stack:** PostgreSQL 17.11, explicit SQL migrations and guarded rollback, current PowerShell sandbox tooling, GitHub Actions PostgreSQL validation, synthetic SQL fixtures and two-session concurrency tests.
 
@@ -101,9 +101,9 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - Produces: one coherent explicit apply/verify/rollback/CI manifest for the complete chain 001→002→003→004→004a→005→006.
 
 - [ ] **Step 1: Add only the new M005 and M006 IDs/paths/checksums to the common map. Keep the existing 004a entry byte-for-byte and semantically unchanged.**
-- [ ] **Step 2: Update Apply order.** Keep exact order M001→M002→M003→M004→existing 004a Business Registry→M005→M006. Do not use wildcard discovery.
-- [ ] **Step 3: Update Rollback in exact reverse dependency order.** Verify installed checksum before each rollback and refuse on durable references.
-- [ ] **Step 4: Update the smoke runner and both CI jobs.** Update checksum arrays, file lists, expected migration count, apply order, smoke fixtures, rollback order and final clean-schema checks.
+- [ ] **Step 2: Update Apply order.** Keep exact initial V1 order M001→M002→M003→M004→existing 004a Business Registry→M005. Do not include M006 until the separate polling release. Do not use wildcard discovery.
+- [ ] **Step 3: Update Rollback in exact reverse dependency order for the initial chain.** Roll back M005 then 004a→004→003→002→001; verify installed checksum before each rollback and refuse on durable references. M006 is not in this manifest.
+- [ ] **Step 4: Update the smoke runner and both CI jobs for M005 only.** Update checksum arrays, file lists, expected migration count, apply order, smoke fixtures, rollback order and final clean-schema checks. Do not reserve or add an M006 migration entry yet.
 - [ ] **Step 5: Preserve frozen hashes.** Verify the normalized M001–M004 hashes are unchanged.
 - [ ] **Step 6: Run Windows PowerShell 5.1 and PowerShell 7 parse/checksum validation.**
 - [ ] **Step 7: Run checksum-only preflight.** Expected: every exact migration file matches its embedded/expected checksum; legacy 005 prototype remains excluded.
@@ -155,7 +155,10 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - [ ] **Step 9: Verify M002/M003/M006 races.** New admissions/claims are fenced; already-attempting sends remain unknown until provider reconciliation; M003 already-claimed finalization behavior is tested rather than assumed.
 - [ ] **Step 10: Verify every exact GRANT/REVOKE and absence of direct runtime DML/DDL.**
 
-## Task 5: Implement M006 against its independent safe-ack contract
+## Deferred future task — M006 poll safe-ack (only if polling is introduced)
+
+**Not part of the initial V1 release.** Do not create migration 006, add it to the explicit apply/rollback/CI manifests, initialize a poll cursor, create a poller workflow or request provider polling credentials as part of this plan. The webhook path remains the initial receive mode; its durable acknowledgement must be solved through commit-before-ack using the existing inbound PostgreSQL API.
+
 
 **Files:**
 - Create: `database/migrations/006_phase1_provider_poll_safe_ack.sql` (final filename/ID must match approved migration manifest)
@@ -186,8 +189,8 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 
 - [ ] **Step 1: Run Sandbox Run 1** (verify checksums → fresh PostgreSQL 17.11 tmpfs → apply → targeted smoke → exact reverse SQL rollback → verify clean schemas → stop/remove container).
 - [ ] **Step 2: Run Sandbox Run 2** (fresh container → apply → smoke prerequisites → concurrency harnesses → stop/remove container; no SQL rollback of committed audit/history rows).
-- [ ] **Step 3: Run the entire focused authorization matrix** including runtime direct-DML denial, cross-tenant retention assignment, first-business bootstrap, suspension races, M003/M006 coordination and rollback refusal.
-- [ ] **Step 4: Re-verify M001–M004 hashes and legacy 005 exclusion.**
+- [ ] **Step 3: Run the entire focused authorization matrix** including runtime direct-DML denial, cross-tenant retention assignment, first-business bootstrap, suspension races and rollback refusal.
+- [ ] **Step 4: Re-verify M001–M004 hashes, existing 004a checksum and legacy 005 exclusion.**
 - [ ] **Step 5: Record evidence separately:** static source findings, sandbox apply/rollback, smoke results, concurrency results, CI results and any not-run gates.
 - [ ] **Step 6: Update project checkpoints and stop.** Do not connect M006 to live Bale or activate any n8n channel workflow as part of this plan.
 
