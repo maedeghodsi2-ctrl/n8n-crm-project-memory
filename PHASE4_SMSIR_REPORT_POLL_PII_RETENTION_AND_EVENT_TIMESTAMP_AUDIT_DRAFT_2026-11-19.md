@@ -1,6 +1,6 @@
 # Phase 4 — SMS.ir Report Poll PII Retention and Event Timestamp Audit
 **Date:** 2026-11-19  
-**Status:** READ-ONLY STATIC AUDIT + 23/23 TIMESTAMP REFERENCE CHECKS — TIMESTAMP FIX REQUIRED; MANUAL PII PATH CURRENTLY INACCESSIBLE  
+**Status:** READ-ONLY STATIC AUDIT + 23/23 EVENT-TIME + 6/6 ATTEMPT-TIME REFERENCE CHECKS — TWO TIMESTAMP MAPPINGS REQUIRE CORRECTION; MANUAL PII PATH CURRENTLY INACCESSIBLE  
 **Scope:** Existing inactive SMS.ir Delivery Report Poller and Provider Receipt Reconciler. No live provider request or data-table mutation.
 
 ## 1. Workflows inspected
@@ -382,3 +382,40 @@ QF-01…QF-04 passed 4/4:
 - a pending/failed state never writes Delivered_At.
 
 Combined intended-patch contract checks: TS 25/25 + AF 4/4 + QF 4/4 = **33/33**. None of these checks executed n8n nodes; actual workflow code and settings remain unchanged.
+
+## 14. Finding D — receipt reconciliation overwrites the original send-request finish timestamp
+
+A read-only comparison of the two existing Attempt update nodes confirms a second timestamp conflation:
+
+- Sender Adapter node `Update Attempt After SMS.ir Provider Response` writes `Request_Started_At` from the send request start and `Request_Finished_At` from the provider-send response completion time.
+- Its `Verify Attempt Provider Response Persistence` node then reads both values back and explicitly verifies `Request_Finished_At === request_finished_at`.
+- Later, Receipt Reconciler node `Update Attempt From Verified Receipt` writes `Request_Finished_At = receipt_received_at`. This overwrites the earlier send-request completion timestamp with the time the delivery report was observed.
+
+These are different lifecycle events and must remain separate.
+
+### Required correction
+
+- Remove the `Request_Finished_At` assignment from `Update Attempt From Verified Receipt` entirely. Do not replace it with provider event time or receipt observation time.
+- Keep `Request_Finished_At` as the time the outbound provider request completed, as originally set and verified by Sender Adapter.
+- Use existing `Receipt_Reconciled_At` for when the Attempt was reconciled.
+- Use existing receipt-table `Receipt_Received_At` for when the report was received/processed.
+- Keep `Provider_Event_At` for the provider-supplied delivery event time only; it may be null for authenticated report lookup when SMS.ir returns DeliveryDateTime null.
+- Do not add a new timestamp column; the existing fields already separate these events.
+
+### Local reference checks — 6/6 PASS
+
+AT-01…AT-06 were run against a synthetic Attempt and receipt:
+1. original Request_Finished_At remains unchanged;
+2. original Request_Started_At remains unchanged;
+3. receipt observation time is separate;
+4. Receipt_Reconciled_At records reconciliation time;
+5. missing Provider_Event_At stays null;
+6. terminal Attempt status and reconciliation stage still update.
+
+This is a reference-model check only; it did not execute the Reconciler or mutate any attempt row.
+
+### Combined timestamp acceptance summary
+
+- TS-01…TS-23: 23/23 event-time reference decisions.
+- AT-01…AT-06: 6/6 Attempt timestamp-separation reference decisions.
+- Combined: **29/29 isolated reference decisions passed**. The deployed n8n workflows still contain the two mapped defects; no workflow patch has been applied.
