@@ -1,3 +1,7 @@
+## MANDATORY CROSS-CHAT INSTRUCTION — 2026-11-20
+
+The project owner requires every assistant response in every project chat to end with exactly one of `[STATUS: CONTINUE]`, `[STATUS: USER_DECISION]`, or `[STATUS: GEMINI_TASK]` on the final line. New chats and handoffs must read `CHAT_RESPONSE_STATUS_PROTOCOL.md` first, then `SESSION_COORDINATION.md`, `NEXT_ACTION.md` and this file. Full rules: `CHAT_RESPONSE_STATUS_PROTOCOL.md`.
+
 ## FINAL LIVE STATE VERIFICATION — CRM Delta pilot — 2026-11-20
 
 - Final isolated pilot version: `5dc9e8fd-79af-49d8-8f3d-c6377fc12455`; 20 nodes / 5 groups, Manual-only, inactive/unpublished; synthetic fixture restored to Product + Service baseline.
