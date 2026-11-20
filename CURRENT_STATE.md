@@ -749,3 +749,13 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Six synthetic route-guard cases PRM-01…PRM-06 passed 6/6. Not a live registry/provider test.
 - This static method-routing question is closed. Remaining report blockers are manual execution PII retention and false event-time fallback when DeliveryDateTime is absent.
 - No workflow, registry, provider or DB mutation was performed.
+
+# CURRENT STATE ADDENDUM — receipt timestamp ownership and privacy path clarified (2026-11-19)
+
+- Full trigger-path review refined the prior PII concern: Poller's manual trigger only builds synthetic report data; non-synthetic manual inputs pass through a static false hard lock. The live report GET is reachable only from the Sender Adapter child-workflow trigger after exact accepted Attempt/Message_ID persistence. Both workflows are inactive; GET/POST nodes are disabled; no live report was fetched and no PII exposure was observed.
+- Poller and Sender Adapter currently have manual execution saving true, production success/error saving none, progress false. Keep all manual test routes synthetic-only and preserve production success/error save=none / progress=false. Any future manual live-send/report route requires its own no-save privacy design.
+- Execution-data Redaction is Enterprise-only for self-hosted and Cloud; it also hides payloads at read time rather than deleting/encrypting DB contents. Do not rely on it for this installation.
+- Timestamp audit found `Update Attempt From Verified Receipt` overwrites `Request_Finished_At` with `Receipt_Received_At`. Receipt updates must leave `Request_Finished_At` untouched and use `Receipt_Reconciled_At` for processing time.
+- Authenticated report lookup must permit null Provider_Event_At, preserve null in the receipt record, use Receipt_Received_At for observation time, and leave Queue Delivered_At blank when DeliveryDateTime is missing/invalid. Signed callback time requirements remain unchanged.
+- Refined reference checks: TS-01…TS-25 and AF-01…AF-04 passed 29/29 isolated checks. They are patch-contract tests, not current workflow integration tests.
+- Detailed findings are in `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md` sections 11–13. No workflow/node, setting, provider request, registry, DB row, credential or permission was changed.
