@@ -1,3 +1,15 @@
+# NEXT ACTION — Continue under selected engineering defaults — 2026-11-20
+
+- Mandatory response protocol: read `CHAT_RESPONSE_STATUS_PROTOCOL.md` first; every response ends with exactly one required status tag.
+- Current design/default authority: `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md`.
+- Do not ask the owner to fill routine A1–A6 technical parameters. The V1 defaults are selected; the older owner packet is superseded for those items.
+- A5 repository fact: `004a_business_registry.sql` and rollback exist; `Sandbox.Common.ps1`, Apply and Rollback explicitly include `004a_business_registry`. Keep M001–M004 frozen and keep the incompatible legacy `005_phase1_provider_update_poll_state.sql` excluded/unchanged.
+- Next engineering work: reconcile Package A baseline/plan wording, then finish additive M005 retention and M006 safe-ack in disposable PostgreSQL 17.11 only. Use the three bounded V1 retention tiers and keep optional intake/source/Qdrant classes disabled until their capabilities are introduced.
+- Verify the authoritative legacy Business_ID import manifest separately. Do not infer A001 from an old workflow constant or operational-table DISTINCT values. If evidence is absent, leave only that legacy import/integration pending; continue work that does not depend on it.
+- Then continue B Config Engine → C1 disabled/pending Source Binding → D Money Unit/Evidence/Guard → B real Config activation → C2 Resolver/Source Sync/Qdrant → separate Answer Core integration.
+- Keep Phase 4 paused and main `bale_crm 2` inactive/unpublished and unchanged. No live Sheet/DB/source/Qdrant/provider/credential/deployment or send/receive changes are included in this documentation step.
+
+---
 ## LATEST SAFE TEST CONTINUATION — CRM Delta validator regressions — 2026-11-20
 
 - Added fixture-only candidate injection to the isolated manual pilot; no production path or persistence was added.
