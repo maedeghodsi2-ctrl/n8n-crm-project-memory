@@ -211,3 +211,12 @@ Execution 5307 passed all stages: Adapter 523/523; Answer Context 334/334; Plann
 The Delta Candidate tests show: an explicit durable negative preference may produce a customer-reported `candidate_only` proposal; a transient product request is suppressed and produces no durable preference change; and explicit purchase intent produces a `buying_signals` candidate only. Every case keeps persistence attempted/persisted false. The Guard blocks future-memory promises without a successful receipt and allows current-conversation-only wording.
 
 All of this is synthetic and no-I/O; agent outputs are deterministic mock inputs. It does not replace a real six-role LLM/Form execution. Groq TPD is still the remaining execution blocker for model-level verification. The 7-node test workflow and 27-node A001 pilot remain inactive; main `bale_crm 2` remains unchanged and inactive.
+## 14. Guard and CRM State Delta Candidate gate — execution 5308
+
+The standalone inactive synthetic harness now contains seven nodes and executes the complete deterministic chain. Execution 5308 passed: Adapter 523/523, Answer Context 334/334, Planning/Writer mocks 46/46, full Response Guard 4/4, receipt-claim block 8/8, and CRM Delta Candidate builder 8/8.
+
+The full Guard test confirms future-memory claims are blocked without a success receipt even if the CRM Question Prioritizer emits no candidate. Current-conversation-only statements stay unchanged. A synthetic success receipt lets the claim pass in that unit case, but no real persistence action occurs.
+
+The CRM Delta builder accepts an explicit durable negative preference as candidate_only, suppresses a one-off/transient preference, and records an explicit purchase intent as a buying_signals candidate. All are non-persistent proposals: attempted=false and persisted=false.
+
+Groq E2E remains blocked by the organization-level GPT-OSS-120B TPD limit documented in execution 5259 (200,000 daily limit, 197,054 used, 2,984 requested). Role-named alternative credentials are present, but model discovery returned verified=false; no credential mapping was changed. The synthetic run does not verify LLM reasoning or generated answer quality.
