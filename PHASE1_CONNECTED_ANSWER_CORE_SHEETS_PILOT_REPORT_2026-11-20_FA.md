@@ -270,3 +270,16 @@ All operations remain synthetic/no-I-O: no live source, real customer rows, cred
 **Safety**: no network, credentials, live source access, real Customer_State/CRM_Final reads, Sheets/CRM/Postgres writes, Qdrant, provider/send or LLM calls. A001 pilot remains 27 nodes/inactive; main `bale_crm 2` remains 79 nodes/inactive and untouched.
 
 **Next**: after Groq TPD allowance is available, rerun the final memory-promise Guard through a successful end-to-end call, then perform real B002 German product/service Answer Core tests. No live customer rows, persistence, live source binding, activation, publication or sending until the relevant canonical gates are completed.
+## 13. Four-stage CRM → Answer Core → Planning → Writer Context integration — execution 5298
+
+Final clean execution 5298 passed all four nodes in the standalone inactive harness (manual trigger + three Code nodes).
+
+- CRM Customer Context Adapter: 18 fixtures, 523/523 assertions PASS.
+- Exact A001 `Build Answer Context` integration: 17 contexts (14 accepted customer-context fixtures + 3 B002 catalog smoke requests), 334/334 assertions PASS.
+- Exact current `Build Response Planning Context` and `Build Response Writer Context` code, with deterministic synthetic agent-role mock outputs and no LLM: 3 B002 scenarios, 46/46 assertions PASS.
+
+The three B002 scenarios verify product-only, service-only and combined product+service requests. The product case retains House Blend Coffee `P-B-001`, Specification `250g`, and source ref. The service case retains Coffee workshop `S-B-003`, `unavailable`, `90 minutes`, and source ref. The combined case selects both Product `P-B-001` and Service `S-B-003` in the same Planning/Writer context. All three reject price/currency/amount and stock/inventory fields in source evidence.
+
+Planning and Writer context budgets passed: 6,012 / 6,081 / 7,565 and 6,780 / 6,877 / 8,397 serialized characters for the product, service and combined scenarios respectively. Answer Context serialized lengths range from 3,214 to 5,225 characters.
+
+Scope remains deterministic/synthetic: role outputs were mocks, not Groq/LLM. This proves current context and evidence-filtering interfaces, not LLM answer quality or outbound Guard behavior. No live data, credentials, network, customer rows, persistence, Qdrant or provider/send calls occurred.
