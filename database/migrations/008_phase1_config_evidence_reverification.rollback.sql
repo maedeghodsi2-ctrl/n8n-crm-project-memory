@@ -18,11 +18,6 @@ END;
 $guard$;
 
 DROP FUNCTION crm_control.set_business_config_activation_evidence_status(text,uuid,text,text,text);
-DROP INDEX crm_control.business_config_activation_evidence_revision_idx;
-ALTER TABLE crm_control.business_config_activation_evidence
- ADD CONSTRAINT business_config_activation_evidence_business_id_revision_id_key
- UNIQUE(business_id,revision_id);
-
 DELETE FROM crm_control.schema_migrations
 WHERE migration_id='008_phase1_config_evidence_reverification';
 COMMIT;
