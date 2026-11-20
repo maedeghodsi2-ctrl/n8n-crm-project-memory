@@ -155,3 +155,11 @@ These are isolated synthetic contract/reference checks only. They did not call S
 - Actual SMS sent: no.
 
 **No workflow, credential, registry row, database, permission or provider setting was changed.** This contract does not authorize dispatch.
+
+## 10. Report Poller privacy and timestamp gate
+
+The dedicated read-only audit `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md` found two blockers before any live `GET /v1/send/{messageId}`:
+- Raw report response contains destination Mobile and MessageText before the later PII-stripping node. Poller currently saves manual executions; no explicit redaction policy is set. Do not manually run a live report GET until this path is configured not to retain raw data, or a deployed-version redaction policy is proven on the HTTP node output.
+- If the provider's nullable DeliveryDateTime is absent, the Poller builder and parent Receipt Reconciler currently substitute poll/processing time as Provider_Event_At. Preserve it as null/blank, and use Receipt_Received_At for observation time. Queue Delivered_At must remain blank if the provider supplied no delivery timestamp.
+
+A synthetic audit with ten cases passed 10/10 as a defect-detection suite; timestamp fallback was reproduced for missing timestamps, and unknown/null states remained unreconciled/blocked. These are not workflow integration results. No live report was fetched, and all report GET nodes remain disabled.
