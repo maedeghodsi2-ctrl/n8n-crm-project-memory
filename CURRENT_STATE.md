@@ -1138,3 +1138,14 @@ This addendum supersedes earlier "no send / owner test pending" statements above
 
 
 - Detailed service-route, message-purpose, recipient-reachability, and opt-out gate design: `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`. Design-only; no runtime changes or provider approvals asserted.
+
+
+# CURRENT STATE ADDENDUM — Message_Class sender-scope enforcement (2026-11-20)
+
+- Added `Message_Class` to `Phase4_Message_Attempts`; main Phase 4 requires it, persists it and verifies it on readback before any sender handoff.
+- Customer Sender Adapter now parses the sender registry `Message_Policy_Scope_JSON` and checks exact `provider_message_class` membership in `allowed_message_classes`. Missing/malformed/duplicate/unsupported scope fails closed. `Bulk_Eligible` is not treated as message-class approval.
+- Synthetic validation: execution 5265 = **12/12 PASS**; execution 5266 = positive resolver class scope **1/1 PASS**; execution 5268 = out-of-scope marketing class blocked **1/1 PASS**. No provider calls or real sends occurred.
+- Synthetic test cleanup verified zero rows in line registry, contact permissions, message attempts, template registry and business config registry.
+- Main Phase 4 and Sender Adapter remain inactive. Customer POST nodes remain disabled; `manual_send_authorized=false`. Owner test workflow remains inactive and its POST disabled.
+- Full technical evidence/specification: `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`.
+- Customer sends remain **BLOCKED** pending provider evidence for service-line/recipient reachability, exact message-purpose approval, plan/tariff, and opt-out compliance. The owner handset test is not that authorization.
