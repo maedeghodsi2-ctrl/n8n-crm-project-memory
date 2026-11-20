@@ -1,3 +1,19 @@
+## C1 SOURCE BINDING PREFLIGHT — SOURCE READ GATE OPEN — 2026-11-20
+
+- Preflight report: PHASE1_PACKAGE_C1_SOURCE_BINDING_PREFLIGHT_GATE_AUDIT_2026-11-20_FA.md.
+- The available Crosswalk review (2026-11-17) has 20 Business_Config_Master mappings, all Read_Allowed=FALSE and Write_Allowed=FALSE. The previous 148-row audit also showed all permissions false. MAPPED is only a proposed schema mapping.
+- Historic Product (20 rows) and Service (50 rows) audits are not fresh source permission or ownership proof; neither tab had Business_ID. Config data_sources remain logical aliases only.
+- C1 physical Registry DDL/real Connection/Binding creation and all source I/O remain gated on an exact approved source-owner manifest plus explicit read-only permission. Start states after that gate remain disabled / PENDING_VERIFICATION, then operator-verified; no normal Reader/LLM path by default.
+- C1 engineering defaults are prepared: Business-scoped Connection, domain-scoped Binding, composite tenant FK, fixed static credential boundary, exact field/filter allowlist, read-only snapshot mode and separated Verifier/Scheduler/Reader capabilities.
+- Package D reuses the existing 48/48 synthetic MU/CG/CE reference decisions. Its price evidence must be linked to the exact C1 Binding (FK/scope/effective period) before any real profile/evidence/price use.
+- Until the source gate is approved, only static design and synthetic tests may proceed. No C1 schema/rows, live Sheet/source reads, credentials, Crosswalk permission change, Qdrant or source worker are created/enabled.
+- Package B PR #6 merge: b3f09a09f09388f178a3188ce7a59f9afb3a7c54; CI run 44734364718 all jobs PASS. bale_crm 2 remains inactive/unpublished/unchanged; Phase 4 paused.
+
+---
+
+
+---
+
 ## PACKAGE B CONFIG ENGINE — SYNTHETIC POSTGRESQL CI PASS — 2026-11-20
 
 - PR #6 merged to main: \`b3f09a09f09388f178a3188ce7a59f9afb3a7c54\`.
