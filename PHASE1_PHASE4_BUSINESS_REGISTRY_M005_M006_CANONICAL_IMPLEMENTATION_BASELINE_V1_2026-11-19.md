@@ -1,3 +1,8 @@
+## SUPERSEDING SCOPE DECISION — M006 deferred from initial V1
+
+M006 poll safe-ack is conditional on a polling receive adapter or provider-mode cutover. The current initial Phase 1 receive mode is webhook. Build `004a_business_registry` + M005 now; do not block the rest of Phase 1/Phase 4 or durable webhook integration on M006. Keep M006 design unchanged as future contract; implement it after M005 only if polling is introduced. Fix webhook durability through commit-before-ack on the durable inbound API, not by switching transports.
+
+---
 ## SUPERSEDING ENGINEERING DEFAULTS — 2026-11-20
 
 The platform owner has instructed engineering to choose routine technical defaults from the existing architecture and structural constraints, selecting the simplest effective V1 without removing required capability. This document's older wording that sends routine A1–A6 settings, retention tiers, role names or migration labels back to the owner is superseded by `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md`.
