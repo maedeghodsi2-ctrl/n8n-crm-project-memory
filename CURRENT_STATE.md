@@ -1,3 +1,12 @@
+## PHASE 4 — Local Crypto v2 schema verification — 2026-11-20
+
+- Connected n8n node registry confirms `n8n-nodes-base.crypto` v2 exposes HMAC, SHA256, HEX/BASE64 and credential reference `crypto`. No assumption from a different n8n release is used.
+- Current Phase 4 credential inventory contains **0** `crypto` credentials; no key or credential was created.
+- The design now specifies SHA256 + HEX and the n8n Crypto v2 credential reference. `N8N_ENCRYPTION_KEY` persistence/backup remains unverified because no Desktop Commander device was connected.
+- Implementation remains blocked pending secure host-side key-recovery verification, owner/key custody, rotation and retention decisions. Design: [PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md).
+
+---
+
 ## PHASE 4 — HMAC host-key recovery preflight — 2026-11-20
 
 - Privacy-safe unmatched STOP design is documented, but not implemented.
