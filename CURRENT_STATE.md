@@ -1,3 +1,10 @@
+## FINAL LIVE STATE VERIFICATION — CRM Delta pilot — 2026-11-20
+
+- Final isolated pilot version: `5dc9e8fd-79af-49d8-8f3d-c6377fc12455`; 20 nodes / 5 groups, Manual-only, inactive/unpublished; synthetic fixture restored to Product + Service baseline.
+- Same-value no-op case 5171 passed; misconfigured execution 5170 was excluded. Final baseline 5172 passed; Guard=passed, Delta=no_change, and candidate now includes inbound idempotency reference.
+- No persistence or live connectors; no changes to main workflow. Final `bale_crm 2` read remains 79 nodes/version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished.
+- Full report: `PHASE1_ANSWER_CORE_SYNTHETIC_CRM_DELTA_PILOT_REPORT_2026-11-20_FA.md`.
+
 ## LATEST LIVE IMPLEMENTATION ADDENDUM — synthetic Answer Core + CRM Delta — 2026-11-20
 
 - The separate `TEMP - Answer Core Pilot (Synthetic / No Send)` workflow is now 20 nodes / 5 groups, current draft `ac210e08-175a-4305-a2a7-9bee28187b08`, Manual Trigger only, inactive/unpublished.
