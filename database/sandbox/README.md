@@ -1,3 +1,10 @@
+## Latest 004a conformance CI — 2026-11-20
+
+PR #3 (`677ed63ac0e89babf4f403db2a6923a092f92142`) extended `004a_business_registry_smoke.sql` with exact TEXT/case/numeric-lookalike/whitespace/duplicate assertions. GitHub Actions run `44708193528` completed SUCCESS: PostgreSQL 17 sandbox apply/smoke/reverse rollback/cleanup, two-session identity+ingress+outbox and provider update ordering concurrency, and Windows PowerShell 5.1/PowerShell 7 preflight all passed. See `PHASE1_004A_BUSINESS_REGISTRY_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
+
+This is GitHub-hosted ephemeral CI; it does not replace the owner's local PowerShell/Docker sandbox rehearsal and does not touch live `crm_state`.
+
+---
 # Disposable PostgreSQL 17.11 validation sandbox
 
 ## V1 Package A addendum — migration 004a
