@@ -206,3 +206,9 @@ All current pilot tests continue to report `crm_state_saved=false` and `message_
 
 **Next**
 After the model quota is available, rerun the exact execution-5255 input on the latest draft and inspect the final Response Guard output for a no-persistence disclosure. Then continue the synthetic prior-item, durable-preference and CRM-question regressions. Keep both workflows inactive and do not enable customer-state writes.
+
+**Additional isolated verification of the final persistence guard**
+- All 9 current Code nodes were syntax-checked after the latest draft update.
+- The exact persistence-guard block was executed in a local unit harness using a synthetic CRM memory proposal and the 5255 future-memory wording. It rewrote the claim to state that customer changes are not saved in this pilot, set `answer_status=partial`, added unresolved `customer_state_update`, and changed Guard to `review_required`.
+- A contrasting sentence that only said the preference would be considered in the current conversation remained unchanged with `answer_status=complete` and Guard `passed`.
+- This validates the isolated code block only. A complete Form execution still must be rerun after Groq's TPD allowance is available; execution 5259 stopped before Response Guard.
