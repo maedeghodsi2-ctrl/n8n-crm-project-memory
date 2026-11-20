@@ -171,3 +171,82 @@ Six isolated synthetic cases passed 6/6:
 6. Verify with `Pattern_Eligible=false` is blocked.
 
 This is a local reference check against the inspected code shape, not a live registry/provider test. No workflow or registry was changed.
+
+## 11. Correction after full trigger-path and version/edition verification (2026-11-19)
+
+The earlier privacy finding is retained as a **future release gate**, but it must not be described as an observed exposure or as a currently reachable manual live-report path.
+
+### Actual trigger-path evidence
+
+Read-only inspection of Poller `2rlMlzo1YZHG0Swq`, its caller Sender Adapter `zYwfMU6WC4HgqDc2`, and the main Phase 4 workflow established:
+
+- Both Poller and Sender Adapter are currently inactive.
+- Both Poller HTTP report GET nodes are disabled.
+- Both Sender Adapter HTTP POST nodes are disabled.
+- Sender Adapter's static hard lock forces `manual_send_authorized=false`.
+- Poller's manual trigger `Manual Test — Authenticated Report Receipt Integration` creates a synthetic fixture. The `IF Synthetic Report Receipt Integration Test?` branch sends synthetic tests to a mock response; a non-synthetic request routes through `Hard Lock — Provider Report Lookup Authorization False` and is blocked.
+- Poller's live Production report GET path is reachable only from `Execute Workflow Trigger — Authorized Report Poll`, called by the Sender Adapter after its exact accepted Attempt + Message_ID persistence gate.
+- Poller settings: `saveManualExecutions=true`, `saveDataSuccessExecution=none`, `saveDataErrorExecution=none`, `saveExecutionProgress=false`.
+- Sender Adapter settings also have manual execution saving enabled, success/error saving set to none, and progress false. Its manual send route currently cannot pass the static hard lock.
+
+Therefore **no live report GET or raw provider report PII exposure is currently reachable through the manual synthetic test path**. No live report was fetched in any audit execution.
+
+### Required boundary at future release
+
+1. Keep all manual triggers permanently synthetic-only. Do not add a manual branch from the editor into live report GET or live sender POST.
+2. Keep the live report GET reachable only from the restricted production caller after exact persisted Attempt + Message_ID + provider/route approval gates.
+3. Retain `saveDataSuccessExecution=none`, `saveDataErrorExecution=none` and `saveExecutionProgress=false` on both live-capable workflows. Any proposed change to these settings requires a privacy re-review.
+4. If a future owner-approved one-time personal-device test is initiated manually, its execution path must not save raw destination/body/report payloads. Prefer a dedicated restricted production-style control-plane path or disable manual execution-data saving on the live-capable path and keep synthetic manual tests in a separate harness.
+5. Do not depend on n8n execution-data Redaction as the mitigation. The current official n8n documentation states redaction is available only on Enterprise (Cloud and self-hosted); it also hides data at read/display time rather than changing/encrypting underlying DB records. The user's actual n8n edition has not been verified, so this feature is not assumed available.
+
+This refined analysis means the PII issue is **a release invariant to preserve**, not evidence that current live PII has been saved to execution history.
+
+## 12. Additional timestamp and Attempt lifecycle audit
+
+The complete current Receipt Reconciler update mapping was inspected. It contains a third timestamp defect:
+
+- `Update Attempt From Verified Receipt` matches the exact Attempt_ID, Action_Candidate_ID, `Attempt_Status=sent_pending_receipt` and Provider_Message_ID.
+- It then writes `Request_Finished_At = $json.receipt_received_at`.
+- Sender Adapter had already set Request_Finished_At to the time the provider submission request completed.
+- Receipt reconciliation therefore overwrites the original send-request completion timestamp with the later report-observation time, collapsing two different events into one field.
+
+### Required timestamp field ownership
+
+| Field | Meaning | Owner/write point |
+|---|---|---|
+| `Request_Started_At` | Provider send request started | Sender Adapter only |
+| `Request_Finished_At` | Provider send request completed/returned or became ambiguous | Sender Adapter only; receipt reconciler must not overwrite |
+| `Provider_Event_At` | Provider-supplied event time (SMS.ir DeliveryDateTime); nullable in authenticated report lookup | Poller → Receipt Reconciler |
+| `Receipt_Received_At` | When the platform fetched/processed this receipt snapshot | Poller/Receipt Reconciler; stored in receipt row |
+| `Receipt_Reconciled_At` | When queue + Attempt receipt state was reconciled | Receipt Reconciler only |
+
+Required patch for `Update Attempt From Verified Receipt`: remove the `Request_Finished_At` mapping entirely. Continue to write `Receipt_Reconciled_At=$now`; keep `Receipt_Received_At` on the Delivery Receipt row. Do not substitute one timestamp for another.
+
+### Refined nullable event-time contract
+
+- `Build SMS.ir Authenticated Receipt Request` must set `provider_event_at` to a valid provider timestamp or null; it must not substitute current time.
+- `Normalize and Validate Provider Delivery Receipt` must allow null `provider_event_at` only when `pollMode===true` and the trusted authenticated-report attestation is complete. Signed callbacks and synthetic signed fixtures retain their existing required-event-time contract unless separately changed.
+- The normalized safe receipt object must preserve null; never use `Date.now()` as a fallback for provider event time.
+- `Insert Verified Delivery Receipt` may write blank `Provider_Event_At`; it continues to write `Receipt_Received_At` as platform observation time.
+- `Update Queue From Verified Receipt` leaves `Delivered_At` blank if the provider did not supply a valid DeliveryDateTime, even where DeliveryState=1.
+- Invalid/future timestamps should be preserved as null with a quality marker (e.g. `missing`, `invalid`, `future`), without changing the valid DeliveryState classification.
+
+## 13. Expanded local reference-check results
+
+An isolated timestamp/lifecycle evaluator tested 25 cases (TS-01…TS-25) and a separate four-case Attempt timestamp ownership evaluator tested AF-01…AF-04. **29/29 expected decisions passed**.
+
+Coverage includes:
+- State 1 with valid, null, absent and malformed DeliveryDateTime;
+- States 2/4/6/7 with null event time remaining failed;
+- States 3/5 with null event time remaining pending;
+- State 8 remains unknown and is not reconciled;
+- null/unmapped delivery states, Message_ID mismatch, HTTP/API failures;
+- seconds-vs-milliseconds and implausible future timestamp rejection;
+- poll-mode nullable event time vs. signed-callback required event time;
+- Receipt_Received_At distinct from Provider_Event_At;
+- Queue Delivered_At remains blank without provider event time;
+- signed callback timestamp requirement preserved;
+- current Attempt update mapping overwrites Request_Finished_At with Receipt_Received_At;
+- proposed mapping omits Request_Finished_At and retains Receipt_Reconciled_At independently.
+
+These were isolated reference checks, **not** executions of the current n8n nodes. They specify and verify the intended patch contract; the current n8n defects remain open until the actual node code is changed and the workflow's synthetic integration harness is rerun.
