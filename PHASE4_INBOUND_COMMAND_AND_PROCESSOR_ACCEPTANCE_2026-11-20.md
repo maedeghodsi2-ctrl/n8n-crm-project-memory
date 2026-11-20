@@ -1,3 +1,31 @@
+## LATEST ADDENDUM — Unmatched STOP retains verified business scope — 2026-11-20
+
+- Resolver workflow `KVcYjDlzmSp90ebx` current draft version: `b17189b8-1358-49c2-a09b-8b27ddcee284`; it is **inactive/unpublished**, `callerPolicy=none`, and has no allowed callers.
+- The final `Evaluate Inbound Command Eligibility` mapping now preserves `Business_ID` from the uniquely verified inbound line when status is `stop_unmatched_sender_suppression`. This is the correct business scope for a future privacy-safe suppression token; no Customer_ID or Recipient_Reference is invented.
+- The latest Resolver acceptance evidence row **id 13** (`PH4-INBOUND-SENDER-RESOLVER-2026-11-20-05`) passed **19/19**. The unknown-sender STOP case records: `Business_ID=TEST-BIZ-RED`, `Customer_ID=null`, `Recipient_Reference=null`, `Business_Line_Status=unique`, `Sender_Resolution_Status=not_found`, `Action=no_customer_mutation`, raw phone/message not exposed.
+- Resolver execution 5509 produced the first 19/19 check; execution 5529 recorded the expanded privacy-minimized evidence fields. Both runs used only synthetic fixtures and were cleaned to zero.
+- Shared Resolver post-change line-routing acceptance execution **5549** passed **5/5**, latest evidence row **id 5**, `Cleanup_Status=verified_clean`, `Leftovers=0`. No provider call, real send, customer row, raw line or phone exposure.
+- All relevant acceptance harnesses are inactive/unpublished after testing. Resolver has no callers. Current full-table checks: Contact_Permissions 0, Inbound_Invitation_Registry 0, Inbound_Line_Registry 0, Business_Config_Registry 0, operational Message_Attempts 0.
+- This fixes the **tenant/business-scope propagation** gap only. It does **not** create a HMAC token, durable suppression ledger row, or guaranteed future-send block. Unknown sender STOP remains a release blocker until keyed token, processor persistence/readback and outbound pre-send lookup are implemented and tested.
+
+### Exact intended integration point for future unmatched-STOP suppression
+
+1. The latest inbound intake calls the Resolver before building the minimized Postgres inbox receipt. The raw sender number is available only transiently in Resolver input as `normalized_mobile`.
+2. After command eligibility classifies `stop_unmatched_sender_suppression` and the inbound line has a unique verified `Business_ID`, a Crypto v2 HMAC step should compute the business-scoped token before the Resolver drops the mobile value.
+3. A dedicated sanitization step must drop `normalized_mobile`, destination line number and the HMAC input string, retaining only the token, key version, business ID, receive ID and minimized command metadata. Execution data saving stays disabled.
+4. The inbox receipt schema needs explicit suppression-token/key-version fields (do not overload `sender_reference`). The claimed Processor must branch for unmatched STOP before querying a Contact Permission, insert/upsert the token into the suppression ledger idempotently, read it back, and only then finalize the receipt.
+5. The outbound Sender Adapter must compute the same scope/token for a candidate recipient and query every applicable active suppression token **before creating an operational Attempt**. Any credential, key-version, lookup, persistence or readback failure blocks dispatch.
+6. Keep internal STOP business-scoped. Do not apply provider/operator scope to `11` until SMS.ir/operator confirms it; `12` never clears internal STOP.
+
+### Remaining technical preconditions before adding nodes
+
+- Current inbound mobile canonicalization uses digit stripping and accepts current synthetic formats, but it has not been proven strict against malformed inputs containing letters or arbitrary separators. Before HMAC, define and test exact canonical forms (`+98`, `0098`, `98`, `09`, optionally `9` + 10 digits), Persian/Arabic digit normalization, and rejection of any unexpected characters.
+- Crypto v2 local schema exposes the `crypto` credential reference, SHA256 and HEX, but the local generated type schema omitted the HMAC `value` field that the official node documentation describes. Confirm the live v2 editor/runtime field mapping before wiring the node.
+- No `crypto` credential currently exists, the HMAC runtime has not been executed, and host-side `N8N_ENCRYPTION_KEY` backup/recovery remains unverified.
+- Retention, owner/key custody, restore, rotation/versioning and ledger access policy remain unapproved.
+
+---
+
 ## LATEST ADDENDUM — Inbound Resolver integration and isolated cleanup — 2026-11-20
 
 - Latest Resolver acceptance workflow: `Phase 4 — Inbound Sender Resolver Acceptance`, ID `JCFoBa08yPxjsoOF`, current draft `f3805418-1014-44e3-97a8-c92f66a234ec`, 22 nodes, inactive/unpublished.
