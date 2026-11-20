@@ -204,7 +204,7 @@ ALTER TABLE crm_control.business_config_revisions
 CREATE TABLE crm_control.business_config_revision_audit (
  event_id uuid PRIMARY KEY DEFAULT pg_catalog.gen_random_uuid(),
  business_id text NOT NULL,
- revision_id uuid NOT NULL,
+ revision_id uuid,
  event_type text NOT NULL,
  idempotency_key text NOT NULL CHECK(pg_catalog.btrim(idempotency_key)<>'' AND pg_catalog.length(idempotency_key)<=200),
  request_fingerprint text NOT NULL CHECK(request_fingerprint ~ '^[0-9a-f]{64}$'),
@@ -658,7 +658,7 @@ BEGIN
  IF v_event.request_fingerprint<>p_request_fingerprint THEN
   RETURN pg_catalog.jsonb_build_object('outcome','idempotency_conflict');
  END IF;
- RETURN v_event.event_metadata||pg_catalog.jsonb_build_object('outcome','duplicate_noop');
+ RETURN v_event.event_metadata;
 END;
 $function$;
 
@@ -957,6 +957,8 @@ BEGIN
   AND evidence_status='VERIFIED'
   AND (valid_until IS NULL OR valid_until>v_now)
   AND revoked_at IS NULL
+ ORDER BY verified_at DESC,evidence_id
+ LIMIT 1
  FOR SHARE;
  IF NOT FOUND THEN
   RETURN pg_catalog.jsonb_build_object('outcome','activation_blocked_source_or_money_unit_evidence_missing_or_mismatched');
@@ -1096,7 +1098,10 @@ BEGIN
  END IF;
  SELECT * INTO v_evidence FROM crm_control.business_config_activation_evidence
  WHERE evidence_id=v_revision.activation_evidence_id AND business_id=v_batch.business_id
-  AND evidence_status='VERIFIED' AND revoked_at IS NULL AND (valid_until IS NULL OR valid_until>v_now);
+  AND evidence_status='VERIFIED' AND revoked_at IS NULL AND (valid_until IS NULL OR valid_until>v_now)
+  AND config_version=v_revision.config_version
+  AND snapshot_hash=v_revision.snapshot_hash
+  AND money_unit_profile_hash=crm_control.business_config_text_hash(v_revision.config_snapshot->>'price_currency_unit');
  IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','activation_evidence_not_usable'); END IF;
  UPDATE crm_runtime.response_batches SET config_revision_id=v_revision.revision_id
  WHERE response_batch_id=p_response_batch_id AND config_revision_id IS NULL;
@@ -1131,7 +1136,10 @@ BEGIN
  END IF;
  SELECT * INTO v_evidence FROM crm_control.business_config_activation_evidence
  WHERE evidence_id=v_revision.activation_evidence_id AND business_id=v_batch.business_id
-  AND evidence_status='VERIFIED' AND revoked_at IS NULL AND (valid_until IS NULL OR valid_until>pg_catalog.clock_timestamp());
+  AND evidence_status='VERIFIED' AND revoked_at IS NULL AND (valid_until IS NULL OR valid_until>pg_catalog.clock_timestamp())
+  AND config_version=v_revision.config_version
+  AND snapshot_hash=v_revision.snapshot_hash
+  AND money_unit_profile_hash=crm_control.business_config_text_hash(v_revision.config_snapshot->>'price_currency_unit');
  IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','pinned_config_evidence_not_usable'); END IF;
  RETURN pg_catalog.jsonb_build_object('outcome','pinned','revision_id',v_revision.revision_id,
   'config_version',v_revision.config_version,'schema_version',v_revision.schema_version,
