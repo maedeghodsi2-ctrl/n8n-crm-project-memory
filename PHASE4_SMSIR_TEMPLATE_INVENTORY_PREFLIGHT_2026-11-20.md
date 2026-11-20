@@ -285,3 +285,40 @@ No additional owner input is required for technical diagnosis. The only external
 - The account's panel evidence remains: line is displayed as Active and Advertising, while registration information says not registered. No public, documented SMS.ir API endpoint for activating/registering that line was found in the reviewed API method list. Do not invent an activation endpoint or attempt to update provider-side line state through an undocumented route.
 - Practical resolution therefore requires completing the line's registration/activation in the authenticated SMS.ir panel, or provider-side activation. Since support has not replied, the next self-service action—only if the panel exposes it—is to open the exact line's details/edit/registration-information control and complete the missing registration data using the account owner's valid information. Do not change the line to a service classification or submit legal documents without provider instructions.
 - After the panel reports registration/activation complete, first rerun read-only GET credit/line checks; only then prepare a fresh one-time owner authorization for a new explicitly approved test. Keep all customer sends and automatic Phase 4 dispatch locked until the sender route is established and a separate service/transactional route is confirmed for post-purchase messages.
+
+
+## Owner-device Production Bulk retest after line-detail activation — 2026-11-20
+
+### Activation change
+- The owner reported that the line had not been fully activated in its details view; after completing that step, the details view showed the line approved/ready.
+- This distinguishes the initial panel list's generic Active badge from the separate activation/approval step inside line details.
+- No sender-line classification change was made by the workflow. The line remains recorded as Advertising.
+
+### Dispatch workflow correction
+- A fresh authorization was created as `OWNER-SMSIR-20261120-02`, with a distinct owner-approval reference, the same exact owner-approved destination and message, Production Bulk, one expected segment, maximum one attempt, and no retry/fallback.
+- The old authorization had been consumed/deleted after attempt 5204. It was not reused.
+- First manual invocations `5233` and `5234` did not consume the new authorization and created no Attempt row. Read-back revealed the initial authorization-reader node still referenced the old authorization ID, even though validation, atomic claim, and cleanup had been updated. No provider request is evidenced for those no-op invocations.
+- Corrected the initial reader filter to the new authorization ID. Read-back confirmed that the initial read, validation, claim, and cleanup nodes all referenced the same new one-time authorization. The provider POST node was enabled only for the explicit manual run; workflow remained inactive.
+
+### Actual provider result — accepted
+- Corrected manual execution: `5238`.
+- Audit row: `OWNER-TEST-5238`.
+- Destination remains masked in records; one recipient only; same exact owner-approved 65-character Persian message; one segment; SMS.ir Production Bulk.
+- Sanitized provider result: `provider_accepted=true`, `provider_result_status=provider_accepted`, `Attempt_Status=provider_accepted_pending_delivery`.
+- Provider message ID returned: `829787243`.
+- The sanitizer only marks accepted when the response is HTTP 2xx, API status 1, and exactly one syntactically valid provider message ID is present. The raw provider response and full phone number are not stored in the owner Attempt table.
+- This proves SMS.ir accepted the API submission. It does **not** independently prove handset delivery; the owner still needs to confirm the SMS arrived on the target phone.
+- The one-time authorization row was deleted after the provider result was recorded. Read-back confirmed zero rows for authorization `OWNER-SMSIR-20261120-02`.
+- Attempt-table read-back confirmed exactly two real owner attempts overall: `OWNER-TEST-5204` rejected with API 123, and `OWNER-TEST-5238` accepted by the provider. No customer/contact/consent/queue records were involved.
+- The user had waived pre-checking the one-message cost for the initial one-time test. Cost remains recorded as unknown/null, not zero.
+
+### Post-test safety state
+- Workflow `dqoE4XvE0qhaRYzi` remains **inactive**.
+- Node `POST SMS.ir Production Bulk — One Recipient Only` is **disabled** again.
+- Node retry remains false; error behavior remains stopWorkflow. Manual execution data retention and execution-progress saving remain disabled.
+- No automatic route, production activation/publish, customer dispatch, inbound SMS read, retry, or fallback was enabled.
+- The activation-error support-ticket draft was not submitted; the owner completed the activation in the panel's line-details flow and the next controlled test was accepted. A separate provider confirmation may still be needed before using this Advertising line for service notifications to recipients who block promotional messages.
+
+### Next confirmation
+1. Owner confirms whether message `829787243` arrived on the target phone.
+2. Keep the customer Sender Adapter and all Phase 4 lifecycle sends locked. Provider acceptance of one owner Bulk message does not prove eligibility for service/transactional messaging or delivery to advertising-blocked recipients.
