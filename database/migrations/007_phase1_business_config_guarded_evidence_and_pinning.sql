@@ -1662,6 +1662,6 @@ INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha2
 VALUES(
  '007_phase1_business_config_guarded_evidence_and_pinning',
  'Govern Config activation evidence retention and enforce trusted response-batch Config pins',
- '0000000000000000000000000000000000000000000000000000000000000000'
+ '67cb969c6932e3bc57d699ef197cb07915fc7c790559e037705e76f0f1f34f55'
 );
 COMMIT;
