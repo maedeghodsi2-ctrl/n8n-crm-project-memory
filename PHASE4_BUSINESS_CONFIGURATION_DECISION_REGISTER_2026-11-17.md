@@ -449,3 +449,17 @@ The personal-device connectivity test has a separate permission basis:
 - The generic instruction to continue design is not approval of a specific send preview.
 
 The one-time contract section 18 now records this boundary. Four additional isolated reference assertions passed 4/4; together with the 22 method-aware SMS.ir checks, 26/26 new method/owner-policy checks passed. No provider request, customer permission row, workflow or registry was changed.
+
+## 42. DEC-28 — Poller report PII retention and nullable provider event time (2026-11-19)
+
+Read-only audit of Poller `2rlMlzo1YZHG0Swq` and Receipt Reconciler `H1yPYnB5CYSSmrNz` identified two release blockers:
+
+1. **Execution-history PII risk:** The provider report returns Mobile and MessageText. Poller strips these in a downstream Code node, but the raw HTTP node output occurs earlier. Workflow settings currently have `saveManualExecutions=true`, `saveDataSuccessExecution=none`, `saveDataErrorExecution=none`, `saveExecutionProgress=false`, with no explicit redactionPolicy. n8n exposes manual execution saving separately from production success/error saving. A manual live report poll may therefore retain raw Mobile/MessageText in the child execution history. No live report was fetched in this audit. Before any real report GET, disable manual execution data saving for the Poller or verify an exact-version redaction policy that demonstrably redacts the raw HTTP node output. Synthetic manual fixtures contain no real PII and remain suitable for testing.
+2. **Fabricated provider-event timestamp:** Poller correctly maps a missing nullable `DeliveryDateTime` to null, but `Build SMS.ir Authenticated Receipt Request` replaces it with the current poll time. Parent Receipt Reconciler also requires non-empty `provider_event_at` and falls back to Date.now(). This can write an incorrect Provider_Event_At and, for State 1, an incorrect Queue Delivered_At. Preserve provider event time as null when the provider has not supplied it; Receipt_Received_At remains the platform observation time. Update the parent validator only for authenticated-report lookup mode; retain other receipt-source requirements. The existing receipt table's Provider_Event_At column is optional string, and the insert mapping already permits blank.
+3. **Semantic naming:** Poller emits `delivery_confirmed=true` for provider State 1. This means provider-reported delivered, not an owner-confirmed handset display. Future output/UI should use explicit `provider_reported_delivered` and keep owner confirmation separate.
+
+An isolated 10-case review of valid/invalid MessageId, HTTP/API envelope, state 1–8/null and event timestamp conditions passed 10/10 as a defect-detection/reference suite. PR-02…PR-08 reproduced the poll-time fallback; State 8 remains unreconciled and null state blocks. This is not an n8n workflow integration test.
+
+Audit file: `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md`.
+
+**Status:** Two code/config fixes are required before any live report GET. No workflow, node, setting, credential, hard lock, data table, provider endpoint or report record was changed. All relevant workflows remain inactive; report GET nodes remain disabled and report lookup lock remains closed.
