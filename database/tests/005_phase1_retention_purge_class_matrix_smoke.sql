@@ -327,7 +327,7 @@ BEGIN
  OR (SELECT count(*) FROM crm_runtime.outbound_receipt_conflicts WHERE outbound_receipt_conflict_id='60000000-0000-4000-8000-000000000002' AND retention_terminal_at IS NOT NULL AND retention_expires_at IS NOT NULL)<>1
  OR (SELECT count(*) FROM crm_runtime.customer_state_events WHERE customer_state_event_id='70000000-0000-4000-8000-000000000001' AND retention_terminal_at IS NOT NULL AND retention_expires_at IS NOT NULL)<>1
  OR (SELECT count(*) FROM crm_runtime.customer_state_event_conflicts WHERE customer_state_event_conflict_id='70000000-0000-4000-8000-000000000002' AND retention_terminal_at IS NOT NULL AND retention_expires_at IS NOT NULL)<>1
- OR (SELECT count(*) FROM crm_identity.identity_operations WHERE idempotency_key='m005-matrix-identity-operation' AND retention_terminal_at IS NOT NULL AND retention_expires_at IS NOT NULL)<>0 THEN
+ OR (SELECT count(*) FROM crm_identity.identity_operations WHERE idempotency_key='m005-matrix-identity-operation' AND retention_terminal_at IS NOT NULL AND retention_expires_at IS NOT NULL)<>1 THEN
   RAISE EXCEPTION 'M005 class matrix: a Business row lacks a terminal retention clock';
  END IF;
 END;
@@ -414,7 +414,7 @@ BEGIN
  OR NOT EXISTS(SELECT 1 FROM crm_runtime.inbound_conflicts WHERE inbound_conflict_id='20000000-0000-4000-8000-000000000002'::uuid AND conflicting_identity='{}'::jsonb AND diagnostic='{}'::jsonb AND conflicting_payload_sha256=repeat('b',64))
  OR NOT EXISTS(SELECT 1 FROM crm_runtime.provider_update_journal WHERE provider_update_journal_id='30000000-0000-4000-8000-000000000001'::uuid AND canonical_payload='{}'::jsonb AND provider_update_id_text='123' AND provider_update_id_numeric=123 AND provider_message_id='m005-provider-message-123' AND handling_status='dispatched')
  OR NOT EXISTS(SELECT 1 FROM crm_runtime.provider_update_conflicts WHERE provider_update_conflict_id='30000000-0000-4000-8000-000000000002'::uuid AND conflicting_payload='{}'::jsonb AND conflicting_metadata='{}'::jsonb AND conflicting_payload_sha256=repeat('d',64))
- OR NOT EXISTS(SELECT 1 FROM crm_runtime.response_results WHERE response_result_id='41000000-0000-4000-8000-000000000001'::uuid AND response_text IS NULL AND response_payload='{}'::jsonb AND guard_decision='{}'::jsonb AND result_status='guard_approved')
+ OR NOT EXISTS(SELECT 1 FROM crm_runtime.response_results WHERE response_result_id='41000000-0000-4000-8000-000000000001'::uuid AND response_text='[redacted]' AND response_payload='{}'::jsonb AND guard_decision='{}'::jsonb AND result_status='guard_approved')
  OR NOT EXISTS(SELECT 1 FROM crm_runtime.response_result_conflicts WHERE response_result_conflict_id='41000000-0000-4000-8000-000000000002'::uuid AND conflicting_response_text IS NULL AND conflicting_response_payload='{}'::jsonb AND conflicting_guard_decision='{}'::jsonb)
  OR NOT EXISTS(SELECT 1 FROM crm_runtime.outbound_outbox WHERE outbound_intent_id='50000000-0000-4000-8000-000000000001'::uuid AND message_payload='{}'::jsonb AND recipient_endpoint_id='[redacted]' AND send_status='accepted' AND send_idempotency_key='m005-matrix-send-accepted' AND provider_message_id='m005-provider-message-accepted')
  OR NOT EXISTS(SELECT 1 FROM crm_runtime.outbound_intent_conflicts WHERE outbound_intent_conflict_id='50000000-0000-4000-8000-000000000002'::uuid AND conflicting_message_payload='{}'::jsonb AND conflicting_recipient_endpoint_id='[redacted]' AND conflicting_send_idempotency_key='m005-matrix-send-conflict')
