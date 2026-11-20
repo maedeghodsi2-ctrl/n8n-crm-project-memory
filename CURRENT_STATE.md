@@ -1,3 +1,14 @@
+## 004a POSTGRESQL 17.11 CI VALIDATION — 2026-11-20
+
+- Enhanced rollback-only Business Registry smoke fixture merged via PR #3; only `database/tests/004a_business_registry_smoke.sql` changed.
+- GitHub Actions run `44708193528` (run #48) completed SUCCESS: `postgres-17-sandbox`, `postgres-17-identity-concurrency`, and `windows-powershell-preflight` all PASS.
+- Proved exact TEXT semantics: A001 preserved; A001 ≠ a001; 001 ≠ 1; leading/trailing whitespace rejected; exact duplicate rejected.
+- PostgreSQL 17.11 sandbox applied 001–004a, ran smoke, rolled back 004a→001 and verified clean schemas. Concurrency job also passed the two-session identity/ingress/outbox and provider-update ordering harnesses. Windows PowerShell 5.1 parse + checksum and PowerShell 7 checksum passed.
+- Report: `PHASE1_004A_BUSINESS_REGISTRY_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
+- This is GitHub-hosted ephemeral CI evidence, not local Docker rehearsal and not live `crm_state` evidence. No live DB, workflow, Sheet, Qdrant, provider, credential, deployment or production data changed.
+- M006 polling safe-ack is deferred from initial webhook V1; preserve design for later polling release. Current core next step is M005.
+
+---
 ## ENGINEERING DEFAULTS SELECTED — 2026-11-20
 
 - Owner instruction: routine architecture/technical choices are to be selected by engineering using the simplest effective V1 that respects structural constraints; do not return A1–A6 as a form for the owner to fill.
