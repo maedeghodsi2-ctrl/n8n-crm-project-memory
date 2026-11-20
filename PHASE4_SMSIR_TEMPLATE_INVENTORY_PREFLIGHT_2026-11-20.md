@@ -185,3 +185,29 @@ The retry to read the authenticated panel failed; no provider request was made a
 - No second preflight attempt was made. Do not infer a fresh balance or line response from the uninspectable execution.
 - Last inspectable preflight remains execution `5114` (2026-11-19): HTTP 200/API status 1 for credit with data value 10; one sender line returned by the API. This API output does not give a per-message price or prove the panel's exact charge for a one-segment Bulk send.
 - Authenticated SMS.ir panel read is still unavailable through the connected browser session. No tariff or maximum debit has been verified. No Production POST or real SMS send has occurred.
+
+
+## One-time owner Production Bulk dispatch result — 2026-11-20
+
+### Actual attempt
+- Manual-only workflow: `Phase 4 — Owner SMS.ir One-Time Production Dispatch`
+- Workflow ID: `dqoE4XvE0qhaRYzi`; execution ID: `5204`.
+- The workflow was created in the personal project `Eren work`, bound to the existing Production credential, read back, and confirmed inactive. The only HTTP side effect was one POST to `https://api.sms.ir/v1/send/bulk`.
+- Envelope: one recipient only; masked destination `0922••••0079`; exact owner-approved 65-character Persian message; active Advertising sender line; Production; one attempt; no retry/fallback.
+- The owner explicitly waived pre-checking cost for this single attempt. The authorization and audit therefore recorded the cost ceiling as **unknown/null**, not as zero.
+- The workflow claimed the one-time owner authorization, inserted one Attempt before dispatch, issued exactly one provider POST, and deleted the raw authorization row afterwards. No customer/contact/consent records were used.
+- Audit table read-back: exactly one Attempt, `OWNER-TEST-5204`, status `provider_rejected`, `Provider_Accepted=false`, `Failure_Code=smsir_rejected_http_400_api_123`. Authorization table read-back: zero rows remaining for this authorization.
+- No SMS was accepted by SMS.ir; no delivery was confirmed. No second attempt was made.
+
+### Provider error interpretation
+- Actual response observed by the workflow: HTTP **400**, SMS.ir API status **123**.
+- The SMS.ir panel had shown the line as **Active**, type **Advertising**, but the registration-information field as **not registered**.
+- Independent SMS.ir documentation/SDK references map API status **123** to **sender line requires activation**. See:
+  - https://pkg.go.dev/github.com/darinehgroup/sms-ir-sdk-go (StatusLineActivationRequired = 123)
+  - https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md (Persian status table: 123 = sender line requires activation)
+- The code is authoritative evidence that the provider rejected this request. The mapping is from independent reproductions of SMS.ir's API documentation; it is not a provider support response. The panel's Active badge therefore did not establish API send activation for this Bulk request.
+
+### Safe next action
+- Ask SMS.ir support to activate/verify this exact sender line for Web Service/API Bulk sending and explain why the panel shows Active while the API returns status 123 and the registration-information field is not registered. Ask support to confirm whether a separate service/API activation or sender registration is required.
+- Keep the new owner-only workflow inactive. Its one-time authorization has been consumed and deleted; do not re-execute it or retry the same SMS. The existing customer Sender Adapter and lifecycle sends remain locked.
+- Any future send attempt requires the provider-side activation issue to be resolved and a new one-time owner authorization plus explicit approval for the new attempt. The previous approval was for one attempt only.
