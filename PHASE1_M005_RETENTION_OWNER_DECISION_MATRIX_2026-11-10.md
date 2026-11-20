@@ -1,3 +1,8 @@
+## SUPERSEDING RETENTION DEFAULTS — 2026-11-20
+
+The prior blank owner template is retained as historical context. Use the selected three-tier V1 engineering baseline in `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md`: 90-day terminal content, 30-day resolved diagnostics and 365-day audit metadata, with the listed clock/hold/redaction rules. Optional intake classes remain disabled. Do not ask the owner to fill every class duration. A real verified jurisdiction/contract requirement may override a tier through a versioned policy before activation; this addendum is not a legal certification.
+
+---
 # Phase 1 — Migration 005 Retention Owner Decision Matrix
 
 **Date:** 2026-11-10  
