@@ -1,3 +1,8 @@
+## LIVE STATUS CHECK — 2026-11-19
+
+- Read-only n8n refresh confirms main `bale_crm 2` remains inactive/unpublished (79 nodes; draft version 29891f5a-6702-43e5-a485-e6567da7a465) and the Shared Runtime Conformance Harness remains inactive/unpublished (3 nodes; version e6756e84-1124-492c-ba89-72006013e26b).
+- No workflow was executed or changed. Continue at the consolidated platform-owner decision gate; do not start Package A Task 0 or any physical release without the explicit decisions/evidence listed below.
+
 ## HANDOFF REPORT POINTER — 2026-11-19
 
 Read first: [PHASE1_PHASE4_COMPLETION_AND_HANDOFF_REPORT_2026-11-19_FA.md](PHASE1_PHASE4_COMPLETION_AND_HANDOFF_REPORT_2026-11-19_FA.md), then this file's current action section and the shared architecture/Package A-D baseline relevant to the next task.
