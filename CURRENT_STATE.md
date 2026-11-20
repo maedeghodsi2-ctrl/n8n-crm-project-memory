@@ -1,3 +1,15 @@
+## ENGINEERING DEFAULTS SELECTED — 2026-11-20
+
+- Owner instruction: routine architecture/technical choices are to be selected by engineering using the simplest effective V1 that respects structural constraints; do not return A1–A6 as a form for the owner to fill.
+- Canonical decisions: `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md`.
+- A1: immutable exact TEXT; preserve trusted legacy IDs; new IDs use PostgreSQL UUID v4 canonical text.
+- A2/A3: five lifecycle states; `GRACEFUL_DRAIN`; no extra lifecycle or dual-approval subsystem in V1.
+- A4: 90-day terminal content, 30-day resolved diagnostics, 365-day audit metadata; current customer state has explicit erasure rather than generic TTL; durable intake answer/decision snapshots OFF; hold/fail-closed semantics retained. These are engineering defaults, not legal certification.
+- A5: `004a_business_registry` exists in SQL, guarded rollback, checksum and explicit Apply/Rollback manifests. M005/M006 follow it; legacy `005_phase1_provider_update_poll_state.sql` remains unchanged and excluded.
+- A6: reuse `crm_owner`, `crm_migrator`, `crm_runtime`; add one restricted Control Plane admin capability plus separate exact poll and purge worker capabilities; no direct runtime table DML/DDL or broad grants.
+- Documentation only: no SQL, database, live data, workflow, credential, grant, Sheet, Qdrant, provider, deployment or activation change was made by this update.
+
+---
 ## LATEST CRM DELTA VALIDATOR REGRESSION — 2026-11-20
 
 - Synthetic-only invalid path 5173 and invalid quote 5174 were rejected; duplicate proposal 5175 was deduped; restored baseline 5176 passed with Guard=passed and Delta=no_change.
