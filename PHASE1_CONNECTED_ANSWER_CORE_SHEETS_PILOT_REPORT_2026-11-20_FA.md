@@ -168,3 +168,41 @@ This stage verifies editable query input, fixed-source read-only retrieval, synt
 - Final form output reported `crm_state_saved=false` and `message_sent=false`.
 - Latest draft readback: `9265bd32-6dc1-491d-aed9-637f0aa455e5`, 27 nodes, inactive/unpublished. Main `bale_crm 2` remains 79 nodes, `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished.
 - No Sheet/CRM/PostgreSQL writes, DDL, credentials/roles/grants, Qdrant, Provider/Bale, activation, publication or deployment occurred.
+
+
+## 8. Customer-State Durability, Previous-Item Resolution and Final Memory Guard
+
+**Live draft**
+- Workflow: `TEMP - Answer Core Interactive Pilot (Read-only / No Send)` (`SOCV6GS0ZXJKUJTj`).
+- Draft version at this checkpoint: `9265bd32-6dc1-491d-aed9-637f0aa455e5`; 27 nodes; inactive and unpublished.
+- Main `bale_crm 2` remains `29891f5a-6702-43e5-a485-e6567da7a465`, 79 nodes, inactive/unpublished and untouched.
+
+**CRM memory candidate controls**
+- Extractor version: `customer-state-delta-proposal/0.1.3`.
+- A one-off product lookup or requested grade is not stored as a durable preference.
+- A clearly stated long-term positive or negative preference may become a candidate; a mere mention or temporary request is suppressed.
+- A clear, non-negated purchase/booking intention can produce a candidate-only `buying_signals[]` entry. Negative purchase intent does not. Neither state represents a completed transaction.
+- Memory-only preference messages no longer trigger an unsolicited catalog lookup unless the customer also requests product options, comparison, recommendation or details.
+- All candidates remain proposals only. No persistence node or receipt is connected.
+
+**Previous-item resolution**
+- Explicit new 5W30 request with synthetic prior 10W40 history returned Product IDs 1001 and 1006 (executions 5239 and 5252); the historical Product 1004 did not override the explicitly requested new grade.
+- “Same as previous” with synthetic purchase history returned only Product 1004 (executions 5241 and 5250).
+- “Same as previous” without a prior purchase row asked for name/brand instead of listing the catalog (execution 5251).
+- A synthetic historical Product_ID 9999 not present in the current catalog returned `unable_to_verify` and asked for an identifiable name/brand (execution 5258).
+
+**Verified memory regressions**
+- 5243: transient requested grade suppressed; no change.
+- 5247: explicit positive buying intent created a candidate-only `buying_signals[]`; no purchase completion claim.
+- 5248: explicit negative purchase intent created no buying signal.
+- 5253: memory-only positive preference did not trigger catalog retrieval; preference candidate_ready; response referred only to the current conversation.
+- 5255: explicit negative durable preference created candidate `preferences.oil_preference=avoid_5W30`, but the Writer still promised that the preference would be remembered in future conversations. This exposed the need for a stronger final Guard.
+
+**Latest guard change and verification boundary**
+The Response Guard has since been broadened to detect Persian future-memory promises such as `در مکالمات بعدی ... در نظر گرفته خواهد شد` and require an explicit successful customer-state persistence receipt. Current live parsing confirms all 9 Code nodes compile; the isolated guard regex matches the future-memory promise and does not match a current-conversation-only statement. End-to-end verification remains pending: execution 5257 failed in an intermediate draft with a syntax error, and execution 5259 stopped at Response Strategy because Groq returned a daily token-per-day rate limit before the final Guard executed. This change must not be described as end-to-end passed until rerun succeeds.
+
+**Safety boundary**
+All current pilot tests continue to report `crm_state_saved=false` and `message_sent=false`. No real Customer_State/CRM_Final rows were read, no Sheets/CRM writes, DDL, Qdrant operations, Provider/Bale calls, activation or publication occurred. Price/Inventory/Availability remain excluded from model context. The C1 and real-customer authorization boundaries are unchanged.
+
+**Next**
+After the model quota is available, rerun the exact execution-5255 input on the latest draft and inspect the final Response Guard output for a no-persistence disclosure. Then continue the synthetic prior-item, durable-preference and CRM-question regressions. Keep both workflows inactive and do not enable customer-state writes.
