@@ -1,3 +1,13 @@
+## PHASE 4 — Next action after inbound acceptance — 2026-11-20
+
+- Inbound processor contract and cleanup are complete: execution 5343 passed **10/10** and final fixture audit returned zero contacts, invitations, receipts and confirmations. Command matrix remains **31/31 PASS**. No need to rerun either suite unless its code changes.
+- All temporary workflow publications were reverted. Main Phase 4, inbound latest-receive intake, owner dispatch, Sender Adapter, synthetic processor, atomic claim and acceptance harness remain inactive/locked; POST/GET provider nodes remain disabled.
+- **Do not move to customer sending yet.** Next work: obtain written SMS.ir/account-specific evidence for service-line eligibility, Bulk reach to ad-blocked recipients, permitted message classes, Verify template/message-purpose limitations, exact `لغو ۱۱` suffix and 11/12 routing, and plan/tariff.
+- Do not insert provider approval into live registries from unofficial documentation or inferred panel status. Do not use another line/method to bypass a blacklist. No real send is authorized.
+- Checkpoint: [PHASE4_INBOUND_COMMAND_AND_PROCESSOR_ACCEPTANCE_2026-11-20.md](PHASE4_INBOUND_COMMAND_AND_PROCESSOR_ACCEPTANCE_2026-11-20.md).
+
+---
+
 ## CURRENT DRAFT REVALIDATION — execution 5320 — 2026-11-20
 
 - Revalidated the current 7-node isolated harness draft `f379f47e-3b47-448b-90ce-b36c65b33218` (workflow `t96SgIGIbTQutYC1`) with execution 5320: SUCCESS. Workflow remains inactive/unpublished; every node has no credential.
