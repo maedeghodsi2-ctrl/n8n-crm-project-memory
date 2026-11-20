@@ -121,6 +121,7 @@ ALTER TABLE crm_runtime.outbound_outbox
  DROP COLUMN IF EXISTS retention_record_class,
  DROP COLUMN IF EXISTS retention_policy_version,
  DROP COLUMN IF EXISTS retention_clock_start_at,
+ DROP COLUMN IF EXISTS retention_until,
  DROP COLUMN IF EXISTS content_purged_at;
 ALTER TABLE crm_runtime.outbound_delivery_receipts
  DROP COLUMN IF EXISTS retention_policy_id,
