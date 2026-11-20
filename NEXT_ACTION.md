@@ -1,3 +1,15 @@
+# NEXT ACTION — Implement M005 after verified 004a baseline — 2026-11-20
+
+- 004a verification is now PASS in GitHub Actions run `44708193528` (PR #3, merge `677ed63ac0e89babf4f403db2a6923a092f92142`). All three jobs pass: PostgreSQL apply/smoke/rollback; two-session identity/ingress/outbox + provider ordering; Windows PowerShell 5.1/7 preflight.
+- Report: `PHASE1_004A_BUSINESS_REGISTRY_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
+- Exact ID assertions pass: preserve A001 text; case and numeric-lookalike values remain distinct; no trim; duplicates reject.
+- Next engineering task: implement additive M005 retention/lifecycle foundation only, on an isolated feature branch and validated through PostgreSQL 17.11 CI. Include Business/Platform namespace isolation, policy-bound writes, bootstrap, lifecycle CAS/GRACEFUL_DRAIN, hold-aware expiry/redaction and bounded rollback/smoke tests.
+- M006 is deferred unless a polling receive adapter/cutover is introduced. Do not add its migration or poller workflow to the initial manifest. Fix webhook durability with commit-before-ack through the PostgreSQL inbound API.
+- Keep legacy `005_phase1_provider_update_poll_state.sql` unchanged/excluded; M001–M004 and 004a unchanged.
+- Local Remote Desktop device is currently disconnected; use GitHub CI for disposable SQL verification. Do not claim local Docker rehearsal.
+- No live `crm_state`, business/customer data, Sheet, Qdrant, provider, credential, deployment, or active workflow change. Main `bale_crm 2` stays inactive/unpublished; Phase 4 stays paused.
+
+---
 # NEXT ACTION — Package A core without polling-specific M006 — 2026-11-20
 
 - Continue from the engineering-defaults addendum. No owner questionnaire for technical defaults.
