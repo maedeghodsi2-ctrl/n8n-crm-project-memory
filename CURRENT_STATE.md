@@ -1,3 +1,15 @@
+## PHASE 4 — One-business-per-workflow model and latest inbound verification — 2026-11-20
+
+- Architecture explicitly confirmed by owner: **one workflow per business**, each with its own Google Drive/storage connection and manual initial setup. One fixed `Business_ID` and that workflow's SMS.ir line/config are set during setup. No runtime customer-to-business matching, tenant selection, or cross-workflow business search.
+- Resolver acceptance harness was simplified to one synthetic `TEST-BIZ-ONLY`, one inbound line and one business command config. The ambiguity case is two contacts with the same recipient destination inside that same business.
+- Strict canonicalizer Resolver execution **5589**, evidence row **id 15**, test run `PH4-INBOUND-SENDER-RESOLVER-2026-11-20-07`: **27/27 PASS**. Accepts documented Iranian formats, Persian/Arabic digits and permitted separators; rejects embedded letters, multiple pluses, extensions and short numbers.
+- Post-canonicalizer line validation execution **5583**, evidence row **id 6**, `PH4-INBOUND-LINE-ROUTING-2026-11-20-02`: **5/5 PASS**, one business only.
+- Resolver final runtime version `adb0f2e0-6d5a-4baf-943b-5d6d69875ccc`; inactive/unpublished, `callerPolicy=none`, no callers. Resolver and routing harnesses inactive/unpublished; manual execution saving disabled.
+- Final fixture readback after 5589: Contact_Permissions **0**, Inbound_Invitation_Registry **0**, Business_Config_Registry **0**, Inbound_Line_Registry **0**. No provider call, no real SMS, no raw phone/message persistence.
+- Updated design: HMAC token uses the Business_ID fixed during manual setup: `PH4|SUPPRESSION|v1|installation|{Configured_Business_ID}|sms|{Canonical_E164}`. Durable suppression is still not implemented; key custody/recovery, Crypto runtime, retention, ledger and outbound pre-Attempt lookup remain release gates.
+
+---
+
 ## PHASE 4 — Unknown STOP business-scope propagation verified — 2026-11-20
 
 - Fixed the Resolver output for `stop_unmatched_sender_suppression`: when the destination line is uniquely verified, retain its `Business_ID` even when no contact exists. `Customer_ID` and `Recipient_Reference` remain null. No customer is created or mutated.
