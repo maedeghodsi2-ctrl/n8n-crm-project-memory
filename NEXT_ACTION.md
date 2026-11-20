@@ -4153,3 +4153,10 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Verify child and caller execution persistence separately; sanitized subworkflow return does not prove raw HTTP output was not stored in the child run.
 - Then fix timestamp semantics in Poller + Reconciler: no Date.now fallback into Provider_Event_At; Receipt_Received_At remains observation time; Delivered_At stays blank without provider DeliveryDateTime.
 - Keep both report GET nodes disabled and the hard authorization lock false until the privacy, timestamp and receipt-correlation synthetic tests pass.
+
+# NEXT ACTION — fix report PII/timestamp, then preserve method-aware route guard (2026-11-19)
+
+- Poller Verify/Bulk route validator passed 6/6 local synthetic cases: Verify uses template + service-route identity with no numeric line; Bulk requires exact numeric line. Do not repeat this test unless validator code changes.
+- Remaining blockers before any live report GET: (1) ensure no saved manual execution contains raw Mobile/MessageText; execution redaction hides data from the viewer but leaves DB storage intact, so use a no-manual-save/production-only live-report path, and (2) preserve nullable provider DeliveryDateTime as blank rather than substituting poll time.
+- Then run only the added synthetic regressions: no timestamp for State 1 must leave Delivered_At blank; States 2–7 with no timestamp must preserve status with blank Provider_Event_At; State 8/null must not reconcile; PII secret marker must not appear in stored execution data.
+- No live report GET, workflow change, GET enablement, hard-lock change or activation is authorized at this stage.
