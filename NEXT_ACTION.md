@@ -1,3 +1,13 @@
+# NEXT ACTION — Package A core without polling-specific M006 — 2026-11-20
+
+- Continue from the engineering-defaults addendum. No owner questionnaire for technical defaults.
+- Verify and rehearse existing 004a in disposable PostgreSQL 17.11; then implement and test M005 only.
+- M006 is deferred from initial V1 because the receive path is webhook-based. Preserve its design; implement only if polling/cutover is introduced. The legacy 005 poll prototype stays excluded.
+- After M005: Package B Config Engine → C1 disabled Source Binding → D Money Unit/evidence/Guard → B real Config activation → C2 Resolver/Source Sync/Qdrant → separate durable webhook Answer Core integration.
+- The webhook early-ack gap must be fixed by PostgreSQL commit-before-ack; do not switch to polling as a workaround.
+- Keep Phase 4 paused, main `bale_crm 2` inactive/unpublished, and all production data/providers untouched.
+
+---
 # NEXT ACTION — Continue under selected engineering defaults — 2026-11-20
 
 - Mandatory response protocol: read `CHAT_RESPONSE_STATUS_PROTOCOL.md` first; every response ends with exactly one required status tag.
