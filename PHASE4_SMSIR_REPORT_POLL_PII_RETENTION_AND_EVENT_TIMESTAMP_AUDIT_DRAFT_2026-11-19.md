@@ -153,3 +153,21 @@ Therefore, for a report response containing Mobile and MessageText:
 - Verify child and caller executions independently; do not assume that sanitizing the sub-workflow return payload removes the child HTTP node output from the child's execution record.
 
 Official n8n reference: https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/redact-execution-data/ . It states redaction hides execution payloads from the viewer but leaves stored database data unchanged. The report-audit stop gate is therefore primarily about **not saving a live PII-bearing manual execution**, not merely hiding it in the UI.
+
+## 10. Method-specific Verify/Bulk route gate in the Poller — 6/6 PASS
+
+A read-only recheck of `Verify Unique Provider Account and Sender Registration` confirmed:
+- Shared account/provider/permission/report-approval/opt-out/effective-period checks run for both methods.
+- Bulk requires `Bulk_Eligible=true`, a valid numeric `Provider_Line_Number`, and exact equality with the Attempt's stored line number.
+- Verify requires `Pattern_Eligible=true`, a valid provider template ID, no numeric `Provider_Line_Number` in the Attempt, and exact match between the template sender-identity reference and the registered route reference.
+- Therefore the Poller does not impose a numeric Bulk line number on Verify. This matches the method-aware request contract.
+
+Six isolated synthetic cases passed 6/6:
+1. Verify with no numeric line number and matching route/template identity is accepted.
+2. Verify with a Bulk line number is blocked.
+3. Verify with mismatched template-route identity is blocked.
+4. Bulk with a matching valid numeric line is accepted.
+5. Bulk with a different line number is blocked.
+6. Verify with `Pattern_Eligible=false` is blocked.
+
+This is a local reference check against the inspected code shape, not a live registry/provider test. No workflow or registry was changed.
