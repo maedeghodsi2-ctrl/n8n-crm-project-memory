@@ -101,3 +101,22 @@ Execution IDهای بالا شناسهٔ اجرای n8n هستند، نه Accept
 - بازخوانی پایانی نودها هیچ نود Google Sheets، PostgreSQL، Qdrant، HTTP Request، Webhook، Execute Workflow، Data Table، Provider/Bale یا Send نشان نداد.
 - بازخوانی نهایی `bale_crm 2`: 79 نود، نسخهٔ `29891f5a-6702-43e5-a485-e6567da7a465`، غیرفعال/منتشرنشده؛ بدون تغییر.
 
+
+
+## 8. Final validator-boundary regressions — 2026-11-20
+
+| Execution | Synthetic validator input | Observed result |
+|---:|---|---|
+| 5173 | Prohibited path `permissions.is_admin` with otherwise valid provenance and an exact quote | Rejected with `prohibited_or_sensitive_path`; no validated proposal; `review_required` |
+| 5174 | Allowlisted path `facts.vehicle_model` but a quote absent from the current message | Rejected with `evidence_quote_not_found_in_current_message`; no validated proposal; `review_required` |
+| 5175 | Two identical valid proposals for `facts.test_marker` | One candidate retained; second recorded as `duplicate_proposal` in `duplicate_noops`; no second update |
+| 5176 | Restored baseline Product + Service fixture after all validator tests | Execution success; response complete; Guard=passed; Delta=no_change; default fixture restored |
+
+The synthetic test injection is a local property of the manual-only fixture and is consumed only by the candidate builder; it is not sent into the Answer Core context and creates no external write. The test selector is saved as `baseline` in the final draft. These executions are n8n execution IDs, not official TEST_INDEX/T-series acceptance IDs.
+
+## 9. Final workflow re-read after validator tests — 2026-11-20
+
+- Pilot latest draft: `60dc2283-3060-4215-bad3-f8fa330b52da`; 20 nodes / 5 groups; exactly one Manual Trigger; `active=false`, `activeVersionId=null`; fixture selector = `baseline`.
+- No nodes matching Google Sheets, PostgreSQL, Qdrant, HTTP Request, Webhook, Execute Workflow, Data Table, Provider/Bale or Send were found in the final graph.
+- Main `bale_crm 2`: `29891f5a-6702-43e5-a485-e6567da7a465`; 79 nodes; `active=false`, `activeVersionId=null`; unchanged.
+- The separate mandatory response status protocol is documented in `CHAT_RESPONSE_STATUS_PROTOCOL.md` and linked from the repository README and session/current/next pointers. See its separate protocol commit / README/pointer commits.
