@@ -184,6 +184,7 @@ CREATE TABLE crm_control.business_config_activation_evidence (
  revoked_at timestamptz,
  revoked_reason text,
  UNIQUE(business_id,revision_id),
+ UNIQUE(evidence_id,business_id),
  FOREIGN KEY(revision_id,business_id)
   REFERENCES crm_control.business_config_revisions(revision_id,business_id)
   ON UPDATE RESTRICT ON DELETE RESTRICT,
