@@ -20,6 +20,9 @@ if ($confirmation -cne "ROLLBACK PHASE1 SANDBOX") {
 }
 
 $rollbackMap = @(
+    @{ Id = "008_phase1_config_evidence_reverification"; File = "database/migrations/008_phase1_config_evidence_reverification.rollback.sql" },
+    @{ Id = "007_phase1_business_config_guarded_evidence_and_pinning"; File = "database/migrations/007_phase1_business_config_guarded_evidence_and_pinning.rollback.sql" },
+    @{ Id = "006_phase1_business_config_revision_engine"; File = "database/migrations/006_phase1_business_config_revision_engine.rollback.sql" },
     @{ Id = "005_phase1_retention_policy_and_purge"; File = "database/migrations/005_phase1_retention_policy_and_purge.rollback.sql" },
     @{ Id = "004a_business_registry"; File = "database/migrations/004a_business_registry.rollback.sql" },
     @{ Id = "004_phase1_identity_lifecycle"; File = "database/migrations/004_phase1_identity_lifecycle.rollback.sql" },
@@ -42,5 +45,5 @@ $remaining = Get-Phase1SandboxQuery -Sql "SELECT count(*) FROM pg_namespace WHER
 if ($remaining -ne "0") {
     throw "Rollback verification failed: found $remaining Phase 1 schemas."
 }
-Write-Host "Rollback verified: all six Phase 1 migrations were unwound and Phase 1 schemas are absent."
+Write-Host "Rollback verified: all nine Phase 1 migrations were unwound and Phase 1 schemas are absent."
 Write-Host "Sandbox roles still exist only inside this disposable container; Stop-Phase1Sandbox.ps1 removes the container."
