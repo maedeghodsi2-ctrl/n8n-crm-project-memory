@@ -211,3 +211,51 @@ The retry to read the authenticated panel failed; no provider request was made a
 - Ask SMS.ir support to activate/verify this exact sender line for Web Service/API Bulk sending and explain why the panel shows Active while the API returns status 123 and the registration-information field is not registered. Ask support to confirm whether a separate service/API activation or sender registration is required.
 - Keep the new owner-only workflow inactive. Its one-time authorization has been consumed and deleted; do not re-execute it or retry the same SMS. The existing customer Sender Adapter and lifecycle sends remain locked.
 - Any future send attempt requires the provider-side activation issue to be resolved and a new one-time owner authorization plus explicit approval for the new attempt. The previous approval was for one attempt only.
+
+
+## Post-rejection investigation and safe hold — 2026-11-20
+
+### Reconciled meaning of provider status 123
+- Production POST response from execution `5204` was HTTP 400 / API status 123.
+- A current Go SDK reference exposes `StatusLineActivationRequired = 123` and Persian meaning `خط ارسال‌کننده نیاز به فعال‌سازی دارد`: https://pkg.go.dev/github.com/darinehgroup/sms-ir-sdk-go
+- An independent full SMS.ir API transcription has the same mapping and separately explains that Bulk is the ordinary single/bulk free-text route using the dedicated line; when a line is not activated as a service line, messages may not reach people who have blocked advertising messages: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+- SMS.ir's own TypeScript SDK repository confirms the Bulk method shape: sendBulk(messageText, mobiles, ...) and a required configured lineNumber: https://github.com/IPeCompany/SmsPanelV2.TypeScript
+- These are SDK/documentation references; the status interpretation is strongly consistent but no direct written confirmation from SMS.ir support has been received.
+- Important distinction: panel `Active` does not prove API sending activation. The line is still displayed as Advertising and its registration-information field says not registered. The current evidence does not establish that the user must convert this particular sender line to service for the one-off personal test; provider support must explain the exact API activation needed. For post-purchase/service notifications, a separate eligible service route may be needed to reach advertising-blocked numbers.
+
+### Owner-only sender safety lock
+- Workflow `dqoE4XvE0qhaRYzi` remains inactive.
+- Its only provider POST node `POST SMS.ir Production Bulk — One Recipient Only` was explicitly disabled after status 123. Node retry is false and errors stop the workflow.
+- Workflow settings keep execution retention disabled, save execution progress false, and caller policy none.
+- No second provider call was made. One Attempt (`OWNER-TEST-5204`) remains as a sanitized audit record with status `provider_rejected`, HTTP 400/API 123, and no provider message ID. The one-time authorization row was deleted.
+- Before any future owner send, require provider support confirmation and a newly issued owner authorization. Do not reuse the consumed authorization or previous one-attempt approval.
+
+### Prepared support-ticket text (copy/paste; no API key)
+```text
+سلام وقت بخیر
+
+در حساب ما یک خط پیامکی وجود دارد که در پنل SMS.ir وضعیت آن «فعال» و نوع آن «تبلیغاتی» نمایش داده می‌شود، اما ستون «ثبت اطلاعات» برابر «عدم ثبت اطلاعات» است.
+
+شماره خط: [شماره کامل خط را از پنل وارد می‌کنیم]
+
+از طریق کلید وب‌سرویس Production و متد POST /v1/send/bulk، فقط برای یک شماره و یک پیام آزمایشی، درخواست ارسال انجام شد. پاسخ سرویس:
+HTTP 400
+API status: 123
+
+طبق جدول کدهای خطای API، کد 123 به معنی نیاز خط ارسال‌کننده به فعال‌سازی است.
+
+همچنین درخواست GET /v1/line همین شماره خط را در خروجی خطوط حساب برمی‌گرداند.
+
+لطفاً بررسی و اعلام کنید:
+1. چرا خط در پنل «فعال» و در GET /v1/line قابل مشاهده است، اما ارسال Bulk از طریق API با کد 123 رد می‌شود؟
+2. برای فعال‌شدن ارسال از طریق Web Service/API چه ثبت اطلاعات، احراز هویت، فعال‌سازی یا مجوز جداگانه‌ای لازم است؟
+3. آیا می‌توان همین خط تبلیغاتی را برای ارسال متن آزاد Bulk از طریق API استفاده کرد و در صورت نیاز، مسیر دقیق فعال‌سازی آن چیست؟
+4. برای ارسال پیامک‌های خدماتی و پس از خرید به مخاطبانی که دریافت تبلیغات را مسدود کرده‌اند، چه نوع خط و چه مدارکی لازم است؟
+
+لطفاً وضعیت دقیق خط و حساب وب‌سرویس را بررسی و راهنمایی کنید. کلید API در این تیکت ارسال نشده است.
+
+با تشکر
+```
+
+### Current decision
+No additional owner input is required for technical diagnosis. The only external dependency is SMS.ir support confirming/activating the sender line for API Bulk. Keep the sender POST disabled until that confirmation arrives. The owner can submit the prepared ticket through the authenticated panel's Support → Ticket section; do not disclose the API key.
