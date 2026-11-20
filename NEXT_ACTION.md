@@ -1,3 +1,21 @@
+# NEXT ACTION — Package B complete; continue with Package C1 — 2026-11-20
+
+- **Package B Config Engine synthetic infrastructure is merged and CI-verified.** PR #6 merge commit: \`b3f09a09f09388f178a3188ce7a59f9afb3a7c54\`.
+- Final GitHub Actions [run 44734364718](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44734364718) passed all three jobs: PostgreSQL 17.11 sandbox Apply/Smoke/reverse-Rollback/clean-schema; PostgreSQL two-session concurrency (existing suites + Config draft idempotency + activation CAS); Windows PowerShell 5.1 parse/checksum and PowerShell 7 checksum.
+- Report: \`PHASE1_PACKAGE_B_CONFIG_ENGINE_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md\`.
+- Migrations now in the explicit 001–008 chain: \`006_phase1_business_config_revision_engine\`, \`007_phase1_business_config_guarded_evidence_and_pinning\`, \`008_phase1_config_evidence_reverification\`. Do not confuse physical Package B Migration 006 with the separate polling-safe-ack M006 design, which remains deferred.
+- Final checksums: M006 Config \`ac1dd77f9191b765158083cbae03c2c5e14daffcf3a862c8f849ae861daeaf72\`; M007 \`9a169791def46566db9c659ade27dad87fca47fb0f46ffcf9e22b4facc3ec23d\`; M008 \`9502384bec3927609163c7b8d43148fe1cfbf7736421afa2cca41159a9ef403b\`. M005 remains frozen at \`606720a46107644d3cb83bed92d8848993452e0a7ecc6c3e826b6b6ccf1e6d0a\`.
+- **Next engineering step: Package C1 Resource/Source Binding foundation**, additive and isolated. Start with the schema/API + synthetic fixtures for Source Connection and Source Binding in PENDING_VERIFICATION / disabled states, exact tenant scope, evidence/provenance, verifier capability and fail-closed state transitions.
+- Do not connect a real Google Sheet/source, use a real credential, enable a reader, grant Crosswalk permissions or read customer/price rows. Existing metadata revalidation was not proven fresh; keep all 148 Crosswalk Read/Write flags false.
+- Package D then defines/verifies Money Unit Profile, exact source/field evidence, decimal-safe adapter and price-aware Guard. Real Config activation waits for C1 + D exact evidence and their gates. C2 Resolver/Sync/Qdrant and Answer Core integration remain later.
+- CI evidence is GitHub-hosted ephemeral PostgreSQL 17.11 only; no local Docker rehearsal or live \`crm_state\` application is claimed. No live Sheet, source, Qdrant, provider, credential, grant, deployment or n8n workflow changed.
+- Keep M001–M005 frozen, the incompatible legacy polling prototype excluded, Phase 4 paused, and \`bale_crm 2\` inactive/unpublished/unchanged.
+
+## Mandatory response protocol
+Read \`CHAT_RESPONSE_STATUS_PROTOCOL.md\` first in every new project chat. Every response ends with exactly one required final-line status tag.
+
+---
+
 # NEXT ACTION — Continue with Package B Config Engine — 2026-11-20
 
 - **M005 class-by-class redaction coverage is complete and merged.** PR #5 merge SHA: `e69d0241a16c5939222c4a75aea0688239163da9`.
