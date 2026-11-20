@@ -193,3 +193,12 @@ Execution 5296 passed:
 The combined B002 scenario carries P-B-001 and S-B-003 in their own domains; the product retains its 250g variant and the service retains `unavailable` and `90 minutes`. No price/currency amount, stock or inventory reaches the Writer Context. Both one-domain cases omit the other domain rather than adding unrelated rows. Planning/Writer context budgets passed.
 
 This is a structural integration test only. It does not validate actual six-role LLM reasoning or German final-answer quality, does not connect B002 live Sheets or Customer_State, and does not test final Guard or send. No real customer reads/writes, persistence, Qdrant or provider calls. The isolated test workflow remains inactive; A001 pilot and main `bale_crm 2` remain inactive/unpublished.
+## 13. Planning + Writer Context integration (mocked role outputs) — execution 5298
+
+The final standalone 4-node harness now runs: CRM Customer Context Adapter → exact A001 Build Answer Context code → exact current Build Response Planning Context and Build Response Writer Context code using deterministic synthetic role-output mocks.
+
+Execution 5298 succeeded. Adapter: 18 fixtures / 523 assertions PASS. Answer Context: 17 inputs / 334 assertions PASS. Planning + Writer: 3 B002 scenarios / 46 assertions PASS.
+
+The B002 cases are product-only, service-only and combined product+service. The combined request retains exactly product and service, selecting Product P-B-001 and Service S-B-003. Product Name/Specification and service Availability/Duration/Source_Ref survive into Writer Context. Price/currency/amount and stock/inventory stay out of the source evidence. Writer context sizes are 6,780 / 6,877 / 8,397 characters.
+
+Important: the role outputs are synthetic deterministic mocks. This validates the current Planning/Writer context code and source filtering, but does not verify real LLM reasoning or generated-answer quality. No credentials, network, live customer/source reads, writes or provider actions occurred.
