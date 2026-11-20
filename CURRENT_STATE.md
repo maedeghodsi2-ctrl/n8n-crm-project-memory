@@ -1334,3 +1334,12 @@ This classification is based on an unofficial transcription of SMS.ir's API refe
 - Final safety state was rechecked: Main Phase 4, Sender Adapter, Owner dispatcher, inbound Intake, Resolver, Processor, Atomic Claim and all acceptance harnesses are inactive. Destructive inbound GET remains disabled; Sender Adapter Sandbox/Production POSTs and Owner Production POST remain disabled. Acceptance harness execution-data retention was restored to no-save settings.
 - Full technical evidence: PHASE4_INBOUND_PROCESSOR_AND_RESOLVER_HARDENING_2026-11-20.md.
 - Customer dispatch remains **BLOCKED** pending provider/account evidence for service-line and ad-blocked-recipient eligibility, approved message purposes/templates, tariff/cost, and 11/12 / لغو ۱۱ compliance handling. The owner handset delivery is not that authorization.
+
+
+# CURRENT STATE ADDENDUM — public regulatory and SMS.ir route evidence re-check (2026-11-20)
+
+- The latest accessible regulator-attributed notice located in this review says Resolution 3-270 requires prior permission for bulk advertising, informational and value-added messages; service-information messages from service short codes must end with `لغو ۱۱`, and subscribers can send 11 to stop and 12 to re-subscribe. This is a regulator-attributed media report, not the full text of Resolution 3-270 or account-specific SMS.ir approval.
+- A DMBoard report dated 19 Farvardin 1405 (8 April 2026) quoted SMS.ir public relations saying promotional SMS sending from active business lines had resumed after a two-week ceasefire. This historical statement concerns promotional availability and does not prove this account's Advertising line is approved for service/transactional traffic or reaches advertising-blocked recipients.
+- The detailed SMS.ir API transcription remains explicitly unofficial; its warning about service-line activation for Bulk and its template-based Verify description are risk signals, not provider approval. Public SMS.ir-domain search did not expose account-specific route terms; the public root page timed out. The prior authenticated `GET /v1/templates` still returned zero.
+- Therefore method availability, line-purpose approval, blocked-recipient reachability, approved templates/content, prior consent, external 11/12 handling, and plan/tariff remain separate gates. No customer dispatch or registry approvals are authorized by these public sources.
+- Updated analysis: `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`.
