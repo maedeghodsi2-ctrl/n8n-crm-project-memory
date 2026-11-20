@@ -437,3 +437,15 @@ Therefore the one-time smoke-test authorization must use method-specific route e
 The isolated method-aware reference evaluator passed **22/22** synthetic checks: Verify/Bulk request shapes, template/parameter checks, service-route vs numeric-line requirements, one-recipient cap, cost/message-ID semantics, provider rejection/timeout handling, and report-state classification. This is not a live SMS.ir/n8n test.
 
 The method-aware contract is PHASE4_SMSIR_METHOD_AWARE_REQUEST_RESPONSE_CONTRACT_DRAFT_2026-11-19.md; the one-time contract section 17 supersedes earlier generic wording that required a numeric sender line for all methods. No provider request, registry row, workflow, credential, DB or permission was changed.
+
+## 41. DEC-27 clarification — operator self-test permission is not customer consent (2026-11-19)
+
+The personal-device connectivity test has a separate permission basis:
+- Confirm the destination is the platform operator's own device.
+- Obtain a one-time approval bound to the exact destination, message, SMS.ir method, method-specific route/template and cost cap.
+- Keep that owner-test authorization separate from customer contact permission and marketing consent.
+- Do not create or borrow a Phase4_Contact_Permissions row for the operator's own device.
+- Provider account, service-route/content-purpose and suppression rules remain independent gates.
+- The generic instruction to continue design is not approval of a specific send preview.
+
+The one-time contract section 18 now records this boundary. Four additional isolated reference assertions passed 4/4; together with the 22 method-aware SMS.ir checks, 26/26 new method/owner-policy checks passed. No provider request, customer permission row, workflow or registry was changed.
