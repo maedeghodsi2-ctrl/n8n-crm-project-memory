@@ -102,6 +102,7 @@
 - No actual Customer_State or CRM_Final rows are read.
 
 **Verified executions**
+- 5216 — returning synthetic customer: prior Peugeot 206 fact recognized as already known; CRM Question Prioritizer returned `ask_now=null`, so the system did not ask for the vehicle again.
 - 5218 — complaint follow-up: after a false-promise regression was found, Writer and Guard were tightened. Final answer clearly states order status/follow-up is not connected; `unable_to_verify`, unresolved `order_status_follow_up`, Guard `review_required`. No follow-up was claimed.
 - 5220 — service-only query for engine oil change on Peugeot 206: Product domain skipped, gearbox service excluded, service records 2001/2002 retained, 30-minute answer, complete, Guard passed.
 - 5221 — form input for 10W40: only Product 1004 (Castrol) selected; final form projection returned the answer and explicit no-save/no-send flags.
