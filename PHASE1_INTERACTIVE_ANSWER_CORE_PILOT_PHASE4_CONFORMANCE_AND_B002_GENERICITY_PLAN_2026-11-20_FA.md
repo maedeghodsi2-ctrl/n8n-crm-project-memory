@@ -1,0 +1,150 @@
+# تطبیق پایلوت Answer Core با قرارداد مشترک Phase 1 + Phase 4 و برنامه آزمون کسب‌وکار دوم
+
+**تاریخ:** 2026-11-20  
+**نوع سند:** بازبینی ایستا + برنامه اجرایی محدود؛ بدون تغییر ورکفلو، منبع، schema یا مجوز  
+**مرجع معماری:** `PHASE1_PHASE4_CANONICAL_SHARED_RUNTIME_CONTRACT_V1_FINAL_2026-11-18.md`  
+**مرجع تطبیق ورکفلو اصلی:** `PHASE1_PHASE4_MAIN_WORKFLOW_SHARED_CONTRACT_STATIC_RECONCILIATION_2026-11-17.md`  
+**مرجع داده آزمایشی:** `CRM_Test_Data_Pack_V2.xlsx` — بسته داده ساختگی، نه schema فیزیکی یا منبع عملیاتی
+
+## 1. جمع‌بندی اجرایی
+
+پایلوت فعلی از نظر اثبات بخش اصلی پاسخ‌سازی پیشرفت کرده است: شش نقش Answer Core، context محدود، انتخاب شواهد، Guard قطعی، پیشنهادهای Candidate-only برای CRM و خروجی تعاملی تست وجود دارند. اما این پایلوت هنوز **نسخه عمومی و چندکسب‌وکاری Answer Core نیست**؛ یک harness آزمایشی متصل به منبع A001 خودرو است.
+
+قرارداد مشترک مصوب Phase 1 + Phase 4 همچنان همان معماری مبناست: یک bundle مستقل برای هر Business_ID از templateهای مشترک، شش نقش Answer Core مشترک، adapterهای versioned برای هر کسب‌وکار/دامنه، و جدا بودن Business Config از Source Binding/Authorization، Customer State و Provider/Outbox. این سند معماری تازه‌ای تعریف نمی‌کند و schemaهای باز Phase 4 را نهایی فرض نمی‌کند.
+
+مهم‌ترین گام بعدی برای اثبات genericity، ساخت یک adapter آزمایشی مستقل بر پایه داده ساختگی کسب‌وکار دوم B002 (کافه، de-DE، EUR) است؛ نه افزودن استثناهای بیشتر به parser خودرویی A001. این adapter باید قبل از اتصال به مدل بتواند فیلدهای متفاوت A001 و B002 را به شواهد canonical تبدیل کند.
+
+## 2. وضعیت زنده‌ای که این تطبیق بر آن انجام شده
+
+### پایلوت جداشده
+- Workflow: `TEMP - Answer Core Interactive Pilot (Read-only / No Send)`
+- ID: `SOCV6GS0ZXJKUJTj`
+- Draft: `9265bd32-6dc1-491d-aed9-637f0aa455e5`
+- 27 nodes؛ `active=false`؛ `activeVersionId=null`
+- Triggerها: Manual Synthetic Pilot Trigger و Pilot Message Form
+- منابع متصل: فقط تب ثابت Product با 20 ردیف و تب ثابت Services با 50 ردیف از A001؛ read-only
+- داده مشتری: فقط سناریوهای ساختگی درون workflow؛ بدون خواندن ردیف واقعی Customer_State یا CRM_Final
+- خروجی: `crm_state_saved=false` و `message_sent=false`
+- 9 نود Code بعد از آخرین تغییر Guard از نظر syntax بررسی شده‌اند. تست مستقیم بلوک Guard برای وعدهٔ حافظهٔ آینده پاس شده، اما اجرای end-to-end جدید به‌دلیل محدودیت TPD در Groq هنوز تکمیل نشده است.
+
+### ورکفلو اصلی
+- `bale_crm 2`, ID `5JoiNHqrA5YFLnYS`
+- 79 nodes؛ version `29891f5a-6702-43e5-a485-e6567da7a465`
+- inactive/unpublished و بدون تغییر
+
+## 3. تطبیق با قرارداد canonical
+
+وضعیت‌ها: **پوشش جزئی** یعنی یک رفتار آزمایشی وجود دارد اما قرارداد کامل/مرجع authoritative هنوز اجرا نشده؛ **موقت** یعنی فقط برای harness مجاز است؛ **باز/پیاده‌نشده** یعنی نباید production-ready تلقی شود.
+
+| قرارداد مشترک | وضعیت پایلوت فعلی | شکاف/قاعده ادامه |
+|---|---|---|
+| Business Identity + Lifecycle | موقت: یک workflow آزمایشی ثابت برای A001؛ هیچ انتخاب tenant از پیام کاربر وجود ندارد | Business_ID باید در نسخه نهایی از deployment/control-plane binding معتبر بیاید؛ نام workflow و داده ورودی، مجوز tenant نیستند |
+| Business Profile + Behavior Config | پوشش جزئی: بخشی از tone و رفتار در fixture/prompt قرار دارد | هنوز snapshot نسخه‌دار و تأییدشده Config مصرف نمی‌شود؛ legacy config نباید بی‌واسطه به schema نهایی تبدیل شود |
+| Resource Binding + Authorization | موقت: دو Google Sheets tab ثابت و credential ثابت برای تست read-only | این مسیر فقط استثنای دقیق همین پایلوت است؛ field mapping یا Data_Sources alias مجوز خواندن، tab ID یا credential ایجاد نمی‌کند؛ C1 resolver پیاده نشده |
+| Generic domain capability | پوشش جزئی: Product/Service و تفکیک domain در درخواست موجود است | parser `Connected Pilot Fixture` هنوز منطق خودرو، Peugeot و grade روغن را دارد؛ domain selection باید از قرارداد دامنه و field mapping بیاید، نه شاخه‌های صنعت |
+| Source Evidence | پوشش جزئی: رکوردهای allowlistشده و کنترل عدم استفاده از قیمت/موجودی/Availability در context | source_binding_ref، snapshot/revision، exact field provenance، freshness و coverage کامل به قرارداد نهایی متصل نیست |
+| Money Unit + Verified Price Fact | fail-closed در پایلوت: Price/Inventory و Service Availability وارد context مدل نمی‌شوند | رشته EUR یا تومان در یک ردیف/locale، اثبات denomination نیست؛ قیمت فقط با profile نسخه‌دار، منبع مجاز و verification evidence قابل ارائه است |
+| Customer Context Snapshot | موقت: سناریوهای ساختگی، prior item و correction؛ بدون ردیف مشتری | هویت canonical و کلید ترکیبی Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID و حداکثر پنج exchange پذیرفته‌شده هنوز adapter نشده‌اند |
+| Six-role Answer Core | پوشش خوب در harness: شش نقش و projectionهای جداگانه حاضرند | حفظ شش نقش؛ تغییرات صنعت‌ویژه به adapter/domain contract محدود بماند |
+| Guarded Response Result | پوشش جزئی: answer/status/covered/unresolved/evidence و guard status تولید می‌شود | schema نسخه‌دار canonical، eligibility مستقل outbound و linkage به response batch/evidence refs کامل نشده |
+| Customer State Delta | پوشش جزئی: Candidate-only، allowlist، provenance/evidence quote، suppression و conflict/review موجود است | هنوز commit نشده؛ schema/state_version و هویت/event معتبر باید طبق قرارداد تکمیل شوند؛ Candidate هرگز state ذخیره‌شده نیست |
+| Atomic State + Event + Response + Outbox | باز/پیاده‌نشده | یک API/DB transaction با idempotency، payload hash، state_version CAS و receipt لازم است؛ چند node یا Sheet update جایگزین transaction نیست |
+| Outbound Intent + Provider Acceptance | باز/پیاده‌نشده | Answer Core فقط response result می‌سازد؛ ارسال باید در Outbox/dispatcher مجزا با provider evidence انجام شود |
+
+## 4. دلیل انتخاب B002 به‌عنوان آزمون genericity
+
+فایل `CRM_Test_Data_Pack_V2.xlsx` یک بستهٔ ساختگی 13-tab است و صراحتاً می‌گوید داده‌ها synthetic هستند، schema فیزیکی production نیستند و نباید روی تب‌های اصلی overwrite شوند. در آن دو کسب‌وکار با دامنه و واحد متفاوت وجود دارد:
+
+- A001: اتوسرویس، fa-IR، Asia/Tehran، تومان، Bale.
+- B002: Kiez Café Demo، نوع cafe، de-DE، Europe/Berlin، EUR، webchat.
+
+B002 یک آزمون معنی‌دارتر از اضافه کردن محصولات خودرویی دیگر است، چون همان قابلیت‌های Product/Service/CRM را در زمینهٔ کافه و زبان دیگر دارد. در عین حال، fixture به‌تنهایی اجازهٔ اتصال منبع یا نقل قیمت واقعی نمی‌دهد.
+
+### فیلدهای B002 که باید map شوند
+
+**Product source**
+- شناسه: `Product_ID`
+- نام: `Product_Name`
+- دسته: `Category`
+- variant/spec: `Variant_or_Spec`
+- توضیح: `Description`
+- قیمت و واحد اعلام‌شده در fixture: `Price`, `Price_Currency_Unit`
+- وضعیت موجودی و تعداد: `Stock_Status`, `Stock_Qty`
+
+**Service source**
+- شناسه: `Service_ID`
+- نام: `Service_Name`
+- دسته: `Category`
+- مدت: `Duration_Value`, `Duration_Unit`
+- وضعیت دسترسی: `Availability_Status`
+- قیمت/واحد: `Price`, `Price_Currency_Unit`
+- یادداشت/شرط: `Prerequisites_or_Notes`
+
+این تفاوت نام فیلدها باید با یک adapter مبتنی بر field mapping حل شود؛ نه با افزودن نام‌هایی مانند Coffee یا Cake به parser خودرو. به‌خصوص:
+- `Availability_Status=unknown` با `unavailable` یکی نیست.
+- Duration خالی، صفر نیست.
+- برای `Pre-order cake box` مقدار 24 hours در fixture **lead time** است، نه مدت انجام سرویس؛ نباید به `service_duration` map شود.
+- مقدار `EUR` در یک ستون به‌تنهایی Money Unit Profile تأییدشده نیست و قیمت نباید صرفاً به‌خاطر وجود آن منتشر شود.
+- `Seasonal Cake Box` دارای stock status برابر unknown است؛ نباید به موجود یا ناموجود تبدیل شود.
+
+### هویت و سابقه مشتری B002
+- شناسه platform برابر `777001` هم در A001 و هم در B002 استفاده شده است.
+- نگاشت صحیح در fixture بر اساس مجموعهٔ `Business_ID + Channel + Channel_Account_ID + Platform_User_ID → Customer_ID` است، نه Platform_User_ID تنها.
+- B002 شامل purchase eventهای جداگانه با statusهای completed، refunded و pending است. فقط eventهای معتبر با status متناسب می‌توانند purchase history را اثبات کنند؛ legacy summary مثل Last_Purchase یا Purchase_Count رویداد authoritative نیست.
+- بستهٔ داده 24 exchange کامل و یک exchange ناقص دارد؛ نمونهٔ C-A001-001 برای last-five باید turnهای 002 تا 006 را برگرداند و turn ناقص 007 و inbound جاری را وارد recent accepted turns نکند.
+- بستهٔ داده 18 مورد در `V2_Adapter_Fixture_Pack` دارد. این‌ها fixtureهای قرارداد/adapter هستند، نه نتیجهٔ پاس شدن اجرای runtime.
+
+## 5. قانون field mapping و منبع
+
+Adapter آزمایشی باید فقط **فیلدهای canonical** را به شش نقش بدهد. نمونهٔ نگاشت پیشنهادی برای harness (نه schema production):
+
+| Canonical مفهوم | منبع A001 فعلی | منبع B002 fixture |
+|---|---|---|
+| product.record_id | `Product_ID` | `Product_ID` |
+| product.name | `Name` | `Product_Name` |
+| product.category | `Category` | `Category` |
+| product.variant | `Specification` | `Variant_or_Spec` |
+| product.description | `Description` | `Description` |
+| service.record_id | `Service_ID` | `Service_ID` |
+| service.name | `Name` | `Service_Name` |
+| service.duration.value | `Duration` (فقط اگر معنی آن در منبع روشن باشد) | `Duration_Value` |
+| service.duration.unit | نیازمند بررسی معنای داده | `Duration_Unit` |
+| service.availability | در پایلوت فعلی به مدل داده نمی‌شود | `Availability_Status` |
+| price.amount / price.unit | به‌عمد خارج از context فعلی | `Price` / `Price_Currency_Unit`؛ فقط پس از Money Unit verification |
+
+این table صرفاً نشان می‌دهد adapter کجا لازم است؛ هیچ‌یک از این نام‌ها به‌تنهایی schema یا permission نهایی را تصویب نمی‌کند. `Domain_Configs` و `field_mappings` فقط معنای منطقی/تبدیل فیلد را تعیین می‌کنند؛ Source Binding جداگانه منبع فیزیکی، principal، credential، fields و operations مجاز را کنترل می‌کند.
+
+## 6. آزمون محدود بعدی — بدون گسترش نامحدود
+
+تا قبل از بازگشت سهمیه Groq، کار بعدی فقط ساخت/تست adapter با fixture است و LLM call لازم ندارد. ترتیب:
+
+1. **B002 field normalization:** چهار Product و چهار Service B002 را به شکل canonical map کن؛ نبود/unknown/false/zero/empty را بدون تبدیل معنایی حفظ کن.
+2. **Service semantics:** سه کنترل: Catering با duration/availability نامعلوم؛ Workshop با status=unavailable؛ Cake pre-order با lead time=24h که service duration نیست.
+3. **Product semantics:** House Blend و Reusable Cup باید به‌عنوان product شناسایی شوند؛ Seasonal Cake Box با stock unknown نباید in_stock یا out_of_stock فرض شود.
+4. **Money Unit:** چون B002 صرفاً مقدار EUR را در synthetic source نشان می‌دهد و evidence/profile مستقل متصل نشده، درخواست قیمت در adapter فعلی باید fail-closed باشد. تست موفقیت قیمت فقط پس از افزودن یک money-unit evidence fixture مستقل و معتبر به harness مجاز است.
+5. **Tenant identity:** همان Platform_User_ID=777001 در A001 و B002 باید دو Customer_ID و دو context مجزا بدهد؛ هیچ history از tenant دیگر عبور نکند.
+6. **Purchase history:** completed، refunded و pending باید متمایز باشند؛ legacy snapshot به transaction تبدیل نشود.
+7. **Recent turns:** پنج exchange کامل آخر انتخاب شوند؛ incomplete و current inbound از recent accepted turns حذف شوند.
+8. **German response contract:** پس از تکمیل adapter، فقط یک اجرای مدل در صورت موجود بودن quota برای سؤال House Blend و یک سؤال سرویس کافه؛ prompt همان شش نقش باقی بماند و فقط locale/context عوض شود.
+
+این مجموعهٔ اولیه عمداً محدود است. پس از پاس شدن این adapter/regression، سراغ افزودن trigger/channel واقعی یا persistence نمی‌رویم؛ ابتدا نتیجه و شکاف‌های واقعی را ثبت می‌کنیم.
+
+## 7. مواردی که هنوز مجاز یا آماده نیستند
+
+- اجرای C1 Resource Reader/Source Binding عمومی، ساخت Registry یا تغییر Crosswalk.
+- اتصال مستقیم `V2_Adapter_Fixture_Pack` به Google Sheets تولیدی یا جایگزینی تب‌های اصلی.
+- خواندن ردیف‌های واقعی Customer_State یا CRM_Final.
+- فعال‌سازی یا نوشتن Google Sheets/CRM/PostgreSQL/Qdrant.
+- استفاده از EUR/تومان از locale، profile ناقص یا فیلد منبع بدون money-unit evidence برای پاسخ قیمت.
+- اتصال Guard به send provider، انتشار workflow یا فعال‌سازی main.
+- فرض اینکه Candidate به معنی persisted state، خرید قطعی، سفارش، رزرو، پرداخت یا تحویل است.
+
+## 8. ترتیب ادامه
+
+1. ساخت adapter canonical field mapping در یک harness ایزوله با دادهٔ V2 B002؛ بدون منبع زنده و بدون LLM.
+2. اجرای assertionهای ثابت بخش 6 و ثبت نتیجهٔ هر مورد.
+3. پس از quota مناسب، اجرای دو سؤال آلمانی با همان شش نقش؛ در صورت خطای quota، مدل/credential را بدون سیاست مصوب تعویض نکن.
+4. بررسی نتیجه و تصمیم فنی درباره اتصال adapter به پایلوت؛ نه بازنویسی شش نقش.
+5. ادامهٔ مسیر Customer State / Outbox فقط پس از عبور از identity، authorization و transaction gates canonical.
+
+**نتیجه:** پایلوت فعلی برای اثبات منطق پاسخ در سناریوهای A001 مفید است، اما هنوز generic نیست. مسیر کم‌ریسک و سریع برای اثبات عمومی‌بودن، adapter مشترک و آزمون B002 است؛ نه branchهای صنعتی بیشتر در همان parser.
