@@ -1,12 +1,18 @@
-## M005 MERGED AND CI-VERIFIED — 2026-11-20
+## M005 RETENTION CLASS MATRIX — COMPLETE / CI PASS — 2026-11-20
 
-PR #4 merged to main: `75498c72afb4bda3a59facb434166cb5289c21fa`. M005 migration checksum: `7df523759b6e0efdb647543c44a828faba74b6958d80452f94f189f5f87f4fd2`. GitHub Actions run [44718103678](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44718103678), run #51, completed SUCCESS across all three jobs: PostgreSQL 17.11 Apply/Smoke/Reverse Rollback/Clean Schema; two-session identity+ingress+outbox and provider ordering plus new M005 registration/lifecycle CAS; Windows PowerShell 5.1 parse/checksum and PowerShell 7 checksum.
+PR #5 merged to main: `e69d0241a16c5939222c4a75aea0688239163da9`. GitHub Actions run [44721655340](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44721655340), run #61, PASS across all jobs:
 
-Report: `PHASE1_M005_RETENTION_LIFECYCLE_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`. Local Desktop Commander was disconnected, so no local Docker rehearsal is claimed. M005 is merged in repository but not applied to live `crm_state`; no legacy Business_ID import, Sheet/Qdrant/provider/credential/live grants/deployment/n8n workflow changes occurred.
+- PostgreSQL 17.11 sandbox: normalized checksums; apply 001–005; focused lifecycle/hold smoke; full 18-class purge matrix; reverse rollback 005→001; clean-schema verification.
+- PostgreSQL 17.11 concurrency: existing identity/ingress/outbox, provider ordering and M005 registration/lifecycle CAS two-session suites all PASS; disposable DB boundary confirmed.
+- Windows preflight: PowerShell 5.1 syntax parse and checksums, plus PowerShell 7 checksum, PASS.
 
-Important tested corrections: composite same-Business parent FKs for six conflict relations; database-owned terminal/expiry clocks; preserve lifecycle reason/evidence while redacting optional event_metadata; guarded rollback removes retention and tenant-scope constraints before columns. M001–M004/004a remain frozen. Legacy `005_phase1_provider_update_poll_state.sql` remains unchanged/excluded; M006 remains deferred for polling only.
+The class matrix calls all 17 active Business purge mappings plus Platform governance and checks redaction/preserved metadata. Pending/unresolved/unknown inbound, provider, response, outbound and receipt rows are not eligible for expiry/purge. The new explicit review-required receipt control also remains unredacted.
 
-Coverage limit: current smoke exercises identity-operation Business redaction and Platform governance redaction plus registration/lifecycle/holds, but does not independently fixture every table-specific payload/conflict/receipt/customer-state redaction branch. Expand class-by-class redaction smoke before production activation. Then continue Package B Config Engine → C1 disabled Source Binding → D Money Unit/Evidence/Guard → B Config activation → C2 Resolver/Sync/Qdrant → separate durable webhook Answer Core integration. Phase 4 remains paused; main `bale_crm 2` remains inactive/unpublished/unchanged.
+Current normalized M005 checksum is `606720a46107644d3cb83bed92d8848993452e0a7ecc6c3e826b6b6ccf1e6d0a`. The previous report's `7df523...` checksum is historical for the initial PR #4 revision; PR #5 corrected the current Migration ledger and sandbox allowlist after the already-existing response `[redacted]` marker refinement. Full addendum: `PHASE1_M005_RETENTION_REDACTION_CLASS_MATRIX_CI_REPORT_2026-11-20_FA.md`.
+
+No local Docker rehearsal is claimed. M005 remains unapplied to live `crm_state`; no n8n, Sheet, Qdrant, provider, credential, live role/grant, or deployment changes occurred. Phase 4 remains paused; `bale_crm 2` remains inactive/unpublished/unchanged. M006 remains deferred for polling only; webhook durability uses commit-before-ack.
+
+**Next technical action:** inspect the current Package B Config Engine contract/dependencies and identify the smallest additive, rollbackable V1 implementation slice before starting code changes.
 
 ---
 
