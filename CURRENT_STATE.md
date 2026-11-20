@@ -1160,3 +1160,14 @@ This addendum supersedes earlier "no send / owner test pending" statements above
 - `Phase4_Message_Attempts` remains **0 rows**. Main workflow and Sender Adapter remain inactive; both Sender Adapter POST nodes are disabled; static send lock remains false; owner workflow and report Poller remain inactive/disabled.
 - Provider result mapping is documented with an explicit caveat that source semantics come from an unofficial community API transcription, not a provider support response.
 - Details: `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`.
+
+
+# CURRENT STATE ADDENDUM — Attempt result persistence verified (2026-11-20)
+
+- `Provider_Submission_Status` is added to `Phase4_Message_Attempts`, initialized blank before dispatch, written by the Sender Adapter's actual Attempt update node, and read back/verified after provider response.
+- Synthetic execution 5273: **6/6 PASS** for per-recipient Bulk response mapping.
+- Synthetic execution 5279: **1/1 PASS** for real Attempt update-node persistence of a known blacklist rejection, including exact submission status, Attempt status and failure code.
+- Cleanup verification after execution 5279: `verified_clean`, zero rows. Direct table query: `Phase4_Message_Attempts` = **0 rows**.
+- Main and Sender Adapter remain inactive. Sandbox and Production POST nodes remain disabled. Static send authorization remains false. Owner dispatcher and delivery report Poller remain inactive/locked.
+- No provider calls or real customer messages occurred during these tests.
+- Full specification and evidence: `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`.
