@@ -1,3 +1,18 @@
+## CURRENT SAFE WORK — PACKAGE D SLICE PREPARED; C1 SOURCE GATE STILL OPEN — 2026-11-20
+
+C1 preflight report: PHASE1_PACKAGE_C1_SOURCE_BINDING_PREFLIGHT_GATE_AUDIT_2026-11-20_FA.md. D implementation slice: PHASE1_PACKAGE_D_MONEY_UNIT_EVIDENCE_GUARD_IMPLEMENTATION_SLICE_V1_2026-11-20_FA.md.
+
+The reviewed source permissions are all false and there is no approved exact source-owner manifest/read-only authorization. Do not create C1 registry DDL/real rows, perform source reads, provision/use credentials, enable Source Reader/Scheduler, change Crosswalk flags or write Qdrant. C1's exact external source gate cannot be filled by engineering inference.
+
+Reuse the 48/48 accepted synthetic MU/CG/CE reference decisions. Before real price use, a post-C1 additive D migration must add a same-Business FK from Evidence to Source_Binding, match the profile unit_definition_id exactly, bind exact source schema/field, and verify effective/freshness scope. Current M007 Evidence hash binding alone does not prove a real source.
+
+Next physical implementation requires the approved source manifest and explicit read-only permission. Continue only with static/synthetic work until then. Mandatory response protocol remains in CHAT_RESPONSE_STATUS_PROTOCOL.md.
+
+---
+
+
+---
+
 ## CURRENT C1 GATE — DO NOT CROSS SOURCE READ AUTHORIZATION — 2026-11-20
 
 Package B is complete (PR #6 merge b3f09a09f09388f178a3188ce7a59f9afb3a7c54; CI run 44734364718 all three jobs PASS). Package C1 preflight report is PHASE1_PACKAGE_C1_SOURCE_BINDING_PREFLIGHT_GATE_AUDIT_2026-11-20_FA.md.
