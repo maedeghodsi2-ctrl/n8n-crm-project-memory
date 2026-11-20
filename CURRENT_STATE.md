@@ -1,13 +1,13 @@
-## M005 V1 IMPLEMENTED AND GITHUB CI-VERIFIED — 2026-11-20
+## M005 RETENTION CLASS MATRIX CI PASS — 2026-11-20
 
-- PR #4 merged to main: `75498c72afb4bda3a59facb434166cb5289c21fa`.
-- Migration: `database/migrations/005_phase1_retention_policy_and_purge.sql`; normalized SHA-256 `7df523759b6e0efdb647543c44a828faba74b6958d80452f94f189f5f87f4fd2`.
-- CI run [44718103678](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44718103678), run #51, SUCCESS: PostgreSQL 17.11 apply/smoke/rollback/clean-schema; identity/ingress/outbox and provider ordering two-session tests; M005 parallel registration idempotency + lifecycle version-CAS race; Windows PowerShell 5.1 parse/checksum and PowerShell 7 checksum.
-- M005 implements separate Business/Platform retention policy namespaces, database-owned fixed class/policy assignment, composite parent/business FKs for conflict children, lifecycle registry bootstrap/CAS/GRACEFUL_DRAIN, audited holds and bounded allowlisted redaction. The guarded rollback is CI-verified.
-- Report: `PHASE1_M005_RETENTION_LIFECYCLE_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
-- Important coverage limitation: current Smoke executes Business identity-operation and Platform governance-audit redaction paths, but not every table-specific active-class redaction branch independently. Add that matrix before Production activation.
-- This is GitHub-hosted ephemeral CI only. Local Docker rehearsal was not run because Remote Desktop Commander was disconnected. M005 has **not** been applied to live `crm_state`; no real Business_ID import/data, Sheet/Qdrant/provider/credential/production-role grants/deployment or n8n workflow changed.
-- M001–M004 and 004a remain frozen. Legacy `005_phase1_provider_update_poll_state.sql` remains excluded and unchanged; M006 is deferred for polling only. Phase 4 remains paused; main `bale_crm 2` remains inactive/unpublished/unchanged.
+- PR #5 merged: `e69d0241a16c5939222c4a75aea0688239163da9`.
+- CI run [44721655340](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44721655340), run #61: all 3 jobs PASS.
+- All 17 active Business purge classes and the separate Platform governance class (18 total) are covered by the rollback-only `005_phase1_retention_purge_class_matrix_smoke.sql` in both PostgreSQL jobs. Redaction fields, preserved identifiers/scope/idempotency/provider/status/hash/audit metadata, unresolved/unknown records and a pending review receipt are checked.
+- Current normalized M005 SHA-256: `606720a46107644d3cb83bed92d8848993452e0a7ecc6c3e826b6b6ccf1e6d0a`. This is confirmed by Linux CI and Windows PowerShell 5.1/7. The prior `7df523...` hash is retained in the PR #4 historical report for the earlier migration revision.
+- Report: `PHASE1_M005_RETENTION_REDACTION_CLASS_MATRIX_CI_REPORT_2026-11-20_FA.md`.
+- M005 is CI-verified only; no local Docker rehearsal was run because Remote Desktop Commander was disconnected. M005 has not been applied to live `crm_state`.
+- Next: review/implement Package B Config Engine additively on an isolated branch. Planned dependency order remains Package B → C1 disabled/pending Source Binding → D Money Unit/Evidence/Guard → B Config activation after gates → C2 Resolver/Source Sync/Qdrant → separate durable webhook Answer Core integration.
+- M001–M004/004a remain unchanged; the legacy polling migration remains excluded and M006 deferred. Phase 4 stays paused; `bale_crm 2` remains inactive/unpublished/unchanged.
 
 ---
 
