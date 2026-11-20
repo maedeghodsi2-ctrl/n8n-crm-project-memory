@@ -1,3 +1,13 @@
+## PHASE 4 — Suppression privacy design and SMS.ir follow-up status — 2026-11-20
+
+- Added [PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md). It proposes a business-scoped HMAC-SHA-256 identity for unknown-sender `توقف` using an n8n Crypto credential; this is a design draft only. No secret, credential, suppression ledger or workflow node was created.
+- Exact unknown-sender `توقف` is recognized by the Resolver but does not yet create a durable future-send block. It remains a release gate until secret custody, backup/recovery, key version/rotation, retention and suppression scope are approved and then synthetically proven.
+- Gmail follow-up draft `r-3020035260771406759` was corrected on 2026-11-20 to address `info@sms.ir` (it had been addressed to the owner's own mailbox). The draft is still UNSENT; no reply from SMS.ir was found.
+- Next actions and no-rerun guidance: see the top of [NEXT_ACTION.md](NEXT_ACTION.md).
+- SMS.ir service-message eligibility remains BLOCKED pending written account-specific approval. All customer sending and inbound live retrieval remain inactive/locked.
+
+---
+
 ## PHASE 4 — Final inbound Resolver integration checkpoint — 2026-11-20
 
 - Latest inbound Resolver acceptance execution **5489**: **19/19 PASS**; exact `شروع`/`توقف` are normalized before customer identity resolution. Exact START still requires verified command config and prior invitation/consent. `11` and `12` remain separate provider/operator commands.
