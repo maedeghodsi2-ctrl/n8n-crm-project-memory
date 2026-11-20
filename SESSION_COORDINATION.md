@@ -4,7 +4,7 @@ Read `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11
 
 A1–A6 are selected as engineering defaults. `004a_business_registry` is already physically represented in repo SQL, checksum and explicit sandbox Apply/Rollback lists. Legacy 005 poll prototype remains excluded. Retention uses bounded 90-day content / 30-day resolved diagnostics / 365-day audit tiers, disables durable intake answer/audit storage and preserves explicit customer erasure/hold behavior.
 
-Next: reconcile any stale Package A baseline/plan gate language, finish M005/M006 only in disposable PostgreSQL 17.11, run finite acceptance tests and explicit rollback/CI rehearsal. The remaining legacy Business_ID import item is evidence-gated, not owner-preference-gated. Then continue B → C1 → D → B activation → C2 → separate Answer Core integration.
+Package A baseline and physical plan wording is now reconciled. Next: verify the existing 004a SQL/checksum/rollback in a fresh disposable PostgreSQL 17.11 sandbox, then implement M005/M006 additively, run finite acceptance tests and explicit rollback/CI rehearsal. Use synthetic IDs until the legacy Business_ID import manifest is proven; this is evidence-gated, not owner-preference-gated. Then continue B → C1 → D → B activation → C2 → separate Answer Core integration.
 
 Main `bale_crm 2` remains inactive/unpublished/unchanged; Phase 4 remains paused. No live database/source/Sheet/Qdrant/provider/credential/deployment or workflow changes are implied by this documentation checkpoint.
 
