@@ -1,3 +1,15 @@
+# NEXT ACTION — Complete M005 class-by-class redaction coverage — 2026-11-20
+
+- M005 is now merged to main via PR #4, merge SHA `75498c72afb4bda3a59facb434166cb5289c21fa`.
+- CI run [44718103678](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44718103678), run #51, PASS across PostgreSQL 17.11 apply/smoke/reverse rollback, all concurrency harnesses including M005 two-session registration + lifecycle CAS, and Windows PowerShell 5.1/7 checks.
+- Validation report: `PHASE1_M005_RETENTION_LIFECYCLE_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
+- The implementation milestone is merged, but the current smoke has not yet executed every table-specific redaction branch. Next technical task: add finite synthetic coverage for each active Business class (inbound/provider payload and conflict, response/outbox/receipt, customer-state delta/conflict, identity/provider/coordinator/lifecycle/purge audit) and the Platform audit path, proving preserved IDs/scope/idempotency/provider keys/status/timestamps and held/unresolved exclusion. Run it through PostgreSQL 17.11 CI.
+- Then continue Package B Config Engine → C1 disabled/pending Source Binding → D Money Unit/Evidence/Guard → B Config activation → C2 Resolver/Source Sync/Qdrant → separate durable webhook Answer Core integration.
+- The 90/30/365 retention values are engineering defaults, not legal certification; verify contractual and jurisdiction requirements before any live activation.
+- Do not apply M005 to live `crm_state`, import legacy Business_IDs, change live role grants, touch Sheet/Qdrant/provider/credentials/deployment or activate workflows in this step. Phase 4 stays paused; main `bale_crm 2` stays inactive/unpublished/unchanged. M006 remains deferred unless polling/cutover is introduced; webhook early-ack is addressed by commit-before-ack through durable inbound PostgreSQL API.
+
+---
+
 # NEXT ACTION — Author additive M005 V1 retention/lifecycle migration — 2026-11-20
 
 - 004a Business Registry migration is verified by successful CI run `44708193528`; report: `PHASE1_004A_BUSINESS_REGISTRY_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
