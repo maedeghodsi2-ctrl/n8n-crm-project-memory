@@ -4560,3 +4560,20 @@ Next:
 6. Keep all customer POSTs, automated send routes and workflows disabled until all gates pass.
 
 Do not repeat the 12-case matrix, positive resolver test, or negative scope test unless the relevant code changes. Owner-device connectivity is already PASS and must not be retested.
+
+
+# NEXT ACTION ADDENDUM — per-recipient Bulk outcome handling completed (2026-11-20)
+
+Completed:
+- Persisted `Provider_Submission_Status` on operational Attempts.
+- Implemented distinct mappings for positive ID, `0`/API115 blacklist, `null` invalid-or-oversize, explicit provider errors, and ambiguous results.
+- Confirmed the actual normalizer with synthetic execution 5273: **6/6 PASS**. No provider call, DB write, retry or real send.
+- Existing accepted route still requires a verified Attempt readback and a positive message ID before it may enter the locked receipt-poll gate.
+
+Next:
+1. Obtain SMS.ir/provider confirmation of service-line and ad-blocked-recipient eligibility; do not bypass a blacklist result by changing line or route.
+2. Confirm the exact service/transactional route and approved content classes; a generic Bulk method success is not proof of service-message permission.
+3. Resolve provider/operator 11/12 unsubscribe handling with internal `شروع`/`توقف` semantics, keeping fail-closed permission checks.
+4. After verified provider evidence, update only the registry/specific sender test contracts affected by the evidence. Keep all customer POSTs and workflows locked until all gates pass.
+
+Do not repeat execution 5273 or the 12-case scope matrix unless relevant code changes. Owner-device connectivity is already complete.
