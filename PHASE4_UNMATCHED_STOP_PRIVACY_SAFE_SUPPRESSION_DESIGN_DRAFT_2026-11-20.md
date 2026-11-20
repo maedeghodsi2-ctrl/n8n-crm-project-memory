@@ -10,6 +10,19 @@
 
 # Phase 4 — Privacy-safe unmatched STOP suppression design draft
 
+## Architecture clarification — one workflow per business (supersedes any multi-business interpretation)
+
+Each deployed Phase 4 workflow belongs to **one business only**. The business has its own workflow, its own Google Drive account/storage connection, and its own manual initial setup. During that setup, one fixed `Business_ID` and that installation's SMS.ir line/configuration are recorded.
+
+Runtime behavior must therefore be simple:
+- The workflow never searches across businesses, selects a tenant, or asks which business a customer belongs to.
+- A customer is handled only inside the one business workflow and storage account in which the workflow was deployed.
+- The fixed `Business_ID` is installation configuration, not a per-message discovery result. Inbound line validation checks the message against that installation's registered line; it is not a cross-business routing mechanism.
+- Internal STOP suppression is scoped to this one deployment/business. Outbound lookup uses the same fixed installation identity.
+- Do not build cross-business token comparison, multi-tenant routing, a provider-wide suppression namespace, or extra tenant-resolution layers unless the owner explicitly changes this architecture.
+
+
+
 **Date:** 2026-11-20  
 **Status:** Design proposal only — NOT approved or implemented  
 **Scope:** Persisting a `توقف` event for an inbound sender who cannot yet be mapped to a CRM customer, without storing the sender's raw phone number.
@@ -38,19 +51,13 @@ Canonicalization:
 3. Compute HMAC-SHA-256 using an n8n Crypto credential.
 4. Persist only the token, never the raw number or message text.
 
-Suggested internal-business scope input:
+The single-business installation has one fixed `Business_ID`, supplied during manual setup. The internal STOP token input is:
 
 ```text
-PH4|SUPPRESSION|v1|business|{Business_ID}|sms|{E164}
+PH4|SUPPRESSION|v1|installation|{Configured_Business_ID}|sms|{Canonical_E164}
 ```
 
-Suggested operator/provider-level scope input for a provider/operator stop such as `11`:
-
-```text
-PH4|SUPPRESSION|v1|provider|{Provider_Name}|sms|{E164}
-```
-
-Keep the two scopes separate. The business token must not be comparable across businesses; the provider/operator token may be shared only if SMS.ir/operator policy requires provider-wide blocking.
+The configured Business_ID is not discovered from the customer, and no other business IDs are searched. Use one HMAC credential and one suppression ledger for this business workflow. The command `11` remains distinct from `توقف`; do not create a provider-wide cross-installation token scope unless SMS.ir/operator explicitly requires it and the owner later approves that separate design.
 
 ## 3. Secret storage and Crypto node — local schema verified; runtime configuration not yet verified
 
@@ -76,9 +83,9 @@ Candidate table: `Phase4_Inbound_Suppression_Ledger`.
 | Field | Purpose |
 |---|---|
 | `Suppression_ID` | Stable record identifier |
-| `Suppression_Scope` | `business` or `provider` |
-| `Business_ID` | Required for business scope; null only for provider-wide scope |
-| `Provider_Name` | Provider namespace |
+| `Suppression_Scope` | Fixed value `internal_stop` for this business workflow |
+| `Business_ID` | The one Business_ID fixed during this workflow's initial setup; never selected per message |
+| `Provider_Name` | `SMS.ir` audit metadata; not a tenant/scope selector |
 | `Channel` | `sms` |
 | `Recipient_Token` | HMAC-SHA-256 token only |
 | `Key_Version` | Identifies which HMAC credential/version produced the token |
@@ -90,41 +97,44 @@ Candidate table: `Phase4_Inbound_Suppression_Ledger`.
 | `Status` | Active / expired / superseded |
 | `Source_System` / `Source_Record_ID` | Provenance |
 
-Suggested uniqueness/idempotency scope:
-- business stop: `Suppression_Scope + Business_ID + Provider_Name + Channel + Key_Version + Recipient_Token`
-- provider stop: `Suppression_Scope + Provider_Name + Channel + Key_Version + Recipient_Token`
+Suggested uniqueness/idempotency scope within this one deployment:
+- `Suppression_Scope + Business_ID + Channel + Key_Version + Recipient_Token`
+- The table/database and credential are dedicated to the one deployed business workflow. Do not add cross-business lookup or provider-wide uniqueness logic.
 
 No raw phone, message body, customer name or destination-line number is stored. The opaque receive ID and line reference are audit references, not substitutes for the token.
 
 ## 5. Required processing rules
 
-1. A verified, uniquely resolved inbound business line supplies Business_ID. Missing/ambiguous/unverified line means no inferred business scope; fail closed and retain only the minimized blocked receipt.
-2. Exact `توقف` for a known customer continues through the existing Contact Permission immediate opt-out path.
-3. Exact `توقف` for an unknown sender creates a business-scoped HMAC suppression candidate. It does not create a CRM customer or grant any consent.
-4. Exact `11` remains a separate provider/operator-level stop event. Whether it is provider-global must be confirmed with SMS.ir/operator. Do not silently treat it as equivalent to the internal business STOP.
-5. Exact `12` never clears the internal STOP token and never grants CRM consent. Re-activation requires provider/operator verification plus the separately approved CRM permission flow.
-6. Exact `شروع` must not clear an existing suppression token merely because it is received. It remains subject to the existing invitation / prior-consent and provider reactivation gates.
-7. Outbound dispatch computes the corresponding token for the candidate recipient and checks every applicable scope before creating/sending an Attempt. Any HMAC credential failure, missing key version, lookup error, duplicate/ambiguous token row, or unavailable suppression ledger blocks dispatch; no fallback route or bypass.
-8. Keep suppression checks independent from marketing/service message class and from the SMS.ir line-eligibility gate. Passing one does not imply the other.
+1. The workflow's one fixed Business_ID is supplied during its manual initial setup. No runtime business selection, customer-to-business matching, or cross-workflow search is performed.
+2. Validate that the inbound destination matches this installation's own registered inbound line; missing, ambiguous, disabled or unverified line fails closed. This is a local line check, not business discovery.
+3. Exact `توقف` for a known customer continues through the existing Contact Permission immediate opt-out path.
+4. Exact `توقف` for an unknown sender creates an installation-scoped HMAC suppression candidate using the same fixed Business_ID. It does not create a CRM customer or grant consent.
+5. Exact `11` remains a distinct provider/operator command. Keep it in the existing per-installation command path; do not introduce provider-wide, cross-installation suppression unless SMS.ir/operator confirms that requirement and the owner separately approves it.
+6. Exact `12` never clears internal STOP or grants CRM consent. Re-activation requires provider/operator verification plus the separately approved CRM permission flow.
+7. Exact `شروع` must not clear an existing suppression token; it remains subject to the existing invitation/prior-consent and provider reactivation gates.
+8. Outbound dispatch computes the same token for a candidate recipient using this workflow's fixed Business_ID and checks this installation's active suppression ledger before creating an Attempt. Any credential, key-version, lookup or ledger failure blocks dispatch.
+9. Suppression checks remain independent from message class and SMS.ir line eligibility. Passing one does not imply the other.
 
 ### 5.1 Concrete integration point in the existing Phase 4 workflows
 
 The current graph has this order:
 
-`SMS.ir latest receipt → Parse → Normalize Inbound SMS and Command → Resolve Unique Verified Inbound Business Line → Resolve Unique Inbound Sender Contact → Evaluate Inbound Command Eligibility → Build PII-Minimized Inbox Record → Insert into inbound_receipt_ledger → Claim / Processor`.
+`SMS.ir latest receipt → Parse → Normalize Inbound SMS and Command → Validate this workflow's configured inbound line → Resolve Inbound Sender Contact inside this workflow's own Contact_Permissions → Evaluate Inbound Command Eligibility → Build PII-Minimized Inbox Record → Insert into inbound_receipt_ledger → Claim / Processor`.
+
+This is one workflow for one business. Its Business_ID is fixed during manual setup. The inbound line check verifies the line registered for that installation; it does not discover which business a customer belongs to and does not search other business workflows.
 
 The Resolver runs before raw mobile is discarded from the minimized receipt. It is therefore the correct place to compute the HMAC; do not try to reconstruct identity later from `sender_reference` because an unmatched sender has no CRM recipient reference.
 
-Verified change already made: for `stop_unmatched_sender_suppression`, the Resolver now returns the `Business_ID` from the uniquely verified inbound line while keeping `Customer_ID=null` and `Recipient_Reference=null`. Synthetic Resolver acceptance row id 13 confirms this exact behavior at 19/19 PASS. This is business-scope propagation only, not suppression persistence.
+Verified change already made: for `stop_unmatched_sender_suppression`, the Resolver preserves the one installation's Business_ID while keeping `Customer_ID=null` and `Recipient_Reference=null`. A synthetic Resolver acceptance confirmed this without customer creation or raw PII output. This is installation-context preservation only, not suppression persistence.
 
 Planned node/data flow (not implemented):
-1. In `Evaluate Inbound Command Eligibility`, emit a temporary HMAC input only when `status=stop_unmatched_sender_suppression`, the inbound line is uniquely verified, and a Business_ID exists. The canonical HMAC input is `PH4|SUPPRESSION|v1|business|{Business_ID}|sms|{canonical_E164}`.
-2. Immediately run Crypto v2 HMAC SHA256/HEX using the dedicated Crypto credential. The HMAC input must come from the temporary item field, not from a static literal. Do not create the token for malformed mobiles, missing/ambiguous lines, unknown business, `شروع`, unrecognized text, or unsupported `11` scope.
+1. In `Evaluate Inbound Command Eligibility`, emit a temporary HMAC input only when `status=stop_unmatched_sender_suppression`, the inbound line is valid for this installation, and the fixed configured Business_ID exists. The canonical HMAC input is `PH4|SUPPRESSION|v1|installation|{Configured_Business_ID}|sms|{canonical_E164}`.
+2. Immediately run Crypto v2 HMAC SHA256/HEX using this workflow's dedicated Crypto credential. The HMAC input must come from the temporary item field, not a static literal. Do not create the token for malformed mobiles, an invalid line, `شروع`, unrecognized text or `11/12` until a separate operator-policy decision is documented.
 3. Immediately follow the HMAC node with a sanitizing Code node that builds a strict allowlist output. It must discard `normalized_mobile`, raw mobile, destination line number and the temporary HMAC input; retain only `Business_ID`, `Suppression_Scope`, `Recipient_Token`, `Key_Version`, `Provider_Receive_ID`, command/status and opaque line reference. Never log the intermediate item.
 4. Add explicit columns to `phase4_smsir.inbound_receipt_ledger` for the token, scope and key version, or define another atomic hand-off table. Do not overload `sender_reference`, which is the existing CRM opaque reference and must stay null for an unknown sender.
 5. In the Processor, branch after an active claim but **before** `Read Current Contact Permission` when the claimed row is an unmatched STOP with a verified business scope and token. Upsert the suppression ledger using a unique idempotency constraint, read the exact row back, and finalize the inbox receipt only after token persistence is verified. If any persistence/readback/claim condition fails, leave the receipt blocked/retryable under the claim policy and block outbound.
-6. In the Sender Adapter, compute the same token for the candidate Business_ID + SMS recipient and query all applicable active suppression scopes before creating the outbound Attempt. The check must be fail-closed: unavailable credential, no key version, Crypto error, missing ledger, query error, or ambiguous duplicate active rows means **no Attempt and no send**.
-7. Keep the existing contact-permission mutation for known STOP senders. The HMAC ledger is the additional unmatched-sender control. Provider/operator `11` remains a separate scope, awaiting provider confirmation; do not implement a provider-global key namespace yet.
+6. In the Sender Adapter for this same business workflow, compute the token with the same fixed Business_ID and candidate SMS recipient. Query this workflow's suppression ledger before creating the outbound Attempt. The check is fail-closed: unavailable credential, missing key version, Crypto error, missing ledger, query error or ambiguous active rows means **no Attempt and no send**.
+7. Keep the existing Contact Permission mutation for known STOP senders. The HMAC ledger is the additional unmatched-sender control. Keep `11` as a distinct command in this workflow; do not build provider-wide or cross-business scope.
 
 The Processor currently expects a verified Customer_ID and a unique Contact Permission row before its contact mutation code. An unmatched STOP must therefore get a dedicated no-customer branch; do not weaken the existing contact identity checks to make it pass.
 
@@ -157,12 +167,12 @@ The exact retention duration, who can read/manage the credential, and global-vs-
 
 ## 7. Synthetic acceptance cases required before use
 
-- Unknown sender exact `توقف` creates only a business-scoped token; no CRM customer or Contact Permission is fabricated.
-- Future outbound recipient with the same business/number computes the same token and is blocked.
-- Same number under another Business_ID does not match a business-scoped token.
+- Unknown sender exact `توقف` creates only an installation-scoped token in this business workflow; no CRM customer or Contact Permission is fabricated.
+- Future outbound recipient with the same canonical number in this same workflow computes the same token and is blocked.
+- Accepted mobile formats and Persian/Arabic digit variants that canonicalize to the same E.164 number produce the same token.
+- A different recipient number produces a different token.
 - Duplicate provider receive ID is idempotent; conflicting ID/payload is blocked.
-- Provider `11` creates only the provider/operator scope approved by evidence.
-- Provider `12` never deletes or bypasses an active internal/provider suppression token.
+- `11` and `12` remain separate command outcomes; neither silently clears an active internal STOP token.
 - Exact `شروع` cannot clear suppression without the approved reactivation process.
 - Missing/invalid line mapping does not guess a business.
 - Missing HMAC credential, missing key-version support, Crypto node failure and suppression-table read error all fail closed.
@@ -185,16 +195,16 @@ Canonical inputs and expected output:
 
 | Case | Exact input string | Expected HEX |
 |---|---|---|
-| Same business + same identity (first write) | `PH4|SUPPRESSION|v1|business|BIZ-TEST-A|sms|+999000000001` | `96ee5f452d5f3711000589181cae5aa9c820cdd8e077e198d34e63c261cd30f6` |
-| Same business + same identity (repeat lookup) | `PH4|SUPPRESSION|v1|business|BIZ-TEST-A|sms|+999000000001` | `96ee5f452d5f3711000589181cae5aa9c820cdd8e077e198d34e63c261cd30f6` |
-| Same identity, different business | `PH4|SUPPRESSION|v1|business|BIZ-TEST-B|sms|+999000000001` | `24d29bbcf1842f480088075ec2ba5f6bc43b9368ce47a08b8a06b2b6200298d3` |
-| Same business, different identity | `PH4|SUPPRESSION|v1|business|BIZ-TEST-A|sms|+999000000002` | `f70f1c7eeecdb2034f05b09ed752e4dfbcb48691a26d17ef36b39de3e689d477` |
-| Separate provider scope | `PH4|SUPPRESSION|v1|provider|SMS.ir|sms|+999000000001` | `6817c95ec9c905581796a0017ef5d3c4f08ba5f49b73953263be09fe4d9d3324` |
+| One installation + same identity (first write) | `PH4|SUPPRESSION|v1|installation|INSTALL-TEST-01|sms|+999000000001` | `01e7245c5ac8c93a87526a525a51b6053d0d5cc870007ed6da428c14487ad4bc` |
+| Same installation + same identity (repeat lookup) | `PH4|SUPPRESSION|v1|installation|INSTALL-TEST-01|sms|+999000000001` | `01e7245c5ac8c93a87526a525a51b6053d0d5cc870007ed6da428c14487ad4bc` |
+| Same installation + same identity, alternate accepted formatting | `PH4|SUPPRESSION|v1|installation|INSTALL-TEST-01|sms|+999000000001` | `01e7245c5ac8c93a87526a525a51b6053d0d5cc870007ed6da428c14487ad4bc` |
+| Same installation, different recipient | `PH4|SUPPRESSION|v1|installation|INSTALL-TEST-01|sms|+999000000002` | `7e6b022cf973c46a2394aaa72b151530198defb8f0ad9a6c579732492574dea7` |
 
 Expected assertions:
-- Repeating the same input under the same key returns the identical 64-character HEX token.
-- Changing Business_ID, scope, provider or recipient changes the token.
-- Business-scoped and provider-scoped tokens are not interchangeable.
+- Repeating the same canonical input under the same installation key returns the identical 64-character HEX token.
+- Different accepted phone formatting must be normalized to the same canonical E.164 input before HMAC and therefore returns the same token.
+- A different canonical recipient returns a different token.
+- No runtime customer-to-business lookup or cross-workflow token comparison exists in this architecture.
 - The node output contains only the token; the input phone-like identifier must not be written to a table or emitted by a downstream output.
 - The test must run with execution data saving disabled and must not call any SMS.ir endpoint.
 
@@ -205,8 +215,8 @@ These are algorithmic reference values computed for the synthetic fixture key. T
 Do not create the table, credential, Crypto nodes, outbound lookup nodes or data migrations until these are resolved:
 1. **Secret custody:** approved owner, creation method, encrypted backup/recovery of `N8N_ENCRYPTION_KEY`, credential access policy and restore test.
 2. **Retention:** exact `Retain_Until` policy and legal/business basis for internal STOP and provider/operator STOP records.
-3. **Scope:** business-only internal STOP and provider/operator-wide `11` behavior confirmed with SMS.ir/operator.
-4. **Identity binding:** confirm that the inbound destination line uniquely resolves to one Business_ID; never infer tenant/business from sender phone alone.
+3. **Scope:** internal STOP is local to this one business installation. Keep `11` separate; do not implement provider-wide/cross-installation scope without written SMS.ir/operator evidence and explicit owner approval.
+4. **Installation configuration:** confirm the single fixed Business_ID and this workflow's own inbound line during manual setup. Runtime logic must not infer a business from the customer or search other business workflows.
 5. **Release tests:** run the above synthetic suite and independent outbound pre-send suppression lookup acceptance before any customer dispatch.
 
 **Current decision:** keep customer sending blocked. Exact unknown-sender `توقف` classification = PASS; durable privacy-safe future-send suppression = NOT IMPLEMENTED / RELEASE BLOCKED.
