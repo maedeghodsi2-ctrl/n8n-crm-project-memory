@@ -1,3 +1,12 @@
+## SUPERSEDING UPDATE — Engineering defaults selected, 2026-11-20
+
+The platform owner clarified that routine technical choices must be made by engineering from the existing architecture and structural constraints, choosing the simplest effective V1 without discarding required capability. Do not send A1–A6 back as a questionnaire or treat every unresolved technical parameter as an owner decision.
+
+Current A1–A6 decisions and retention defaults are recorded in `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md`. That addendum supersedes the recommendation/open-question wording in Package A below. In particular, `004a_business_registry` is already present in the SQL/checksum/Apply/Rollback repository manifests; it is not merely a working label.
+
+Only evidence-dependent tasks remain open (for example, proving a legacy import manifest) and genuine external/legal requirements that cannot safely be inferred. This does not authorize a live migration, backfill, purge, source read, credential/grant change or production release.
+
+---
 # Phase 1 + Phase 4 — Consolidated Platform Owner Release Decision Packet v1
 
 **Date:** 2026-11-19  
