@@ -222,3 +222,20 @@ A positive per-recipient message ID only establishes provider acceptance for tha
 - The one-off cleanup-only branch was removed after it completed; the reusable synthetic response-matrix and persistence-test branches remain.
 - No SMS.ir API call, HTTP POST, customer send, provider report lookup or automatic retry occurred during these persistence tests.
 
+
+
+## 12. Public regulatory and SMS.ir route evidence re-check — 2026-11-20
+
+### Regulatory notice
+- An accessible report attributed to the Iranian Communications Regulatory Authority (CRA) quotes the Consumer Rights Protection Directorate: under Resolution 3-270, bulk advertising, informational and value-added messages require prior subscriber permission. It separately states that service-information messages from service short codes must end with the exact suffix `لغو ۱۱`; a subscriber may send `11` to stop and `12` to re-subscribe to those service-information messages. Source: https://www.didbaniran.ir/بخش-اقتصادی-4/222351-ارسال-پیامک-تبلیغاتی-و-اطلاع‌رسانی-بدون-اجازه-ممنوع-است
+- This is a report carrying a regulator-attributed statement, not the full original text of Resolution 3-270 and not a written SMS.ir account-specific approval. Keep the legal rule as a hard design requirement, but obtain provider/operator confirmation of exact handling for the account's line and routes.
+- The external 11/12 service control remains separate from the CRM's locked internal `شروع` / `توقف` commands. Current implementation records 11 as immediate provider-level suppression and keeps 12 unverified; 12 alone must never grant CRM consent or open dispatch. Any reactivation must be verified with the provider/operator and independently satisfy the CRM's consent policy.
+
+### SMS.ir public route evidence
+- A DMBoard report dated 19 Farvardin 1405 (8 April 2026) says SMS.ir public relations told the outlet that, following the announced two-week ceasefire, promotional SMS sending from active business service and advertising lines had resumed. This is a historical statement about availability of promotional sending at that time. It does **not** establish that this user's Advertising line is a provider-approved service/transactional line, or that service messages can reach advertising-blocked recipients. Source: https://dmboard.media/news/advertising-sms-avtivation/
+- The publicly accessible detailed SMS.ir API transcription inspected in this review explicitly identifies itself as independent/unofficial and not affiliated with SMS.ir. It says Bulk is sent from the account's dedicated line and warns that a line not activated as a service line may not reach recipients who blocked promotional SMS; it describes Verify as a template-based route and says approved templates are managed in the panel. Source: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+- A direct search of public SMS.ir-domain pages did not expose a usable official public statement about the account's specific service-line eligibility or recipient reachability, and the public SMS.ir root page timed out during retrieval. The authenticated account's previously observed `GET /v1/templates` result remains zero. No provider support response has been received.
+
+### Engineering consequence
+- Do not treat current or historical availability of advertising Bulk as service-line approval. Preserve separate gates for (1) endpoint/method eligibility, (2) line class and approved purpose, (3) recipient reachability and operator blacklist state, (4) template/content approval, (5) subscriber permission and external 11/12 handling, and (6) plan/tariff/segment cost.
+- Do not send via another line or route to work around a blacklist result. Do not add any sender or template approval to live registries based on these public sources. Customer dispatch remains **BLOCKED** pending account-specific provider evidence.
