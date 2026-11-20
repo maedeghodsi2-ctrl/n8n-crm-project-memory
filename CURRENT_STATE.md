@@ -1320,3 +1320,17 @@ This addendum supersedes earlier "no send / owner test pending" statements above
 - Full detail: `PHASE4_SMSIR_PROVIDER_RESULT_CLASSIFIER_2026-11-20.md`.
 
 This classification is based on an unofficial transcription of SMS.ir's API reference and still requires provider/account confirmation. It does not approve service-line reachability or authorize customer sends.
+
+
+# CURRENT STATE ADDENDUM — inbound processor and resolver hardening (2026-11-20)
+
+- Inbound command contract matrix: **31/31 PASS** (SMSIR-INBOUND-CMD-2026-11-20-01). Exact internal commands remain `شروع` (opt-in) and `توقف` (opt-out); legacy `قرمز` / `آبی` are rejected. Carrier 11/12 are handled as separate provider/operator signals; 12 does not grant CRM consent.
+- Actual inbound receipt processor integration: execution **5343**, **10/10 PASS** (PH4-INBOUND-PROCESSOR-2026-11-20-03). First STOP immediately revokes/suppresses, no STOP confirmation challenge is created, repeated STOP is idempotent, carrier 11 applies opt-out, carrier 12 remains blocked, and all five synthetic receipts have finalized claims.
+- Actual sender/consent Resolver integration: execution **5441**, **19/19 PASS** (PH4-INBOUND-SENDER-RESOLVER-2026-11-20-02). The acceptance harness called the actual Resolver workflow and verified exact START/STOP, unknown/ambiguous sender handling, line-derived command config, missing/expired config, carrier 11/12, and signed BIGINT boundary handling.
+- Resolver now independently rejects ReceiveReturnId above PostgreSQL signed BIGINT max (9223372036854775807) while preserving valid IDs as exact strings; 9223372036854775808 is rejected.
+- Business command configuration is now resolved from the uniquely verified destination line, not only from a matched sender contact. This allows unknown-sender STOP to classify as stop_unmatched_sender_suppression with action=no_customer_mutation; it does **not** yet create a durable global suppression record for the unknown sender. That remains an explicit design gap and must not be represented as persisted suppression.
+- Both processor and actual Resolver acceptance harnesses now clean up their own exact synthetic fixtures in a branch independent of the evidence insert, read all relevant tables back, and fail if anything remains. Final cleanup returned verified_clean with zero synthetic rows across all checked contacts, invitations, command configs, inbound lines, inbox receipts and action confirmations.
+- No provider API call, inbound live SMS retrieval, customer phone, customer message, or real SMS send was used. Raw_PII_Stored=false and Real_Send_Performed=false for the integration runs.
+- Final safety state was rechecked: Main Phase 4, Sender Adapter, Owner dispatcher, inbound Intake, Resolver, Processor, Atomic Claim and all acceptance harnesses are inactive. Destructive inbound GET remains disabled; Sender Adapter Sandbox/Production POSTs and Owner Production POST remain disabled. Acceptance harness execution-data retention was restored to no-save settings.
+- Full technical evidence: PHASE4_INBOUND_PROCESSOR_AND_RESOLVER_HARDENING_2026-11-20.md.
+- Customer dispatch remains **BLOCKED** pending provider/account evidence for service-line and ad-blocked-recipient eligibility, approved message purposes/templates, tariff/cost, and 11/12 / لغو ۱۱ compliance handling. The owner handset delivery is not that authorization.
