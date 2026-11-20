@@ -1,3 +1,15 @@
+## LATEST SESSION POINTER — CRM Delta synthetic pilot — 2026-11-20
+
+Read first: `PHASE1_ANSWER_CORE_SYNTHETIC_CRM_DELTA_PILOT_REPORT_2026-11-20_FA.md`, then `PHASE1_ANSWER_CORE_SYNTHETIC_PILOT_REPORT_2026-11-20_FA.md` for the original six-role Answer Core baseline.
+
+The independent n8n pilot `TEMP - Answer Core Pilot (Synthetic / No Send)` (ID `SOCV6GS0ZXJKUJTj`) is now 20 nodes and five canvas groups, current version `ac210e08-175a-4305-a2a7-9bee28187b08`, Manual Trigger only, inactive/unpublished. A post-Guard deterministic `Build CRM State Delta Candidate` emits candidate-only, provenance/quote/path-validated state proposals plus a recent-turn candidate. It does not persist data.
+
+The verified cases are 5162 vehicle/profile preference, 5163 customer-reported complaint, 5164 buying signal, 5165 conflicting prior value routed to review, 5167 opt-out path corrected to unable_to_verify/review_required with no permission candidate, 5168 greeting no-change, and 5169 final baseline success. Execution 5166 was an initial failing opt-out test and is documented as a failure that triggered the fix. See the full report for details.
+
+No actual Customer State, CRM, Sheet, database, Qdrant, Outbox, Provider/Bale or send/receive integration exists in this pilot. The schema remains candidate-only pending owner approval. Only synthetic data was sent to Groq. Main `bale_crm 2` remains unchanged/inactive, and Phase 4 remains paused.
+
+---
+
 ## CONTINUATION POINTER — synthetic Answer Core pilot — 2026-11-20
 
 Persian report: `PHASE1_ANSWER_CORE_SYNTHETIC_PILOT_REPORT_2026-11-20_FA.md`.
