@@ -303,6 +303,9 @@ jobs:
       - name: Run two-session M005 registration and lifecycle concurrency tests
         run: .venv/bin/python database/tests/005_phase1_retention_policy_lifecycle_concurrency_ci.py
 
+      - name: Run two-session Config idempotency and activation CAS tests
+        run: .venv/bin/python database/tests/008_phase1_config_evidence_reverification_concurrency_ci.py
+
       - name: Confirm concurrency run used only its disposable database
         run: |
           test "$(psql -Atqc "SELECT current_database()")" = "phase1_sandbox"
