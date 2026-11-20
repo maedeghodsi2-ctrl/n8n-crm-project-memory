@@ -1550,7 +1550,7 @@ INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha2
 VALUES(
  '006_phase1_business_config_revision_engine',
  'Add immutable Business Config revision ledger, guarded lifecycle APIs and retention classes',
- '0000000000000000000000000000000000000000000000000000000000000000'
+ 'ac1dd77f9191b765158083cbae03c2c5e14daffcf3a862c8f849ae861daeaf72'
 );
 
 COMMIT;
