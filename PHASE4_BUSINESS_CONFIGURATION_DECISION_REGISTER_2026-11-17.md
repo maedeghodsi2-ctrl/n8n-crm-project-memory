@@ -499,3 +499,12 @@ A full graph/control-flow recheck narrows the previous PII finding:
 The active defect remains the timestamp fallback: Poller builder substitutes poll time when DeliveryDateTime is absent, and parent Reconciler requires non-empty event time then falls back to Date.now(). A local reference evaluator passed TS-01…TS-23 (23/23) for the proposed semantics: nullable provider event time only for authenticated report lookup, strict invalid timestamp rejection, platform Receipt_Received_At, and no false Delivered_At.
 
 Updated detail: PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md sections 11–13. No n8n workflow, node, provider endpoint, permission or registry was changed.
+
+## 45. DEC-28 timestamp ownership correction — preserve Request_Finished_At (2026-11-19)
+
+Read-only review of Sender Adapter and Receipt Reconciler confirms a second independent timestamp mapping defect:
+- Sender Adapter writes Request_Started_At and Request_Finished_At from the actual outbound provider request and its completion; its readback validator checks Request_Finished_At against the response-normalized value.
+- Receipt Reconciler later overwrites Request_Finished_At with Receipt_Received_At. This incorrectly changes the meaning of the field from “send request completed” to “delivery report received.”
+- Required fix: remove Request_Finished_At assignment from Update Attempt From Verified Receipt. Preserve the original request times; use Receipt_Received_At in the Receipt row and Receipt_Reconciled_At on the Attempt for their respective events. Do not add columns.
+- Synthetic reference checks AT-01…AT-06 passed 6/6. Combined event-time and Attempt-time reference checks TS-01…TS-23 (23/23) + AT-01…AT-06 (6/6) = **29/29**. Not a deployed workflow test.
+- Both timestamp defects remain in current code; no node/workflow change has been applied. Detailed exact mapping is in the report audit, section 14.
