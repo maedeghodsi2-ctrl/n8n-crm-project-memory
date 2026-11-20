@@ -4499,3 +4499,19 @@ Do not repeat the completed timestamp suite (14/14). The next work is provider/a
 5. After the provider returns a message ID, retrieve only that message's report under a separate exact report-read authorization and reconcile the receipt using the now-patched timestamp logic.
 
 Current proof: Production credit GET succeeded (HTTP/API 200/1; raw data=10, meaning unconfirmed); Production lines GET succeeded (HTTP/API 200/1; one numeric sender line, masked); internal outbound-line registry=0 rows; internal template registry=0 rows. Template inventory is not yet checked. Sender Adapter remains locked, POST nodes disabled, and no real SMS has been sent.
+
+
+# NEXT ACTION ADDENDUM — after successful owner SMS delivery (2026-11-20)
+
+The first owner-device Production SMS test is complete and must not be repeated. Do not repeat the old timestamp suite (14/14), the owner acceptance suite (8/8), or any other prior suite unless relevant code changes.
+
+## Continue from the correct next gate: service messaging, not basic connectivity
+1. Keep owner dispatch workflow `dqoE4XvE0qhaRYzi` inactive and its Production POST disabled; keep the customer Sender Adapter `zYwfMU6WC4HgqDc2` static hard lock and both POST nodes disabled.
+2. Establish with SMS.ir whether the existing Advertising line can be approved/converted/activated for transactional/service lifecycle messages, including delivery to recipients who blocked promotional messages. Obtain exact provider instructions, evidence required, and whether a separate service line or approved Verify template is required. Do not infer this from the delivered owner message.
+3. The account's `GET /v1/templates` previously returned zero templates. If SMS.ir confirms Verify is the route for the intended service reminders, create/approve only the actual non-promotional templates needed and verify their provider template IDs, sender identity, parameter names, version and plan eligibility before registry insertion. Do not use Verify as a bypass for message-purpose restrictions.
+4. Define content classes separately: (a) transactional/essential post-purchase state, (b) customer-requested service reminders, (c) marketing/offer/cross-sell. Provider approval and recipient permission are required for each applicable class; never send marketing via a service-line route.
+5. Reconcile regulator/provider unsubscribe requirements with the already-finalized internal inbound commands `شروع` and `توقف`. The regulatory reference says service informational SMS includes `لغو ۱۱` and 11/12 handling. Do not change the existing commands silently; design compatibility/aliases only after the provider and business owner policy is settled. Keep fail-closed suppression for unknown, revoked, expired or pending permissions.
+6. Keep `Phase4_Outbound_Line_Registry`, `Phase4_Message_Template_Registry` empty until each provider gate has real evidence and a source record. Do not create synthetic approvals in production registries.
+7. After those gates are verified, update the provider registration/line resolver and sender tests, run only the new/affected synthetic cases, and prove two things separately: permitted transactional sends and blocked marketing/blacklist cases. No live customer send during these steps.
+
+Current proven capability: one Production Bulk message was delivered to the owner's handset. Current unproven capability: compliant service delivery to opt-out/advertising-blocked customer numbers. Therefore production customer dispatch remains **BLOCKED**.
