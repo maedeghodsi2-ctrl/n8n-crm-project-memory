@@ -6,7 +6,7 @@ $script:Phase1ExpectedChecksums = @{
     "003_phase1_provider_update_ordering" = "2f1274866f61b02a90362bf83fe3a21d9300f832b130887e76b9208f0c8b0295"
     "004_phase1_identity_lifecycle" = "db7d87d53c93724dc2314b9c6bb29c8d45ef9d7af5ff4236ebb43573c5be37d7"
     "004a_business_registry" = "01195a1ec9aa86274a4cfbb9d6dc583699f3398c3a5e7a9b31af00e5834a6b8a"
-    "005_phase1_retention_policy_and_purge" = "f899dd3379a10104189a06d711c8350d3ae2d6f5f1d3302a7beaab8c3bda64b8"
+    "005_phase1_retention_policy_and_purge" = "b1902336374b7d8d0b71a6fb1d1f1bca19dbba6c904097042b862396cdb935aa"
 }
 
 function Invoke-Phase1Compose {
