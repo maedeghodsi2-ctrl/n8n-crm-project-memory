@@ -8,6 +8,7 @@ CREATE TEMP TABLE m006_config_test_context (
  snapshot_hash text,
  money_hash text,
  evidence_id uuid,
+ previous_evidence_id uuid,
  response_batch_id uuid,
  invalid_revision_id uuid
 );
@@ -285,7 +286,29 @@ BEGIN
   RAISE EXCEPTION 'M006 smoke: source verifier failed to record evidence: %',r;
  END IF;
  evidence:=(r->>'evidence_id')::uuid;
- UPDATE pg_temp.m006_config_test_context SET evidence_id=evidence WHERE business_id=c.business_id;
+ UPDATE pg_temp.m006_config_test_context
+ SET evidence_id=evidence,previous_evidence_id=evidence WHERE business_id=c.business_id;
+
+ -- Retire the first proof and create a fresh evidence revision for the same immutable Config snapshot.
+ r:=crm_control.set_business_config_activation_evidence_status(
+  c.business_id,evidence,'STALE','m006-evidence-stale-001','synthetic evidence freshness expired'
+ );
+ IF r->>'outcome'<>'evidence_status_changed' THEN
+  RAISE EXCEPTION 'M006 smoke: evidence could not be marked stale: %',r;
+ END IF;
+ r:=crm_control.create_business_config_activation_evidence(
+  c.business_id,c.revision_id,c.snapshot_hash,
+  'aaaaaaaa-0000-4000-8000-000000000007'::uuid,
+  'synthetic_test_source','synthetic-schema-v1','sale_price',
+  c.money_hash,'EUR_CENT_V1','synthetic:evidence:m006:reverified',
+  '2030-01-01 00:00:00+00'::timestamptz,
+  'm006-source-evidence-002','synthetic source profile reverified'
+ );
+ IF r->>'outcome'<>'evidence_recorded' THEN
+  RAISE EXCEPTION 'M006 smoke: replacement evidence failed: %',r;
+ END IF;
+ UPDATE pg_temp.m006_config_test_context
+ SET evidence_id=(r->>'evidence_id')::uuid WHERE business_id=c.business_id;
 END;
 $record_evidence$;
 RESET SESSION AUTHORIZATION;
