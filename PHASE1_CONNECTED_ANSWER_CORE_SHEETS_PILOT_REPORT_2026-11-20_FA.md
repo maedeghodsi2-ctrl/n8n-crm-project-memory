@@ -250,3 +250,23 @@ The 16 projected inputs are the 14 accepted/accepted-with-warning CRM customer-c
 The bridge executes the exact `Build Answer Context` Code from the isolated A001 pilot. It passed the existing `answer-context/0.1.0` contract and `response-context-budget/1.0.0` guard for all 16 inputs. Canonical tenant identity remains separately stored under `customer.context.metadata.identity_scope` and is not conflated with provider Platform_User_ID.
 
 All operations remain synthetic/no-I-O: no live source, real customer rows, credentials, network, LLM/Groq, writes, Qdrant or provider/send calls. This is context-contract verification, not a six-role model run. Groq TPD previously blocked end-to-end verification of the newest final memory-promise Guard; that remains open.
+## 11. Adapter → Answer Core → Planning → Writer Context integration — execution 5296
+
+**Current test workflow**: `TEMP - CRM Customer Context Adapter Contract Test (Synthetic / No I-O)`, ID `t96SgIGIbTQutYC1`, draft `af8643e1-0b24-488b-b77a-8d302535217b`, 4 nodes, inactive/unpublished, no credentials.
+
+**Execution 5296: PASS**
+- CRM Customer Context Adapter: 18/18 fixtures; 523/523 assertions PASS.
+- Answer Core Build Answer Context: 17 accepted synthetic inputs; 334/334 assertions PASS. Four rejected/blocked fixtures did not enter this projection. The 17 consist of 14 accepted fixture cases plus B002 product-only, service-only and multi-domain catalog smoke cases.
+- Answer Core Planning Context + Writer Context: 3 B002 scenarios; 46/46 assertions PASS using deterministic mocked agent outputs.
+
+**B002 Writer Context assertions**
+- Product-only: P-B-001 `House Blend Coffee` retained with variant `250g`; no service row; no price, currency amount, stock or inventory.
+- Service-only: S-B-003 `Coffee workshop` retained with `Availability=unavailable` and `Duration=90 minutes`; no product row and no price.
+- Multi-domain: both P-B-001 and S-B-003 retained exactly in their requested domains; non-requested data omitted; no unverified money/stock fields.
+- Current Writer Context sizes were 6,780 chars (product), 6,877 chars (service) and 8,397 chars (combined), each within its 12,000-char budget. Planning Context sizes were 6,012, 6,081 and 7,565 chars.
+
+**Limitations**: Build Answer Context, Planning Context and Writer Context code were copied from the current A001 pilot and executed in the isolated synthetic harness. Planning and Writer agent outputs were mocked; no LLM calls were made. Thus this proves structural contracts, field retention/filtering and budget controls, not LLM reasoning, German phrasing, final Response Writer output, Guard correctness or a live B002 integration.
+
+**Safety**: no network, credentials, live source access, real Customer_State/CRM_Final reads, Sheets/CRM/Postgres writes, Qdrant, provider/send or LLM calls. A001 pilot remains 27 nodes/inactive; main `bale_crm 2` remains 79 nodes/inactive and untouched.
+
+**Next**: after Groq TPD allowance is available, rerun the final memory-promise Guard through a successful end-to-end call, then perform real B002 German product/service Answer Core tests. No live customer rows, persistence, live source binding, activation, publication or sending until the relevant canonical gates are completed.
