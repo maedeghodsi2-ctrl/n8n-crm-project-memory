@@ -1,3 +1,16 @@
+## CONNECTED ANSWER CORE SHEETS PILOT — OWNER MODEL RECORDED / READ-ONLY PASS — 2026-11-20
+
+- Owner architecture decision: each Business has a separate Google account and data space; exact workbook/tabs are selected by our team at initial onboarding; use fixed static credential and business-specific workflow; generate display names from company metadata if helpful, but keep immutable Business_ID as internal identity. Do not add runtime fuzzy resource discovery or arbitrary dynamic Credential selection.
+- Isolated pilot `TEMP - Answer Core Pilot (Read-only Sheets / No Send)` (ID `SOCV6GS0ZXJKUJTj`) is 25 nodes, one Manual Trigger, inactive/unpublished. Current draft: `bf72b82a-c332-4413-adbd-47fa8f32d62b`.
+- Successful connected baseline execution 5214: read-only Product=20 rows and Services=50 rows; exact match=2 products (1001,1006) + 1 service (2001); Response Strategy/Writer complete; Guard=passed; no unresolved requests. Price, Inventory and Availability were excluded from model context; Customer_State/CRM rows were not read.
+- Negative missing-attribute execution 5210: price, stock and service availability returned `unable_to_verify`, Guard `review_required`, no unsupported claims.
+- Report: PHASE1_CONNECTED_ANSWER_CORE_SHEETS_PILOT_REPORT_2026-11-20_FA.md.
+- Scope of the live-source exception: this is only the owner-directed, exact-tab, fixed-credential, read-only A001 pilot. It does NOT change Crosswalk Read/Write flags or authorize C1 registry DDL/rows, normal Source Reader/Scheduler, customer/price/inventory reads, Qdrant, or main workflow activation. No Sheet write, DB write, Qdrant operation, Provider/Bale call, send/receive or deployment occurred.
+- Main `bale_crm 2` (5JoiNHqrA5YFLnYS) remains 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished/unchanged.
+- Next safe step: replace the hard-coded pilot message with a user-editable test input; continue with synthetic customer context and bounded read-only integration before considering any customer-row read or persistence.
+
+---
+
 ## CURRENT SAFE WORK — PACKAGE D SLICE PREPARED; C1 SOURCE GATE STILL OPEN — 2026-11-20
 
 C1 preflight report: PHASE1_PACKAGE_C1_SOURCE_BINDING_PREFLIGHT_GATE_AUDIT_2026-11-20_FA.md. D implementation slice: PHASE1_PACKAGE_D_MONEY_UNIT_EVIDENCE_GUARD_IMPLEMENTATION_SLICE_V1_2026-11-20_FA.md.
