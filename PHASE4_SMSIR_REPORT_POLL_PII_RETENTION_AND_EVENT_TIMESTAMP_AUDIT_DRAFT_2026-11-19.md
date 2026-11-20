@@ -12,19 +12,18 @@
 - Poller's `Hard Lock — Provider Report Lookup Authorization False` keeps report lookup authorization false.
 - No report endpoint was called during this audit.
 
-## 2. Finding A — raw report PII can enter saved manual execution history
+## 2. Finding A — PII persistence is a future release condition; no current manual live-GET route
 
-The SMS.ir per-message report response can include:
-- `mobile` — destination phone number;
-- `messageText` — exact message content;
-- `messageId`, `sendDateTime`, `lineNumber`, `cost`, `deliveryState`, `deliveryDateTime`.
+The SMS.ir per-message report response can include `mobile` (destination phone) and `messageText` (full message body), in addition to message ID, send/line/cost and delivery fields.
 
-The Poller currently:
-1. Calls the per-message GET node with full JSON response output.
-2. Passes the complete HTTP node output to `Normalize Authenticated Report Snapshot — Strip PII`.
-3. Removes `mobile` and `messageText` from the normalized output.
+The raw HTTP response is produced before `Normalize Authenticated Report Snapshot — Strip PII` removes `mobile` and `messageText`. If a live report response were processed in a saved execution, the raw fields could be included in earlier node data. However, a fresh topology audit traced all existing routes and corrected the initial risk assessment:
 
-The normalizer's output is PII-minimized, but the raw HTTP node has already produced an in-memory execution item before the Code node strips it. If a live request were run in a saved manual execution, the raw response could be retained. The exact current graph, however, keeps manual runs on the synthetic-only branch and blocks any non-synthetic manual request at a static false hard lock; the live GET path is only callable from the Sender Adapter after accepted-Attempt persistence. No such live request has occurred. The current Poller workflow settings are:
+- Poller's manual trigger always creates synthetic Attempt/registration/queue fixtures and sets the exact synthetic scenario. It branches to `Build Synthetic Authenticated SMS.ir Report Response`, not the live HTTP GET.
+- The non-synthetic Poller sub-workflow trigger passes through `Hard Lock — Provider Report Lookup Authorization False`, which sets `report_lookup_authorized=false`; the following IF blocks the GET branch.
+- Poller allows only the Sender Adapter as a caller. Sender Adapter hard-locks `manual_send_authorized=false`, both POST nodes remain disabled, and its Poller call is downstream of a verified accepted provider Attempt.
+- Therefore no current manual trigger path reaches a raw live report GET. No PII-bearing report was retrieved in this audit.
+
+Current Poller settings:
 
 | Setting | Current value |
 |---|---|
@@ -34,18 +33,16 @@ The normalizer's output is PII-minimized, but the raw HTTP node has already prod
 | `saveExecutionProgress` | `false` |
 | `redactionPolicy` | Not explicitly set |
 
-n8n exposes manual-execution saving as a separate workflow setting from production success/error execution saving. Therefore `saveDataSuccessExecution=none` must not be assumed to suppress manually saved execution data. Since the report GET output precedes the PII-stripping node, manually running a live report lookup can retain the raw phone and message text in the execution history.
+**Corrected impact:** `saveManualExecutions=true` is not evidence of an active PII exposure while manual runs remain synthetic-only and the non-synthetic path is hard-locked. The earlier wording that a user could currently run a live report GET manually is superseded by this topology finding.
 
-**Scope/impact clarification:** No live report GET was executed and no phone or message text was received by this audit. This is a configuration-based exposure risk, not evidence of an actual disclosure.
+### Future release conditions before any live report GET
 
-### Required fix before any live report GET
-
-- Do not manually execute the live Production report branch while `saveManualExecutions=true`.
-- Before enabling report lookup, either set manual execution data saving off for any workflow capable of live report GET, or isolate live GET in a caller-restricted production-only sub-workflow whose success/error execution data are not saved. Do not run live report GET from the saved manual test harness.
-- n8n execution-data redaction (available from 2.16.0; instance enforcement from 2.26.0) is a useful *visibility* control for manual/production execution viewers, but it does not change or encrypt the underlying stored execution data. It must not be treated as an at-rest data minimization fix. It may be used as defense-in-depth, not as the sole mitigation.
-- Keep the synthetic report harness isolated from provider I/O. Synthetic manual tests may remain saved because their fixtures contain no real destination/message.
-- Confirm the child Poller's saved execution behavior and the caller's saved output separately. The caller receives a sanitized sub-workflow output, but that does not by itself prove the child execution never stored the raw HTTP result.
-- After any eventual configuration change, use a synthetic secret-marker fixture to prove raw fields are absent from the stored execution record, not merely absent from the last node's output.
+- Keep the manual Poller trigger synthetic-only; never route it to a provider GET.
+- Preserve `saveDataSuccessExecution=none`, `saveDataErrorExecution=none` and `saveExecutionProgress=false` on both caller and child when live polling is released.
+- Keep raw provider Mobile/MessageText out of Code `console.log`, error strings, workflow return values and caller output.
+- Verify child and caller execution persistence independently using synthetic secret-marker values before opening the report lock.
+- If a future design introduces manual live-GET capability, disable manual execution saving on that path or split live GET into a restricted production-only sub-workflow. Do not rely on redaction as at-rest deletion.
+- n8n execution-data redaction is Enterprise-only; it hides data in the viewer/API but leaves the underlying database content unchanged. It is optional defense-in-depth, not the V1 privacy boundary.
 
 ## 3. Finding B — missing provider DeliveryDateTime is replaced by poll time
 
@@ -118,7 +115,7 @@ The ten assertions passed as an audit/reference suite: known statuses are preser
 3. Keep `receipt_received_at` as platform observation time and persist it in the existing `Receipt_Received_At` field.
 4. Keep Queue `Delivered_At` blank when provider event time is absent.
 5. Rename/clarify the semantic of `delivery_confirmed` in a separately reviewed compatibility change.
-6. Resolve execution-history privacy by disabling manual save or validating an exact-version redaction setting before any live GET; add an execution-record redaction acceptance.
+6. Preserve the current synthetic-only manual path and production no-save/progress settings as release conditions. No manual-save change is required while the current live GET path remains unreachable; prove child/caller persistence with synthetic secret markers before any future release.
 7. Run only synthetic report fixtures through the modified Poller/Reconciler, then verify zero test leftovers. No live report lookup is needed to accept these code changes.
 
 ## 7. Non-effects
