@@ -1,3 +1,19 @@
+## B002 CATALOG SMOKE → ANSWER CORE CONTEXT — FINAL SYNTHETIC PASS — 2026-11-20
+
+- Latest standalone CRM Customer Context test workflow: `TEMP - CRM Customer Context Adapter Contract Test (Synthetic / No I-O)`, ID `t96SgIGIbTQutYC1`, draft `227d4b58-e42b-4a50-ab09-40dba4f5db05`, 3 nodes, inactive/unpublished (`active=false`, `activeVersionId=null`), no credentials on any node.
+- Latest execution: `5290` (`success`). Adapter stage: 18 fixtures / 523 assertions / 523 PASS / 0 FAIL. Four rejected/blocked fixtures correctly produced no downstream context; 14 accepted/accepted-with-warning fixtures were projected.
+- Answer Core projection stage: 16 contexts / 310 assertions / 310 PASS / 0 FAIL. The 16 are the 14 accepted customer-context fixtures plus two explicitly requested B002 catalog smoke contexts.
+- B002 product smoke: `B002-PRODUCT-SMOKE-001`, requested domain `product`, business B002, locale `de-DE`; House Blend Coffee maps to canonical Name and Specification (`250g`). Product evidence is present, while price, currency, stock and inventory are omitted.
+- B002 service smoke: `B002-SERVICE-SMOKE-001`, requested domain `service`, business B002, locale `de-DE`; Coffee Workshop maps to availability `unavailable` and duration `90 minutes`. Service evidence is present, while price/currency is omitted.
+- The exact Code from the A001 pilot's `Build Answer Context` node ran against all 16 synthetic aggregation inputs. It emitted `answer-context/0.1.0` and passed the same `response-context-budget/1.0.0` guard. Serialized contexts range from 3,214 to 4,556 characters.
+- Tenant identity is preserved separately from provider user ID: `customer.user_id` remains Platform_User_ID for the existing Answer Core interface, while `customer.context.metadata.identity_scope` carries Business_ID, Customer_ID, Channel, Channel_Account_ID, Platform_User_ID and Identity_Binding_ID together.
+- Customer-only fixtures do not trigger product/service retrieval. The two catalog smoke fixtures contain only the domain explicitly requested (product OR service), not both domains.
+- Safety for execution 5290: no network, credentials, live source read, real customer row read, Google Sheets/CRM/Postgres write, Qdrant, provider send, or LLM call.
+- A001 Answer Core interactive pilot stays 27 nodes at `c2e6a2af-c0f6-4f98-b77c-634817b46d84`, inactive/unpublished and without B002 nodes. Main `bale_crm 2` stays 79 nodes at `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished and untouched.
+- Next gate: after Groq TPD quota is available, run one real model smoke turn for A001/fa-IR and one for B002/de-DE against this approved synthetic context, preserving the six-role Answer Core and Guard. This run does not test the six LLM roles, final future-memory Guard end-to-end, actual B002 source bindings, or any write/send path.
+
+---
+
 ## CRM CUSTOMER CONTEXT → ANSWER CORE CONTEXT PROJECTION — FINAL SYNTHETIC PASS — 2026-11-20
 
 - Isolated workflow: TEMP - CRM Customer Context Adapter Contract Test (Synthetic / No I-O), ID `t96SgIGIbTQutYC1`, current draft `666f1e64-6312-4dd2-a3ea-cdfed311ec7c`, 3 nodes, inactive/unpublished; all nodes credential-free.
