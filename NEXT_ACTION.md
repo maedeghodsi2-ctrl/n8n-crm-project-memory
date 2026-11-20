@@ -4229,3 +4229,16 @@ Reference checks: TS 25/25 + AF 4/4 + QF 4/4 = **33/33**. They verify intended p
   3. Confirm the one-time owner test destination, exact message preview and cost/credit meaning; no customer consent record may be fabricated for an owner test.
   4. Keep Sender Adapter manual_send_authorized=false and both POST nodes disabled until the exact one-message release gate is explicitly approved.
 - The timestamp patch does not itself authorize or enable sending. Both Poller and Reconciler remain inactive; live GET and POST nodes remain disabled; no SMS has been sent.
+
+
+# NEXT ACTION — first controlled owner SMS, minimum remaining gates (2026-11-19)
+
+Do not repeat the completed timestamp suite (14/14). The next work is provider/account readiness, not more synthetic timestamp tests.
+
+1. Verify the actual Production sender-line eligibility for the intended message purpose and whether the current plan permits one-recipient Bulk sending. The previously returned line identifier and credit value are not sufficient proof.
+2. Check whether an approved Verify template exists. If it does, inspect its template ID, approval state, exact parameter names, sender identity and plan eligibility. If no eligible Bulk route and no eligible Verify template exists, stop and identify the exact SMS.ir plan/line/template change needed; do not guess.
+3. Prepare an owner-only one-time test envelope: exact masked destination in preview, exact message text or template+parameters, route/method, provider cost returned by the provider on send, and explicit authorization for one attempt. Keep it outside customer consent/queue records.
+4. Only after exact preview approval may one provider POST be enabled/executed. No bulk fan-out, no automatic retry; on timeout/ambiguous provider result set status unknown and do not resend.
+5. After the provider returns a message ID, retrieve only that message's report under a separate exact report-read authorization and reconcile the receipt using the now-patched timestamp logic.
+
+Current proof: Production credit GET succeeded (HTTP/API 200/1; raw data=10, meaning unconfirmed); Production lines GET succeeded (HTTP/API 200/1; one numeric sender line, masked); internal outbound-line registry=0 rows; internal template registry=0 rows. Template inventory is not yet checked. Sender Adapter remains locked, POST nodes disabled, and no real SMS has been sent.
