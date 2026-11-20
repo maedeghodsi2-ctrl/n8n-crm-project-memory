@@ -52,20 +52,22 @@ PH4|SUPPRESSION|v1|provider|{Provider_Name}|sms|{E164}
 
 Keep the two scopes separate. The business token must not be comparable across businesses; the provider/operator token may be shared only if SMS.ir/operator policy requires provider-wide blocking.
 
-## 3. Secret storage and Crypto node — local schema verified; no credential created
+## 3. Secret storage and Crypto node — local schema verified; runtime configuration not yet verified
 
-- The user's connected n8n node registry reports `n8n-nodes-base.crypto` version **2**. Its local TypeScript definition exposes the HMAC action, SHA256 type, `hex` or `base64` encoding, and a credential reference slot: `CryptoV2Credentials { crypto: CredentialReference }`. This is the instance-specific schema to use, not a guess from older node versions.
-- The official Crypto credential documentation identifies the field `Hmac Secret`. The intended node configuration is therefore the HMAC action on Crypto v2 with the dedicated `crypto` credential reference; select SHA256 and HEX output consistently for all writes/lookups.
-- Read-only credential inventory currently returns **0** existing credentials of type `crypto` in the Phase 4 project. No Crypto credential has been created, and no secret has been generated.
-- Do not put any HMAC secret in Code node source, workflow parameters, expressions, pinned data, execution output, Sheets, or GitHub. The node must reference the credential; never copy the secret into its parameter `secret` or any workflow input.
-- n8n documents credentials as encrypted at rest using the instance encryption key. Before creating the credential, confirm that the local instance's `N8N_ENCRYPTION_KEY` is supplied persistently and that the exact matching value is recoverable in the protected backup policy. A database restore without the matching key can make encrypted credentials unusable.
-- The local Windows host check could not be performed because no Desktop Commander device was connected. Therefore the Compose/env-file/secret-store source, backup inclusion and restore test are **UNVERIFIED**.
-- Generate/store the HMAC secret only through the owner's approved secret-management path. Define its custodian, access policy, rotation/versioning, recovery and retention before creating the credential.
+- The connected n8n node registry reports `n8n-nodes-base.crypto` version **2**. Its local TypeScript definition exposes HMAC, SHA256, HEX/BASE64 encoding and a dedicated credential reference slot: `CryptoV2Credentials { crypto: CredentialReference }`.
+- n8n's 2.22.5 release notes state that Crypto v2 moved Hmac Secret and Sign Private Key out of node parameters and into a dedicated Crypto credential. The official credential guide calls the field `Hmac Secret`. Do not use V1's text `secret` parameter for this design.
+- The official Crypto v2 node guide specifies the HMAC input `Value` when Binary File is off, and `Binary Property Name` when it is on; it also specifies SHA256 and HEX output. The local MCP-generated TypeScript schema did **not** expose the HMAC `value` property (it only showed `value` under the Hash action). This may be a schema-extraction omission, but it is not yet verified against this instance's live node editor/runtime. Before wiring the production node, confirm that v2 exposes `value` as an expression field for HMAC and that credential reference `crypto` is accepted by the editor.
+- Read-only credential inventory returns **0** credentials of type `crypto` both when scoped to the Phase 4 project and when listing all accessible credentials. No Crypto credential has been created, and no key has been generated.
+- Never put an HMAC secret in Code node source, workflow parameters, expressions, pinned data, execution output, Sheets or GitHub. In V2 the node must use the dedicated Crypto credential reference; never use an old V1 `secret` parameter or pass the raw key through workflow input.
+- n8n encrypts stored credentials using the instance encryption key. Before creating any credential, confirm that this deployment's `N8N_ENCRYPTION_KEY` is supplied persistently and that the exact matching value is recoverable under the protected backup policy. A database restore without the matching key can make encrypted credentials unusable.
+- The local Windows host check could not be performed because no Desktop Commander device was connected. Compose/env-file/secret-store source, backup inclusion and restore test remain **UNVERIFIED**.
+- Generate/store the HMAC secret only through the owner's approved secret-management path. Define custodian, access policy, rotation/versioning, recovery and retention before creating the credential.
 
 References:
 - https://docs.n8n.io/integrations/builtin/credentials/crypto/
 - https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.crypto/
 - https://docs.n8n.io/hosting/configuration/configuration-examples/encryption-key/
+- https://github.com/n8n-io/n8n-docs/blob/main/docs/changelog/release-notes.md (n8n 2.22.5 Crypto v2 credential change)
 
 ## 4. Proposed logical ledger — not created
 
