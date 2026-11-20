@@ -703,3 +703,14 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - This is not PostgreSQL execution, two-session concurrency, role/grant validation or live deployment evidence. Migrations 001/002 remain unexecuted and owner-gated.
 - The standard Outbox is not valid for the personal-device test: it requires a real Guard-approved response result and derives recipient/body from a trusted conversation. Do not fabricate customer/inbound/Guard records or loosen the API. Any one-time operator SMS capability needs a distinct owner-approved control-plane permission; none exists or was created.
 - OBR-01…OBR-06 two-session PostgreSQL acceptance cases are defined but NOT RUN. No SQL, DB, roles, grants, migration, workflow, provider, Sheet or customer record was changed.
+
+# CURRENT STATE ADDENDUM — SMS.ir method-aware route contract (2026-11-19)
+
+- New first-party SMS.ir docs/SDK review distinguishes Verify and Bulk: Verify is a template/service-route method with mobile + templateId + named parameters and no numeric lineNumber field in its request; Bulk is free-text and requires an explicit numeric lineNumber.
+- Internal route evidence is method-specific: Verify requires exact template/parameter schema plus service-route/audience/content-purpose approval; Bulk requires a current API line plus matching enabled/verified Outbound Line Registry entry and purpose approval.
+- A line returned from GET /v1/line is not proof that a Verify service route is approved. Do not inject numeric lineNumber into Verify. Do not auto-fallback between methods or use the legacy URL/query-credential method.
+- SMS.ir's own OTP page says custom templates can be used beyond only numeric OTP, while still subject to service-line/account/content-purpose rules.
+- Added method-aware contract PHASE4_SMSIR_METHOD_AWARE_REQUEST_RESPONSE_CONTRACT_DRAFT_2026-11-19.md; one-time smoke contract section 17 now supersedes the earlier generic line requirement.
+- Synthetic method-aware checks passed 22/22. Not a live SMS.ir or n8n test.
+- Production GET preflight still only proves authenticated credit/line read access. Raw credit value 10 remains semantically unverified for this account; GET /line returned one numeric line (identity remains masked). Internal Outbound Line and Template Registries were previously observed at zero rows; no refreshed registry read was performed in this pass.
+- Sender POST nodes disabled; manual_send_authorized=false; no SMS sent. No registry, workflow, credential, permission, DB or provider state changed.
