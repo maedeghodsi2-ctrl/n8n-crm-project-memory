@@ -175,3 +175,13 @@ The retry to read the authenticated panel failed; no provider request was made a
 - Before any POST, read back the final dispatch path and its exact inputs/credentials/locks. The already-granted owner approval applies only to the exact message and destination above; do not request it again unless any approved attribute changes or the authorization expires.
 
 **Current state:** owner approval received; no send; no authorization consumed; dispatch implementation and account-specific cost cap remain open.
+
+## Read-only Production preflight refresh attempt — 2026-11-20
+
+- The inactive manual-only Production preflight workflow `oKNd6uVsOgo0wkjB` was invoked once in manual mode. Its graph was read back before execution and contains only GET `/v1/credit` and GET `/v1/line`, followed by a sanitized summary. It contains no POST, inbound read, or write.
+- n8n returned execution ID `5203` with status `started`.
+- A subsequent execution lookup returned `not found`. After the normal 5-second wait and one refreshed execution-list lookup, the list still contained only historical execution `5114`.
+- The workflow settings confirm `saveManualExecutions=false`, success/error data retention `none`, and execution-progress saving `false`. Consequently, the fresh response cannot be inspected or independently verified.
+- No second preflight attempt was made. Do not infer a fresh balance or line response from the uninspectable execution.
+- Last inspectable preflight remains execution `5114` (2026-11-19): HTTP 200/API status 1 for credit with data value 10; one sender line returned by the API. This API output does not give a per-message price or prove the panel's exact charge for a one-segment Bulk send.
+- Authenticated SMS.ir panel read is still unavailable through the connected browser session. No tariff or maximum debit has been verified. No Production POST or real SMS send has occurred.
