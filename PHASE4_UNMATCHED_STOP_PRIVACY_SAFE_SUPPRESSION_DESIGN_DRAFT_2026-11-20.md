@@ -1,0 +1,130 @@
+# Phase 4 — Privacy-safe unmatched STOP suppression design draft
+
+**Date:** 2026-11-20  
+**Status:** Design proposal only — NOT approved or implemented  
+**Scope:** Persisting a `توقف` event for an inbound sender who cannot yet be mapped to a CRM customer, without storing the sender's raw phone number.
+
+## 1. Why a separate gate is needed
+
+The inbound Resolver now classifies exact `توقف` before customer identity lookup. For a known sender it returns `stop_opt_out_candidate_ready`; the Inbound Receipt Processor has a synthetic 10/10 contract proving immediate revocation/suppression on a known Contact Permission row.
+
+For a sender not found in Contact Permissions, the Resolver returns:
+- `status=stop_unmatched_sender_suppression`
+- `action=no_customer_mutation`
+- no Customer_ID / Recipient_Reference
+- no raw number or message in the returned output
+
+The intake builder keeps this outcome blocked. This prevents an unknown sender from creating a customer or granting permissions, but it does not create a durable lookup key that a future outbound attempt can compare. Therefore, this status is a recognized STOP candidate, **not proof of durable suppression for future sends**.
+
+Do not mark unknown-sender internal STOP as operationally applied until this gap is closed.
+
+## 2. Proposed identity token
+
+Use keyed HMAC-SHA-256, not plain SHA-256.
+
+Canonicalization:
+1. Convert the inbound sender to canonical E.164 in memory (for this provider, normalized `+98...` form).
+2. Compose a deterministic, versioned scope string.
+3. Compute HMAC-SHA-256 using an n8n Crypto credential.
+4. Persist only the token, never the raw number or message text.
+
+Suggested internal-business scope input:
+
+```text
+PH4|SUPPRESSION|v1|business|{Business_ID}|sms|{E164}
+```
+
+Suggested operator/provider-level scope input for a provider/operator stop such as `11`:
+
+```text
+PH4|SUPPRESSION|v1|provider|{Provider_Name}|sms|{E164}
+```
+
+Keep the two scopes separate. The business token must not be comparable across businesses; the provider/operator token may be shared only if SMS.ir/operator policy requires provider-wide blocking.
+
+## 3. Secret storage and Crypto node
+
+- Use the n8n Crypto node's HMAC action with a dedicated Crypto credential containing the HMAC Secret.
+- Do not put the secret in Code node source, workflow parameters, expressions, pinned data, execution output, Sheets, or GitHub.
+- n8n's Crypto credentials documentation says the HMAC action uses the Hmac Secret credential field. The credential is a first-class encrypted n8n credential; the n8n credential storage documentation says credentials are encrypted at rest using the instance encryption key.
+- Before creating the credential, confirm that the local instance backup includes a recoverable copy of `N8N_ENCRYPTION_KEY` under the owner's backup policy. A database restore without the matching encryption key could make the suppression key unusable.
+- The secret should be generated and stored through the approved secret-management path, with an owner, rotation/version policy and recovery procedure. Do not generate a production secret in an untracked workflow parameter.
+
+References:
+- https://docs.n8n.io/integrations/builtin/credentials/crypto/
+- https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.crypto/
+- https://docs.n8n.io/hosting/configuration/configuration-examples/encryption-key/
+
+## 4. Proposed logical ledger — not created
+
+Candidate table: `Phase4_Inbound_Suppression_Ledger`.
+
+| Field | Purpose |
+|---|---|
+| `Suppression_ID` | Stable record identifier |
+| `Suppression_Scope` | `business` or `provider` |
+| `Business_ID` | Required for business scope; null only for provider-wide scope |
+| `Provider_Name` | Provider namespace |
+| `Channel` | `sms` |
+| `Recipient_Token` | HMAC-SHA-256 token only |
+| `Key_Version` | Identifies which HMAC credential/version produced the token |
+| `Source_Receive_ID` | Opaque provider receive ID for audit/idempotency |
+| `Source_Line_Reference` | Opaque registered line reference, never raw line number |
+| `Command_Code` | `stop_internal_opt_out` or `carrier_stop_11` |
+| `Effective_At` | Effective timestamp |
+| `Retain_Until` | Retention expiry/renewal boundary, subject to policy approval |
+| `Status` | Active / expired / superseded |
+| `Source_System` / `Source_Record_ID` | Provenance |
+
+Suggested uniqueness/idempotency scope:
+- business stop: `Suppression_Scope + Business_ID + Provider_Name + Channel + Key_Version + Recipient_Token`
+- provider stop: `Suppression_Scope + Provider_Name + Channel + Key_Version + Recipient_Token`
+
+No raw phone, message body, customer name or destination-line number is stored. The opaque receive ID and line reference are audit references, not substitutes for the token.
+
+## 5. Required processing rules
+
+1. A verified, uniquely resolved inbound business line supplies Business_ID. Missing/ambiguous/unverified line means no inferred business scope; fail closed and retain only the minimized blocked receipt.
+2. Exact `توقف` for a known customer continues through the existing Contact Permission immediate opt-out path.
+3. Exact `توقف` for an unknown sender creates a business-scoped HMAC suppression candidate. It does not create a CRM customer or grant any consent.
+4. Exact `11` remains a separate provider/operator-level stop event. Whether it is provider-global must be confirmed with SMS.ir/operator. Do not silently treat it as equivalent to the internal business STOP.
+5. Exact `12` never clears the internal STOP token and never grants CRM consent. Re-activation requires provider/operator verification plus the separately approved CRM permission flow.
+6. Exact `شروع` must not clear an existing suppression token merely because it is received. It remains subject to the existing invitation / prior-consent and provider reactivation gates.
+7. Outbound dispatch computes the corresponding token for the candidate recipient and checks every applicable scope before creating/sending an Attempt. Any HMAC credential failure, missing key version, lookup error, duplicate/ambiguous token row, or unavailable suppression ledger blocks dispatch; no fallback route or bypass.
+8. Keep suppression checks independent from marketing/service message class and from the SMS.ir line-eligibility gate. Passing one does not imply the other.
+
+## 6. Key rotation and retention
+
+HMAC tokens cannot be re-keyed from the old token alone. A future rotation plan must therefore:
+- keep old key versions available for lookup for at least the full retention period of their tokens;
+- during a controlled rotation window, compute/check both the old and new token versions;
+- write both versions for new events while the dual-key window is active;
+- retire the old key only after all records using it have expired or an approved migration has produced new tokens from a legitimate source of the normalized recipient value;
+- audit key-version availability on restore before allowing any outbound send.
+
+The exact retention duration, who can read/manage the credential, and global-vs-business operator-stop scope are owner/provider policy decisions. Do not invent them.
+
+## 7. Synthetic acceptance cases required before use
+
+- Unknown sender exact `توقف` creates only a business-scoped token; no CRM customer or Contact Permission is fabricated.
+- Future outbound recipient with the same business/number computes the same token and is blocked.
+- Same number under another Business_ID does not match a business-scoped token.
+- Duplicate provider receive ID is idempotent; conflicting ID/payload is blocked.
+- Provider `11` creates only the provider/operator scope approved by evidence.
+- Provider `12` never deletes or bypasses an active internal/provider suppression token.
+- Exact `شروع` cannot clear suppression without the approved reactivation process.
+- Missing/invalid line mapping does not guess a business.
+- Missing HMAC credential, missing key-version support, Crypto node failure and suppression-table read error all fail closed.
+- Raw phone, raw message text, HMAC secret and destination-line number are absent from persisted rows, workflow outputs and test execution evidence.
+- Rotation test proves lookups remain effective for every non-expired key version.
+
+## 8. Approval and implementation gates
+
+Do not create the table, credential, Crypto nodes, outbound lookup nodes or data migrations until these are resolved:
+1. **Secret custody:** approved owner, creation method, encrypted backup/recovery of `N8N_ENCRYPTION_KEY`, credential access policy and restore test.
+2. **Retention:** exact `Retain_Until` policy and legal/business basis for internal STOP and provider/operator STOP records.
+3. **Scope:** business-only internal STOP and provider/operator-wide `11` behavior confirmed with SMS.ir/operator.
+4. **Identity binding:** confirm that the inbound destination line uniquely resolves to one Business_ID; never infer tenant/business from sender phone alone.
+5. **Release tests:** run the above synthetic suite and independent outbound pre-send suppression lookup acceptance before any customer dispatch.
+
+**Current decision:** keep customer sending blocked. Exact unknown-sender `توقف` classification = PASS; durable privacy-safe future-send suppression = NOT IMPLEMENTED / RELEASE BLOCKED.
