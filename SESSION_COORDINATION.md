@@ -1,6 +1,21 @@
+## SAME-ITEM REFERENCE CLARIFICATION GUARD — 2026-11-20
+
+- Current pilot: `TEMP - Answer Core Interactive Pilot (Read-only / No Send)`, ID `SOCV6GS0ZXJKUJTj`, 27 nodes, current draft `8f0f50e3-9f09-4f88-9b67-3cd13e1b0325`, inactive/unpublished. Main `bale_crm 2` unchanged: 79 nodes, `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished.
+- Red regression execution 5246: returning synthetic customer had a known Peugeot 206 but no prior oil purchase. Message “show me the same previous oil” was incorrectly interpreted as a request to list all oils. Root cause: CRM/Strategy treated a referential request as a broad catalog query despite absent purchase history.
+- Deterministic fix: for a prior-item reference with no verified prior Product_ID and no explicit new grade/replacement, the fixture suppresses broad Product intent and the final Guard returns one clarification question. A recorded ID must resolve to a current Product source row; otherwise Guard returns unable_to_verify instead of suggesting the full catalog.
+- Execution 5249 — no prior purchase: product records were not passed to the model; CRM asked which previous oil; final answer asked for the name/brand, status `clarification_required`, Guard passed, unresolved `previous_oil_reference`; no unsupported catalog list.
+- Execution 5250 — verified prior purchase: only Product 1004 was returned; CRM recognized history and `ask_now=null`; answer complete, Guard passed; no persistence. A potential repeat-purchase signal was suppressed because the message requested a recommendation, not an explicit purchase/booking transaction.
+- Execution 5252 — explicit new choice with old 10W40 purchase history: Product IDs 1001/1006 returned for 5W30; previous Product_ID filter disabled. The CRM asked only whether a specific 5W30 brand was preferred. The one-time requested grade was not saved as a permanent preference; Delta no_change.
+- Earlier Stage 3 controls still stand: 5231/5241 same-item reference → Product 1004; 5239 explicit 5W30 → Product IDs 1001/1006; 5235/5236 were transient `EAI_AGAIN sheets.googleapis.com` transport failures, superseded by successful 5239.
+- Across the form tests, `crm_state_saved=false` and `message_sent=false` remain explicit. No Sheet/CRM/PostgreSQL writes, DDL, Qdrant, Provider/Bale calls, activation, publication or deployment occurred.
+- PostgreSQL state persistence remains design-only and blocked on trusted identity/canonical Customer_ID, approved isolated write authorization and least-privilege runtime role. Preserve separate `conversation_state.row_version`, `lease_generation`, and `customer_state.state_version`.
+- Next safe work: continue bounded synthetic multi-turn regression coverage and prepare the transaction/persistence design review only; no customer-row reads or writes from this pilot.
+
+---
+
 ## MULTI-TURN PRIOR PURCHASE + EXPLICIT OVERRIDE REGRESSION — 2026-11-20
 
-- Current interactive pilot: `TEMP - Answer Core Interactive Pilot (Read-only / No Send)`, ID `SOCV6GS0ZXJKUJTj`, 27 nodes, current draft `da04138f-ef63-45e0-ae79-67a0c40acd48`, inactive/unpublished. Main `bale_crm 2` remains 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished/untouched.
+- Current interactive pilot: `TEMP - Answer Core Interactive Pilot (Read-only / No Send)`, ID `SOCV6GS0ZXJKUJTj`, 27 nodes, current draft `8f0f50e3-9f09-4f88-9b67-3cd13e1b0325`, inactive/unpublished. Main `bale_crm 2` remains 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished/untouched.
 - New selectable synthetic customer scenario: `مشتری بازگشتی با خرید قبلی روغن 10W40 (ساختگی)`. It seeds two prior turns plus a synthetic purchase history for Product 1004 (Castrol, 10W40, Peugeot 206). No real Customer_State/CRM_Final rows are read.
 - Vehicle alias matcher normalizes `Peugeot 206` and `پژو 206`, so the synthetic history resolves against the actual fixed Product source label.
 - Execution 5231 — same-as-before request after the prior-purchase context was seeded: only Product 1004 returned; CRM identified vehicle/grade/brand/last purchase as already known; `ask_now=null`; answer complete; Guard passed; CRM delta only a candidate (`buying_signals[]` repeat_purchase_1004); persistence=false.
