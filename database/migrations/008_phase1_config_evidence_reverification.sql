@@ -8,7 +8,7 @@ BEGIN
  IF NOT EXISTS (
   SELECT 1 FROM crm_control.schema_migrations
   WHERE migration_id='007_phase1_business_config_guarded_evidence_and_pinning'
-   AND checksum_sha256='67cb969c6932e3bc57d699ef197cb07915fc7c790559e037705e76f0f1f34f55'
+   AND checksum_sha256='064e1fbede9d3ddb69ef82e0c8373ce11966b1a03823f8420b070fd0045dca43'
  ) THEN
   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='M008 requires the verified M007 Config evidence/pinning migration';
  END IF;
