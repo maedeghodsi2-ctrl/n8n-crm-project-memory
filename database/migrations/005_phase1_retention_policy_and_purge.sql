@@ -305,7 +305,7 @@ ALTER TABLE crm_runtime.response_result_conflicts
 ALTER TABLE crm_runtime.outbound_outbox
  ADD COLUMN retention_policy_id uuid, ADD COLUMN retention_record_class text,
  ADD COLUMN retention_policy_version integer, ADD COLUMN retention_clock_start_at timestamptz,
- ADD COLUMN content_purged_at timestamptz;
+ ADD COLUMN retention_until timestamptz, ADD COLUMN content_purged_at timestamptz;
 ALTER TABLE crm_runtime.outbound_delivery_receipts
  ADD COLUMN retention_policy_id uuid, ADD COLUMN retention_record_class text,
  ADD COLUMN retention_policy_version integer, ADD COLUMN retention_clock_start_at timestamptz,
@@ -1026,7 +1026,7 @@ REVOKE ALL ON FUNCTION crm_control.validate_retention_policy_interval() FROM PUB
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('005_phase1_retention_policy_and_purge',
  'Add Business/Platform retention namespaces, lifecycle audit, bootstrap, holds and bounded content purge',
- '7531a28bc641f369af96e1ae39c02b1749fb09fe169bfbb44bfe917ff0a42012');
+ 'f899dd3379a10104189a06d711c8350d3ae2d6f5f1d3302a7beaab8c3bda64b8');
 
 COMMIT;
 
