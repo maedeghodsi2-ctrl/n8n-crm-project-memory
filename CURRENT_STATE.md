@@ -780,3 +780,10 @@ This latest addendum supersedes earlier CURRENT_STATE lines that reported only T
 - Reference checks: TS 25/25 + AF 4/4 + QF 4/4 = **33/33**. These validate intended patch logic only; n8n nodes remain unchanged.
 - Privacy path was refined: manual Poller tests are synthetic-only; non-synthetic manual branch remains blocked. Live report GET is callable only from the Sender Adapter after exact accepted Attempt/Message_ID persistence. Both workflows inactive; GET/POST nodes disabled. Production success/error execution data saving remains none, progress false. Redaction is Enterprise-only and is not assumed available.
 - No n8n workflow/node/settings, provider endpoint, database, registry, credential, permission or customer record was changed.
+
+# CURRENT STATE ADDENDUM — Attempt send-finish timestamp preserved across receipt reconciliation (2026-11-19)
+
+- Confirmed second timestamp defect: Sender Adapter stores Request_Finished_At from the outbound provider response and verifies it by readback; Receipt Reconciler later overwrites that same field with receipt_received_at.
+- Required: remove Request_Finished_At from the Receipt Reconciler Attempt update. Keep original send request times; use Receipt_Received_At for report observation and Receipt_Reconciled_At for reconciliation time. Existing fields suffice; no new column needed.
+- Six isolated timestamp-separation cases AT-01…AT-06 passed 6/6. Combined with event-time reference tests TS-01…TS-23 (23/23), 29/29 local reference decisions passed. Not an n8n integration test.
+- The deployed workflow still has both timestamp defects: false provider-event fallback and request-finish overwrite. No workflow/DB/table/provider changes were made.
