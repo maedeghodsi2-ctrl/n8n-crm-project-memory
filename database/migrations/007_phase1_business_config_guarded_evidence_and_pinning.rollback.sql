@@ -202,6 +202,8 @@ END;
 $function$;
 
 
+DROP FUNCTION crm_control.business_config_object_length(jsonb);
+
 CREATE OR REPLACE FUNCTION crm_control.protect_business_config_activation_evidence()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog,crm_control
