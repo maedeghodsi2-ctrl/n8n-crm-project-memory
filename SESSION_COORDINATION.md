@@ -1,3 +1,18 @@
+## CRM CUSTOMER CONTEXT → ANSWER CORE CONTEXT PROJECTION — FINAL SYNTHETIC PASS — 2026-11-20
+
+- Isolated workflow: TEMP - CRM Customer Context Adapter Contract Test (Synthetic / No I-O), ID `t96SgIGIbTQutYC1`, current draft `666f1e64-6312-4dd2-a3ea-cdfed311ec7c`, 3 nodes, inactive/unpublished; all nodes credential-free.
+- Latest execution: `5287` success. Adapter stage: 18 fixtures, 523 assertions, 523 PASS, 0 FAIL. Four rejected/blocked fixtures produce no downstream context; 14 accepted/accepted-with-warning fixtures are projected.
+- Integration stage runs the exact Code from the A001 pilot's `Build Answer Context` node after translating the adapter's `Customer_Context` into the established `retrieval-aggregation/1.0.0` input shape. It produced `answer-context/0.1.0` for all 14 accepted fixtures.
+- Projection stage: 14 contexts, 266 assertions, 266 PASS, 0 FAIL. Verified business identity/locale, inbound message, customer exists, profile/facts/preferences/current state, purchase/service history, active cases, recent turns, summaries, opt-out, contact preference, metadata, no catalog retrieval from customer context alone, and the exact response-context budget guard.
+- A001 contexts remain `fa-IR`; B002 contexts remain `de-DE`. The downstream `customer.user_id` remains Platform_User_ID as required by the existing Answer Core input, while canonical Business_ID, Customer_ID, Channel, Channel_Account_ID, Platform_User_ID and Identity_Binding_ID are grouped under `customer.context.metadata.identity_scope`. This prevents Platform_User_ID from replacing canonical Customer_ID and keeps identity inside the Answer Context's 12-key metadata budget.
+- Serialized Answer Context sizes in the latest run: 3,214–4,556 characters; each passed `response-context-budget/1.0.0`.
+- The projection has no product/service retrieval requested; Answer Context contains no product/service knowledge merely because customer history references products/services. Product/service evidence remains a separate retrieval path.
+- Synthetic-only boundary: embedded workbook fixtures/config; no live Customer_State/CRM_Final reads, no Google Sheets reads/writes, no PostgreSQL/Qdrant, no network, no credentials, no Groq/LLM calls, no provider send, no activation/publication.
+- A001 interactive Answer Core pilot remains 27 nodes at `c2e6a2af-c0f6-4f98-b77c-634817b46d84`, inactive/unpublished, with no B002 test nodes. Main `bale_crm 2` remains 79 nodes at `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished and untouched.
+- Next gate: after Groq TPD quota is available, run one fa-IR and one de-DE Answer Core smoke test with the exact synthetic customer contexts and separately bound product/service fixtures; no price claim unless money-unit evidence is verified. The final future-memory Guard still needs a fresh end-to-end LLM run. Do not read real customer rows, enable persistence, or activate the main workflow.
+
+---
+
 ## CONFIG-DRIVEN SOURCE MAPPER + FAIL-CLOSED TENANT GATES — 2026-11-20
 
 - The separate B002 harness now uses one reusable mapSourceRecord(row, mapping) function. Its synthetic field_mappings config supplies different source-column names for A001 and B002 but produces the same canonical Product/Service keys. The function rejects missing field mappings; a separate filterByBusinessId rejects a missing Business_ID before filtering.
