@@ -95,6 +95,14 @@ INSERT INTO pg_temp.m005_results
 SELECT 'active_replay',crm_control.transition_business_lifecycle(
  business_id,'ACTIVE',3,'m005-lifecycle-reactivate-001','synthetic reactivation','synthetic:evidence:reactivate')
 FROM pg_temp.m005_context;
+INSERT INTO pg_temp.m005_results
+SELECT 'stale_version',crm_control.transition_business_lifecycle(
+ business_id,'SUSPENDED',3,'m005-lifecycle-stale-001','stale version request','synthetic:evidence:stale')
+FROM pg_temp.m005_context;
+INSERT INTO pg_temp.m005_results
+SELECT 'invalid_transition',crm_control.transition_business_lifecycle(
+ business_id,'REGISTERED',4,'m005-lifecycle-invalid-001','invalid transition request','synthetic:evidence:invalid')
+FROM pg_temp.m005_context;
 RESET ROLE;
 
 DO $lifecycle_assert$
@@ -109,7 +117,9 @@ BEGIN
  IF (SELECT payload->>'outcome' FROM pg_temp.m005_results WHERE test_key='activate')<>'transitioned'
  OR (SELECT payload->>'outcome' FROM pg_temp.m005_results WHERE test_key='suspend')<>'transitioned'
  OR (SELECT payload->>'outcome' FROM pg_temp.m005_results WHERE test_key='reactivate')<>'transitioned'
- OR (SELECT payload->>'outcome' FROM pg_temp.m005_results WHERE test_key='active_replay')<>'duplicate_noop' THEN
+ OR (SELECT payload->>'outcome' FROM pg_temp.m005_results WHERE test_key='active_replay')<>'duplicate_noop'
+ OR (SELECT payload->>'outcome' FROM pg_temp.m005_results WHERE test_key='stale_version')<>'version_conflict'
+ OR (SELECT payload->>'outcome' FROM pg_temp.m005_results WHERE test_key='invalid_transition')<>'invalid_transition' THEN
   RAISE EXCEPTION 'lifecycle transition/idempotency behavior failed';
  END IF;
  SELECT count(*) INTO v_count FROM crm_control.business_lifecycle_events WHERE business_id=v_id;
@@ -250,7 +260,8 @@ BEGIN
   RAISE EXCEPTION 'Platform audit detail was not redacted';
  END IF;
  IF EXISTS(SELECT 1 FROM crm_control.retention_policies WHERE record_scope<>'BUSINESS')
- OR EXISTS(SELECT 1 FROM crm_control.platform_retention_policies WHERE record_scope<>'PLATFORM' OR business_id IS NOT NULL) THEN
+ OR EXISTS(SELECT 1 FROM crm_control.platform_retention_policies WHERE record_scope<>'PLATFORM')
+ OR EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='crm_control' AND table_name='platform_retention_policies' AND column_name='business_id') THEN
   RAISE EXCEPTION 'Business and Platform retention namespaces are not isolated';
  END IF;
  IF EXISTS(SELECT 1 FROM crm_control.retention_record_class_catalog WHERE record_class IN
