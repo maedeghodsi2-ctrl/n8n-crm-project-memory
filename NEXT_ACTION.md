@@ -4173,3 +4173,11 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Preserve Poller/Sender Adapter settings: production success/error execution data not saved; execution progress false. Do not rely on Enterprise-only Redaction.
 - Then run only the synthetic Poller/Receipt Reconciler integration cases: null/valid/invalid/future DeliveryDateTime, State 1–8/null, Message_ID mismatch, both HTTP/API failure paths, signed callback event-time requirement, queue Delivered_At, Request_Finished_At preservation, and synthetic cleanup.
 - Do not enable GET/POST nodes, change hard locks, read a live report or send SMS during this patch.
+
+# NEXT ACTION — timestamp semantics patch specification and synthetic integration (2026-11-19)
+
+- Recheck showed Poller's manual trigger is synthetic-only; the live report GET path is behind report_lookup_authorized=false, and Sender Adapter is the only caller but its send hard-lock and POST disablements prevent reaching the Poller call. The earlier current-manual PII exposure claim is superseded. Do not change saveManualExecutions solely on that false-positive path.
+- Retain release safeguard before opening any lock: caller/child production success+error execution saving must remain none, progress saving false; no raw console or error echo; manual test branch remains synthetic-only. n8n redaction is Enterprise-only and visibility-level, not at-rest deletion.
+- Active fix: Poller Build SMS.ir Authenticated Receipt Request must preserve provider_event_at=null when provider DeliveryDateTime is absent; include timestamp status in attestation. Parent Reconciler must allow null only for authenticated report lookup with status=absent, preserve null, and remove all Date.now fallback. Other receipt sources still require their provider event timestamp.
+- Ensure Receipt_Received_At is always platform observation time; Queue Delivered_At is blank unless a valid provider event timestamp exists.
+- TS-01…TS-23 passed 23/23 in isolated reference evaluation. Next test is a synthetic Poller→Reconciler integration with injected timestamp-present, timestamp-absent and invalid-timestamp fixtures plus cleanup count zero. Do not edit workflows or activate report GET until the platform-owner release packet authorizes physical changes.
