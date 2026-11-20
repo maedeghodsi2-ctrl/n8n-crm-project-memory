@@ -1411,3 +1411,132 @@ BEGIN
 END;
 $function$;
 
+
+
+-- Extend M005's allowlisted bounded purge API for the two Package B classes.
+-- A current snapshot or any snapshot referenced by a live rollback draft / open
+-- response batch is never eligible, even if an expiry timestamp is tampered with.
+CREATE OR REPLACE FUNCTION crm_control.purge_business_retention(
+ p_business_id text,p_record_class text,p_limit integer DEFAULT 100
+)
+RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control,crm_runtime,crm_identity
+AS $function$
+DECLARE
+ v_table text;
+ v_set text;
+ v_extra text:='';
+ v_count integer;
+ v_actor text:=session_user::text;
+BEGIN
+ PERFORM crm_control.assert_platform_capability('crm_retention_worker');
+ IF p_limit IS NULL OR p_limit<1 OR p_limit>500 THEN
+  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='purge batch size must be 1..500';
+ END IF;
+ IF EXISTS(
+  SELECT 1 FROM crm_control.retention_holds
+  WHERE business_id=p_business_id AND record_class=p_record_class AND released_at IS NULL
+ ) THEN
+  RETURN 0;
+ END IF;
+ CASE p_record_class
+  WHEN 'inbound_payload' THEN v_table:='crm_runtime.inbound_messages'; v_set:='canonical_payload=''{}''::jsonb,payload_reference=NULL';
+  WHEN 'inbound_conflict_detail' THEN v_table:='crm_runtime.inbound_conflicts'; v_set:='conflicting_identity=''{}''::jsonb,diagnostic=''{}''::jsonb';
+  WHEN 'provider_update_payload' THEN v_table:='crm_runtime.provider_update_journal'; v_set:='canonical_payload=''{}''::jsonb';
+  WHEN 'provider_update_conflict_detail' THEN v_table:='crm_runtime.provider_update_conflicts'; v_set:='conflicting_payload=''{}''::jsonb,conflicting_metadata=''{}''::jsonb';
+  WHEN 'response_content' THEN v_table:='crm_runtime.response_results'; v_set:='response_text=''[redacted]'',response_payload=''{}''::jsonb,guard_decision=''{}''::jsonb';
+  WHEN 'response_conflict_detail' THEN v_table:='crm_runtime.response_result_conflicts'; v_set:='conflicting_response_text=NULL,conflicting_response_payload=''{}''::jsonb,conflicting_guard_decision=''{}''::jsonb';
+  WHEN 'outbound_message_content' THEN v_table:='crm_runtime.outbound_outbox'; v_set:='message_payload=''{}''::jsonb,recipient_endpoint_id=''[redacted]''';
+  WHEN 'outbound_conflict_detail' THEN v_table:='crm_runtime.outbound_intent_conflicts'; v_set:='conflicting_message_payload=''{}''::jsonb,conflicting_recipient_endpoint_id=''[redacted]''';
+  WHEN 'provider_receipt_detail' THEN v_table:='crm_runtime.outbound_delivery_receipts'; v_set:='receipt_payload=''{}''::jsonb';
+  WHEN 'provider_receipt_conflict_detail' THEN v_table:='crm_runtime.outbound_receipt_conflicts'; v_set:='conflicting_receipt_payload=''{}''::jsonb,conflicting_provider_message_id=''[redacted]''';
+  WHEN 'customer_state_delta_detail' THEN v_table:='crm_runtime.customer_state_events'; v_set:='extraction_delta=''{}''::jsonb,field_provenance=''{}''::jsonb,warnings=''[]''::jsonb';
+  WHEN 'customer_state_conflict_detail' THEN v_table:='crm_runtime.customer_state_event_conflicts'; v_set:='conflicting_extraction_delta=''{}''::jsonb,conflicting_field_provenance=''{}''::jsonb,conflicting_warnings=''[]''::jsonb';
+  WHEN 'identity_operation_audit' THEN v_table:='crm_identity.identity_operations'; v_set:='request_payload=''{}''::jsonb,result_payload=''{}''::jsonb';
+  WHEN 'provider_update_operation_audit' THEN v_table:='crm_runtime.provider_update_operations'; v_set:='operation_metadata=''{}''::jsonb';
+  WHEN 'coordinator_event_detail' THEN v_table:='crm_runtime.coordinator_events'; v_set:='event_metadata=''{}''::jsonb';
+  WHEN 'business_lifecycle_audit' THEN v_table:='crm_control.business_lifecycle_events'; v_set:='event_metadata=''{}''::jsonb';
+  WHEN 'purge_operation_audit' THEN v_table:='crm_control.retention_purge_operations'; v_set:='operation_metadata=''{}''::jsonb';
+  WHEN 'business_config_revision_snapshot' THEN
+   v_table:='crm_control.business_config_revisions';
+   v_set:='config_snapshot=''{}''::jsonb';
+   v_extra:=' AND t.revision_status IN (''SUPERSEDED'',''REJECTED'',''CANCELLED'')'
+    ||' AND NOT EXISTS (SELECT 1 FROM crm_control.business_config_stream s WHERE s.business_id=t.business_id AND s.current_revision_id=t.revision_id)'
+    ||' AND NOT EXISTS (SELECT 1 FROM crm_control.business_config_revisions d WHERE d.business_id=t.business_id AND d.rollback_source_revision_id=t.revision_id AND d.revision_status IN (''DRAFT'',''VALIDATED'',''APPROVED''))'
+    ||' AND NOT EXISTS (SELECT 1 FROM crm_runtime.response_batches b WHERE b.config_revision_id=t.revision_id AND b.batch_status IN (''pending'',''claimed'',''processing'',''retry''))';
+  WHEN 'business_config_revision_audit' THEN
+   v_table:='crm_control.business_config_revision_audit';
+   v_set:='event_metadata=''{}''::jsonb';
+  ELSE
+   RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='record class is not enabled for Business purge';
+ END CASE;
+
+ EXECUTE pg_catalog.format(
+  'WITH picked AS (SELECT t.ctid FROM %s t WHERE t.business_id=$1 AND t.retention_record_class=$2 AND t.retention_expires_at<=pg_catalog.clock_timestamp() AND t.retention_redacted_at IS NULL %s ORDER BY t.retention_expires_at LIMIT $3 FOR UPDATE OF t SKIP LOCKED) UPDATE %s t SET %s,retention_redacted_at=pg_catalog.clock_timestamp() FROM picked WHERE t.ctid=picked.ctid',
+  v_table,v_extra,v_table,v_set
+ ) USING p_business_id,p_record_class,p_limit;
+
+ GET DIAGNOSTICS v_count=ROW_COUNT;
+ INSERT INTO crm_control.retention_purge_operations(
+  business_id,purged_record_class,records_redacted,actor_principal,operation_metadata
+ ) VALUES(
+  p_business_id,p_record_class,v_count,v_actor,
+  pg_catalog.jsonb_build_object('batch_limit',p_limit,'migration','006_phase1_business_config_revision_engine')
+ );
+ RETURN v_count;
+END;
+$function$;
+
+-- Restrict all storage to owner/definer functions. The three operator/runtime
+-- capability groups receive only exact API signatures; no direct table access.
+REVOKE ALL ON TABLE
+ crm_control.business_config_domain_catalog,
+ crm_control.business_config_domain_schema_catalog,
+ crm_control.business_config_revisions,
+ crm_control.business_config_stream,
+ crm_control.business_config_activation_evidence,
+ crm_control.business_config_revision_audit
+ FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
+
+REVOKE ALL ON FUNCTION crm_control.business_config_snapshot_hash(jsonb) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.business_config_text_hash(text) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.validate_business_config_snapshot(jsonb) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.protect_business_config_revision() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.protect_business_config_revision_audit() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.protect_business_config_stream() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.protect_business_config_activation_evidence() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.find_business_config_request(text,text,text) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.record_business_config_audit(text,uuid,text,text,text,text,jsonb) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
+
+REVOKE ALL ON FUNCTION crm_control.create_business_config_draft(text,uuid,jsonb,text,text,timestamptz,timestamptz) FROM PUBLIC,crm_runtime,crm_migrator,crm_config_approver,crm_config_activator;
+REVOKE ALL ON FUNCTION crm_control.update_business_config_draft(text,uuid,jsonb,text,text,timestamptz,timestamptz) FROM PUBLIC,crm_runtime,crm_migrator,crm_config_approver,crm_config_activator;
+REVOKE ALL ON FUNCTION crm_control.validate_business_config_draft(text,uuid,text,text) FROM PUBLIC,crm_runtime,crm_migrator,crm_config_approver,crm_config_activator;
+REVOKE ALL ON FUNCTION crm_control.cancel_business_config_draft(text,uuid,text,text) FROM PUBLIC,crm_runtime,crm_migrator,crm_config_approver,crm_config_activator;
+REVOKE ALL ON FUNCTION crm_control.reject_business_config_revision(text,uuid,text,text) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_activator;
+REVOKE ALL ON FUNCTION crm_control.approve_business_config_revision(text,uuid,text,text,text,text) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_activator;
+REVOKE ALL ON FUNCTION crm_control.activate_business_config_revision(text,uuid,uuid,text,text,text) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver;
+REVOKE ALL ON FUNCTION crm_control.create_business_config_rollback_draft(text,uuid,uuid,text,text) FROM PUBLIC,crm_runtime,crm_migrator,crm_config_approver,crm_config_activator;
+REVOKE ALL ON FUNCTION crm_control.pin_current_config_to_response_batch(uuid,text,bigint) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator;
+REVOKE ALL ON FUNCTION crm_control.read_pinned_config_for_response_batch(uuid,text,bigint) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator;
+
+GRANT USAGE ON SCHEMA crm_control TO crm_platform_admin,crm_config_approver,crm_config_activator,crm_runtime;
+GRANT EXECUTE ON FUNCTION crm_control.create_business_config_draft(text,uuid,jsonb,text,text,timestamptz,timestamptz) TO crm_platform_admin;
+GRANT EXECUTE ON FUNCTION crm_control.update_business_config_draft(text,uuid,jsonb,text,text,timestamptz,timestamptz) TO crm_platform_admin;
+GRANT EXECUTE ON FUNCTION crm_control.validate_business_config_draft(text,uuid,text,text) TO crm_platform_admin;
+GRANT EXECUTE ON FUNCTION crm_control.cancel_business_config_draft(text,uuid,text,text) TO crm_platform_admin;
+GRANT EXECUTE ON FUNCTION crm_control.reject_business_config_revision(text,uuid,text,text) TO crm_config_approver;
+GRANT EXECUTE ON FUNCTION crm_control.approve_business_config_revision(text,uuid,text,text,text,text) TO crm_config_approver;
+GRANT EXECUTE ON FUNCTION crm_control.activate_business_config_revision(text,uuid,uuid,text,text,text) TO crm_config_activator;
+GRANT EXECUTE ON FUNCTION crm_control.create_business_config_rollback_draft(text,uuid,uuid,text,text) TO crm_platform_admin;
+GRANT EXECUTE ON FUNCTION crm_control.pin_current_config_to_response_batch(uuid,text,bigint) TO crm_runtime;
+GRANT EXECUTE ON FUNCTION crm_control.read_pinned_config_for_response_batch(uuid,text,bigint) TO crm_runtime;
+
+INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
+VALUES(
+ '006_phase1_business_config_revision_engine',
+ 'Add immutable Business Config revision ledger, guarded lifecycle APIs and retention classes',
+ '0000000000000000000000000000000000000000000000000000000000000000'
+);
+
+COMMIT;
