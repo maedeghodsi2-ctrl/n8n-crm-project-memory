@@ -1,3 +1,8 @@
+## SUPERSEDING V1 CLASS ACTIVATION DEFAULTS — 2026-11-20
+
+This catalog remains the canonical logical key inventory, but its older 'all values absent/owner approval required' status is superseded by `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md`. Activate only classes required by the currently enabled Phase 1/Phase 4 capabilities. Keep durable intake answer/decision classes, source-event/binding/sync classes and Qdrant catalog projection disabled until their respective feature is implemented and its deletion path is verified.
+
+---
 # Phase 1 M005 — Canonical Retention Record-Class Catalog
 
 **Date:** 2026-11-17  
