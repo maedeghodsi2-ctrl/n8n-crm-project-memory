@@ -41,7 +41,8 @@ n8n exposes manual-execution saving as a separate workflow setting from producti
 ### Required fix before any live report GET
 
 - Do not manually execute the live Production report branch while `saveManualExecutions=true`.
-- Before enabling report lookup, either set manual execution data saving off for this workflow, or validate and explicitly configure a redaction policy on the exact deployed n8n version that demonstrably redacts the raw HTTP node output. Do not guess the semantics of an untested policy value.
+- Before enabling report lookup, either set manual execution data saving off for any workflow capable of live report GET, or isolate live GET in a caller-restricted production-only sub-workflow whose success/error execution data are not saved. Do not run live report GET from the saved manual test harness.
+- n8n execution-data redaction (available from 2.16.0; instance enforcement from 2.26.0) is a useful *visibility* control for manual/production execution viewers, but it does not change or encrypt the underlying stored execution data. It must not be treated as an at-rest data minimization fix. It may be used as defense-in-depth, not as the sole mitigation.
 - Keep the synthetic report harness isolated from provider I/O. Synthetic manual tests may remain saved because their fixtures contain no real destination/message.
 - Confirm the child Poller's saved execution behavior and the caller's saved output separately. The caller receives a sanitized sub-workflow output, but that does not by itself prove the child execution never stored the raw HTTP result.
 - After any eventual configuration change, use a synthetic secret-marker fixture to prove raw fields are absent from the stored execution record, not merely absent from the last node's output.
@@ -135,3 +136,20 @@ The ten assertions passed as an audit/reference suite: known statuses are preser
 - Project's previous first-party documentation review: `PHASE4_SMSIR_OFFICIAL_PROVIDER_REQUIREMENTS_2026-11-11.md`
 - n8n workflow settings type includes distinct `saveManualExecutions`, `saveDataSuccessExecution`, `saveDataErrorExecution` and `redactionPolicy` controls: https://github.com/n8n-io/n8n/blob/master/packages/workflow/src/interfaces.ts
 - n8n execution history allows inspection/retry using saved execution data: https://docs.n8n.io/workflows/executions/all-executions/
+
+
+## 9. Important clarification — execution redaction hides data but does not remove it at rest
+
+The current official n8n documentation states that:
+- per-workflow execution-data redaction is available from n8n 2.16.0, and instance-level enforcement from 2.26.0;
+- manual and production execution redaction are separate controls;
+- redaction replaces node input/output data in the execution viewer/API with a redacted indicator;
+- **redaction does not encrypt or change the execution data in the database**; a person with direct database access can still read stored values.
+
+Therefore, for a report response containing Mobile and MessageText:
+- `redactionPolicy=manual-only` or `all` can limit visibility in the n8n execution viewer but does not, by itself, satisfy data-at-rest minimization.
+- Stronger V1 boundary: ensure no manual/saved execution path can call the live report GET. Keep synthetic/manual tests in a separate branch/workflow with no provider I/O. Permit live GET only from the restricted production caller path with success/error execution data configured not to save and no console logging/raw error echo.
+- If the deployed exact version supports redaction, enable it as defense-in-depth and test it. Do not claim that it removes raw execution data from the database.
+- Verify child and caller executions independently; do not assume that sanitizing the sub-workflow return payload removes the child HTTP node output from the child's execution record.
+
+Official n8n reference: https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/redact-execution-data/ . It states redaction hides execution payloads from the viewer but leaves stored database data unchanged. The report-audit stop gate is therefore primarily about **not saving a live PII-bearing manual execution**, not merely hiding it in the UI.
