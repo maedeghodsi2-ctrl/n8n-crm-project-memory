@@ -20,6 +20,9 @@ DECLARE
  v_end timestamptz;
  v_inbound_1 uuid:=pg_catalog.gen_random_uuid();
  v_inbound_2 uuid:=pg_catalog.gen_random_uuid();
+ v_batch uuid:=pg_catalog.gen_random_uuid();
+ v_response uuid:=pg_catalog.gen_random_uuid();
+ v_outbound uuid:=pg_catalog.gen_random_uuid();
  v_purge jsonb;
  v_hold jsonb;
  v_count bigint;
@@ -199,6 +202,39 @@ BEGIN
    AND payload_sha256=pg_catalog.repeat('a',64) AND idempotency_key='m005-idem-1' AND received_sequence=1
    AND content_purged_at IS NOT NULL) THEN
   RAISE EXCEPTION 'Purge must redact content but preserve scoped idempotency/hash/sequence metadata';
+ END IF;
+
+ -- Exercise Outbox retention assignment and redaction, including the database-calculated retention_until column.
+ INSERT INTO crm_runtime.response_batches(
+  response_batch_id,business_id,channel,channel_account_id,conversation_id,first_sequence,last_sequence,batch_status
+ ) VALUES(v_batch,v_business_a,'synthetic_channel','m005-account','m005-conversation',1,1,'completed');
+ INSERT INTO crm_runtime.response_results(
+  response_result_id,response_batch_id,business_id,channel,channel_account_id,conversation_id,
+  result_status,response_text,response_payload,guard_decision
+ ) VALUES(v_response,v_batch,v_business_a,'synthetic_channel','m005-account','m005-conversation',
+  'guard_approved','synthetic response','{"fixture":true}'::jsonb,'{"decision":"pass"}'::jsonb);
+ INSERT INTO crm_runtime.outbound_outbox(
+  outbound_intent_id,business_id,channel,channel_account_id,conversation_id,response_result_id,
+  send_idempotency_key,recipient_endpoint_id,message_payload,send_status,attempted_at,
+  provider_accepted_at,provider_message_id
+ ) VALUES(v_outbound,v_business_a,'synthetic_channel','m005-account','m005-conversation',v_response,
+  'synthetic:M005:outbound-intent','synthetic-endpoint','{"text":"synthetic outbound"}'::jsonb,
+  'accepted',pg_catalog.clock_timestamp()-interval '30 days',
+  pg_catalog.clock_timestamp()-interval '30 days','synthetic-provider-message');
+ SELECT retention_policy_id,retention_until INTO v_policy_a,v_end
+ FROM crm_runtime.outbound_outbox WHERE outbound_intent_id=v_outbound;
+ IF v_policy_a IS NULL OR v_end>=pg_catalog.clock_timestamp() THEN
+  RAISE EXCEPTION 'Outbox did not receive a database-calculated expired retention assignment';
+ END IF;
+ v_purge:=crm_control.purge_expired_business_content(v_business_a,'outbound_message_content',10,'synthetic:M005:outbound-purge');
+ IF (v_purge->>'purged_count')::integer<>1 THEN
+  RAISE EXCEPTION 'Expected one accepted outbound payload to redact: %',v_purge;
+ END IF;
+ IF NOT EXISTS(SELECT 1 FROM crm_runtime.outbound_outbox
+  WHERE outbound_intent_id=v_outbound AND message_payload='{}'::jsonb
+   AND send_idempotency_key='synthetic:M005:outbound-intent'
+   AND provider_message_id='synthetic-provider-message' AND content_purged_at IS NOT NULL) THEN
+  RAISE EXCEPTION 'Outbox purge must preserve send idempotency and provider outcome metadata';
  END IF;
 
  v_result:=crm_control.release_retention_hold(
