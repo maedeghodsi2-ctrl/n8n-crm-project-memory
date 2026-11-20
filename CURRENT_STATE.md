@@ -1,3 +1,10 @@
+## LATEST CRM DELTA VALIDATOR REGRESSION — 2026-11-20
+
+- Synthetic-only invalid path 5173 and invalid quote 5174 were rejected; duplicate proposal 5175 was deduped; restored baseline 5176 passed with Guard=passed and Delta=no_change.
+- Final pilot draft re-read: `60dc2283-3060-4215-bad3-f8fa330b52da`, 20 nodes, 5 groups, Manual-only, inactive/unpublished, fixture selector baseline. No Sheet/DB/Qdrant/HTTP/Webhook/Execute Workflow/provider/send nodes.
+- Main `bale_crm 2` re-read: 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished and unchanged.
+- This completes the currently planned bounded synthetic CRM Delta validator slice. Contract remains candidate-only; no persistence or live Customer State integration.
+
 ## MANDATORY CROSS-CHAT INSTRUCTION — 2026-11-20
 
 The project owner requires every assistant response in every project chat to end with exactly one of `[STATUS: CONTINUE]`, `[STATUS: USER_DECISION]`, or `[STATUS: GEMINI_TASK]` on the final line. New chats and handoffs must read `CHAT_RESPONSE_STATUS_PROTOCOL.md` first, then `SESSION_COORDINATION.md`, `NEXT_ACTION.md` and this file. Full rules: `CHAT_RESPONSE_STATUS_PROTOCOL.md`.
