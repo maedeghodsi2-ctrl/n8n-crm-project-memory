@@ -508,3 +508,12 @@ Read-only review of Sender Adapter and Receipt Reconciler confirms a second inde
 - Required fix: remove Request_Finished_At assignment from Update Attempt From Verified Receipt. Preserve the original request times; use Receipt_Received_At in the Receipt row and Receipt_Reconciled_At on the Attempt for their respective events. Do not add columns.
 - Synthetic reference checks AT-01…AT-06 passed 6/6. Combined event-time and Attempt-time reference checks TS-01…TS-23 (23/23) + AT-01…AT-06 (6/6) = **29/29**. Not a deployed workflow test.
 - Both timestamp defects remain in current code; no node/workflow change has been applied. Detailed exact mapping is in the report audit, section 14.
+
+
+## 46. DEC-30 — Apply and accept the SMS.ir receipt timestamp provenance patch (2026-11-19)
+
+Platform owner approved the exact existing-node corrections and synthetic-only acceptance scope. Five operational nodes were corrected: Poller snapshot timestamp classification; Poller authenticated receipt request; Reconciler source-scoped nullable event-time validation; Queue Delivered_At conditional mapping; Attempt update removal of Request_Finished_At. A sixth existing node was adjusted only to make the synthetic integration verifier recognize the expected invalid-time fail-closed branch.
+
+Acceptance completed: U01…U11 local reference checks 11/11; three n8n synthetic scenarios 3/3 (valid, absent, invalid timestamp); total 14/14. All fixture cleanup counts were zero. The absent timestamp is permitted only for authenticated report lookup with explicit status=absent; signed callback remains strict. Invalid timestamp is blocked before reconciliation. Request_Finished_At is preserved; Receipt_Reconciled_At remains distinct.
+
+This closes the receipt timestamp patch for the inactive synthetic path. It does not authorize Production GET/POST, message sending, provider line/template approval, or workflow activation. Poller and Reconciler remain inactive; all relevant GET/POST nodes and hard locks remain unchanged. See the SMS.ir report audit sections 15–16.
