@@ -1,3 +1,20 @@
+## PHASE 4 — Next bounded actions after inbound Resolver acceptance — 2026-11-20
+
+1. **Unmatched internal STOP privacy design:** review [PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md). It proposes business-scoped HMAC tokens using an n8n Crypto credential, never raw phone storage or a plain unsalted hash. Design only: do not create the credential, ledger, or workflow nodes until secret custody, encrypted backup/recovery, owner access, key rotation, retention and scope are approved. Unknown-sender `توقف` is recognized but is not yet a durable future-send suppression.
+2. **SMS.ir service route:** request written account-specific confirmation for the exact sender line, service-line eligibility, Bulk/Verify purpose restrictions, reachability to advertising-blocked recipients, template rules, `لغو ۱۱` / 11 / 12 handling and tariff. The Gmail draft `r-3020035260771406759` is now correctly addressed to `info@sms.ir` and remains UNSENT; no provider response exists. Prefer the authenticated support ticket for routing. Do not send the draft without fresh owner authorization.
+3. **Maintain all release locks:** do not activate inbound latest-read, customer Resolver, processor, sender adapter, owner dispatch or report retrieval. Do not populate provider registries, use another route to bypass a blacklist, or run customer sends.
+
+Completed evidence — do not rerun unless code changes:
+- Existing inbound command matrix: 31/31 PASS.
+- Inbound processor: execution 5343, 10/10 PASS.
+- Integrated inbound Resolver: execution 5489, 19/19 PASS.
+- Destination-line routing: latest evidence row id 4, 5/5 PASS.
+- Final fixture registry readback: Contact Permissions, Inbound Invitations, Inbound Lines, Business Config and operational Attempts all 0.
+
+Detailed checkpoint: [PHASE4_INBOUND_COMMAND_AND_PROCESSOR_ACCEPTANCE_2026-11-20.md](PHASE4_INBOUND_COMMAND_AND_PROCESSOR_ACCEPTANCE_2026-11-20.md). Service route evidence: [PHASE4_SMSIR_SERVICE_ROUTE_EVIDENCE_AND_SUPPORT_FOLLOWUP_2026-11-20.md](PHASE4_SMSIR_SERVICE_ROUTE_EVIDENCE_AND_SUPPORT_FOLLOWUP_2026-11-20.md).
+
+---
+
 ## PHASE 4 — Next action after inbound acceptance — 2026-11-20
 
 - Inbound processor contract and cleanup are complete: execution 5343 passed **10/10** and final fixture audit returned zero contacts, invitations, receipts and confirmations. Command matrix remains **31/31 PASS**. No need to rerun either suite unless its code changes.
