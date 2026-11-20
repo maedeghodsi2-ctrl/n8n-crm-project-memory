@@ -82,6 +82,7 @@ jobs:
               ("003_phase1_provider_update_ordering.sql", "003_phase1_provider_update_ordering"),
               ("004_phase1_identity_lifecycle.sql", "004_phase1_identity_lifecycle"),
               ("004a_business_registry.sql", "004a_business_registry"),
+              ("005_phase1_retention_policy_and_purge.sql", "005_phase1_retention_policy_and_purge"),
           ]
           for filename, migration_id in migrations:
               path = Path("database/migrations") / filename
@@ -118,7 +119,7 @@ jobs:
           done
           test "$(psql -Atqc "SELECT count(*) FROM crm_control.schema_migrations")" = "5"
 
-      - name: Run rollback-only smoke fixtures
+      - name: Run legacy rollback-only fixtures before M005
         run: |
           set -euo pipefail
           for fixture in \
@@ -126,15 +127,25 @@ jobs:
             003_phase1_provider_update_ordering_smoke.sql \
             004_phase1_identity_lifecycle_smoke.sql \
             004a_business_registry_smoke.sql; do
-            echo "::group::Smoke $fixture"
+            echo "::group::Pre-M005 smoke $fixture"
             psql -v ON_ERROR_STOP=1 -f "database/tests/$fixture"
             echo "::endgroup::"
           done
 
-      - name: Roll back migrations 004 to 001
+      - name: Apply M005 Business and Platform retention
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/migrations/005_phase1_retention_policy_and_purge.sql
+          test "$(psql -Atqc "SELECT count(*) FROM crm_control.schema_migrations")" = "6"
+
+      - name: Run M005 rollback-only retention/bootstrap/purge smoke
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/tests/m005_retention_scope_smoke.sql
+
+      - name: Roll back M005 and migrations 004a to 001
         run: |
           set -euo pipefail
           for migration in \
+            005_phase1_retention_policy_and_purge.rollback.sql \
             004a_business_registry.rollback.sql \
             004_phase1_identity_lifecycle.rollback.sql \
             003_phase1_provider_update_ordering.rollback.sql \
@@ -146,7 +157,7 @@ jobs:
           done
           remaining="$(psql -Atqc "SELECT count(*) FROM pg_namespace WHERE nspname IN ('crm_control','crm_identity','crm_runtime')")"
           test "$remaining" = "0"
-          echo "PASS: reverse rollback removed the five-migration sandbox schemas"
+          echo "PASS: reverse rollback removed the six-migration sandbox schemas"
 
       - name: Confirm sandbox has no Phase 1 objects
         run: |
@@ -221,6 +232,7 @@ jobs:
               ("003_phase1_provider_update_ordering.sql", "003_phase1_provider_update_ordering"),
               ("004_phase1_identity_lifecycle.sql", "004_phase1_identity_lifecycle"),
               ("004a_business_registry.sql", "004a_business_registry"),
+              ("005_phase1_retention_policy_and_purge.sql", "005_phase1_retention_policy_and_purge"),
           ]
           for filename, migration_id in migrations:
               path = Path("database/migrations") / filename
@@ -274,10 +286,18 @@ jobs:
       - name: Run two-session provider update ordering concurrency tests
         run: .venv/bin/python database/tests/003_phase1_provider_update_ordering_concurrency_ci.py
 
+      - name: Apply M005 after legacy concurrency fixtures
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/migrations/005_phase1_retention_policy_and_purge.sql
+          test "$(psql -Atqc "SELECT count(*) FROM crm_control.schema_migrations")" = "6"
+
+      - name: Run M005 rollback-only retention/bootstrap/purge smoke
+        run: psql -v ON_ERROR_STOP=1 -f database/tests/m005_retention_scope_smoke.sql
+
       - name: Confirm concurrency run used only its disposable database
         run: |
           test "$(psql -Atqc "SELECT current_database()")" = "phase1_sandbox"
-          echo "PASS: concurrency tests completed on the disposable PostgreSQL 17 service"
+          echo "PASS: concurrency and M005 smoke used only the disposable PostgreSQL 17 service"
 
   windows-powershell-preflight:
     runs-on: windows-latest
