@@ -1,3 +1,14 @@
+## CONFIG-DRIVEN SOURCE MAPPER + FAIL-CLOSED TENANT GATES — 2026-11-20
+
+- The separate B002 harness now uses one reusable mapSourceRecord(row, mapping) function. Its synthetic field_mappings config supplies different source-column names for A001 and B002 but produces the same canonical Product/Service keys. The function rejects missing field mappings; a separate filterByBusinessId rejects a missing Business_ID before filtering.
+- The B002 data set includes explicit A001 decoy product/service rows. The mapper returns only B002 catalog entries; A001 and B002 may share Platform_User_ID 777001 but remain separate customer contexts through the full Business_ID + Channel + Channel_Account_ID + Platform_User_ID key.
+- Latest test execution 5263 succeeded: 14/14 assertions PASS. This supersedes the earlier 5261 (12/12) and 5262 (13/13) test runs. Added checks cover config-driven mapping across different source headers, missing mapping rejection, missing Business_ID rejection, and mixed-tenant source filtering. Existing checks cover unknown/false status distinctions, 24h lead-time vs duration, money-unit fail-closed behavior, completed/refunded/pending events, last-five complete turns and omission of unverified price/stock/currency from model projection.
+- Current isolated test workflow: TEMP - B002 Genericity Contract Test (Synthetic / No I-O), ID t96SgIGIbTQutYC1, draft 08f54c12-6602-4a3e-9dca-5aa033fa6f79, 2 nodes, inactive/unpublished, no credentials. It was created in personal project null? (No folder; personal project Eren work.) No live source connection.
+- Current A001 Answer Core pilot: ID SOCV6GS0ZXJKUJTj, draft c2e6a2af-c0f6-4f98-b77c-634817b46d84, 27 nodes, inactive/unpublished, no B002 test nodes. Main bale_crm 2: ID 5JoiNHqrA5YFLnYS, 79 nodes, version 29891f5a-6702-43e5-a485-e6567da7a465, inactive/unpublished, untouched.
+- This is a proof-of-pattern with embedded synthetic mappings, not a live Config Engine/field_mappings lookup, Source Binding grant, Resource Resolver, B002 Sheets connection or proof that all 18 Adapter Fixture Pack cases have passed. No live customer reads, network, credentials, Sheets/CRM/Postgres writes, Qdrant, provider/send or LLM calls.
+
+---
+
 ## B002 ISOLATED ADAPTER CONTRACT TEST — 2026-11-20
 
 - The A001 Answer Core interactive pilot was restored to its original 27-node graph after the temporary in-graph B002 branch was removed. Current draft c2e6a2af-c0f6-4f98-b77c-634817b46d84, workflow SOCV6GS0ZXJKUJTj, active=false, activeVersionId=null. No B002 nodes or extra Manual Trigger remain in the Answer Core pilot.
