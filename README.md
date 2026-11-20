@@ -1,3 +1,9 @@
+## MANDATORY CONVERSATION PROTOCOL — applies to every project chat
+
+Before continuing project work, read [CHAT_RESPONSE_STATUS_PROTOCOL.md](CHAT_RESPONSE_STATUS_PROTOCOL.md). Every assistant response in every project chat must end with exactly one of these tags on the final line: `[STATUS: CONTINUE]`, `[STATUS: USER_DECISION]`, or `[STATUS: GEMINI_TASK]`. Their exact meanings, selection rules and new-chat handoff requirements are defined in the protocol file. This is an explicit owner instruction, not optional formatting.
+
+---
+
 ## Phase 4 technical update — PUBLIC knowledge and lifecycle integration candidate (2026-11-08)
 
 This section records a specific, user-requested Phase 4 continuation. It does not change any newer global active-scope override recorded in NEXT_ACTION.md / CURRENT_STATE.md.
