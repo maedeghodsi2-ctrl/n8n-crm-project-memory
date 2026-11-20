@@ -281,6 +281,9 @@ jobs:
       - name: Run two-session provider update ordering concurrency tests
         run: .venv/bin/python database/tests/003_phase1_provider_update_ordering_concurrency_ci.py
 
+      - name: Run two-session M005 registration and lifecycle concurrency tests
+        run: .venv/bin/python database/tests/005_phase1_retention_policy_lifecycle_concurrency_ci.py
+
       - name: Confirm concurrency run used only its disposable database
         run: |
           test "$(psql -Atqc "SELECT current_database()")" = "phase1_sandbox"
