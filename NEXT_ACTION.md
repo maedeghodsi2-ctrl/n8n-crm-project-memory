@@ -1,3 +1,17 @@
+# NEXT ACTION — Package D slice prepared; C1 source gate requires owner/source evidence — 2026-11-20
+
+- Package B complete and merged: PR #6 merge b3f09a09f09388f178a3188ce7a59f9afb3a7c54; CI run 44734364718 all three jobs PASS.
+- Package C1 preflight: PHASE1_PACKAGE_C1_SOURCE_BINDING_PREFLIGHT_GATE_AUDIT_2026-11-20_FA.md. C1 physical DDL and any source I/O remain blocked because no approved exact source-owner manifest/read-only permission is present; all currently reviewed Crosswalk permissions remain false.
+- Package D implementation slice: PHASE1_PACKAGE_D_MONEY_UNIT_EVIDENCE_GUARD_IMPLEMENTATION_SLICE_V1_2026-11-20_FA.md. It reuses 48/48 prior synthetic MU/CG/CE decisions and identifies the additive post-C1 hardening: composite Business+Source_Binding FK, exact unit_definition_id/profile match, exact source system/schema/field match, effective interval/freshness and decimal-safe Price Adapter/Guard.
+- Package B M007 Evidence currently binds the Money Unit Profile hash to the immutable Config snapshot, but Source_Binding_ID has no C1 FK yet and unit_definition_id input is not independently compared to the profile member. Do not treat that Evidence as proof of a real source until the post-C1 additive linkage is implemented and tested.
+- Next physical action remains C1 only after a precise source-owner manifest and explicit read permission are approved. Until then, only static contract design and synthetic tests may proceed. No source registry DDL, read, credential, reader, Qdrant or metadata permission change.
+- No live database, Sheet/source, Qdrant, provider, credential/grant, deployment or workflow changed. Phase 4 paused; bale_crm 2 unchanged/inactive/unpublished.
+
+## Mandatory response protocol
+Read CHAT_RESPONSE_STATUS_PROTOCOL.md first in every new project chat; end each answer with exactly one required status tag.
+
+---
+
 # NEXT ACTION — Package C1 preflight complete; source manifest/read gate remains open — 2026-11-20
 
 - Package B is merged and fully CI-verified: PR #6 merge b3f09a09f09388f178a3188ce7a59f9afb3a7c54; run [44734364718](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44734364718) PASS in all three jobs. Report: PHASE1_PACKAGE_B_CONFIG_ENGINE_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md.
