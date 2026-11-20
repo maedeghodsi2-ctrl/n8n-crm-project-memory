@@ -392,7 +392,7 @@ INSERT INTO crm_runtime.provider_update_journal(
  received_at,handled_at,retention_policy_id,retention_record_class,retention_terminal_at,retention_expires_at
 )
 SELECT c.provider_journal_id,c.business_id,'test_channel','m005-account','55001',55001,
- 'message','{"x":1}'::jsonb::text, '{"private":"provider-update"}'::jsonb,'ignored',
+ 'message',pg_catalog.repeat('d',64), '{"private":"provider-update"}'::jsonb,'ignored',
  pg_catalog.clock_timestamp()-interval '400 days',pg_catalog.clock_timestamp()-interval '400 days',
  p.policy_id,'provider_update_payload',pg_catalog.clock_timestamp()-interval '400 days',
  pg_catalog.clock_timestamp()-interval '35 days'
