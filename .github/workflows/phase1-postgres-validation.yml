@@ -128,7 +128,8 @@ jobs:
             003_phase1_provider_update_ordering_smoke.sql \
             004_phase1_identity_lifecycle_smoke.sql \
             004a_business_registry_smoke.sql \
-            005_phase1_retention_policy_lifecycle_smoke.sql; do
+            005_phase1_retention_policy_lifecycle_smoke.sql \
+            005_phase1_retention_purge_class_matrix_smoke.sql; do
             echo "::group::Smoke $fixture"
             psql -v ON_ERROR_STOP=1 -f "database/tests/$fixture"
             echo "::endgroup::"
@@ -269,7 +270,8 @@ jobs:
             003_phase1_provider_update_ordering_smoke.sql \
             004_phase1_identity_lifecycle_smoke.sql \
             004a_business_registry_smoke.sql \
-            005_phase1_retention_policy_lifecycle_smoke.sql; do
+            005_phase1_retention_policy_lifecycle_smoke.sql \
+            005_phase1_retention_purge_class_matrix_smoke.sql; do
             echo "::group::Smoke $fixture"
             psql -v ON_ERROR_STOP=1 -f "database/tests/$fixture"
             echo "::endgroup::"
