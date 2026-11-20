@@ -1077,3 +1077,37 @@ This latest addendum supersedes earlier CURRENT_STATE lines that reported only T
 - Owner test must stay separate from customer permission records: do not create a fake Customer_ID, customer consent row, opt-in event or business message queue row. It needs a distinct one-time owner authorization bound to exact destination, exact message/template parameters, sender route, provider method and a single send attempt.
 - The internal sender-line and template registries remain empty. No GET /v1/templates was called in this review; template inventory/approval is unknown.
 - No new n8n workflow/node, provider request, table row, credential, permission or activation was created in this readiness review. Existing Sender Adapter lock remains false and both POST nodes remain disabled.
+
+
+# CURRENT STATE ADDENDUM — first real SMS.ir Production Bulk test delivered (2026-11-20)
+
+This addendum supersedes earlier "no send / owner test pending" statements above; those statements remain historical snapshots.
+
+## Verified owner-device result
+- Owner-authorized one-recipient Production Bulk retest completed in manual execution `5238`.
+- SMS.ir accepted the request and returned provider message ID `829787243`.
+- Owner confirmed the message arrived on the target handset. Final outcome: **DELIVERED (owner-confirmed)**.
+- The initial one-time Production attempt `5204` was rejected with HTTP 400/API 123 before the owner completed the separate activation step inside the line details.
+- A new authorization was created for the retest, consumed exactly once and deleted after the result. Exactly two real owner Attempt rows exist: `OWNER-TEST-5204` rejected and `OWNER-TEST-5238` accepted/delivered.
+- The retest exposed and corrected an internal workflow bug: the initial authorization-reader node still selected the prior authorization ID. This was fixed before execution 5238.
+- Owner dispatch workflow `dqoE4XvE0qhaRYzi` remains inactive; its single Production POST node is disabled again. No customer Sender Adapter or automatic route was opened. No third attempt occurred.
+- Full evidence is in `PHASE4_SMSIR_TEMPLATE_INVENTORY_PREFLIGHT_2026-11-20.md`.
+
+## What the live test proves — and does not prove
+- Proves the configured Production API credential, Bulk request shape, activated sender line, n8n execution path and delivery to this one owner handset all worked end-to-end.
+- It does not prove the Advertising line can reach recipients who blocked promotional SMS, nor that it is an approved route for transactional/service lifecycle messages.
+- The owner test's cost cap remains unknown/null because the owner explicitly waived cost pre-check for that one attempt. Never interpret null as zero and do not generalize that waiver to customer messages.
+- Internal `Phase4_Outbound_Line_Registry` remains **0 rows** and `Phase4_Message_Template_Registry` remains **0 rows**. No provider line/plan/content-purpose approval or production message template has been added to customer-facing registries. `Phase4_Contact_Permissions` remains **0 rows** in this project snapshot.
+- Existing Sender Adapter `zYwfMU6WC4HgqDc2` keeps the static `manual_send_authorized=false` lock and both Sandbox/Production POST nodes disabled.
+
+## Service-message compliance gate
+- SMS.ir's independent API reference states Bulk uses the dedicated sender line and warns that, if the line is not activated as a service line, messages may not reach recipients who blocked promotional SMS. This is an unofficial documentation copy; use it as a risk signal, not final account authorization: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+- The same reference describes Verify as a pre-created template-based route. The authenticated account's earlier `GET /v1/templates` returned zero templates; Verify is therefore not currently available from the observed account snapshot.
+- A regulator-attributed notice reports that bulk advertising and informational messages require prior subscriber permission; service informational messages must include `لغو ۱۱` and provide 11 opt-out / 12 re-subscribe behaviour. Treat this as a separate compliance layer from the CRM's already-finalized inbound keywords `شروع` (opt-in) and `توقف` (opt-out). Do not rename or remove those internal commands; resolve any required 11/12 aliases and message suffix policy before any customer send.
+- Post-purchase reminders must be classified by purpose: necessary transactional/service notices versus offers, cross-sell, new products or discounts (marketing). A service route cannot be used as a marketing bypass.
+- No customer send, provider line registry insert, customer consent fabrication, workflow publish, activation, or automatic Phase 4 dispatch is authorized by the owner handset test.
+
+## Current stop/go
+- Owner-device connectivity: **PASS — DELIVERED (owner-confirmed)**.
+- Customer dispatch: **BLOCKED** pending provider-approved service route and message-purpose eligibility, plan/line registration, approved content/template, account-specific cost controls, legal/provider opt-out handling, and fresh synthetic acceptance of any changed sender logic.
+- Keep all customer sends and lifecycle routes disabled until these gates are evidenced.
