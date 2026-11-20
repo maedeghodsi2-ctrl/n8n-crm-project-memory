@@ -1,3 +1,13 @@
+## PHASE 4 — Synthetic HMAC reference vectors prepared — 2026-11-20
+
+- Added deterministic test-only HMAC-SHA256/HEX vectors to [the unmatched STOP privacy design](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md). They cover repeat identity stability, business scoping, changed recipient, and a separate provider scope.
+- The fixture key and +999... phone-like values are test data only and must never be used for production or sent to any provider.
+- These reference values verify the algorithm definition only. They do not prove the live n8n Crypto node executes, the credential binding works, or the production key/backup is recoverable.
+- Current instance schema: Crypto v2 supports HMAC / SHA256 / HEX and a crypto credential reference. Project credential inventory has zero existing crypto credentials.
+- No credential-creation action is available in the connected n8n tool set, and Desktop Commander currently has no connected device. Runtime HMAC acceptance remains pending a disposable test credential through an approved UI/remote-host path; production credential and suppression ledger remain uncreated.
+
+---
+
 ## PHASE 4 — Local Crypto v2 schema verified; credential creation still gated — 2026-11-20
 
 - The connected n8n instance reports `n8n-nodes-base.crypto` v2 with HMAC support, SHA256, HEX/BASE64 output and a dedicated `crypto` credential reference. The HMAC credential field is `Hmac Secret`.
