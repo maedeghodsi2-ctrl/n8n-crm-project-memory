@@ -123,6 +123,8 @@ This stage verifies editable query input, fixed-source read-only retrieval, synt
 
 
 ## 8. Multi-turn prior purchase and explicit override — Stage 3
+- Final post-test workflow readback: draft version `da04138f-ef63-45e0-ae79-67a0c40acd48`, 27 nodes, inactive/unpublished. Main `bale_crm 2` readback remains 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished.
+
 
 **New synthetic scenario**
 - Form option: `مشتری بازگشتی با خرید قبلی روغن 10W40 (ساختگی)`.
