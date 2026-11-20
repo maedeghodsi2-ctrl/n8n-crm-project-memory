@@ -66,3 +66,31 @@ Before any live send, the exact destination, message, encoding/segment count, ro
 
 ## Next action
 Establish the exact SMS.ir sender-line type and whether the account/plan permits one free-text Bulk message for a one-time owner-device connectivity test. This requires authenticated panel/provider evidence; `GET /v1/line` alone cannot establish it. Keep sender POST nodes disabled and all hard locks closed.
+
+
+## Follow-up readiness review — 2026-11-20
+
+### Provider line evidence
+- The authenticated Production `GET /v1/line` previously succeeded and returned one numeric sender-line identifier; the raw identifier remains masked in user-facing reporting.
+- The publicly available SMS.ir client references describe `GET /v1/line` as returning an array of numeric line numbers (not line-class, service/advertising classification, plan eligibility, or content-purpose approval). These references are independent SDK documentation, not first-party account evidence.
+- Therefore the endpoint result proves only that a line number is listed as available to the API key. It does **not** prove Bulk eligibility, service-line status, sender authorization for the test content, or account/plan entitlement.
+- Internal `Phase4_Outbound_Line_Registry` currently contains **0 rows**; `Phase4_Message_Template_Registry` contains **0 rows**.
+
+### Sender path review
+- Existing `Phase 4 — SMS.ir Outbound Sender Adapter (Locked)` remains inactive, with `manual_send_authorized=false` hard-coded and both Sandbox and Production POST nodes disabled.
+- The standard customer-send path requires Business_ID, Customer_ID, current contact permission/consent and other customer-specific proof. It must not be repurposed for an owner phone test by inventing a customer, customer ID, consent row, opt-in event, or customer queue record.
+- Owner-device verification therefore needs a separate one-time owner authorization and Attempt path. The authorization must bind the exact destination, exact free-text or approved-template parameters, provider/method, sender route, Production environment, purpose, expiry, and a maximum of one attempt. The attempt record must not create or reference a customer.
+- Consume/bind the authorization before dispatch; if the provider result is ambiguous or times out, mark the attempt unknown and prohibit retry or fallback. Retain the hard lock until the exact user-approved preview and all provider gates pass.
+
+### Route decision
+- The template inventory request returned HTTP 200 / API status 1 but zero templates on page 1. Verify is currently unavailable for this account snapshot.
+- A one-recipient Bulk request remains only a candidate for free text. The published endpoint references describe Bulk as `POST /v1/send/bulk` with a sender line, message text and a mobiles array; one-recipient use is supported by independent SDK references. This is not account-specific authorization.
+- Do not use Bulk until the authenticated SMS.ir panel or provider support confirms the line's type/permission for the exact message purpose, plan entitlement, and a defensible maximum cost/segment count.
+
+### Remaining gate before the personal-phone pilot
+1. Authenticated panel/provider evidence for the single sender line: line type/status, eligibility for Bulk and this message purpose, plan entitlement, and current per-segment tariff.
+2. Build and synthetic-test the isolated owner authorization + one-time Attempt path, without customer/consent records. No POST enabled during this work.
+3. At finalization, present one exact preview containing the masked destination, complete message, encoding/segment count, sender route, Production environment, maximum cost, one-attempt/no-retry rule, then obtain explicit approval for that one request.
+4. Only after that approval may the single real POST be enabled/executed. No other recipient, batch, inbound read, or automatic retry.
+
+No additional provider API request, inbound read, provider/database write, SMS send, workflow activation, or publish occurred during this follow-up review.
