@@ -206,8 +206,8 @@ BEGIN
 
  -- Exercise Outbox retention assignment and redaction, including the database-calculated retention_until column.
  INSERT INTO crm_runtime.response_batches(
-  response_batch_id,business_id,channel,channel_account_id,conversation_id,first_sequence,last_sequence,batch_status
- ) VALUES(v_batch,v_business_a,'synthetic_channel','m005-account','m005-conversation',1,1,'completed');
+  response_batch_id,business_id,channel,channel_account_id,conversation_id,first_sequence,last_sequence,batch_status,completed_at
+ ) VALUES(v_batch,v_business_a,'synthetic_channel','m005-account','m005-conversation',1,1,'completed',pg_catalog.clock_timestamp());
  INSERT INTO crm_runtime.response_results(
   response_result_id,response_batch_id,business_id,channel,channel_account_id,conversation_id,
   result_status,response_text,response_payload,guard_decision
