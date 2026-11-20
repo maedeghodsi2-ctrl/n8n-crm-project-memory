@@ -1,3 +1,14 @@
+## CURRENT DRAFT REVALIDATION — execution 5320 — 2026-11-20
+
+- Revalidated the current 7-node isolated harness draft `f379f47e-3b47-448b-90ce-b36c65b33218` (workflow `t96SgIGIbTQutYC1`) with execution 5320: SUCCESS. Workflow remains inactive/unpublished; every node has no credential.
+- Adapter: 18 fixtures / 523 assertions PASS. Answer Context: 17 accepted contexts / 334 assertions PASS. Planning + Writer Context: 3 B002 product/service/multi-domain scenarios / 46 assertions PASS using mocked agent outputs.
+- Response Guard synthetic integration: 4/4 assertions PASS. Separate Guard persistence-receipt contract: 6 cases / 8 assertions PASS. Delta Candidate: 3 cases / 8 assertions PASS.
+- Delta cases: explicit durable negative preference yields a `candidate_only` proposal; transient product request is suppressed; explicit purchase intent yields a `buying_signals` candidate only. All cases show `persistence.attempted=false`, `persisted=false`.
+- Safety: no network, credentials, live source access, customer-row read, Sheets/CRM/Postgres writes, Qdrant, provider/send, LLM call or persistence attempt. LLM agent outputs remain mocked, so actual six-role reasoning/form answer quality is still unverified.
+- The A001 interactive pilot remains 27 nodes at draft `ca7c454f-a54a-483d-879d-0117b0e09732`, inactive/unpublished. Main `bale_crm 2` remains 79 nodes at `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished and untouched. Next real model test remains gated by Groq TPD availability.
+
+---
+
 ## FINAL MOCKED PIPELINE — RESPONSE GUARD + CRM STATE DELTA — 2026-11-20
 
 - Standalone test workflow: `TEMP - CRM Customer Context Adapter Contract Test (Synthetic / No I-O)`, ID `t96SgIGIbTQutYC1`, version `f379f47e-3b47-448b-90ce-b36c65b33218`, 7 nodes, inactive/unpublished (`active=false`, `activeVersionId=null`). All seven nodes remain credential-free. Nodes: Manual Trigger, 18-fixture CRM Context Adapter, exact A001 Build Answer Context projection, exact Planning/Writer Context mocks, full Response Guard mock, persistence-guard block test, and CRM State Delta Candidate test.
