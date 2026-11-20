@@ -240,6 +240,8 @@ CREATE TABLE crm_control.retention_holds (
            (hold_status='RELEASED' AND btrim(coalesce(released_by,''))<>'' AND released_at IS NOT NULL
              AND btrim(coalesce(release_reason,''))<>'' AND btrim(coalesce(release_approval_reference,''))<>''))
 );
+CREATE UNIQUE INDEX retention_holds_platform_idempotency_uq
+ON crm_control.retention_holds(idempotency_key) WHERE retention_scope='PLATFORM';
 CREATE UNIQUE INDEX retention_holds_one_active_target_uq
 ON crm_control.retention_holds(retention_scope,coalesce(business_id,''),record_class,target_schema,target_table,target_record_key)
 WHERE hold_status='ACTIVE';
@@ -515,6 +517,9 @@ BEGIN
   NEW.retention_business_id:=v_business;
  END IF;
  IF NEW.retention_record_class IS NOT NULL AND NEW.retention_record_class<>v_class THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Caller cannot choose the fixed retention class'; END IF;
+ IF TG_OP='UPDATE' AND OLD.retention_policy_id IS NULL THEN
+  RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Legacy retained row has no M005 policy assignment; explicit reconciliation is required before update';
+ END IF;
  IF TG_OP='INSERT' AND (NEW.retention_clock_start_at IS NOT NULL OR NEW.retention_until IS NOT NULL OR NEW.content_purged_at IS NOT NULL) THEN
   RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Retention clock, expiry and purge timestamp are database-managed';
  END IF;
@@ -629,6 +634,7 @@ BEGIN
  v_request:=pg_catalog.jsonb_build_object('retention_days',p_retention_days,'clock_start_rule',p_clock_start_rule,
   'expiry_disposition',p_expiry_disposition,'minimum_retained_metadata',p_minimum_retained_metadata,
   'legal_hold_applicability',p_legal_hold_applicability,'approval_reference',p_approval_reference,'effective_from',p_effective_from);
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('PLATFORM:retention_governance_audit',9054));
  SELECT * INTO v_old FROM crm_control.retention_governance_audit WHERE bootstrap_migration_id='005_phase1_retention_policy_and_purge';
  IF FOUND THEN
   IF v_old.request_payload=v_request THEN RETURN pg_catalog.jsonb_build_object('outcome','duplicate_noop','platform_policy_id',v_old.platform_policy_id,'governance_event_id',v_old.retention_governance_event_id); END IF;
@@ -667,6 +673,7 @@ BEGIN
  END IF;
  v_request:=pg_catalog.jsonb_build_object('business_id',p_business_id,'creation_reference',p_creation_reference,
   'policy_set',p_policy_set,'feature_classes',coalesce(to_jsonb(p_feature_classes),'[]'::jsonb),'approval_reference',p_approval_reference);
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_business_id||chr(31)||p_idempotency_key,9055));
  SELECT * INTO v_old FROM crm_control.business_lifecycle_events WHERE business_id=p_business_id AND idempotency_key=p_idempotency_key;
  IF FOUND THEN
   IF v_old.request_payload=v_request THEN RETURN v_old.result_payload||pg_catalog.jsonb_build_object('outcome','duplicate_noop'); END IF;
@@ -756,6 +763,7 @@ BEGIN
  v_payload:=pg_catalog.jsonb_build_object('scope',p_scope,'business_id',p_business_id,'record_class',p_record_class,
   'target_schema',p_target_schema,'target_table',p_target_table,'target_key_column',p_target_key_column,
   'target_record_key',p_target_record_key,'reason_code',p_reason_code,'approval_reference',p_approval_reference);
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_scope||chr(31)||coalesce(p_business_id,'<PLATFORM>')||chr(31)||p_idempotency_key,9056));
  SELECT * INTO v_old FROM crm_control.retention_holds WHERE retention_scope=p_scope AND business_id IS NOT DISTINCT FROM p_business_id
   AND idempotency_key=p_idempotency_key;
  IF FOUND THEN
@@ -810,6 +818,7 @@ BEGIN
   RETURN pg_catalog.jsonb_build_object('outcome','separate_archive_or_erasure_required','purged_count',0);
  END IF;
  v_request:=pg_catalog.jsonb_build_object('business_id',p_business_id,'record_class',p_record_class,'max_rows',p_max_rows);
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_business_id||chr(31)||p_idempotency_key,9057));
  SELECT * INTO v_old FROM crm_control.retention_purge_runs WHERE business_id=p_business_id AND idempotency_key=p_idempotency_key;
  IF FOUND THEN
   IF v_old.request_payload=v_request THEN RETURN v_old.result_payload||pg_catalog.jsonb_build_object('outcome','duplicate_noop'); END IF;
@@ -998,7 +1007,7 @@ REVOKE ALL ON FUNCTION crm_control.validate_retention_policy_interval() FROM PUB
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('005_phase1_retention_policy_and_purge',
  'Add Business/Platform retention namespaces, lifecycle audit, bootstrap, holds and bounded content purge',
- '8e901d1d3cf62720e3ce40373c83279ede52971c077f55cad2a57a08cd5f11e6');
+ '54317e3ab1e7e2fa48de21bbfe984110ca2bc130e81cc17fbfb777a899fcead1');
 
 COMMIT;
 
