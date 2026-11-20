@@ -1,12 +1,14 @@
-# NEXT ACTION — Complete M005 class-by-class redaction coverage — 2026-11-20
+# NEXT ACTION — Continue with Package B Config Engine — 2026-11-20
 
-- M005 is now merged to main via PR #4, merge SHA `75498c72afb4bda3a59facb434166cb5289c21fa`.
-- CI run [44718103678](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44718103678), run #51, PASS across PostgreSQL 17.11 apply/smoke/reverse rollback, all concurrency harnesses including M005 two-session registration + lifecycle CAS, and Windows PowerShell 5.1/7 checks.
-- Validation report: `PHASE1_M005_RETENTION_LIFECYCLE_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
-- The implementation milestone is merged, but the current smoke has not yet executed every table-specific redaction branch. Next technical task: add finite synthetic coverage for each active Business class (inbound/provider payload and conflict, response/outbox/receipt, customer-state delta/conflict, identity/provider/coordinator/lifecycle/purge audit) and the Platform audit path, proving preserved IDs/scope/idempotency/provider keys/status/timestamps and held/unresolved exclusion. Run it through PostgreSQL 17.11 CI.
-- Then continue Package B Config Engine → C1 disabled/pending Source Binding → D Money Unit/Evidence/Guard → B Config activation → C2 Resolver/Source Sync/Qdrant → separate durable webhook Answer Core integration.
-- The 90/30/365 retention values are engineering defaults, not legal certification; verify contractual and jurisdiction requirements before any live activation.
-- Do not apply M005 to live `crm_state`, import legacy Business_IDs, change live role grants, touch Sheet/Qdrant/provider/credentials/deployment or activate workflows in this step. Phase 4 stays paused; main `bale_crm 2` stays inactive/unpublished/unchanged. M006 remains deferred unless polling/cutover is introduced; webhook early-ack is addressed by commit-before-ack through durable inbound PostgreSQL API.
+- **M005 class-by-class redaction coverage is complete and merged.** PR #5 merge SHA: `e69d0241a16c5939222c4a75aea0688239163da9`.
+- GitHub Actions [run 44721655340](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44721655340), run #61, PASS across all 3 jobs.
+- The rollback-only class matrix executed all 17 active Business retention purge mappings plus the separate Platform governance mapping (18 classes total). It checked redaction and retention of required identifiers/Business scope/idempotency/provider keys/status/hash/audit fields, and verified unresolved/unknown content—including a review-required receipt—does not expire or purge.
+- Current normalized M005 checksum: `606720a46107644d3cb83bed92d8848993452e0a7ecc6c3e826b6b6ccf1e6d0a`, confirmed in Linux CI and Windows PowerShell 5.1/7. The earlier `7df523...` value remains a historical checksum from the initial PR #4 revision; PR #5 synchronized the current Migration and PowerShell allowlist after the already-present `[redacted]` response marker refinement.
+- Report: `PHASE1_M005_RETENTION_REDACTION_CLASS_MATRIX_CI_REPORT_2026-11-20_FA.md`.
+- **Next technical step:** review the current Package B Config Engine contracts and migration/test plan, then implement only the minimum additive, rollbackable V1 slice on a separate branch. No Config activation or live connection is included in that step.
+- Planned order after Package B remains: C1 disabled/pending Source Binding → D Money Unit/Evidence/Guard → B Config activation after its gates → C2 Resolver/Source Sync/Qdrant → separate durable webhook Answer Core integration.
+- Retention defaults 90/30/365 days are engineering defaults, not legal certification; verify jurisdiction and contract requirements before any live activation.
+- Keep M001–M004/004a frozen. Do not apply M005 or alter `crm_state`, import legacy Business_IDs, change production grants, connect Sheet/Qdrant/provider/credentials, deploy, or activate workflows. Phase 4 remains paused; main `bale_crm 2` stays inactive/unpublished/unchanged. M006 remains deferred unless provider polling/cutover is introduced; webhook early-ack is addressed by commit-before-ack through the durable inbound PostgreSQL API.
 
 ---
 
