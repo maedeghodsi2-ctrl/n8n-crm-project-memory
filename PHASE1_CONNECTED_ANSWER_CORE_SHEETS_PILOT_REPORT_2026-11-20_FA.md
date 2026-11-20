@@ -316,3 +316,10 @@ The Guard now blocks future-memory or saved/updated customer-state claims withou
 CRM State Delta candidate tests confirm explicit durable negative preference => candidate_only, transient preference => suppressed/no_change, and explicit buying intent => buying_signals candidate. Every candidate remains uncommitted (`attempted=false`, `persisted=false`, `not_attempted_no_write_node`).
 
 The last attempted LLM/Form run (execution 5259) failed at Response Strategy before Guard due Groq organization-level GPT-OSS-120B TPD rate limit (200,000 daily limit, 197,054 used, 2,984 requested). Five additional named role credentials exist in the same personal n8n project, but provider model discovery returns `verified=false`; they were not assigned or treated as validated. No credential changes were made. The mock pipeline is not a replacement for an actual six-role E2E model run.
+## 13. Current-draft revalidation — execution 5320
+
+The final 7-node no-I/O harness draft was re-read and rerun after the earlier checkpoint: draft `f379f47e-3b47-448b-90ce-b36c65b33218`, execution 5320, SUCCESS, workflow still inactive/unpublished and no node credentials.
+
+Results: CRM Adapter 18 fixtures / 523 assertions PASS; Answer Context 17 contexts / 334 PASS; Planning + Writer Context 3 B002 scenarios / 46 PASS (mocked agents); Response Guard synthetic integration 4/4 PASS; persistence-receipt contract 6 cases / 8 PASS; CRM Delta Candidate 3 cases / 8 PASS. The candidate cases retain `candidate_only` and `persistence=false` for durable preference and purchase-intent proposals, while transient product requests are suppressed.
+
+Safety remains no network/credentials/live-source/customer-row reads, no Sheets/CRM/Postgres writes, Qdrant, provider/send, LLM call or persistence attempt. This is still deterministic structural verification with mocked LLM outputs; actual six-role Form execution remains gated by Groq TPD. A001 pilot and main `bale_crm 2` remain inactive/unpublished and untouched.
