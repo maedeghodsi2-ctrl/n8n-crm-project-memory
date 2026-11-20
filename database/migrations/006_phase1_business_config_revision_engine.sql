@@ -1099,8 +1099,12 @@ CREATE FUNCTION crm_control.pin_current_config_to_response_batch(
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog,crm_control,crm_runtime
 AS $function$
-DECLARE v_batch crm_runtime.response_batches%ROWTYPE; v_stream crm_control.business_config_stream%ROWTYPE;
- v_revision crm_control.business_config_revisions%ROWTYPE; v_evidence crm_control.business_config_activation_evidence%ROWTYPE;
+DECLARE
+ v_batch crm_runtime.response_batches%ROWTYPE;
+ v_stream crm_control.business_config_stream%ROWTYPE;
+ v_revision crm_control.business_config_revisions%ROWTYPE;
+ v_evidence crm_control.business_config_activation_evidence%ROWTYPE;
+ v_updated integer;
  v_now timestamptz:=pg_catalog.clock_timestamp();
 BEGIN
  PERFORM crm_control.assert_platform_capability('crm_runtime');
@@ -1132,13 +1136,31 @@ BEGIN
  END IF;
  SELECT * INTO v_evidence FROM crm_control.business_config_activation_evidence
  WHERE evidence_id=v_revision.activation_evidence_id AND business_id=v_batch.business_id
-  AND evidence_status='VERIFIED' AND revoked_at IS NULL AND (valid_until IS NULL OR valid_until>v_now)
+  AND evidence_status='VERIFIED' AND revoked_at IS NULL
+  AND retention_redacted_at IS NULL AND (valid_until IS NULL OR valid_until>v_now)
   AND config_version=v_revision.config_version
   AND snapshot_hash=v_revision.snapshot_hash
-  AND money_unit_profile_hash=crm_control.business_config_text_hash(v_revision.config_snapshot->>'price_currency_unit');
+  AND money_unit_profile_hash=crm_control.business_config_text_hash(v_revision.config_snapshot->>'price_currency_unit')
+ ORDER BY verified_at DESC,evidence_id LIMIT 1 FOR SHARE;
  IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','activation_evidence_not_usable'); END IF;
- UPDATE crm_runtime.response_batches SET config_revision_id=v_revision.revision_id
+
+ INSERT INTO crm_control.response_batch_config_pin_authorizations(
+  transaction_id,backend_pid,authenticated_principal,response_batch_id,revision_id
+ ) VALUES(pg_catalog.txid_current(),pg_catalog.pg_backend_pid(),session_user::text,
+  p_response_batch_id,v_revision.revision_id);
+
+ UPDATE crm_runtime.response_batches
+ SET config_revision_id=v_revision.revision_id
  WHERE response_batch_id=p_response_batch_id AND config_revision_id IS NULL;
+ GET DIAGNOSTICS v_updated=ROW_COUNT;
+ DELETE FROM crm_control.response_batch_config_pin_authorizations
+ WHERE transaction_id=pg_catalog.txid_current()
+  AND backend_pid=pg_catalog.pg_backend_pid()
+  AND authenticated_principal=session_user::text
+  AND response_batch_id=p_response_batch_id;
+ IF v_updated<>1 THEN
+  RAISE EXCEPTION USING ERRCODE='40001',MESSAGE='response batch Config pin lost its compare-and-set race';
+ END IF;
  RETURN pg_catalog.jsonb_build_object('outcome','pinned','revision_id',v_revision.revision_id,
   'config_version',v_revision.config_version,'snapshot_hash',v_revision.snapshot_hash);
 END;
@@ -1150,8 +1172,11 @@ CREATE FUNCTION crm_control.read_pinned_config_for_response_batch(
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog,crm_control,crm_runtime
 AS $function$
-DECLARE v_batch crm_runtime.response_batches%ROWTYPE; v_revision crm_control.business_config_revisions%ROWTYPE;
+DECLARE
+ v_batch crm_runtime.response_batches%ROWTYPE;
+ v_revision crm_control.business_config_revisions%ROWTYPE;
  v_evidence crm_control.business_config_activation_evidence%ROWTYPE;
+ v_now timestamptz:=pg_catalog.clock_timestamp();
 BEGIN
  PERFORM crm_control.assert_platform_capability('crm_runtime');
  SELECT * INTO v_batch FROM crm_runtime.response_batches
@@ -1170,10 +1195,12 @@ BEGIN
  END IF;
  SELECT * INTO v_evidence FROM crm_control.business_config_activation_evidence
  WHERE evidence_id=v_revision.activation_evidence_id AND business_id=v_batch.business_id
-  AND evidence_status='VERIFIED' AND revoked_at IS NULL AND (valid_until IS NULL OR valid_until>pg_catalog.clock_timestamp())
+  AND evidence_status='VERIFIED' AND revoked_at IS NULL
+  AND retention_redacted_at IS NULL AND (valid_until IS NULL OR valid_until>v_now)
   AND config_version=v_revision.config_version
   AND snapshot_hash=v_revision.snapshot_hash
-  AND money_unit_profile_hash=crm_control.business_config_text_hash(v_revision.config_snapshot->>'price_currency_unit');
+  AND money_unit_profile_hash=crm_control.business_config_text_hash(v_revision.config_snapshot->>'price_currency_unit')
+ ORDER BY verified_at DESC,evidence_id LIMIT 1;
  IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','pinned_config_evidence_not_usable'); END IF;
  RETURN pg_catalog.jsonb_build_object('outcome','pinned','revision_id',v_revision.revision_id,
   'config_version',v_revision.config_version,'schema_version',v_revision.schema_version,
@@ -1583,6 +1610,12 @@ BEGIN
   WHEN 'business_config_revision_audit' THEN
    v_table:='crm_control.business_config_revision_audit';
    v_set:='event_metadata=''{}''::jsonb';
+  WHEN 'business_config_activation_evidence' THEN
+   v_table:='crm_control.business_config_activation_evidence';
+   v_set:='evidence_reference=''[redacted]''';
+   v_extra:=' AND t.retention_terminal_at IS NOT NULL'
+    ||' AND NOT EXISTS (SELECT 1 FROM crm_control.business_config_stream s WHERE s.business_id=t.business_id AND s.current_revision_id=t.revision_id)'
+    ||' AND NOT EXISTS (SELECT 1 FROM crm_runtime.response_batches b WHERE b.config_revision_id=t.revision_id AND b.batch_status IN (''pending'',''claimed'',''processing'',''retry''))';
   ELSE
    RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='record class is not enabled for Business purge';
  END CASE;
@@ -1611,7 +1644,8 @@ REVOKE ALL ON TABLE
  crm_control.business_config_revisions,
  crm_control.business_config_stream,
  crm_control.business_config_activation_evidence,
- crm_control.business_config_revision_audit
+ crm_control.business_config_revision_audit,
+ crm_control.response_batch_config_pin_authorizations
  FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_source_verifier,crm_retention_worker;
 
 REVOKE ALL ON FUNCTION crm_control.business_config_snapshot_hash(jsonb) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
@@ -1620,9 +1654,12 @@ REVOKE ALL ON FUNCTION crm_control.validate_business_config_snapshot(jsonb) FROM
 REVOKE ALL ON FUNCTION crm_control.protect_business_config_revision() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
 REVOKE ALL ON FUNCTION crm_control.protect_business_config_revision_audit() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
 REVOKE ALL ON FUNCTION crm_control.protect_business_config_stream() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
-REVOKE ALL ON FUNCTION crm_control.protect_business_config_activation_evidence() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.protect_business_config_activation_evidence() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_source_verifier,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.propagate_business_config_evidence_retention_clock() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_source_verifier,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.guard_response_batch_config_pin() FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_source_verifier,crm_retention_worker;
 REVOKE ALL ON FUNCTION crm_control.find_business_config_request(text,text,text) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
-REVOKE ALL ON FUNCTION crm_control.record_business_config_audit(text,uuid,text,text,text,text,jsonb) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.record_business_config_audit(text,uuid,text,text,text,text,jsonb) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_source_verifier,crm_retention_worker;
+REVOKE ALL ON FUNCTION crm_control.create_business_config_activation_evidence(text,uuid,text,uuid,text,text,text,text,text,text,timestamptz,text,text) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator,crm_retention_worker;
 
 REVOKE ALL ON FUNCTION crm_control.create_business_config_draft(text,uuid,jsonb,text,text,timestamptz,timestamptz) FROM PUBLIC,crm_runtime,crm_migrator,crm_config_approver,crm_config_activator;
 REVOKE ALL ON FUNCTION crm_control.update_business_config_draft(text,uuid,jsonb,text,text,timestamptz,timestamptz) FROM PUBLIC,crm_runtime,crm_migrator,crm_config_approver,crm_config_activator;
@@ -1635,7 +1672,7 @@ REVOKE ALL ON FUNCTION crm_control.create_business_config_rollback_draft(text,uu
 REVOKE ALL ON FUNCTION crm_control.pin_current_config_to_response_batch(uuid,text,bigint) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator;
 REVOKE ALL ON FUNCTION crm_control.read_pinned_config_for_response_batch(uuid,text,bigint) FROM PUBLIC,crm_runtime,crm_migrator,crm_platform_admin,crm_config_approver,crm_config_activator;
 
-GRANT USAGE ON SCHEMA crm_control TO crm_platform_admin,crm_config_approver,crm_config_activator,crm_runtime;
+GRANT USAGE ON SCHEMA crm_control TO crm_platform_admin,crm_config_approver,crm_config_activator,crm_source_verifier,crm_runtime;
 GRANT EXECUTE ON FUNCTION crm_control.create_business_config_draft(text,uuid,jsonb,text,text,timestamptz,timestamptz) TO crm_platform_admin;
 GRANT EXECUTE ON FUNCTION crm_control.update_business_config_draft(text,uuid,jsonb,text,text,timestamptz,timestamptz) TO crm_platform_admin;
 GRANT EXECUTE ON FUNCTION crm_control.validate_business_config_draft(text,uuid,text,text) TO crm_platform_admin;
@@ -1644,6 +1681,7 @@ GRANT EXECUTE ON FUNCTION crm_control.reject_business_config_revision(text,uuid,
 GRANT EXECUTE ON FUNCTION crm_control.approve_business_config_revision(text,uuid,text,text,text,text) TO crm_config_approver;
 GRANT EXECUTE ON FUNCTION crm_control.activate_business_config_revision(text,uuid,uuid,text,text,text) TO crm_config_activator;
 GRANT EXECUTE ON FUNCTION crm_control.create_business_config_rollback_draft(text,uuid,uuid,text,text) TO crm_platform_admin;
+GRANT EXECUTE ON FUNCTION crm_control.create_business_config_activation_evidence(text,uuid,text,uuid,text,text,text,text,text,text,timestamptz,text,text) TO crm_source_verifier;
 GRANT EXECUTE ON FUNCTION crm_control.pin_current_config_to_response_batch(uuid,text,bigint) TO crm_runtime;
 GRANT EXECUTE ON FUNCTION crm_control.read_pinned_config_for_response_batch(uuid,text,bigint) TO crm_runtime;
 
