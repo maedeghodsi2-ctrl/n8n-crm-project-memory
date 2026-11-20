@@ -304,9 +304,9 @@ WHERE p.business_id=t.business_id AND p.record_class='provider_update_conflict_d
 UPDATE crm_runtime.response_results t SET retention_record_class='response_content',
  retention_policy_id=p.policy_id,
  retention_terminal_at=CASE WHEN t.result_status='rejected' THEN pg_catalog.clock_timestamp()
-  WHEN outbox.send_status IN ('accepted','rejected','cancelled') THEN outbox.updated_at END
+  WHEN EXISTS(SELECT 1 FROM crm_runtime.outbound_outbox o WHERE o.response_result_id=t.response_result_id AND o.send_status IN ('accepted','rejected','cancelled'))
+   THEN (SELECT o.updated_at FROM crm_runtime.outbound_outbox o WHERE o.response_result_id=t.response_result_id) END
 FROM crm_control.retention_policies p
-LEFT JOIN crm_runtime.outbound_outbox outbox ON outbox.response_result_id=t.response_result_id
 WHERE p.business_id=t.business_id AND p.record_class='response_content';
 UPDATE crm_runtime.response_result_conflicts t SET retention_record_class='response_conflict_detail',
  retention_policy_id=p.policy_id, retention_terminal_at=parent.retention_terminal_at
@@ -484,15 +484,15 @@ BEGIN
   v_terminal:=v_parent_terminal;
  ELSE
   CASE TG_TABLE_NAME
-   WHEN 'inbound_messages' THEN IF v_row->>'processing_status'='completed' THEN v_terminal:=pg_catalog.coalesce((v_row->>'received_at')::timestamptz,pg_catalog.clock_timestamp()); END IF;
-   WHEN 'provider_update_journal' THEN IF v_row->>'handling_status' IN ('dispatched','ignored') THEN v_terminal:=pg_catalog.coalesce((v_row->>'handled_at')::timestamptz,pg_catalog.clock_timestamp()); END IF;
+   WHEN 'inbound_messages' THEN IF v_row->>'processing_status'='completed' THEN v_terminal:=pg_catalog.clock_timestamp(); END IF;
+   WHEN 'provider_update_journal' THEN IF v_row->>'handling_status' IN ('dispatched','ignored') THEN v_terminal:=COALESCE((v_row->>'handled_at')::timestamptz,pg_catalog.clock_timestamp()); END IF;
    WHEN 'response_results' THEN
     IF v_row->>'result_status'='rejected' THEN v_terminal:=pg_catalog.clock_timestamp();
     ELSIF EXISTS(SELECT 1 FROM crm_runtime.outbound_outbox o WHERE o.response_result_id=(v_row->>'response_result_id')::uuid AND o.send_status IN ('accepted','rejected','cancelled')) THEN
      SELECT updated_at INTO v_terminal FROM crm_runtime.outbound_outbox WHERE response_result_id=(v_row->>'response_result_id')::uuid;
     END IF;
-   WHEN 'outbound_outbox' THEN IF v_row->>'send_status' IN ('accepted','rejected','cancelled') THEN v_terminal:=pg_catalog.coalesce((v_row->>'updated_at')::timestamptz,pg_catalog.clock_timestamp()); END IF;
-   WHEN 'outbound_delivery_receipts' THEN IF v_row->>'apply_status'='applied' THEN v_terminal:=pg_catalog.coalesce((v_row->>'applied_at')::timestamptz,pg_catalog.clock_timestamp()); END IF;
+   WHEN 'outbound_outbox' THEN IF v_row->>'send_status' IN ('accepted','rejected','cancelled') THEN v_terminal:=COALESCE((v_row->>'updated_at')::timestamptz,pg_catalog.clock_timestamp()); END IF;
+   WHEN 'outbound_delivery_receipts' THEN IF v_row->>'apply_status'='applied' THEN v_terminal:=COALESCE((v_row->>'applied_at')::timestamptz,pg_catalog.clock_timestamp()); END IF;
    WHEN 'customer_state_events' THEN
     IF v_row->>'merge_status' IN ('committed','no_change') THEN v_terminal:=(v_row->>'committed_at')::timestamptz;
     ELSIF v_row->>'merge_status'='rejected' THEN v_terminal:=pg_catalog.clock_timestamp(); END IF;
@@ -510,38 +510,6 @@ BEGIN
  IF NEW.retention_expires_at IS NULL AND NEW.retention_terminal_at IS NOT NULL THEN
   NEW.retention_expires_at:=NEW.retention_terminal_at + pg_catalog.make_interval(days=>v_days);
  END IF;
- RETURN NEW;
-END;
-$function$;
-
-CREATE FUNCTION crm_control.propagate_retention_terminal_to_children()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
-SET search_path=pg_catalog,crm_control,crm_runtime,crm_identity
-AS $function$
-BEGIN
- IF NEW.retention_terminal_at IS NULL OR OLD.retention_terminal_at IS NOT NULL THEN RETURN NEW; END IF;
- CASE TG_TABLE_NAME
-  WHEN 'inbound_messages' THEN
-   UPDATE crm_runtime.inbound_conflicts SET retention_terminal_at=NEW.retention_terminal_at
-   WHERE inbound_message_id=NEW.inbound_message_id AND retention_terminal_at IS NULL;
-  WHEN 'provider_update_journal' THEN
-   UPDATE crm_runtime.provider_update_conflicts SET retention_terminal_at=NEW.retention_terminal_at
-   WHERE provider_update_journal_id=NEW.provider_update_journal_id AND retention_terminal_at IS NULL;
-  WHEN 'response_results' THEN
-   UPDATE crm_runtime.response_result_conflicts SET retention_terminal_at=NEW.retention_terminal_at
-   WHERE response_result_id=NEW.response_result_id AND retention_terminal_at IS NULL;
-  WHEN 'outbound_outbox' THEN
-   UPDATE crm_runtime.response_results SET retention_terminal_at=NEW.retention_terminal_at
-   WHERE response_result_id=NEW.response_result_id AND retention_terminal_at IS NULL;
-   UPDATE crm_runtime.outbound_intent_conflicts SET retention_terminal_at=NEW.retention_terminal_at
-   WHERE outbound_intent_id=NEW.outbound_intent_id AND retention_terminal_at IS NULL;
-  WHEN 'outbound_delivery_receipts' THEN
-   UPDATE crm_runtime.outbound_receipt_conflicts SET retention_terminal_at=NEW.retention_terminal_at
-   WHERE receipt_id=NEW.receipt_id AND retention_terminal_at IS NULL;
-  WHEN 'customer_state_events' THEN
-   UPDATE crm_runtime.customer_state_event_conflicts SET retention_terminal_at=NEW.retention_terminal_at
-   WHERE customer_state_event_id=NEW.customer_state_event_id AND retention_terminal_at IS NULL;
- END CASE;
  RETURN NEW;
 END;
 $function$;
@@ -886,27 +854,26 @@ BEGIN
 END;
 $function$;
 
-CREATE TRIGGER inbound_messages_retention_children AFTER UPDATE OF retention_terminal_at ON crm_runtime.inbound_messages
-FOR EACH ROW EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
-CREATE TRIGGER provider_update_journal_retention_children AFTER UPDATE OF retention_terminal_at ON crm_runtime.provider_update_journal
-FOR EACH ROW EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
-CREATE TRIGGER response_results_retention_children AFTER UPDATE OF retention_terminal_at ON crm_runtime.response_results
-FOR EACH ROW EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
-CREATE TRIGGER outbound_outbox_retention_children AFTER UPDATE OF retention_terminal_at ON crm_runtime.outbound_outbox
-FOR EACH ROW EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
-CREATE TRIGGER outbound_receipts_retention_children AFTER UPDATE OF retention_terminal_at ON crm_runtime.outbound_delivery_receipts
-FOR EACH ROW EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
-CREATE TRIGGER customer_state_events_retention_children AFTER UPDATE OF retention_terminal_at ON crm_runtime.customer_state_events
-FOR EACH ROW EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
+CREATE TRIGGER inbound_messages_retention_children AFTER UPDATE ON crm_runtime.inbound_messages
+FOR EACH ROW WHEN (OLD.retention_terminal_at IS NULL AND NEW.retention_terminal_at IS NOT NULL)
+EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
+CREATE TRIGGER provider_update_journal_retention_children AFTER UPDATE ON crm_runtime.provider_update_journal
+FOR EACH ROW WHEN (OLD.retention_terminal_at IS NULL AND NEW.retention_terminal_at IS NOT NULL)
+EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
+CREATE TRIGGER response_results_retention_children AFTER UPDATE ON crm_runtime.response_results
+FOR EACH ROW WHEN (OLD.retention_terminal_at IS NULL AND NEW.retention_terminal_at IS NOT NULL)
+EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
+CREATE TRIGGER outbound_outbox_retention_children AFTER UPDATE ON crm_runtime.outbound_outbox
+FOR EACH ROW WHEN (OLD.retention_terminal_at IS NULL AND NEW.retention_terminal_at IS NOT NULL)
+EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
+CREATE TRIGGER outbound_receipts_retention_children AFTER UPDATE ON crm_runtime.outbound_delivery_receipts
+FOR EACH ROW WHEN (OLD.retention_terminal_at IS NULL AND NEW.retention_terminal_at IS NOT NULL)
+EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
+CREATE TRIGGER customer_state_events_retention_children AFTER UPDATE ON crm_runtime.customer_state_events
+FOR EACH ROW WHEN (OLD.retention_terminal_at IS NULL AND NEW.retention_terminal_at IS NOT NULL)
+EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
 
 -- Business lifecycle audit/event rows receive their policy before INSERT.
-CREATE TRIGGER business_lifecycle_events_retention_assignment
-BEFORE INSERT OR UPDATE ON crm_control.business_lifecycle_events
-FOR EACH ROW EXECUTE FUNCTION crm_control.assign_business_retention_policy('business_lifecycle_audit','direct','');
-CREATE TRIGGER retention_purge_operations_retention_assignment
-BEFORE INSERT OR UPDATE ON crm_control.retention_purge_operations
-FOR EACH ROW EXECUTE FUNCTION crm_control.assign_business_retention_policy('purge_operation_audit','direct','');
-
 -- Seed initial platform bootstrap evidence after the migration ledger is written below.
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('005_phase1_retention_policy_and_purge','Business/Platform retention policies, lifecycle API and bounded redaction','0000000000000000000000000000000000000000000000000000000000000000');
