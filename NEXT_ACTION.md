@@ -1,3 +1,13 @@
+## PHASE 4 — Local Crypto v2 schema verified; credential creation still gated — 2026-11-20
+
+- The connected n8n instance reports `n8n-nodes-base.crypto` v2 with HMAC support, SHA256, HEX/BASE64 output and a dedicated `crypto` credential reference. The HMAC credential field is `Hmac Secret`.
+- Read-only project credential inventory: **0** existing credentials of type `crypto`. No secret or credential was created.
+- Use SHA256 + HEX for the proposed deterministic token only after the preflight; never place a raw secret in node parameters, Code, input/output, pinned data or GitHub.
+- The local Windows `N8N_ENCRYPTION_KEY` source and its recoverable backup copy remain **UNVERIFIED** because no Desktop Commander device was connected. This must be verified (without reading or printing the key value) before credential creation.
+- Updated design: [PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md).
+
+---
+
 ## PHASE 4 — Host-side HMAC key recovery preflight remains unverified — 2026-11-20
 
 - The unmatched-STOP HMAC proposal is design-only. Before creating any Crypto credential, inspect the local Windows deployment read-only for `N8N_ENCRYPTION_KEY` presence/source and verify that the matching value is recoverable from the protected backup set.
