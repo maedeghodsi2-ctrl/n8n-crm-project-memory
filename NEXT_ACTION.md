@@ -1,3 +1,27 @@
+## PHASE 4 — Next bounded actions after unknown STOP business-scope fix — 2026-11-20
+
+Completed since the prior checkpoint:
+- Resolver now retains the unique verified line's Business_ID for unknown-sender exact `توقف`, with Customer_ID and Recipient_Reference still null.
+- Resolver acceptance latest evidence row **id 13**, test run `PH4-INBOUND-SENDER-RESOLVER-2026-11-20-05`: **19/19 PASS** (execution 5529).
+- Destination-line routing latest evidence row **id 5**: **5/5 PASS** (execution 5549), cleanup verified and zero leftovers.
+- All relevant workflows were returned to inactive/unpublished state; Resolver caller policy is `none`. No provider calls or real messages.
+
+Next tasks, in order:
+1. **Host-side encryption-key recovery preflight:** no Desktop Commander device is connected. When local host access is available, read only boolean/metadata for whether `N8N_ENCRYPTION_KEY` is persistently configured, its source, whether the matching value is secured in backups, and whether a restore drill succeeded. Never print/copy the key.
+2. **Crypto v2 UI/runtime preflight:** instance schema confirms HMAC/SHA256/HEX and credential reference `crypto`; the official node guide documents HMAC `Value`, but the MCP-generated local type omitted this property. A test-only Crypto credential and a tiny isolated HMAC execution are needed to verify field mapping. No credential creation tool is available and no credential currently exists. Do not use V1's `secret` parameter.
+3. **Strict phone canonicalization:** harden the normalizer and add positive/negative synthetic cases before any HMAC. Current `replace(/\\D/g,"")` is too permissive for cryptographic identity.
+4. **Only after gates 1–3:** design and migrate explicit `recipient_token`, `suppression_scope` and `key_version` fields into the inbox hand-off, add the Processor's unmatched STOP branch and idempotent suppression ledger, then add Sender Adapter pre-Attempt lookup and readback acceptance.
+5. **Independent provider gate:** obtain written account-specific SMS.ir service-line approval, message purpose/route eligibility, advertising-blocked recipient reachability, Verify template rules, `لغو ۱۱` and 11/12 behavior, and tariffs. Correct Gmail draft `r-3020035260771406759` to `info@sms.ir` remains UNSENT; no provider reply exists.
+
+Do not repeat completed suites unless code changes. Do not activate inbound live GET, customer Sender Adapter, Owner dispatch or report retrieval. Do not create a production key/credential, populate line/template/permission registries, or send customer SMS.
+
+Detailed documents:
+- [Inbound acceptance and exact unknown STOP evidence](PHASE4_INBOUND_COMMAND_AND_PROCESSOR_ACCEPTANCE_2026-11-20.md)
+- [Unmatched STOP HMAC design and reference vectors](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md)
+- [SMS.ir service-route evidence and support follow-up](PHASE4_SMSIR_SERVICE_ROUTE_EVIDENCE_AND_SUPPORT_FOLLOWUP_2026-11-20.md)
+
+---
+
 ## PHASE 4 — Synthetic HMAC reference vectors prepared — 2026-11-20
 
 - Added deterministic test-only HMAC-SHA256/HEX vectors to [the unmatched STOP privacy design](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md). They cover repeat identity stability, business scoping, changed recipient, and a separate provider scope.
