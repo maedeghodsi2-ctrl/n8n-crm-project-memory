@@ -89,7 +89,7 @@
 **Current workflow**
 - Name: `TEMP - Answer Core Interactive Pilot (Read-only / No Send)`
 - ID: `SOCV6GS0ZXJKUJTj`
-- Current draft: `11405eea-ec61-4bba-95d4-a5a9e13325d2`
+- Current draft: `f4d4997b-094c-4a3d-a380-225330767d9b`
 - 27 nodes; Manual Synthetic trigger and Form Trigger; inactive/unpublished.
 - Test form fields: `message` (required textarea), `customer_scenario` (required dropdown).
 - Form output projection returns only answer, answer status, Guard status, unresolved requests, synthetic customer-context marker, CRM candidate status and explicit `crm_state_saved=false` / `message_sent=false`.
@@ -120,3 +120,30 @@
 - A pre-existing non-blocking canvas warning remains: 10 top-level boxes with all groups collapsed. The executions above completed successfully.
 
 This stage verifies editable query input, fixed-source read-only retrieval, synthetic customer-state handling, guarded response generation and candidate-only CRM extraction. It does not verify real customer-row access, transactional persistence, public form deployment or end-to-end messaging.
+
+
+## 8. Multi-turn prior purchase and explicit override — Stage 3
+
+**New synthetic scenario**
+- Form option: `مشتری بازگشتی با خرید قبلی روغن 10W40 (ساختگی)`.
+- Synthetic Customer State has two prior turns and one prior purchase: Product 1004, Castrol 10W40, Peugeot 206.
+- The source matcher normalizes English/Persian vehicle aliases and uses an exact Product_ID filter for a genuine same-as-before request.
+- No actual customer rows are read.
+
+**Verified executions**
+- 5231 — “همون روغن قبلی رو دوباره برای ماشینم معرفی کن”: Product 1004 only; known vehicle/grade/brand/purchase ID reused; `ask_now=null`; complete answer; Guard passed; a repeat-purchase signal is candidate-only; no persistence.
+- 5232 — red regression before the fix: explicit new 5W30 was wrongly intersected with previous 10W40/Product 1004 and returned zero rows. This exposed that historic state must not override a current explicit choice.
+- 5235 and 5236 — transient Google Sheets DNS failures (`EAI_AGAIN sheets.googleapis.com`) at the Product source node. These runs stopped before fixture/filter logic and are classified as infrastructure failures, not answer regressions.
+- 5239 — after the fix: explicit new 5W30 with prior 10W40 history returned Product IDs 1001 and 1006; previous Product ID was not applied; answer complete; Guard passed; Delta no_change; no persistence.
+- 5241 — same-as-before repeat after the fix: Product 1004 only; `ask_now=null`; complete; Guard passed; Delta no_change; no persistence.
+
+**Rule established**
+- If the customer asks for the same previous item and supplies no new explicit grade, resolve the previous purchase by exact Product_ID.
+- If the current message supplies a new explicit grade, ignore the old Product_ID filter and use the explicit current request.
+- Historical preferences remain context; they do not silently veto a new explicit request.
+
+**Persistence / safety**
+- Form results still report `crm_state_saved=false` and `message_sent=false`.
+- No Sheet/CRM/PostgreSQL writes, DDL, Qdrant operations, Provider/Bale calls, activation, publication or deployment occurred.
+- The PostgreSQL state-write contract remains design-only, with identity mapping, least-privilege runtime capability and isolated write authorization still unresolved.
+
