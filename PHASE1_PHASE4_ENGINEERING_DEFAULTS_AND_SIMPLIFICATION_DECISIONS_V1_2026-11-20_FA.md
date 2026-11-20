@@ -1,3 +1,26 @@
+## 5. M006 — defer polling-specific machinery from the initial V1
+
+- The current Phase 1 receive design is webhook-based. The separate M006 poll cursor/lease/safe-ack machinery is needed only if/when the platform deliberately operates a provider polling adapter or performs a webhook-to-polling cutover.
+- Do not block the Business Registry, M005, Config Engine, Source Binding, Money Unit, or durable webhook Answer Core work on M006. Keep M006's design document as a future contract; do not create/apply its migration or poller workflow in the initial V1 sequence.
+- Keep the legacy unmanifested `005_phase1_provider_update_poll_state.sql` untouched and excluded. When polling is actually selected, implement M006 as a fresh additive migration after M005, preserve an independent poll safe-ack cursor, and require the separately governed receive-mode cutover baseline before enabling any poller.
+- The existing webhook early-ack issue is not solved by M006. It must be addressed in the webhook adapter using the durable PostgreSQL inbound acceptance contract and commit-before-ack semantics. Do not switch to polling as a shortcut.
+- This is a deferral, not deletion: all M006 safety requirements remain relevant if polling is later enabled.
+
+---
+
+## 6. Current continuation and release order
+
+1. Verify and rehearse the existing `004a_business_registry` in disposable PostgreSQL 17.11.
+2. Implement and validate M005 Registry lifecycle/retention foundation, with policy-triggered writes and bounded redaction tests.
+3. Build Package B Config Engine; keep real Config activation gated until C1/D requirements pass.
+4. Build C1 disabled/PENDING_VERIFICATION Source Binding; then Package D Money Unit/evidence/Guard.
+5. Activate a real Config revision only after required metadata/evidence gates pass; then C2 Resolver/Source Sync/Qdrant.
+6. Integrate Answer Core/Gateway/Customer State/Outbox through durable webhook ingress, separately tested in a synthetic integration environment.
+7. Implement M006 only if a polling receive mode is explicitly introduced; then test the provider safe-ack contract and cutover separately.
+
+**M006 deferral does not authorize webhook production activation or real provider send/receive.**
+
+---
 # Phase 1 + Phase 4 — Engineering Defaults and Simplification Decisions v1
 
 **Date:** 2026-11-20
