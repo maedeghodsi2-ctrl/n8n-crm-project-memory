@@ -1,3 +1,10 @@
+## SUPERSEDING ENGINEERING DEFAULTS — 2026-11-20
+
+The platform owner has instructed engineering to choose routine technical defaults from the existing architecture and structural constraints, selecting the simplest effective V1 without removing required capability. This document's older wording that sends routine A1–A6 settings, retention tiers, role names or migration labels back to the owner is superseded by `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md`.
+
+Do not ask the owner to complete a technical decision form. Use the selected defaults in that addendum. Only evidence-dependent items (especially a trusted legacy Business_ID import manifest) or a real external legal/business requirement remain gates. No live migration, purge, source access, production activation or provider send/receive is implied.
+
+---
 # Business Registry + M005 + M006 Physical Release Plan
 
 > **For agentic workers:** Implement this plan task-by-task only after the pre-implementation gates in Task 0 have been satisfied. Use synthetic fixtures and a disposable PostgreSQL 17.11 sandbox. Never apply this plan to the live database.
@@ -48,11 +55,11 @@
 
 - [ ] **Step 1: Verify repository and target preconditions.** Read current branch and frozen M001–M004 checksum values; do not infer live DB contents from the repository.
 - [ ] **Step 2: Obtain the authoritative Business_ID import manifest.** It must include provenance and approved import mode; operational-table DISTINCT values and Sheet rows are not accepted as an issuer.
-- [ ] **Step 3: Approve lifecycle semantics.** Confirm the V1 five-state recommendation, transition graph, GRACEFUL_DRAIN, TERMINATED terminality and identity-administration behavior during suspension/offboarding.
+- [ ] **Step 3: Apply the selected lifecycle defaults.** Use the five-state V1 graph and GRACEFUL_DRAIN from the engineering-defaults addendum. No separate owner approval form is required; write tests for every allowed and denied transition.
 - [ ] **Step 4: Approve M005 policy values.** Each retained class requires its own positive duration, clock start, expiry disposition, retained metadata and legal-hold scope. Approve the Platform `retention_governance_audit` policy and first-policy bootstrap evidence.
-- [ ] **Step 5: Approve exact principals/capabilities.** Record authenticated actor mapping, onboarding, lifecycle requester/approver, channel provisioner/verifier/enabler, Business and Platform retention admin/executor, audit reader, poll runtime and provider-ingress operator.
-- [ ] **Step 6: Approve migration identity.** Confirm whether the additive registry migration is called `004a_business_registry` or another exact ID and record the unmanifested legacy poll-state file disposition. Do not edit the runner yet.
-- [ ] **Step 7: Pass the gate checklist.** If any item is absent, stop implementation. No DDL is authored or applied before the gate packet is complete.
+- [ ] **Step 5: Apply the selected principal layout.** Use `crm_owner`, `crm_migrator`, `crm_runtime`, one restricted `crm_platform_admin`, and separate exact `crm_poll_runtime` / `crm_retention_worker` capabilities. Use one authenticated platform administrator for V1 request/apply while retaining distinct audit fields. Bind the actual login outside migrations; do not add audit-reader, dual-approval or Package C roles before a real consumer exists.
+- [ ] **Step 6: Verify the existing migration identity.** Use the already committed `004a_business_registry` SQL, rollback, checksum, Apply and Rollback entries. Plan M005 as `005_phase1_retention_policy_and_purge` and M006 as `006_phase1_provider_poll_safe_ack`. Keep the unmanifested legacy `005_phase1_provider_update_poll_state.sql` and rollback unchanged and excluded.
+- [ ] **Step 7: Pass the evidence and sandbox checklist.** Stop only for missing trusted import evidence, checksum/manifest mismatch, unsafe target, failing structural tests or a genuine external legal requirement. Routine technical defaults do not require another owner approval. Author/apply only in the disposable PostgreSQL 17.11 sandbox.
 
 ## Task 1: Author the additive Business Registry prerequisite migration
 
@@ -194,7 +201,7 @@
 - Main `bale_crm 2`, T-086, extractor harnesses and Phase 4 lifecycle workflows.
 - Production send/receive, Provider/Bale/SMS calls, credential changes, Docker/deployment changes or live customer/price/source data reads.
 
-**Execution gate:** This is a future physical-release plan. Task 0 is not yet satisfied. No SQL or migration implementation should start until the exact platform-owner decisions, trusted import manifest, retention policy values, roles and migration identity are recorded.
+**Execution gate (superseding 2026-11-20):** A1–A6 technical defaults are selected in the engineering-defaults addendum. Task 0 remains an evidence/sandbox gate, not an owner questionnaire. No live `crm_state` migration or production backfill is authorized. Disposable PostgreSQL 17.11 work may proceed when trusted-import preflight and repository checksum/manifest checks pass.
 
 
 ## Migration responsibility clarification — no lifecycle event before M005
