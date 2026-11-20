@@ -322,3 +322,12 @@ No additional owner input is required for technical diagnosis. The only external
 ### Next confirmation
 1. Owner confirms whether message `829787243` arrived on the target phone.
 2. Keep the customer Sender Adapter and all Phase 4 lifecycle sends locked. Provider acceptance of one owner Bulk message does not prove eligibility for service/transactional messaging or delivery to advertising-blocked recipients.
+
+
+### Handset delivery confirmed by owner — 2026-11-20
+- The owner confirmed in chat that the SMS associated with provider message ID `829787243` arrived on the target phone.
+- This closes the one-time owner-device connectivity test end-to-end: n8n manual execution `5238` → SMS.ir Production Bulk accepted → handset receipt confirmed by the owner.
+- Final outcome: **DELIVERED (owner-confirmed)**. This is stronger than provider API acceptance alone.
+- No additional SMS was sent after the accepted attempt. The owner authorization remains consumed/deleted; there is no reusable authorization.
+- Safety state unchanged: owner dispatch workflow remains inactive and provider POST node remains disabled. Customer Sender Adapter and all automatic/customer Phase 4 sends remain locked.
+- Scope limitation remains: successful delivery to the owner's test handset does not establish service-line eligibility or delivery to numbers that have blocked advertising messages. Confirm the correct provider-approved service route before enabling post-purchase lifecycle sends.
