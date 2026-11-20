@@ -156,3 +156,10 @@ The standalone B002 adapter harness has been created and run as a two-node manua
 The run verified tenant-scoped source filtering even with A001 decoy rows in mixed input, B002 product field normalization, preservation of unknown stock, distinction between unknown/unavailable service status, separation of duration from pre-order lead time, fail-closed price display without verified Money Unit evidence, composite identity isolation for a repeated platform user ID, purchase status distinctions and selection of the last five complete historical exchanges. Unverified price/stock/currency fields are absent from the model-facing projection.
 
 This is a focused deterministic adapter test, not a full run of all 18 adapter fixtures and not a live B002 Google Sheets connection. The A001 pilot remains a separate 27-node inactive workflow; main bale_crm 2 remains untouched and inactive. No customer reads/writes, DDL, Qdrant, Groq or provider/send calls occurred.
+## 10. Config-driven mapper follow-up — execution 5263
+
+The B002 harness has moved from direct column mapping to a generic reusable mapping function. A synthetic per-business field_mappings object supplies different input-column names for A001 and B002; one function maps both to a canonical Product/Service projection. The explicit missing-mapping test is fail-closed, and the Business_ID filter rejects missing tenant binding before filtering.
+
+Execution 5263 succeeded with 14/14 assertions. A001 decoy catalog rows were included in the mixed input and did not cross into B002. Existing checks still prove that unknown inventory is not converted to zero, unknown service access differs from unavailable, 24-hour preorder time is not service duration, EUR alone does not authorize price display, completed/refunded/pending events stay distinct, and only the last five complete exchanges are selected.
+
+Scope remains synthetic: the mappings are embedded examples, not live Config Engine/registry lookup or Source Binding authorization. The test does not claim all 18 adapter fixtures have passed. Both test workflow and A001 Answer Core pilot are inactive; main bale_crm 2 remains untouched.
