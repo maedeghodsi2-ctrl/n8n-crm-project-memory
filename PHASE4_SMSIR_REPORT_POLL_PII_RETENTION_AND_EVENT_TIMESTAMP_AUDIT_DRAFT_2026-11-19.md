@@ -416,3 +416,38 @@ This is a reference-model check only; it did not execute the Reconciler or mutat
 - TS-01…TS-23: 23/23 event-time reference decisions.
 - AT-01…AT-06: 6/6 Attempt timestamp-separation reference decisions.
 - Combined: **29/29 isolated reference decisions passed**. The deployed n8n workflows still contain the two mapped defects; no workflow patch has been applied.
+
+
+## 15. Applied node-level timestamp patch and n8n synthetic integration acceptance (2026-11-19)
+
+Platform owner approved the narrowly-scoped correction and synthetic tests. Five operational nodes were updated; no new node, table, field, migration or provider permission was introduced.
+
+### Applied changes
+
+1. Poller Normalize Authenticated Report Snapshot — Strip PII now emits delivery_time_status=valid|absent|invalid. It accepts positive integer Unix-seconds values that form valid dates; it marks null/undefined/empty as absent; it rejects malformed, zero, negative, unsafe or milliseconds-like values and blocks the report snapshot.
+2. Poller Build SMS.ir Authenticated Receipt Request emits provider_event_at as an ISO timestamp only for status=valid, explicit null for status=absent, and rejects all other/mismatched states. The attestation includes provider_event_time_status. Poll time is never used as provider event time.
+3. Receipt Reconciler Normalize and Validate Provider Delivery Receipt allows null only for a fully correlated authenticated report lookup with provider_event_time_status=absent. For valid, it requires a valid timestamp. Other sources, including signed callbacks, still require a valid provider event time. Date.now() is no longer a fallback for Provider_Event_At.
+4. Receipt Reconciler Update Queue From Verified Receipt now writes Delivered_At only when normalized status is delivered and a valid provider event time exists; otherwise it writes an empty string.
+5. Receipt Reconciler Update Attempt From Verified Receipt no longer assigns Request_Finished_At; it preserves sender-owned request lifecycle time and uses existing Receipt_Reconciled_At for reconciliation.
+
+One existing test-only Poller verifier was adjusted so an intentionally blocked invalid-timestamp fixture is treated as an expected fail-closed result, rather than the prior test harness error that assumed every fixture takes the successful reconciliation route.
+
+### Focused test results
+
+- U01…U11 local reference checks: 11/11 PASS. Coverage includes valid Unix seconds, absent/null semantics, callback strictness, malformed/zero/negative/milliseconds rejection, invalid-status rejection, Queue Delivered_At mapping and Attempt timestamp ownership.
+- Poller→Reconciler n8n integration with valid timestamp: execution 5132, PASS. Receipt persistence, Queue and Attempt reconciliation verified; cleanup zero.
+- Poller→Reconciler n8n integration with absent timestamp: execution 5134, PASS. Provider_Event_At stayed null, Delivered_At was blank, Request_Finished_At remained unchanged, Receipt_Reconciled_At remained separate; cleanup zero.
+- Poller negative-path integration with milliseconds timestamp: execution 5137, PASS. Snapshot blocked with provider_delivery_time_invalid; Reconciler was not called, queue and Attempt were not mutated; cleanup zero.
+- Total focused acceptance: 14/14.
+
+The intermediate execution 5136 did block the invalid timestamp and completed cleanup, but the prior test verifier dereferenced the success-only Poll Result node and caused the test execution to report an error. The test-only verifier was updated, then execution 5137 passed. No fixture rows remained after 5136 or 5137.
+
+### Safety and release state
+
+- Both Poller and Receipt Reconciler remain inactive.
+- Sender Adapter remains inactive; sender POST nodes remain disabled; Poller Sandbox/Production GET nodes remain disabled; hard locks remain closed.
+- Synthetic runs used pinned response fixtures only; no SMS.ir provider API call, live report lookup or SMS send occurred.
+- No raw phone/message data was present or exposed. Production success/error execution data save remains none and progress save remains false. Manual runs remain synthetic-only.
+- No DataTable schema, migration, credential, registry configuration, permission or customer/business record was changed. All per-run synthetic Attempt, sender registration and Queue fixtures were cleaned to zero; Reconciler receipt/action/Attempt/manual-recovery cleanup verified zero.
+
+The timestamp patch is complete for the inactive synthetic path. These tests do not prove provider line/template approval, real SMS delivery, or permission to open Production GET/POST. Do not rerun this suite unless relevant code changes.
