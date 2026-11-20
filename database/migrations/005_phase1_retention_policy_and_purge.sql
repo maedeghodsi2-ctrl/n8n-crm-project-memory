@@ -580,8 +580,9 @@ CREATE FUNCTION crm_control.bootstrap_business_retention()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog,crm_control
 AS $function$
-DECLARE v_policy_count integer; v_platform_policy uuid;
+DECLARE v_policy_count integer; v_expected_policy_count integer; v_platform_policy uuid;
 BEGIN
+ SELECT count(*) INTO v_expected_policy_count FROM crm_control.retention_record_class_catalog WHERE record_scope='BUSINESS' AND v1_enabled;
  INSERT INTO crm_control.retention_policies(business_id,record_class,retention_days,created_by,evidence_reference)
  SELECT NEW.business_id,record_class,retention_days,session_user::text,
   coalesce(NEW.creation_reference,'registry bootstrap')
@@ -589,6 +590,9 @@ BEGIN
  WHERE record_scope='BUSINESS' AND v1_enabled
  ON CONFLICT(business_id,record_class,policy_version) DO NOTHING;
  GET DIAGNOSTICS v_policy_count=ROW_COUNT;
+ IF v_policy_count<>v_expected_policy_count THEN
+  RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Business retention bootstrap did not seed the complete enabled V1 class set';
+ END IF;
  SELECT platform_policy_id INTO v_platform_policy FROM crm_control.platform_retention_policies
  WHERE record_class='retention_governance_audit' AND policy_status='active';
  INSERT INTO crm_control.retention_governance_audit(
@@ -850,7 +854,7 @@ $function$;
 CREATE FUNCTION crm_control.purge_platform_retention(p_limit integer DEFAULT 100)
 RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,crm_control
 AS $function$
-DECLARE v_count integer;
+DECLARE v_count integer; v_policy uuid;
 BEGIN
  PERFORM crm_control.assert_platform_capability('crm_retention_worker');
  IF p_limit IS NULL OR p_limit<1 OR p_limit>500 THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='purge batch size must be 1..500'; END IF;
@@ -864,6 +868,17 @@ BEGIN
  SET event_metadata='{}'::jsonb,redacted_at=pg_catalog.clock_timestamp()
  FROM picked WHERE a.ctid=picked.ctid;
  GET DIAGNOSTICS v_count=ROW_COUNT;
+ IF v_count>0 THEN
+  SELECT platform_policy_id INTO v_policy FROM crm_control.platform_retention_policies
+  WHERE record_class='retention_governance_audit' AND policy_status='active';
+  INSERT INTO crm_control.retention_governance_audit(
+   platform_policy_id,event_type,actor_principal,reason,evidence_reference,event_metadata,retention_expires_at
+  ) VALUES (
+   v_policy,'platform_retention_purge_executed',session_user::text,'bounded Platform audit redaction',
+   'retention_governance_audit',pg_catalog.jsonb_build_object('records_redacted',v_count,'batch_limit',p_limit),
+   pg_catalog.clock_timestamp()+interval '365 days'
+  );
+ END IF;
  RETURN v_count;
 END;
 $function$;
