@@ -421,3 +421,19 @@ A source-level checker passed **15/15 structural assertions** over Migration 001
 **Important compatibility boundary:** the canonical `create_outbound_intent` requires a persisted Guard-approved response_result and derives its destination/body from a real trusted conversation. The operator's personal one-time smoke test has neither a customer conversation nor a Guard-approved response. Do not insert fake inbound/customer/Guard records or widen the normal Outbox function to accept an arbitrary recipient/message. A separate owner-approved platform-administration test capability would be needed, but no role/table/API is approved or created now.
 
 Two-session acceptance cases OBR-01…OBR-06 are now defined in the DEC-26 contract and remain NOT RUN. They must use an approved disposable PostgreSQL 17 database after Package A/DB release gates; no SMS.ir request is part of those tests.
+
+## 40. DEC-27 — SMS.ir method-specific sender routing and one-time test adapter (2026-11-19)
+
+A live documentation review of SMS.ir's own OTP feature page and its first-party IPeCompany TypeScript/Laravel SDKs confirms two different request shapes:
+- **Verify:** template-based service routing, request uses mobile + numeric templateId + named parameters. No numeric lineNumber appears in the Verify method signature/body. SMS.ir describes Verify/OTP as using service lines and panel-created templates.
+- **Bulk:** free-text send takes a numeric lineNumber, message text and mobiles array. For a personal smoke test, the adapter must hard-cap the mobiles array to exactly one destination.
+
+Therefore the one-time smoke-test authorization must use method-specific route evidence:
+- Verify requires the exact panel template/parameter schema plus approved service-route, audience and content-purpose evidence. A provider line reference may attest that route, but it is not a lineNumber request field.
+- Bulk requires an exact numeric line returned by current GET /v1/line, a matching enabled/verified internal line record, and purpose approval; exactly one recipient is allowed.
+- Never assume a numeric line returned by GET /line is sufficient for Verify, and never inject it into the Verify request body.
+- Do not switch methods after a rejection; do not use the legacy URL/query-credential method.
+
+The isolated method-aware reference evaluator passed **22/22** synthetic checks: Verify/Bulk request shapes, template/parameter checks, service-route vs numeric-line requirements, one-recipient cap, cost/message-ID semantics, provider rejection/timeout handling, and report-state classification. This is not a live SMS.ir/n8n test.
+
+The method-aware contract is PHASE4_SMSIR_METHOD_AWARE_REQUEST_RESPONSE_CONTRACT_DRAFT_2026-11-19.md; the one-time contract section 17 supersedes earlier generic wording that required a numeric sender line for all methods. No provider request, registry row, workflow, credential, DB or permission was changed.
