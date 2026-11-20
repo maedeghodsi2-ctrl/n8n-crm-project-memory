@@ -175,3 +175,11 @@ First-party references:
 - https://github.com/IPeCompany/SmsPanelV2.Laravel/blob/main/Send.md
 
 The official REST reference timed out during this recheck; the earlier direct review is preserved in the existing requirements section. Synthetic method-aware adapter checks passed 22/22; they are not provider or n8n integration evidence. No provider request, registry write, workflow change or credential/permission change was made.
+
+## Report Poller privacy and timestamp release gates (2026-11-19)
+
+A static audit found that a per-message report response includes Mobile and MessageText and that the existing Poller removes them only after the HTTP Request node. Its workflow setting `saveManualExecutions=true` can retain raw manual-run node outputs even though successful/error production execution data is set to none. No explicit redactionPolicy is configured. Therefore no manual live report GET is allowed until manual execution saving is disabled for that path or a redaction policy is proven against the exact deployed n8n version and raw HTTP node output.
+
+The audit also found that missing nullable DeliveryDateTime is replaced with the current poll/processing time first in the Poller adapter and again in the Receipt Reconciler. This is not a valid provider event timestamp and can create a false Queue Delivered_At. Preserve Provider_Event_At as blank/null when the provider did not return a delivery timestamp; Receipt_Received_At is the platform observation time.
+
+See `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md`. The 10-case local audit suite detected the issue; no provider report was retrieved, no n8n workflow was changed, and both GET nodes remain disabled.
