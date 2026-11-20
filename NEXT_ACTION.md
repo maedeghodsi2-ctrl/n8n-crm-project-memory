@@ -4726,3 +4726,23 @@ Next priority remains provider/account evidence:
 5. Only after written/provider-panel evidence, populate the real provider/template registries and extend tests for service vs. marketing and ordinary vs. advertising-blocked recipients.
 
 Keep every customer POST and Phase 4 customer dispatch path locked until those provider and consent gates are proven.
+
+
+# NEXT ACTION ADDENDUM — inbound processor and resolver acceptance complete (2026-11-20)
+
+Completed:
+- Inbound command contract matrix: **31/31 PASS**.
+- Actual inbound processor integration: **10/10 PASS** (execution 5343); all synthetic receipts finalized and claims cleared.
+- Actual sender/consent Resolver integration: **19/19 PASS** (execution 5441), including exact signed BIGINT max preservation and max+1 rejection.
+- Both acceptance harnesses now clean their exact synthetic fixtures and verify zero leftovers. No provider API calls, live SMS retrieval, real customer data, or real sends occurred.
+- Resolver, processor, atomic claim, intake, Sender Adapter, Owner sender, Main Phase 4 and acceptance harnesses were rechecked inactive; destructive inbound GET and all outbound POST nodes remain disabled. No-save settings restored.
+- Full evidence: PHASE4_INBOUND_PROCESSOR_AND_RESOLVER_HARDENING_2026-11-20.md.
+
+Next priorities:
+1. Obtain SMS.ir/account evidence for service-line eligibility and delivery to recipients who blocked promotional SMS; an Advertising line activation and owner handset delivery are not proof.
+2. Confirm provider/operator requirements for service-message suffix لغو ۱۱ and 11/12 handling. Keep these separate from the finalized internal CRM commands شروع and توقف.
+3. Design durable, privacy-preserving suppression for an unknown sender's STOP. Current Resolver classification is stop_unmatched_sender_suppression with no customer mutation; it does not persist a global suppression key. Add an acceptance test proving a later-created/imported contact remains blocked from dispatch.
+4. After written/provider evidence, update only affected sender/template registries and the relevant route/recipient-class acceptance cases. Do not use an alternate route to bypass a blacklist response.
+5. Keep all customer POSTs, customer workflows and automatic lifecycle dispatch disabled until provider, consent, recipient, template, tariff and opt-out gates are evidenced.
+
+Do not repeat the 31-case command matrix, 10-case processor integration, 19-case resolver integration, or Owner handset delivery unless relevant logic changes or the user explicitly authorizes a new test. No further owner-device retest is needed.
