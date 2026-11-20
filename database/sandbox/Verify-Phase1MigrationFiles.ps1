@@ -1,4 +1,4 @@
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "Sandbox.Common.ps1")
 Assert-Phase1MigrationChecksums
-Write-Host "All five migration files match their approved normalized SHA-256 values."
+Write-Host "All six migration files match their approved normalized SHA-256 values."
