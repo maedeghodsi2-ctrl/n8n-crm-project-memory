@@ -183,10 +183,19 @@ def main() -> None:
     idem_payloads = [as_dict(v) for v in idem_values]
     idem_outcomes = sorted(x["outcome"] for x in idem_payloads)
     idem_revision_ids = {x.get("revision_id") for x in idem_payloads}
-    if idem_outcomes != ["draft_created", "duplicate_noop"] or len(idem_revision_ids) != 1:
+    idem_hashes = {x.get("snapshot_hash") for x in idem_payloads}
+    if idem_outcomes != ["draft_created", "draft_created"] or len(idem_revision_ids) != 1 or len(idem_hashes) != 1:
         raise AssertionError(f"Config draft idempotency race failed: {idem_payloads!r}")
+    with connect("m008-idempotency-audit-check") as conn:
+        audit_count = conn.execute(
+            "SELECT count(*) FROM crm_control.business_config_revision_audit "
+            "WHERE business_id=%s AND idempotency_key=%s AND event_type='CONFIG_DRAFT_CREATED'",
+            (business_id, idem_key),
+        ).fetchone()[0]
+    if audit_count != 1:
+        raise AssertionError(f"Config draft idempotency wrote {audit_count} create audit events, expected exactly one")
     print(
-        f"PASS Config draft idempotency race: {idem_outcomes}; one revision={next(iter(idem_revision_ids))}",
+        f"PASS Config draft idempotency race: {idem_outcomes}; one revision={next(iter(idem_revision_ids))}; one audit event",
         flush=True,
     )
 
