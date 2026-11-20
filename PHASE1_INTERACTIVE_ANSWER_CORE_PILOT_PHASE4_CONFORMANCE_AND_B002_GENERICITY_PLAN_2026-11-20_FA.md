@@ -148,3 +148,11 @@ Adapter آزمایشی باید فقط **فیلدهای canonical** را به ش
 5. ادامهٔ مسیر Customer State / Outbox فقط پس از عبور از identity، authorization و transaction gates canonical.
 
 **نتیجه:** پایلوت فعلی برای اثبات منطق پاسخ در سناریوهای A001 مفید است، اما هنوز generic نیست. مسیر کم‌ریسک و سریع برای اثبات عمومی‌بودن، adapter مشترک و آزمون B002 است؛ نه branchهای صنعتی بیشتر در همان parser.
+
+## 9. First B002 adapter run — execution 5261
+
+The standalone B002 adapter harness has been created and run as a two-node manual workflow. Execution 5261 succeeded with 12/12 assertions PASS. It uses a fixed embedded synthetic fixture and no credentials or external access.
+
+The run verified tenant-scoped source filtering even with A001 decoy rows in mixed input, B002 product field normalization, preservation of unknown stock, distinction between unknown/unavailable service status, separation of duration from pre-order lead time, fail-closed price display without verified Money Unit evidence, composite identity isolation for a repeated platform user ID, purchase status distinctions and selection of the last five complete historical exchanges. Unverified price/stock/currency fields are absent from the model-facing projection.
+
+This is a focused deterministic adapter test, not a full run of all 18 adapter fixtures and not a live B002 Google Sheets connection. The A001 pilot remains a separate 27-node inactive workflow; main bale_crm 2 remains untouched and inactive. No customer reads/writes, DDL, Qdrant, Groq or provider/send calls occurred.
