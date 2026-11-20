@@ -1,3 +1,19 @@
+## FULL SYNTHETIC PIPELINE — GUARD + CRM DELTA CANDIDATES — PASS 2026-11-20
+
+- Final run: execution 5307, status success, on isolated test workflow `t96SgIGIbTQutYC1`, current draft `0bde79fd-5f5f-4a11-b8ea-4fef143d949b`, 7 nodes, inactive/unpublished, no credentials on any node.
+- Adapter: 18/18 Customer Context fixtures; 523/523 assertions PASS.
+- Answer Core Build Answer Context: 17 accepted synthetic inputs; 334/334 assertions PASS. The 17 comprise 14 accepted CRM fixtures plus B002 product-only, service-only and combined catalog smoke cases.
+- Planning + Writer Context: three B002 cases (product-only, service-only and mixed product+service); 46/46 assertions PASS using mocked agent outputs. Selected source IDs and field sets are preserved; price/currency amounts and stock/inventory remain absent.
+- Exact Response Guard synthetic unit integration: 3/3 PASS. Future-memory claim with no receipt is rewritten to a no-save disclosure, `partial/review_required`; current-conversation-only language is preserved; a future claim is allowed only with a synthetic successful customer-state persistence receipt.
+- Response Guard persistence-claim contract node: 6 cases, 8/8 assertions PASS, covering future promise with/without candidate, saved claim without candidate, current-only wording, future claim with successful receipt, and candidate without save claim. This is a deterministic code-level test, not a full LLM run.
+- Exact `Build CRM State Delta Candidate` code: 3 scenarios, 8/8 assertions PASS. Explicit durable negative preference `preferences.oil_preference=avoid_5W30` became `candidate_only`; one-off product request suppressed the preference suggestion (`no_change`); explicit `قصد خرید` created a `buying_signals` purchase-intent candidate only. All outputs state `persistence.attempted=false` and `persisted=false`.
+- This is the fullest no-I/O structural test to date. It still does not prove actual six-role LLM reasoning, final generated response quality or full Form execution. Agent outputs are mocked. A fresh full LLM run remains gated by Groq TPD quota.
+- Safety: no network, credentials, live source access, real customer-row read, Sheets/CRM/Postgres write, Qdrant, provider/send, LLM call or persistence attempt.
+- A001 interactive Answer Core pilot `SOCV6GS0ZXJKUJTj` currently reads 27 nodes, draft `ca7c454f-a54a-483d-879d-0117b0e09732`, inactive/unpublished. Main `bale_crm 2` remains ID `5JoiNHqrA5YFLnYS`, 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished and untouched.
+- Next: when Groq TPD permits, execute a real Form run to verify the same negative-preference/future-promise case through all six actual roles; then run German B002 product/service answer tests. No live Customer_State/CRM_Final read, persistence, live B002 source binding, activation, publication or send.
+
+---
+
 ## FOUR-STAGE SYNTHETIC CRM → ANSWER CORE → PLANNING → WRITER CONTEXT PASS — 2026-11-20
 
 - Standalone harness: `TEMP - CRM Customer Context Adapter Contract Test (Synthetic / No I-O)`, workflow ID `t96SgIGIbTQutYC1`, latest draft `8a7f6223-7430-4aa2-9604-a573ad21fc78`, 4 nodes, inactive/unpublished (`active=false`, `activeVersionId=null`), and no credentials on any node.
