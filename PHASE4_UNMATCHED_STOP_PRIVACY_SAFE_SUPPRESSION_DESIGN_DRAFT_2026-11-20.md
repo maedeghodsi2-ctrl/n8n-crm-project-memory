@@ -1,3 +1,13 @@
+## Environment verification status — 2026-11-20
+
+- The HMAC design relies on the n8n Crypto credential being recoverable after restoring the n8n database.
+- The official n8n docs describe credentials encrypted at rest using `N8N_ENCRYPTION_KEY`; they do not prove that this particular local deployment has a persistent configured value or that its backup bundle contains a recoverable copy.
+- A local inspection was attempted through the connected Desktop Commander route, but **no device was connected**. Therefore the Compose environment, secret injection method, backup location and recovery copy of `N8N_ENCRYPTION_KEY` are **not verified**.
+- Do not create a production HMAC credential or any token/ledger until a read-only host-side check confirms key presence without revealing the key value, and the owner confirms where the matching value is backed up securely.
+- Required future check should return booleans/metadata only: key configured (yes/no), configured source (compose env / env-file / secret store), backup reference available (yes/no), and backup/restore verification status. Never output the key itself or write it to GitHub.
+
+---
+
 # Phase 4 — Privacy-safe unmatched STOP suppression design draft
 
 **Date:** 2026-11-20  
