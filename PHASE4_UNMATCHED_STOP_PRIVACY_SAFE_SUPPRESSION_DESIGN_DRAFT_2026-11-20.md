@@ -1,3 +1,16 @@
+## Latest single-business architecture and test evidence — 2026-11-20
+
+- The owner clarified the deployment model: **one workflow per business**, each with its own Google Drive/storage connection and manual setup. One fixed Business_ID is entered during that setup. There is no runtime customer-to-business lookup, tenant selection, or search across another business workflow.
+- The Resolver's inbound line registry is a local check for the line(s) registered to this workflow. All configured line rows in one deployment must carry the same fixed Business_ID; a different business does not exist inside this workflow's data scope.
+- The Resolver acceptance harness was simplified from several synthetic Business_ID values to **one** `TEST-BIZ-ONLY`, one inbound line and one business command configuration. The ambiguous recipient test uses two different contact rows with the same recipient number inside that one business.
+- Final strict canonicalization Resolver execution **5589**, acceptance row **id 15**, `PH4-INBOUND-SENDER-RESOLVER-2026-11-20-07`: **27/27 PASS**.
+- The post-canonicalizer line-routing run **5583**, acceptance row **id 6**, `PH4-INBOUND-LINE-ROUTING-2026-11-20-02`: **5/5 PASS**, also using one business.
+- Strict mobile normalization accepts documented Iranian forms and Persian/Arabic digits, rejects letters/multiple plus/extensions/short numbers. The HMAC identity uses the Business_ID fixed at installation, not a value selected by customer lookup.
+- Resolver and test harnesses are inactive/unpublished; Resolver caller policy is `none`. Contact, invitation, line and config fixture tables read back zero after tests.
+- These results supersede earlier multi-business synthetic Resolver fixtures and the earlier draft language that described runtime business discovery.
+
+---
+
 ## Environment verification status — 2026-11-20
 
 - The HMAC design relies on the n8n Crypto credential being recoverable after restoring the n8n database.
