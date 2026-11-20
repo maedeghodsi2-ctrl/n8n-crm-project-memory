@@ -208,6 +208,23 @@ BEGIN
  v_purge:=crm_control.purge_expired_business_content(v_business_a,'inbound_canonical_payload',10,'synthetic:M005:purge-2');
  IF (v_purge->>'purged_count')::integer<>1 THEN RAISE EXCEPTION 'Released hold did not permit eligible content purge: %',v_purge; END IF;
 
+ -- A class whose approved disposition requires archive must never be handled by generic redact-only purge.
+ SELECT policy_id INTO v_policy_v1 FROM crm_control.retention_policies
+ WHERE business_id=v_business_a AND record_class='provider_receipt_detail' AND policy_version=1;
+ v_end:=pg_catalog.clock_timestamp();
+ UPDATE crm_control.retention_policies SET effective_until=v_end WHERE policy_id=v_policy_v1;
+ INSERT INTO crm_control.retention_policies(
+  business_id,record_class,policy_version,retention_days,clock_start_rule,expiry_disposition,
+  minimum_retained_metadata,legal_hold_applicability,effective_from,approved_by,approved_at,approval_reference
+ ) SELECT business_id,record_class,2,retention_days,clock_start_rule,'ARCHIVE_THEN_REDACT',
+     minimum_retained_metadata,legal_hold_applicability,v_end,session_user,pg_catalog.clock_timestamp(),'synthetic:archive-required-v2'
+   FROM crm_control.retention_policies WHERE policy_id=v_policy_v1;
+ v_purge:=crm_control.purge_expired_business_content(v_business_a,'provider_receipt_detail',10,'synthetic:M005:archive-gated');
+ IF v_purge->>'outcome'<>'policy_requires_separate_archive_or_disposition'
+    OR (v_purge->>'purged_count')::integer<>0 THEN
+  RAISE EXCEPTION 'Generic purge must fail closed for ARCHIVE_THEN_REDACT policy: %',v_purge;
+ END IF;
+
  -- Lifecycle and governance audit cannot be overwritten/deleted by the generic retention path.
  BEGIN
   UPDATE crm_control.business_lifecycle_events SET reason_code='tampered' WHERE business_lifecycle_event_id=v_event_id;
