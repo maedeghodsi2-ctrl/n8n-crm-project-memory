@@ -300,3 +300,19 @@ Scope remains deterministic/synthetic: role outputs were mocks, not Groq/LLM. Th
 - The exact Guard and Delta code paths are tested synthetically, but no actual state persistence receipt or write exists.
 - No network, credentials, live source/customer reads, Sheets/CRM/Postgres writes, Qdrant, provider/send, LLM call or persistence attempt occurred.
 - Groq TPD remains the blocker for a fresh actual six-role Form run. Keep all workflows inactive/unpublished and do not attach real Customer_State/CRM_Final.
+## 14. Final Response Guard + CRM Delta deterministic pipeline — execution 5308
+
+Execution 5308 is the latest complete run of the 7-node inactive synthetic harness. All six processing stages passed:
+
+- Customer Context Adapter: 18 fixtures / 523 assertions PASS.
+- Answer Context: 17 inputs / 334 assertions PASS.
+- Planning + Writer Context (mocked agent roles): 3 B002 scenarios / 46 assertions PASS.
+- Full current Response Guard synthetic integration: 4/4 scenarios PASS.
+- Exact persistence-claim Guard block: 6 cases / 8 assertions PASS.
+- CRM State Delta Candidate builder: 3 scenarios / 8 assertions PASS.
+
+The Guard now blocks future-memory or saved/updated customer-state claims without a successful customer-state persistence receipt even when CRM Question Prioritizer supplies no memory_update_candidate. It does not block wording limited to the current conversation. A success receipt is only simulated in the unit case; no persistence operation took place.
+
+CRM State Delta candidate tests confirm explicit durable negative preference => candidate_only, transient preference => suppressed/no_change, and explicit buying intent => buying_signals candidate. Every candidate remains uncommitted (`attempted=false`, `persisted=false`, `not_attempted_no_write_node`).
+
+The last attempted LLM/Form run (execution 5259) failed at Response Strategy before Guard due Groq organization-level GPT-OSS-120B TPD rate limit (200,000 daily limit, 197,054 used, 2,984 requested). Five additional named role credentials exist in the same personal n8n project, but provider model discovery returns `verified=false`; they were not assigned or treated as validated. No credential changes were made. The mock pipeline is not a replacement for an actual six-role E2E model run.
