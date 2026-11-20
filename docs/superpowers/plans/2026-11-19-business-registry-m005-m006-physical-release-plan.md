@@ -11,7 +11,7 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 
 **Goal:** Implement the canonical Business Registry, tenant-root integrity, lifecycle API, M005 retention namespaces and M006 provider safe-ack contract without modifying frozen migrations M001–M004 or weakening tenant/policy isolation.
 
-**Architecture:** Add a separate Business Registry prerequisite after M004 (working label `004a_business_registry`, exact migration ID still needs migration-owner approval), followed by M005 retention and M006 poll safe-ack. Business and Platform retention use separate policy namespaces; all Business row assignments use the composite `(policy_id, business_id, record_class)` FK. Existing dedicated per-Business workflow bundles and shared Answer Core remain unchanged.
+**Architecture:** The additive Business Registry prerequisite is already represented by `004a_business_registry.sql`, matching guarded rollback, checksum and explicit sandbox Apply/Rollback entries. Keep M001–M004 frozen, then add M005 retention and M006 poll safe-ack. Business and Platform retention use separate policy namespaces; all Business row assignments use the composite `(policy_id, business_id, record_class)` FK. Existing dedicated per-Business workflow bundles and shared Answer Core remain unchanged.
 
 **Tech Stack:** PostgreSQL 17.11, explicit SQL migrations and guarded rollback, current PowerShell sandbox tooling, GitHub Actions PostgreSQL validation, synthetic SQL fixtures and two-session concurrency tests.
 
@@ -45,37 +45,38 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 
 **Files:**
 - Review: `PHASE1_PHASE4_BUSINESS_REGISTRY_M005_M006_CANONICAL_IMPLEMENTATION_BASELINE_V1_2026-11-19.md`
-- Review: existing `database/migrations/001...` through `004...`
+- Review: frozen `database/migrations/001...` through `004...` and the existing `004a_business_registry.sql`/rollback/checksum manifest.
 - Review: the authoritative, approved Business_ID provisioning/import manifest supplied through the platform's trusted control-plane process.
-- Review: the approved M005 Business/Platform class matrix and all policy values.
+- Review: the selected M005 Business/Platform retention tiers and the enabled class set in `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md`.
 
 **Interfaces:**
-- Consumes: approved Business_ID issuer/import rule, lifecycle state/transition approval, Platform bootstrap policy, Business class durations/clock starts/dispositions/holds, trusted actor/role map, migration ID and legacy 005 file disposition.
-- Produces: a signed/recorded implementation gate packet and exact migration manifest proposal.
+- Consumes: selected V1 engineering defaults, frozen migration checksums, synthetic Business_ID fixtures and (only for legacy backfill) a trusted import manifest.
+- Produces: a verified 004a baseline, M005/M006 additive implementation package, exact manifests/tests and separate sandbox evidence.
 
 - [ ] **Step 1: Verify repository and target preconditions.** Read current branch and frozen M001–M004 checksum values; do not infer live DB contents from the repository.
 - [ ] **Step 2: Obtain the authoritative Business_ID import manifest.** It must include provenance and approved import mode; operational-table DISTINCT values and Sheet rows are not accepted as an issuer.
 - [ ] **Step 3: Apply the selected lifecycle defaults.** Use the five-state V1 graph and GRACEFUL_DRAIN from the engineering-defaults addendum. No separate owner approval form is required; write tests for every allowed and denied transition.
-- [ ] **Step 4: Approve M005 policy values.** Each retained class requires its own positive duration, clock start, expiry disposition, retained metadata and legal-hold scope. Approve the Platform `retention_governance_audit` policy and first-policy bootstrap evidence.
+- [ ] **Step 4: Apply the selected M005 retention baseline.** Use 90 days for terminal content, 30 days for resolved diagnostics and 365 days for audit metadata, with the class-specific clock starts and redaction/hold rules in the engineering-defaults addendum. Seed only classes needed by enabled capabilities. Intake answer/decision storage and Package C/Qdrant classes remain disabled.
 - [ ] **Step 5: Apply the selected principal layout.** Use `crm_owner`, `crm_migrator`, `crm_runtime`, one restricted `crm_platform_admin`, and separate exact `crm_poll_runtime` / `crm_retention_worker` capabilities. Use one authenticated platform administrator for V1 request/apply while retaining distinct audit fields. Bind the actual login outside migrations; do not add audit-reader, dual-approval or Package C roles before a real consumer exists.
 - [ ] **Step 6: Verify the existing migration identity.** Use the already committed `004a_business_registry` SQL, rollback, checksum, Apply and Rollback entries. Plan M005 as `005_phase1_retention_policy_and_purge` and M006 as `006_phase1_provider_poll_safe_ack`. Keep the unmanifested legacy `005_phase1_provider_update_poll_state.sql` and rollback unchanged and excluded.
 - [ ] **Step 7: Pass the evidence and sandbox checklist.** Stop only for missing trusted import evidence, checksum/manifest mismatch, unsafe target, failing structural tests or a genuine external legal requirement. Routine technical defaults do not require another owner approval. Author/apply only in the disposable PostgreSQL 17.11 sandbox.
 
-## Task 1: Author the additive Business Registry prerequisite migration
+## Task 1: Verify and rehearse the existing additive Business Registry prerequisite
 
 **Files:**
-- Create: `database/migrations/<approved-id>_business_registry.sql`
-- Create: `database/migrations/<approved-id>_business_registry.rollback.sql`
+- Verify existing: `database/migrations/004a_business_registry.sql`
+- Verify existing: `database/migrations/004a_business_registry.rollback.sql`
+- Verify its fixed checksum and explicit Sandbox.Common / Apply / Rollback / CI references; do not rename or regenerate the migration.
 - Test: `database/tests/business_registry_smoke.sql`
 - Test: `database/tests/business_registry_fk_smoke.sql`
 
 **Interfaces:**
-- Consumes: canonical Business Registry logical shape, approved Business_ID import manifest and the exact frozen M001–M004 schema.
-- Produces: `crm_control.business_registry`, exact root FK constraints, and only the minimal approved registration/read/lifecycle prerequisite objects assigned to this migration.
+- Consumes: frozen M001–M004 source, existing 004a SQL/rollback and synthetic tenant fixtures.
+- Produces: static consistency evidence and a disposable PostgreSQL 17.11 rehearsal result. Legacy import remains a separate manifest-backed operation; the rehearsal uses synthetic IDs only.
 
 - [ ] **Step 1: Write failing synthetic SQL assertions first.** Cover blank ID, exact-match TEXT behavior, duplicate ID, mutable/re-key attempt, unregistered tenant root and identity tuple mismatch.
 - [ ] **Step 2: Run the fixture against the pre-migration disposable PostgreSQL target.** Confirm the new constraints are absent and each test fails for the expected missing constraint/API.
-- [ ] **Step 3: Author the minimal Registry root.** Include only Business_ID, approved Business_Status representation, lifecycle_version, UTC timestamps and safe provenance references. Do not include Profile/Config/resource/credential/workflow/customer/consent values.
+- [ ] **Step 3: Verify the minimal Registry root.** Confirm the existing 004a schema contains only the canonical Business_ID/lifecycle root and tenant FKs; do not add Profile/Config/resource/credential/workflow/customer/consent values to it.
 - [ ] **Step 4: Apply the approved import manifest.** Preserve verified legacy IDs exactly; reject missing/duplicate/ambiguous source mappings. Do not derive rows from operational-table distinct values.
 - [ ] **Step 5: Add direct root FKs.** channel_accounts.business_id, customer_state.business_id and identity_operations.business_id reference the Business Registry with RESTRICT/NO ACTION semantics.
 - [ ] **Step 6: Add identity tuple integrity.** Create the unique candidate key on customer_channel_identities(identity_id,business_id,channel,channel_account_id), preflight every identity_operations tuple, then add the composite FK. M004 remains untouched.
@@ -96,10 +97,10 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - Modify: `database/sandbox/README.md`
 
 **Interfaces:**
-- Consumes: the exact approved migration ID, final normalized checksum and matching rollback file from Task 1.
-- Produces: one coherent explicit apply/verify/rollback/CI manifest.
+- Consumes: final M005/M006 IDs, normalized checksums and matching rollback files, while preserving the existing 004a manifest entry.
+- Produces: one coherent explicit apply/verify/rollback/CI manifest for the complete chain 001→002→003→004→004a→005→006.
 
-- [ ] **Step 1: Add the exact new migration ID/path/checksum to the common map.**
+- [ ] **Step 1: Add only the new M005 and M006 IDs/paths/checksums to the common map. Keep the existing 004a entry byte-for-byte and semantically unchanged.**
 - [ ] **Step 2: Update Apply order.** Keep exact order M001→M002→M003→M004→new Business Registry→M005→M006. Do not use wildcard discovery.
 - [ ] **Step 3: Update Rollback in exact reverse dependency order.** Verify installed checksum before each rollback and refuse on durable references.
 - [ ] **Step 4: Update the smoke runner and both CI jobs.** Update checksum arrays, file lists, expected migration count, apply order, smoke fixtures, rollback order and final clean-schema checks.
@@ -117,7 +118,7 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - Test: `database/tests/business_first_bootstrap_smoke.sql`
 
 **Interfaces:**
-- Consumes: the canonical Business Registry, approved class catalog, approved positive policy values, Platform bootstrap evidence and exact actor/capability mapping.
+- Consumes: the canonical Business Registry, class catalog, selected V1 retention tiers, Platform bootstrap evidence and the selected principal layout.
 - Produces: Business/Platform policy namespaces, class resolvers, composite assignment constraints, lifecycle event ledger and atomic onboarding/bootstrap API.
 
 - [ ] **Step 1: Write failing Business/Platform isolation tests.** Business policy cannot satisfy Platform audit; Platform policy cannot satisfy Business content; wrong Business/wrong class assignment is rejected.
@@ -129,7 +130,7 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - [ ] **Step 7: Bootstrap the first Platform policy.** Use only the approved migration artifact + schema_migrations evidence or another expressly approved bootstrap channel. Keep governance API disabled until verified.
 - [ ] **Step 8: Implement first-business bootstrap as one transaction.** Registry row → required Business policy set → Platform governance audit entries → BUSINESS_REGISTERED event under its new Business policy. Any missing prerequisite rolls back the whole transaction.
 - [ ] **Step 9: Implement fail-closed resolver and purge guards.** Unknown hold = held; active/current Config/pending rollback and in-flight references block purge.
-- [ ] **Step 10: Run M005 targeted fixtures and rollback-only smoke.** No real customer/source/provider payloads.
+- [ ] **Step 10: Run M005 targeted fixtures and rollback-only smoke.** Use synthetic values only; do not read or mutate real customer/source/provider payloads.
 
 ## Task 4: Implement Business lifecycle, account fencing and exact authorization APIs
 
@@ -146,7 +147,7 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - [ ] **Step 1: Write failing CAS/idempotency/concurrency tests.**
 - [ ] **Step 2: Implement exact register/import API.** Authenticated issuer only; idempotency key + request fingerprint; approved import mode; no LLM/runtime/customer registration.
 - [ ] **Step 3: Implement bounded Business read projection.** No Config payload, secrets, source locators or unrelated data.
-- [ ] **Step 4: Implement lifecycle requester/approver separation.** Actor from DB/session; expected_lifecycle_version mandatory; invalid transition/stale version returns a stable bounded result.
+- [ ] **Step 4: Implement V1 lifecycle authorization.** Resolve actor from the authenticated DB/session mapping; one trusted platform admin may request and apply in V1, while request/decision/evidence fields remain distinct. Require expected_lifecycle_version and return stable bounded conflicts for invalid/stale transitions.
 - [ ] **Step 5: Implement SUSPENDED/OFFBOARDING transaction.** Business row → deterministic account row locks → disable enabled accounts → append retained event → increment lifecycle version; commit atomically.
 - [ ] **Step 6: Implement reactivation separately.** Business may become ACTIVE after readiness; no account is auto-enabled.
 - [ ] **Step 7: Keep channel-account operations distinct.** Business existence does not verify or enable a provider account.
@@ -201,7 +202,7 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - Main `bale_crm 2`, T-086, extractor harnesses and Phase 4 lifecycle workflows.
 - Production send/receive, Provider/Bale/SMS calls, credential changes, Docker/deployment changes or live customer/price/source data reads.
 
-**Execution gate (superseding 2026-11-20):** A1–A6 technical defaults are selected in the engineering-defaults addendum. Task 0 remains an evidence/sandbox gate, not an owner questionnaire. No live `crm_state` migration or production backfill is authorized. Disposable PostgreSQL 17.11 work may proceed when trusted-import preflight and repository checksum/manifest checks pass.
+**Execution gate (superseding 2026-11-20):** A1–A6 technical defaults are selected in the engineering-defaults addendum. Task 0 is an evidence/sandbox gate, not an owner questionnaire. Disposable PostgreSQL 17.11 work may proceed with synthetic IDs once repository checksum/manifest checks pass; a missing legacy import manifest blocks only legacy backfill/validation and any dependent live integration. No live `crm_state` migration or production backfill is authorized.
 
 
 ## Migration responsibility clarification — no lifecycle event before M005
