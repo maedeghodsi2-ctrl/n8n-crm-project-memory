@@ -259,6 +259,7 @@ END;
 $function$;
 
 REVOKE USAGE ON SCHEMA crm_control FROM crm_source_verifier;
+DROP INDEX IF EXISTS crm_control.business_config_activation_evidence_revision_idx;
 ALTER TABLE crm_control.business_config_activation_evidence
  DROP CONSTRAINT business_config_activation_evidence_retention_fk,
  DROP CONSTRAINT business_config_activation_evidence_retention_clock_ck,
@@ -273,6 +274,10 @@ DELETE FROM crm_control.retention_policies
 WHERE record_class='business_config_activation_evidence';
 DELETE FROM crm_control.retention_record_class_catalog
 WHERE record_scope='BUSINESS' AND record_class='business_config_activation_evidence';
+
+ALTER TABLE crm_control.business_config_activation_evidence
+ ADD CONSTRAINT business_config_activation_evidence_business_id_revision_id_key
+ UNIQUE(business_id,revision_id);
 
 DELETE FROM crm_control.schema_migrations
 WHERE migration_id='007_phase1_business_config_guarded_evidence_and_pinning';
