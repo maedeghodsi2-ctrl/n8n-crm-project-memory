@@ -1,3 +1,13 @@
+## CONTINUATION POINTER — synthetic Answer Core pilot — 2026-11-20
+
+Persian report: `PHASE1_ANSWER_CORE_SYNTHETIC_PILOT_REPORT_2026-11-20_FA.md`.
+
+A distinct n8n manual-only synthetic test workflow exists: `TEMP - Answer Core Pilot (Synthetic / No Send)`, ID `SOCV6GS0ZXJKUJTj`, 19 nodes, four canvas stages, six distinct Groq credential assignments, current version `40ea54f6-33a7-4219-aac9-48ca95c5ef37`, inactive/unpublished. It reuses the six-role Answer Core and deterministic Guard/context builders; manual scenarios were run against fictional data only. Groq model calls were made, but no real business/customer/source data left n8n.
+
+See the report for exact execution IDs and result matrix. Base Product/Service test execution 5158 passed with Guard=passed. Fail-closed cases (missing attributes, no match, incomplete coverage, service Availability gap, conflicting price) intentionally return unable_to_verify/partial + review_required rather than inventing facts.
+
+Do not confuse this test bench with a connected pilot. Main `bale_crm 2` remains 79 nodes, draft `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished/unchanged; Phase 4 stays paused. No Sheet/source/DB/Qdrant/provider/send/receive/permission/credential-secret change occurred. Use `NEXT_ACTION.md` and the consolidated owner decision packet for the next approved physical step; recommendations remain unapproved until recorded.
+
 ## FINAL REPORT POINTER — 2026-11-19
 
 Persian completion/handoff report: [PHASE1_PHASE4_COMPLETION_AND_HANDOFF_REPORT_2026-11-19_FA.md](PHASE1_PHASE4_COMPLETION_AND_HANDOFF_REPORT_2026-11-19_FA.md). Use this as the summary of the current design batch and read NEXT_ACTION.md for the gated next step.
