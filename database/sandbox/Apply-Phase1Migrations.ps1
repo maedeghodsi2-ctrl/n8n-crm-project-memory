@@ -8,7 +8,7 @@ if ($state -ne "clean") {
     throw "Refusing to apply: target sandbox is not empty. Use the rollback script or stop and recreate the disposable sandbox."
 }
 
-$confirmation = Read-Host "Type APPLY PHASE1 SANDBOX to apply migrations 001 through 005"
+$confirmation = Read-Host "Type APPLY PHASE1 SANDBOX to apply migrations 001 through 007"
 if ($confirmation -cne "APPLY PHASE1 SANDBOX") {
     Write-Host "No migration was applied."
     exit 0
@@ -20,7 +20,9 @@ $files = @(
     "database/migrations/003_phase1_provider_update_ordering.sql",
     "database/migrations/004_phase1_identity_lifecycle.sql",
     "database/migrations/004a_business_registry.sql",
-    "database/migrations/005_phase1_retention_policy_and_purge.sql"
+    "database/migrations/005_phase1_retention_policy_and_purge.sql",
+    "database/migrations/006_phase1_business_config_revision_engine.sql",
+    "database/migrations/007_phase1_business_config_guarded_evidence_and_pinning.sql"
 )
 foreach ($file in $files) {
     Write-Host "Applying $file"
@@ -28,4 +30,4 @@ foreach ($file in $files) {
 }
 
 Assert-Phase1MigrationsInstalled
-Write-Host "All six migrations are installed in the isolated phase1_sandbox database."
+Write-Host "All eight migrations are installed in the isolated phase1_sandbox database."
