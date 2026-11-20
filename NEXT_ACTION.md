@@ -4755,3 +4755,12 @@ Do not repeat the 31-case command matrix, 10-case processor integration, 19-case
 - Next provider step is still written/account-specific evidence for sender-line purpose, promotional-block recipient reachability, templates/content class and tariff. Do not create live registry approvals from public statements alone.
 - Continue technical work on durable privacy-preserving suppression for unknown-sender STOP; the current resolver correctly classifies the command but deliberately performs no customer mutation when sender mapping is absent. A future contact import must consult such a durable suppression record before any send.
 - Updated analysis: `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`.
+
+
+# NEXT ACTION ADDENDUM — unknown-sender suppression key provisioning (2026-11-20)
+
+- A read-only check confirmed PostgreSQL 17.1, role `crm_app`, no pgcrypto extension and no usable HMAC function. Temporary inspection nodes were removed. No schema/role/extension/secret changes were made.
+- Durable unknown-sender STOP suppression must wait for a protected HMAC key delivery path to n8n. Do not substitute unkeyed SHA/MD5 or persist raw mobile numbers.
+- Use `PHASE4_INBOUND_UNKNOWN_SENDER_SUPPRESSION_DESIGN_2026-11-20.md` as the design contract. Once a secure key source is available, implement the versioned HMAC suppression registry and test a later contact import against a prior unknown-sender STOP/11.
+- In parallel, provider/account evidence remains outstanding for service-line class and advertising-blocked-recipient reachability, template/content purpose, tariff, prior permission and external `لغو ۱۱` / 11/12 handling.
+- Keep all customer POST nodes and lifecycle dispatch paths disabled. Do not rerun the completed 31/10/19 inbound suites unless the relevant logic changes.
