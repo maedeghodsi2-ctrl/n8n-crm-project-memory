@@ -4207,3 +4207,15 @@ Reference checks: TS 25/25 + AF 4/4 + QF 4/4 = **33/33**. They verify intended p
 - Manual PII exposure finding was narrowed: manual Poller branch is synthetic-only; live GET path is hard-locked; no current manual route reaches provider report GET. Keep production no-save settings and prevent future manual live GET before releasing the lock.
 - Synthetic reference checks: TS-01…TS-23 23/23 + AT-01…AT-06 6/6 = 29/29. Not deployed integration evidence.
 - Next physical step only after platform-owner release gate: apply these two small node-level corrections; run synthetic Poller→Reconciler tests for timestamp present/absent/invalid and verify Request_Finished_At preserved; confirm cleanup count zero. Do not enable provider GET, change report lock or activate workflows.
+
+
+# NEXT ACTION — move toward first controlled pilot SMS after receipt timestamp patch (2026-11-19)
+
+- Completed: five operational node corrections and one test-verifier adjustment for the SMS.ir receipt timestamp path. Focused acceptance is 14/14 (11 local + 3 n8n synthetic integration cases). See CURRENT_STATE latest addendum and the SMS.ir report audit sections 15–16.
+- Do not rerun the 14 timestamp checks unless the relevant code changes.
+- Remaining work for a first real one-recipient test is separate from this patch:
+  1. Confirm which real SMS.ir method is eligible for the account (Verify vs Bulk) using the actual approved sender/line and provider rules; synthetic registration is not proof.
+  2. Complete internal registry approval for the exact sender identity/line, plan and message purpose; confirm the approved template and parameters if Verify is used.
+  3. Confirm the one-time owner test destination, exact message preview and cost/credit meaning; no customer consent record may be fabricated for an owner test.
+  4. Keep Sender Adapter manual_send_authorized=false and both POST nodes disabled until the exact one-message release gate is explicitly approved.
+- The timestamp patch does not itself authorize or enable sending. Both Poller and Reconciler remain inactive; live GET and POST nodes remain disabled; no SMS has been sent.
