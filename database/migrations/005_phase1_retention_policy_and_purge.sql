@@ -941,6 +941,7 @@ REVOKE ALL ON FUNCTION crm_control.purge_business_retention(text,text,integer) F
 REVOKE ALL ON FUNCTION crm_control.place_platform_retention_hold(text,text) FROM PUBLIC,crm_runtime,crm_migrator;
 REVOKE ALL ON FUNCTION crm_control.release_platform_retention_hold(uuid,text,text) FROM PUBLIC,crm_runtime,crm_migrator;
 REVOKE ALL ON FUNCTION crm_control.purge_platform_retention(integer) FROM PUBLIC,crm_runtime,crm_migrator;
+GRANT USAGE ON SCHEMA crm_control TO crm_platform_admin,crm_retention_worker;
 GRANT EXECUTE ON FUNCTION crm_control.register_business(text,text) TO crm_platform_admin;
 GRANT EXECUTE ON FUNCTION crm_control.transition_business_lifecycle(text,text,bigint,text,text,text) TO crm_platform_admin;
 GRANT EXECUTE ON FUNCTION crm_control.place_business_retention_hold(text,text,text,text) TO crm_platform_admin;
