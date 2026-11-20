@@ -4542,3 +4542,21 @@ Current proven capability: one Production Bulk message was delivered to the owne
 
 
 Detailed gate specification is now documented in `PHASE4_SERVICE_MESSAGE_ROUTE_POLICY_2026-11-20.md`. Use it as the working checklist for the next Phase 4 implementation pass; no old test suite should be repeated without a relevant code change.
+
+
+# NEXT ACTION ADDENDUM — implement and verify exact message-purpose scope (2026-11-20)
+
+Completed without a real send:
+- Persisted the exact message class on operational Attempts.
+- Added strict parsing of the sender registry's versioned `Message_Policy_Scope_JSON`.
+- Confirmed 12/12 contract cases, a positive class-scope Resolver integration and a negative out-of-scope marketing-class rejection. All synthetic rows were cleaned to zero.
+
+Next:
+1. Obtain SMS.ir confirmation/evidence for whether the advertising line can be used for service/transactional reminders, including reachability for advertising-blocked recipients; otherwise identify the actual eligible service line/route.
+2. Keep method eligibility, message-purpose scope and recipient reachability as separate gates. Do not mark `Recipient_Eligibility_Scope_JSON` verified until provider evidence specifies supported recipient classes.
+3. Confirm provider/account tariff and segment debit for customer routes; the owner-test cost waiver does not apply to customers.
+4. Resolve provider/operator `لغو ۱۱` and 11/12 requirements alongside—not by silently replacing—the finalized CRM inbound commands `شروع` and `توقف`.
+5. Only after real provider evidence exists, create the first sourced/expiring sender-registry record and exact approved message templates. Then test only the new/affected service-vs-marketing and recipient-class cases.
+6. Keep all customer POSTs, automated send routes and workflows disabled until all gates pass.
+
+Do not repeat the 12-case matrix, positive resolver test, or negative scope test unless the relevant code changes. Owner-device connectivity is already PASS and must not be retested.
