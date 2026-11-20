@@ -1,3 +1,45 @@
+## LATEST ADDENDUM — One-business-per-workflow architecture and strict inbound mobile normalization — 2026-11-20
+
+### Architecture clarification
+
+The deployment model is **one workflow per business**. Each business gets its own workflow, its own Google Drive/storage connection, and its own manual initial setup. One fixed `Business_ID`, SMS.ir inbound line configuration and business command configuration are set during that setup.
+
+There is no runtime customer-to-business lookup, tenant selection, or cross-workflow business search. The Resolver validates the inbound line registered for its own workflow and resolves the sender only inside that workflow's own Contact_Permissions data. Business_ID is installation configuration, not something inferred from the customer.
+
+### Single-business Resolver acceptance — PASS
+
+- Resolver acceptance workflow: `JCFoBa08yPxjsoOF`; final harness draft version `451ededd-921e-4b63-a043-325b8316450d`; inactive/unpublished after testing.
+- Resolver runtime draft version: `adb0f2e0-6d5a-4baf-943b-5d6d69875ccc`; inactive/unpublished, `callerPolicy=none`, no allowed callers.
+- Latest one-business acceptance execution: **5589**, evidence row **id 15**, test ID `PH4-INBOUND-SENDER-RESOLVER-2026-11-20-07`, **27/27 PASS**.
+- Every fixture uses only `TEST-BIZ-ONLY`, one inbound line, one business command config and contacts inside that one business. The ambiguous-number case is two customer records with the same destination inside the same business; no other business is simulated.
+- Tests include exact START/STOP, pre-consent invitation, unknown/ambiguous sender, 11/12 command separation, rejection of legacy/phrase/custom keywords, receive-ID int64 boundaries, and strict mobile canonicalization.
+- The additional normalization cases accept +98 with permitted separators, 0098, Persian digits and Arabic digits; reject embedded letters, multiple plus signs, extensions and short numbers. Existing +98/09 forms remain accepted. All accepted formats canonicalize to the same E.164 value.
+- The unknown sender STOP result retains the one installation's configured Business_ID while Customer_ID and Recipient_Reference remain null. No customer is created and no raw phone/message is emitted.
+- The test harness's fixture cleanup returned zero for Contact_Permissions, Inbound_Invitation_Registry, Business_Config_Registry and Inbound_Line_Registry.
+
+### Destination-line validation after canonicalizer change — PASS
+
+- Execution **5583**, evidence row **id 6**, test ID `PH4-INBOUND-LINE-ROUTING-2026-11-20-02`: **5/5 PASS**.
+- This routing suite also uses one fixed business (`TEST-LINE-BIZ-ONE`) with one valid line plus synthetic invalid/duplicate/expired cases; it does not select between businesses.
+- Cleanup verified, zero leftovers, no provider call and no real SMS.
+
+### Final state after testing
+
+- Resolver, Resolver acceptance harness and destination-line routing harness are inactive/unpublished. Resolver caller policy is `none`; manual execution saving remains disabled.
+- Full-table readback after execution 5589: Contact_Permissions **0**, Inbound_Invitation_Registry **0**, Business_Config_Registry **0**, Inbound_Line_Registry **0**.
+- No customer SMS, provider call, customer mutation, raw phone/message storage or cross-business lookup was performed.
+- Previous 19/19 Resolver evidence from multi-business synthetic fixtures is superseded for architecture acceptance by the new **27/27 single-business** run. The earlier results remain historical evidence only.
+
+### Impact on the unmatched STOP design
+
+The HMAC input for internal STOP uses the fixed Business_ID that was set during this workflow's manual setup:
+
+`PH4|SUPPRESSION|v1|installation|{Configured_Business_ID}|sms|{Canonical_E164}`
+
+No other Business_ID is read, selected or compared. Each business workflow has its own key/credential and suppression ledger after the later implementation gates are approved. Durable suppression is still **NOT IMPLEMENTED** pending key custody/recovery, Crypto v2 runtime validation, retention, ledger persistence/readback and outbound pre-Attempt lookup.
+
+---
+
 ## LATEST ADDENDUM — Unmatched STOP retains verified business scope — 2026-11-20
 
 - Resolver workflow `KVcYjDlzmSp90ebx` current draft version: `b17189b8-1358-49c2-a09b-8b27ddcee284`; it is **inactive/unpublished**, `callerPolicy=none`, and has no allowed callers.
