@@ -1,3 +1,7 @@
+## MANDATORY RESPONSE STATUS PROTOCOL — 2026-11-20
+
+Before continuing, read `CHAT_RESPONSE_STATUS_PROTOCOL.md`. Every assistant response in every project chat must end with exactly one final-line status tag: `[STATUS: CONTINUE]`, `[STATUS: USER_DECISION]`, or `[STATUS: GEMINI_TASK]`. Never omit it. The meanings and selection rules are canonical in the protocol file.
+
 ## FINAL VERIFICATION ADDENDUM — CRM Delta pilot — 2026-11-20
 
 - Latest pilot draft re-read: `5dc9e8fd-79af-49d8-8f3d-c6377fc12455`; 20 nodes / 5 groups; Manual Trigger only; inactive/unpublished; fixture restored to `baseline`.
