@@ -1,6 +1,6 @@
 # Phase 4 — SMS.ir Report Poll PII Retention and Event Timestamp Audit
 **Date:** 2026-11-19  
-**Status:** READ-ONLY STATIC AUDIT + 10 ISOLATED SYNTHETIC CASES — TWO FIXES REQUIRED BEFORE ANY LIVE REPORT GET  
+**Status:** READ-ONLY STATIC AUDIT + 23/23 TIMESTAMP REFERENCE CHECKS — TIMESTAMP FIX REQUIRED; MANUAL PII PATH CURRENTLY INACCESSIBLE  
 **Scope:** Existing inactive SMS.ir Delivery Report Poller and Provider Receipt Reconciler. No live provider request or data-table mutation.
 
 ## 1. Workflows inspected
@@ -250,3 +250,82 @@ Coverage includes:
 - proposed mapping omits Request_Finished_At and retains Receipt_Reconciled_At independently.
 
 These were isolated reference checks, **not** executions of the current n8n nodes. They specify and verify the intended patch contract; the current n8n defects remain open until the actual node code is changed and the workflow's synthetic integration harness is rerun.
+
+## 11. Corrected current PII exposure assessment — manual live GET is not reachable
+
+A follow-up control-flow audit traced both Poller triggers and every route to the raw report HTTP nodes, and traced all Sender Adapter triggers to the Poller sub-workflow call.
+
+### Poller's own manual trigger
+`Manual Test — Authenticated Report Receipt Integration` begins by creating synthetic attempt, registration and queue fixtures. It then builds `is_synthetic_test=true` with the exact scenario `authenticated_report_receipt_integration`. The `IF Synthetic Report Receipt Integration Test?` node sends this path to `Build Synthetic Authenticated SMS.ir Report Response`, which creates the fixture locally. It does not call either report HTTP node.
+
+### Poller's non-synthetic sub-workflow trigger
+The only route to either live GET is through `Execute Workflow Trigger — Authorized Report Poll`. After Attempt and registration validation, non-synthetic input passes through `Hard Lock — Provider Report Lookup Authorization False`, which unconditionally sets `report_lookup_authorized=false`. The next IF requires it to be true, so the execution goes to `Return Fail-Closed Report Poll Result`; the GET nodes are not reached. The Poller is also inactive and both report GET nodes are disabled.
+
+### Sender Adapter caller
+Poller's caller allowlist contains only Sender Adapter `zYwfMU6WC4HgqDc2`. That workflow unconditionally sets `manual_send_authorized=false`; the send IF requires true, and both POST nodes are disabled. The Poller call is downstream of a verified accepted Attempt after the POST/response path. No current manual-trigger path passes the hard lock and produces a verified provider-accepted Attempt to call the live Poller branch.
+
+### Correct interpretation of execution settings
+
+Poller and Sender Adapter both have:
+- `saveManualExecutions=true`;
+- `saveDataSuccessExecution=none`;
+- `saveDataErrorExecution=none`;
+- `saveExecutionProgress=false`.
+
+Because the manual Poller branch is synthetic-only and the live GET branch is behind the hard lock and restricted caller path, the current `saveManualExecutions=true` setting does **not** establish an active PII exposure. The previous wording that a manual user could currently execute a live report GET was too broad and is superseded by this section.
+
+**Release condition (future):** before any report hard lock or GET node is enabled, preserve the production success/error no-save settings and progress=false on both caller and child, ensure no live GET can be run by a manual trigger, verify child/caller execution persistence using synthetic secret markers, and prohibit `console.log` or raw error echo of provider responses. If a future design introduces a manual live-GET route, disable manual saving for that live-capable path or separate the live request into a restricted production-only sub-workflow. Do not rely on execution-data redaction for at-rest minimization; official n8n docs say redaction is Enterprise-only and hides payloads from viewers but leaves stored DB data unchanged.
+
+This correction is based on read-only workflow topology and settings; no PII-bearing live report response was fetched. It removes the current manual path as an active finding but retains a pre-release safeguard.
+
+## 12. Timestamp fix specification and synthetic reference results — 23/23
+
+The existing timestamp bug remains an active code defect. The recommended patch must be method/source-scoped:
+
+### Poller response normalizer
+- If DeliveryDateTime is null, undefined or empty, emit `delivery_time=null` and `delivery_time_status="absent"`.
+- If it is a valid positive Unix-seconds integer within the accepted range, emit its ISO value and `delivery_time_status="valid"`.
+- If a non-empty value is malformed, negative, zero, unsafe, milliseconds instead of seconds, or cannot form a valid Date, classify it as invalid and block the report snapshot. Do not silently convert it to null.
+- Never use `new Date()` as a provider event-time fallback.
+
+### Poller receipt-request builder
+- `provider_event_at` is the parsed provider time or null.
+- Pass `provider_event_time_status` in the authenticated report attestation.
+- `receipt_received_at` remains generated by the platform when it processes the report.
+- For normalized delivered state, `Delivered_At` is the provider time or blank; it must not use the observation time.
+
+### Parent Receipt Reconciler
+- Identify authenticated report mode using the existing authenticated lookup attestation plus the new `provider_event_time_status`.
+- In authenticated report mode only, permit `provider_event_at=null` when `provider_event_time_status="absent"`.
+- Require a valid provider timestamp when status is `"valid"`; reject `"invalid"` or mismatched status/value pairs.
+- For signed callbacks and other sources, keep the current non-empty, valid provider event-time requirement unless that source contract is separately changed.
+- Build canonical `provider_event_at` from the valid supplied timestamp or null; remove the `Date.now()` fallback.
+- Preserve `receipt_received_at` as observation time. Existing Receipt insert uses blank for nullable Provider_Event_At; Queue Delivered_At mapping must explicitly use `$json.provider_event_at ?? ""`.
+
+### Local synthetic reference cases
+An isolated reference evaluator ran TS-01…TS-23: **23/23 passed**. Coverage includes:
+- valid Unix seconds and numeric-string seconds preserved;
+- State 1 with absent timestamp remains delivered with null Provider_Event_At and blank Delivered_At;
+- pending States 3/5 and failed States 2/4/6/7 retain their status with absent event time;
+- State 8 and null DeliveryState block reconciliation;
+- malformed, zero, negative and millisecond timestamps are rejected;
+- Message_ID mismatch, HTTP error and API-envelope failure block;
+- missing provider event time is allowed only for authenticated report lookup, not signed callback;
+- missing Receipt_Received_At blocks;
+- no mobile/messageText is copied to normalized output;
+- automatic retry remains false.
+
+These 23 checks validate a local reference implementation of the proposed semantics. They did not execute n8n nodes, write Data Tables, contact SMS.ir or prove the deployed workflows are fixed.
+
+## 13. Exact code deltas required before implementation
+
+The minimum changes, pending platform-owner/runtime gate approval, are:
+
+1. In `Normalize Authenticated Report Snapshot — Strip PII`, add strict timestamp parsing and `delivery_time_status`; do not use poll time.
+2. In `Build SMS.ir Authenticated Receipt Request`, replace the current `eventAt = parsedDeliveryTime || now` with `eventAt = validProviderTime ? isoTime : null`, and add the timestamp status to its attestation.
+3. In `Normalize and Validate Provider Delivery Receipt`, remove `provider_event_at` from unconditional required non-empty fields only for authenticated report mode, validate the new status/value pair, and preserve nullable event time. Keep strict timestamp requirement for all other sources.
+4. Replace `new Date(Date.parse(d.provider_event_at) || Date.now()).toISOString()` with a valid-time-or-null expression.
+5. Keep `receipt_received_at` as platform observation time and set `Delivered_At` to blank when provider event time is absent.
+6. Run the existing synthetic Poller→Reconciler acceptance test with injected timestamp-present, timestamp-absent and invalid-timestamp fixtures. Verify cleanup count zero. Do not enable live GET.
+
+No workflow or node was changed as part of this specification.
