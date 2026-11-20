@@ -230,3 +230,14 @@ The adapter also uses filterByBusinessId(rows, businessId), which throws when Bu
 Execution 5263 succeeded with 14/14 assertions PASS, including: different header mapping across A001/B002; missing mapping rejection; missing Business_ID rejection; tenant row isolation; unknown stock; unknown vs unavailable; 45-minute service duration; 24h preorder lead time not duration; blocked price absent verified money-unit evidence; composite customer identity; completed/refunded/pending transaction distinctions; last five complete exchanges; and omission of unverified price/stock/currency from the model-facing projection.
 
 Important boundary: field_mappings are embedded synthetic configuration for this harness. This is not yet an actual Config Engine or Source Binding/Resource Resolver integration, not a live B002 data-source connection, and not a runtime pass of all 18 adapter fixtures. No live customer/source reads, writes, LLM or provider actions occurred.
+## 11. CRM Customer Context → Answer Core `Build Answer Context` integration (execution 5287)
+
+A third node was added to the standalone synthetic adapter harness. It executes the exact `Build Answer Context` Code from the isolated A001 Answer Core pilot after converting each accepted Customer Context into the input contract `retrieval-aggregation/1.0.0`. No AI/model node or live retrieval was added.
+
+Execution 5287 succeeded. Adapter stage: 18/18 CRM fixtures, 523/523 assertions. Four rejected/blocked cases (missing Business_ID, missing Customer_ID, mixed scope, ambiguous header) are not passed downstream. The remaining 14 accepted/accepted-with-warning contexts each enter the projection.
+
+The actual `Build Answer Context` Code produced `answer-context/0.1.0` for 14/14 accepted contexts with 266/266 projection assertions PASS. Tests cover business identity and locale, current inbound, customer exists, profile/facts/preferences/current state, purchase/service history, active cases, recent turns, summaries, metadata, opt-out and contact preference, empty catalog retrieval, and execution of the same response-context budget guard. Final context sizes were 3,214–4,556 serialized characters.
+
+Canonical identity is preserved separately from the provider user ID: `customer.user_id` stays Platform_User_ID for the existing Answer Core contract; `customer.context.metadata.identity_scope` retains Business_ID, Customer_ID, Channel, Channel_Account_ID, Platform_User_ID and Identity_Binding_ID together, protecting it against the 12-key top-level metadata compaction limit.
+
+The integration is synthetic-only and no-I/O. It does not read real Customer_State/CRM_Final rows, perform Sheet/CRM/Postgres/Qdrant operations, call Groq/LLM, or send messages. Main `bale_crm 2` remains untouched and all workflows remain inactive/unpublished.
