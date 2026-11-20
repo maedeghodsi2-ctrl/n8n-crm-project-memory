@@ -1193,12 +1193,18 @@ CREATE FUNCTION crm_control.protect_business_config_activation_evidence()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog,crm_control
 AS $function$
-DECLARE v_revision crm_control.business_config_revisions%ROWTYPE;
- v_validation jsonb; v_unit_text text; v_now timestamptz:=pg_catalog.clock_timestamp();
+DECLARE
+ v_revision crm_control.business_config_revisions%ROWTYPE;
+ v_policy uuid;
+ v_days integer;
+ v_validation jsonb;
+ v_unit_text text;
+ v_now timestamptz:=pg_catalog.clock_timestamp();
 BEGIN
  IF TG_OP='DELETE' THEN
   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Config activation evidence is retained and revoked, never deleted';
  END IF;
+
  IF TG_OP='INSERT' THEN
   PERFORM crm_control.assert_platform_capability('crm_source_verifier');
   SELECT * INTO v_revision FROM crm_control.business_config_revisions
@@ -1220,27 +1226,59 @@ BEGIN
   IF NEW.evidence_status<>'VERIFIED' OR NEW.revoked_at IS NOT NULL THEN
    RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='new activation evidence must enter as VERIFIED with no revocation';
   END IF;
+  SELECT policy_id,retention_days INTO v_policy,v_days
+  FROM crm_control.retention_policies
+  WHERE business_id=NEW.business_id AND record_class='business_config_activation_evidence'
+   AND policy_status='active';
+  IF NOT FOUND THEN
+   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='active retention policy for Config activation evidence is missing';
+  END IF;
+  NEW.evidence_id:=pg_catalog.gen_random_uuid();
   NEW.verified_by:=session_user::text;
   NEW.verified_at:=v_now;
+  NEW.evidence_reference_sha256:=crm_control.business_config_text_hash(NEW.evidence_reference);
+  NEW.retention_policy_id:=v_policy;
+  NEW.retention_record_class:='business_config_activation_evidence';
+  NEW.retention_terminal_at:=NULL;
+  NEW.retention_expires_at:=NULL;
+  NEW.retention_redacted_at:=NULL;
   RETURN NEW;
  END IF;
+
+ -- Purge worker may redact only the evidence reference after terminal expiry.
+ IF pg_catalog.pg_has_role(session_user,'crm_retention_worker','MEMBER')
+  AND OLD.retention_redacted_at IS NULL
+  AND NEW.retention_redacted_at IS NOT NULL
+  AND NEW.evidence_reference='[redacted]'
+  AND (pg_catalog.to_jsonb(NEW)-ARRAY['evidence_reference','retention_redacted_at']::text[])
+    =(pg_catalog.to_jsonb(OLD)-ARRAY['evidence_reference','retention_redacted_at']::text[]) THEN
+  NEW.retention_redacted_at:=v_now;
+  RETURN NEW;
+ END IF;
+
+ -- Only the Config lifecycle API's transition may start the evidence retention clock.
+ IF OLD.retention_terminal_at IS NULL AND NEW.retention_terminal_at IS NOT NULL
+  AND NEW.retention_expires_at IS NOT NULL
+  AND NEW.retention_expires_at>NEW.retention_terminal_at
+  AND (pg_catalog.pg_has_role(session_user,'crm_config_activator','MEMBER')
+    OR pg_catalog.pg_has_role(session_user,'crm_config_approver','MEMBER')
+    OR pg_catalog.pg_has_role(session_user,'crm_platform_admin','MEMBER'))
+  AND (pg_catalog.to_jsonb(NEW)-ARRAY['retention_terminal_at','retention_expires_at']::text[])
+    =(pg_catalog.to_jsonb(OLD)-ARRAY['retention_terminal_at','retention_expires_at']::text[]) THEN
+  SELECT retention_days INTO v_days FROM crm_control.retention_policies
+  WHERE policy_id=OLD.retention_policy_id;
+  IF v_days IS NULL OR NEW.retention_expires_at<>NEW.retention_terminal_at+pg_catalog.make_interval(days=>v_days) THEN
+   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Config evidence retention clock must use its assigned database policy';
+  END IF;
+  RETURN NEW;
+ END IF;
+
  IF NOT pg_catalog.pg_has_role(session_user,'crm_source_verifier','MEMBER') THEN
   RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Config evidence status changes require the trusted source verifier capability';
  END IF;
- IF NEW.evidence_id IS DISTINCT FROM OLD.evidence_id
-  OR NEW.business_id IS DISTINCT FROM OLD.business_id
-  OR NEW.revision_id IS DISTINCT FROM OLD.revision_id
-  OR NEW.config_version IS DISTINCT FROM OLD.config_version
-  OR NEW.snapshot_hash IS DISTINCT FROM OLD.snapshot_hash
-  OR NEW.source_binding_id IS DISTINCT FROM OLD.source_binding_id
-  OR NEW.source_system_key IS DISTINCT FROM OLD.source_system_key
-  OR NEW.source_schema_version IS DISTINCT FROM OLD.source_schema_version
-  OR NEW.source_field_key IS DISTINCT FROM OLD.source_field_key
-  OR NEW.money_unit_profile_hash IS DISTINCT FROM OLD.money_unit_profile_hash
-  OR NEW.unit_definition_id IS DISTINCT FROM OLD.unit_definition_id
-  OR NEW.evidence_reference IS DISTINCT FROM OLD.evidence_reference
-  OR NEW.verified_by IS DISTINCT FROM OLD.verified_by
-  OR NEW.verified_at IS DISTINCT FROM OLD.verified_at THEN
+ IF (pg_catalog.to_jsonb(NEW)-ARRAY['evidence_status','revoked_at','revoked_reason']::text[])
+  IS DISTINCT FROM
+   (pg_catalog.to_jsonb(OLD)-ARRAY['evidence_status','revoked_at','revoked_reason']::text[]) THEN
   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='activation evidence binding fields are immutable';
  END IF;
  IF OLD.evidence_status<>'VERIFIED'
