@@ -829,3 +829,19 @@ This latest addendum supersedes earlier CURRENT_STATE lines that reported only T
 - Intermediate execution 5136 exercised the invalid-time branch and cleaned all fixtures, but the old test-only verifier incorrectly expected the successful branch and reported an error. The verifier was corrected and execution 5137 passed. No test rows remained after either run.
 - Keep production success/error execution data save=none and progress=false; keep manual test routes synthetic-only. No reliance on n8n execution redaction.
 - Timestamp patch is complete. Do not rerun these 14 tests unless relevant code changes.
+
+
+# CURRENT STATE ADDENDUM — first owner pilot SMS readiness review (2026-11-19)
+
+- Re-read the successful Production preflight execution 5114 (manual, read-only; 2026-11-19). SMS.ir GET /v1/credit returned HTTP 200, API status 1, data=10. This is recorded as the raw provider value only; its unit/value meaning has not been independently confirmed and must not be described as 10 SMS or a currency amount.
+- SMS.ir GET /v1/line returned HTTP 200, API status 1, exactly one numeric sender-line value. The value is kept masked in summaries (50••••31); the returned number alone does not prove eligibility for every message class or permission to send.
+- The preflight performed no POST, no inbound reads, no provider/database writes and no real send.
+- Read-only internal Data Table checks this turn confirmed Phase4_Outbound_Line_Registry row count=0 and Phase4_Message_Template_Registry row count=0. No live line approval or template approval is recorded internally.
+- Current evidence therefore proves API authentication/access and existence of one returned sender-line identifier only. It does not prove Bulk_Eligible, Pattern_Eligible, provider-plan approval, message-purpose approval, approved Verify template availability, or the meaning of credit=10.
+- Method selection for first owner test is constrained:
+  - Preferred for a custom free-text owner test: Bulk with exactly one destination, only after the returned Production line is verified as active/authorized for that message purpose and plan.
+  - Verify only if an already approved template is available, its numeric template ID and exact parameter names are verified, and the account plan permits that exact template/purpose. Verify does not use the Bulk numeric line parameter.
+  - Never use Verify to bypass Bulk line or message-purpose restrictions.
+- Owner test must stay separate from customer permission records: do not create a fake Customer_ID, customer consent row, opt-in event or business message queue row. It needs a distinct one-time owner authorization bound to exact destination, exact message/template parameters, sender route, provider method and a single send attempt.
+- The internal sender-line and template registries remain empty. No GET /v1/templates was called in this review; template inventory/approval is unknown.
+- No new n8n workflow/node, provider request, table row, credential, permission or activation was created in this readiness review. Existing Sender Adapter lock remains false and both POST nodes remain disabled.
