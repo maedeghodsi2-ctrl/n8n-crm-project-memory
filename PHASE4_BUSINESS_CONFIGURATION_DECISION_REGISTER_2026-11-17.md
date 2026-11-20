@@ -483,7 +483,7 @@ A complete read-only review of Poller `2rlMlzo1YZHG0Swq`, Receipt Reconciler `H1
 4. **Timestamp correction:** authenticated report mode may have nullable Provider_Event_At; neither Poller nor Receipt Reconciler may substitute poll/processing time. Receipt_Received_At is platform observation time; Queue Delivered_At stays blank without a provider event time.
 5. **Attempt lifecycle correction:** `Update Attempt From Verified Receipt` currently overwrites `Request_Finished_At` with `Receipt_Received_At`. Remove that field from the receipt update; keep `Receipt_Reconciled_At` as the separate receipt-processing timestamp.
 
-The refined audit contains 25 timestamp/lifecycle reference cases TS-01…TS-25 and four Attempt timestamp ownership checks AF-01…AF-04; **29/29 passed in isolated local evaluation**. These are intended-patch contract tests, not current workflow execution. The actual node changes remain open.
+The refined audit contains 25 timestamp/lifecycle reference cases TS-01…TS-25, four Attempt timestamp ownership checks AF-01…AF-04 and four Queue Delivered_At mapping checks QF-01…QF-04; **33/33 passed in isolated local evaluation**. These are intended-patch contract tests, not current workflow execution. The actual node changes remain open.
 
 Detailed evidence is in `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md` sections 11–13. No n8n workflow, setting, provider endpoint, execution record, DB row, registry, credential or permission was changed.
 
