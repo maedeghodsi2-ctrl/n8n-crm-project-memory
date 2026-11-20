@@ -259,3 +259,29 @@ API status: 123
 
 ### Current decision
 No additional owner input is required for technical diagnosis. The only external dependency is SMS.ir support confirming/activating the sender line for API Bulk. Keep the sender POST disabled until that confirmation arrives. The owner can submit the prepared ticket through the authenticated panel's Support → Ticket section; do not disclose the API key.
+
+## Practical API route probe and current hold — 2026-11-20
+
+### Fresh read-only Production preflight
+- The inactive manual-only workflow `SMS.ir — Production Preflight (Read Only, No Inbound)` (ID `oKNd6uVsOgo0wkjB`) was invoked once more. It contains only GET `/v1/credit` and GET `/v1/line`; no POST, inbound read, or database write.
+- Execution ID: `5205`, initially returned `started`. The execution lookup returned `not found` because workflow settings intentionally keep `saveManualExecutions=false`, success/error retention `none`, and progress saving off. Do not infer a current balance or sender-line response from this execution. No second read-only retry was made.
+
+### Sandbox LikeToLike probe
+- Existing manual-only workflow: `SMS.ir — Sandbox LikeToLike Validation Probe`, ID `vGe3f013ygBdu4Eu`; execution ID `5207`, status `success`.
+- It issued one Sandbox-only POST to `/v1/send/likeToLike` using the Sandbox credential, a synthetic Sandbox line, and a reserved synthetic destination. No Production credential, owner number, customer number, or real delivery was involved.
+- Provider response: HTTP **400**, API status **101**, message `شماره خط نامعتبر میباشد` (invalid sender line). The workflow correctly routed the result to its rejected branch; `real_delivery_performed=false`.
+- This validates that n8n reached the LikeToLike endpoint and the provider rejected the Sandbox sender line. It does **not** validate or disprove the Production sender line, and it does not clear Production API status 123.
+- The request shape exercised was `lineNumber`, `messageTexts[]`, `mobiles[]`, and `sendDateTime`. Independent endpoint references describe LikeToLike as `POST /v1/send/likeToLike` with parallel message/mobile arrays. The Sandbox line itself is not accepted.
+
+### Production test path remains unchanged
+- A second one-time Production LikeToLike test was considered as a method-isolation experiment, but the n8n write operation that would have changed the isolated owner test workflow was blocked before any update was saved. No new authorization row was inserted and no second Production POST was executed.
+- Read-back after the blocked operation confirms owner workflow `dqoE4XvE0qhaRYzi` is still inactive and its POST node remains disabled at `/v1/send/bulk`.
+- Owner authorization table has **0 rows**. The single previous Attempt `OWNER-TEST-5204` remains `provider_rejected` with HTTP 400/API 123. No retry or fallback occurred.
+- The customer Sender Adapter remains locked and inactive. No production workflow was published or activated.
+
+### Diagnosis and next step
+- The original Production request reached SMS.ir and was rejected with API status **123**, which independent SMS.ir SDK/documentation references map to `StatusLineActivationRequired` / `خط ارسال‌کننده نیاز به فعال‌سازی دارد`. This points to sender-line activation/registration, not a malformed n8n JSON body. The request used a one-recipient Bulk envelope with a message under one Unicode segment.
+- The Sandbox LikeToLike result is a separate Sandbox line error (101) and is not evidence that changing the Production endpoint will resolve status 123.
+- The account's panel evidence remains: line is displayed as Active and Advertising, while registration information says not registered. No public, documented SMS.ir API endpoint for activating/registering that line was found in the reviewed API method list. Do not invent an activation endpoint or attempt to update provider-side line state through an undocumented route.
+- Practical resolution therefore requires completing the line's registration/activation in the authenticated SMS.ir panel, or provider-side activation. Since support has not replied, the next self-service action—only if the panel exposes it—is to open the exact line's details/edit/registration-information control and complete the missing registration data using the account owner's valid information. Do not change the line to a service classification or submit legal documents without provider instructions.
+- After the panel reports registration/activation complete, first rerun read-only GET credit/line checks; only then prepare a fresh one-time owner authorization for a new explicitly approved test. Keep all customer sends and automatic Phase 4 dispatch locked until the sender route is established and a separate service/transactional route is confirmed for post-purchase messages.
