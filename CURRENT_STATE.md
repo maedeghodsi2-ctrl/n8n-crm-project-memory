@@ -1,3 +1,12 @@
+## LIVE n8n STATUS REVALIDATION — 2026-11-19
+
+Read-only n8n MCP refresh after the earlier timeout:
+- Main `bale_crm 2` (5JoiNHqrA5YFLnYS): `active=false`, `activeVersionId=null`, current draft version `29891f5a-6702-43e5-a485-e6567da7a465`, 79 nodes, last saved 2026-11-08T22:21:06.086Z. This confirms the inactive/unpublished status again; no workflow edit or execution occurred.
+- Shared Runtime Conformance Harness (OUxUYccgfxxBjqyf): `active=false`, `activeVersionId=null`, current version `e6756e84-1124-492c-ba89-72006013e26b`, exactly 3 nodes (Manual Trigger → Synthetic Fixture Selector → Validate Shared Contract Fixture), last saved 2026-11-19T03:03:00.532Z. No credentials or external-I/O nodes were present in the reported graph.
+- The main workflow's Bale Webhook still uses immediate response mode ("Workflow got started."); this remains unsuitable as evidence of durable commit-before-ack ingress. No endpoint was called.
+- This was a metadata/graph read only. No execution, activation, publication, workflow mutation, Sheet/DB/Qdrant/provider/Docker/credential/permission operation occurred.
+- This refresh supersedes only the prior statement that the final live n8n read timed out. It does not close any integration blocker or authorize physical release.
+
 ## FINAL HANDOFF REPORT — 2026-11-19
 
 Persian completion and handoff report: [PHASE1_PHASE4_COMPLETION_AND_HANDOFF_REPORT_2026-11-19_FA.md](PHASE1_PHASE4_COMPLETION_AND_HANDOFF_REPORT_2026-11-19_FA.md). This is the concise final summary of Packages A/B/C/D, corrected implementation sequence, accepted synthetic evidence, unresolved blockers and non-actions.
