@@ -181,3 +181,15 @@ The product smoke requests only `product`: House Blend Coffee is mapped from `Pr
 The exact A001 pilot Build Answer Context Code runs on both B002 requests under locale de-DE and passes its context budget guard. Customer identity remains split correctly between provider Platform_User_ID and canonical identity_scope (Business_ID, Customer_ID, Channel, Channel_Account_ID, Identity_Binding_ID).
 
 This verifies adapter-to-Answer-Context contract compatibility only. No six-role Groq model execution, B002 live Google Sheets binding, real customer access, persistence, Qdrant, provider send, activation or publication occurred. The newest future-memory Guard still lacks fresh end-to-end LLM verification due Groq TPD.
+## 11. Final context-chain contract test — execution 5296
+
+The isolated four-node CRM Adapter harness now executes three code stages from the live A001 Answer Core pilot: Build Answer Context, Build Response Planning Context, and Build Response Writer Context.
+
+Execution 5296 passed:
+- 18 Customer Context fixtures / 523 assertions.
+- 17 accepted input projections through Build Answer Context / 334 assertions.
+- 3 B002 German product, service and combined-domain scenarios through Planning + Writer Context / 46 assertions, using mocked agent JSON rather than actual LLM calls.
+
+The combined B002 scenario carries P-B-001 and S-B-003 in their own domains; the product retains its 250g variant and the service retains `unavailable` and `90 minutes`. No price/currency amount, stock or inventory reaches the Writer Context. Both one-domain cases omit the other domain rather than adding unrelated rows. Planning/Writer context budgets passed.
+
+This is a structural integration test only. It does not validate actual six-role LLM reasoning or German final-answer quality, does not connect B002 live Sheets or Customer_State, and does not test final Guard or send. No real customer reads/writes, persistence, Qdrant or provider calls. The isolated test workflow remains inactive; A001 pilot and main `bale_crm 2` remain inactive/unpublished.
