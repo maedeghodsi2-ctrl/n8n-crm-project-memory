@@ -1,3 +1,10 @@
+## 004a VERIFIED / M005 NEXT — 2026-11-20
+
+PR #3 added exact-text Business_ID assertions to the existing 004a rollback-only fixture and was merged (`677ed63ac0e89babf4f403db2a6923a092f92142`). GitHub Actions run `44708193528` completed SUCCESS across all three jobs. It applied migration chain 001–004a in disposable PostgreSQL 17.11, ran all smoke fixtures, rolled back and verified clean schema; two concurrency harnesses and Windows PowerShell 5.1/7 preflight passed. The exact A001/case/numeric-text/whitespace/duplicate semantics are now tested. Report: `PHASE1_004A_BUSINESS_REGISTRY_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
+
+Next: build M005 retention/lifecycle foundation and its finite CI tests. M006 is deferred from initial webhook V1 and is conditional on later polling introduction. Local Remote Desktop is not connected; GitHub-hosted ephemeral CI is the current SQL verification path. No live DB or workflow change occurred.
+
+---
 ## M006 SCOPE SIMPLIFICATION — 2026-11-20
 
 M006 is conditional on introducing a provider polling receive adapter or cutover. Current initial receive architecture remains webhook-based, so the critical path is 004a → M005 → B → C1 → D → B activation → C2 → separate durable webhook Answer Core integration. Preserve the M006 safe-ack design but do not implement it now. The existing webhook early-ack flaw must be addressed through commit-before-ack using the durable inbound API, not by switching to polling.
