@@ -46,7 +46,6 @@ The normalizer does not expose the raw phone number or message body in its resul
 Manual synthetic execution: **5280**  
 Acceptance run ID: `PH4-SMSIR-PROVIDER-RESULT-CLASSIFIER-2026-11-20`
 
-<badge-placeholder>
 
 - **11/11 PASS**
 - `Provider_Called=false`
