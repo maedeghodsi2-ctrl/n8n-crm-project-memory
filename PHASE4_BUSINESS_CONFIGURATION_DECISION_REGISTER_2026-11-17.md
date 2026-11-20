@@ -463,3 +463,12 @@ An isolated 10-case review of valid/invalid MessageId, HTTP/API envelope, state 
 Audit file: `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md`.
 
 **Status:** Two code/config fixes are required before any live report GET. No workflow, node, setting, credential, hard lock, data table, provider endpoint or report record was changed. All relevant workflows remain inactive; report GET nodes remain disabled and report lookup lock remains closed.
+
+## 43. DEC-27 implementation check — Poller route validator preserves Verify/Bulk separation (2026-11-19)
+
+Read-only inspection of Poller `Verify Unique Provider Account and Sender Registration` confirmed the method-aware route contract is implemented in the validator:
+- Verify requires Pattern_Eligible, provider template ID and exact template-sender identity/route-reference equality; it rejects a Bulk numeric line number in the Attempt.
+- Bulk requires Bulk_Eligible, a valid numeric line number and exact match with the Attempt's stored line.
+- Shared provider account, plan, report entitlement, state-map, opt-out, enablement and effective-period checks apply to both.
+
+Local synthetic reference checks PRM-01…PRM-06 passed 6/6. This does not prove a real registry row or provider account is eligible. No live rows, workflows, settings or provider endpoints were changed. This closes the static route-shape question; it does not close the report PII-retention or missing-event-timestamp blockers in DEC-28.
