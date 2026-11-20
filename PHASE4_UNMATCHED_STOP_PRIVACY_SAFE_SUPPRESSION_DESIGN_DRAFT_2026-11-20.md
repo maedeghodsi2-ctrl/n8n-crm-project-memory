@@ -130,6 +130,37 @@ The exact retention duration, who can read/manage the credential, and global-vs-
 - Raw phone, raw message text, HMAC secret and destination-line number are absent from persisted rows, workflow outputs and test execution evidence.
 - Rotation test proves lookups remain effective for every non-expired key version.
 
+### 7.1 Deterministic HMAC test vectors (synthetic only)
+
+These vectors are for a future isolated acceptance harness only. The test key is public synthetic fixture material and **must never be reused as a production key**. The test phone-like inputs are identifiers only and must never be sent to a provider.
+
+Test-only HMAC Secret:
+```text
+PH4-SYNTHETIC-ONLY-NOT-A-PRODUCTION-SECRET-2026
+```
+
+Algorithm: HMAC-SHA-256  
+Output encoding: lowercase HEX  
+Input encoding: UTF-8  
+Canonical inputs and expected output:
+
+| Case | Exact input string | Expected HEX |
+|---|---|---|
+| Same business + same identity (first write) | `PH4|SUPPRESSION|v1|business|BIZ-TEST-A|sms|+999000000001` | `96ee5f452d5f3711000589181cae5aa9c820cdd8e077e198d34e63c261cd30f6` |
+| Same business + same identity (repeat lookup) | `PH4|SUPPRESSION|v1|business|BIZ-TEST-A|sms|+999000000001` | `96ee5f452d5f3711000589181cae5aa9c820cdd8e077e198d34e63c261cd30f6` |
+| Same identity, different business | `PH4|SUPPRESSION|v1|business|BIZ-TEST-B|sms|+999000000001` | `24d29bbcf1842f480088075ec2ba5f6bc43b9368ce47a08b8a06b2b6200298d3` |
+| Same business, different identity | `PH4|SUPPRESSION|v1|business|BIZ-TEST-A|sms|+999000000002` | `f70f1c7eeecdb2034f05b09ed752e4dfbcb48691a26d17ef36b39de3e689d477` |
+| Separate provider scope | `PH4|SUPPRESSION|v1|provider|SMS.ir|sms|+999000000001` | `6817c95ec9c905581796a0017ef5d3c4f08ba5f49b73953263be09fe4d9d3324` |
+
+Expected assertions:
+- Repeating the same input under the same key returns the identical 64-character HEX token.
+- Changing Business_ID, scope, provider or recipient changes the token.
+- Business-scoped and provider-scoped tokens are not interchangeable.
+- The node output contains only the token; the input phone-like identifier must not be written to a table or emitted by a downstream output.
+- The test must run with execution data saving disabled and must not call any SMS.ir endpoint.
+
+These are algorithmic reference values computed for the synthetic fixture key. They do **not** validate the live n8n Crypto credential binding, credential encryption/recovery, HMAC node runtime, or the production key.
+
 ## 8. Approval and implementation gates
 
 Do not create the table, credential, Crypto nodes, outbound lookup nodes or data migrations until these are resolved:
