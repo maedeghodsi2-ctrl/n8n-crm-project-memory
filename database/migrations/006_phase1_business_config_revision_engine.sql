@@ -286,13 +286,13 @@ BEGIN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','unknown_snapshot_key','field',v_key);
   END IF;
  END LOOP;
- IF p_snapshot->>'schema_version'<>'business-config/v1' THEN
+ IF p_snapshot->>'schema_version' IS DISTINCT FROM 'business-config/v1' THEN
   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','unsupported_schema_version');
  END IF;
 
  IF p_snapshot ? 'response_style_json' AND pg_catalog.jsonb_typeof(p_snapshot->'response_style_json')<>'null' THEN
   v_entry:=p_snapshot->'response_style_json';
-  IF pg_catalog.jsonb_typeof(v_entry)<>'object' OR v_entry->>'schema_version'<>'1.0' THEN
+  IF pg_catalog.jsonb_typeof(v_entry)<>'object' OR v_entry->>'schema_version' IS DISTINCT FROM '1.0' THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','response_style_schema_invalid');
   END IF;
   FOR v_key IN SELECT pg_catalog.jsonb_object_keys(v_entry) LOOP
@@ -307,7 +307,7 @@ BEGIN
 
  IF p_snapshot ? 'enabled_domains_json' AND pg_catalog.jsonb_typeof(p_snapshot->'enabled_domains_json')<>'null' THEN
   v_entry:=p_snapshot->'enabled_domains_json';
-  IF pg_catalog.jsonb_typeof(v_entry)<>'object' OR v_entry->>'schema_version'<>'1.0'
+  IF pg_catalog.jsonb_typeof(v_entry)<>'object' OR v_entry->>'schema_version' IS DISTINCT FROM '1.0'
    OR pg_catalog.jsonb_typeof(v_entry->'enabled_domains')<>'array' THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','enabled_domains_schema_invalid');
   END IF;
@@ -329,7 +329,7 @@ BEGIN
 
  IF p_snapshot ? 'domain_configs_json' AND pg_catalog.jsonb_typeof(p_snapshot->'domain_configs_json')<>'null' THEN
   v_entry:=p_snapshot->'domain_configs_json';
-  IF pg_catalog.jsonb_typeof(v_entry)<>'object' OR v_entry->>'schema_version'<>'1.0'
+  IF pg_catalog.jsonb_typeof(v_entry)<>'object' OR v_entry->>'schema_version' IS DISTINCT FROM '1.0'
    OR pg_catalog.jsonb_typeof(v_entry->'domains')<>'object'
    OR pg_catalog.jsonb_object_length(v_entry)<>2 THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','domain_configs_schema_invalid');
@@ -365,7 +365,7 @@ BEGIN
 
  IF p_snapshot ? 'data_sources_json' AND pg_catalog.jsonb_typeof(p_snapshot->'data_sources_json')<>'null' THEN
   v_entry:=p_snapshot->'data_sources_json';
-  IF pg_catalog.jsonb_typeof(v_entry)<>'object' OR v_entry->>'schema_version'<>'1.0'
+  IF pg_catalog.jsonb_typeof(v_entry)<>'object' OR v_entry->>'schema_version' IS DISTINCT FROM '1.0'
    OR pg_catalog.jsonb_typeof(v_entry->'aliases')<>'object'
    OR pg_catalog.jsonb_object_length(v_entry)<>2
    OR pg_catalog.jsonb_object_length(v_entry->'aliases')>16 THEN
@@ -403,7 +403,7 @@ BEGIN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
   END;
   IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema'<>'money-unit/v1'
+   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
    OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
    OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
    OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
