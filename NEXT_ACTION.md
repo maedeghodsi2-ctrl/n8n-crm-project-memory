@@ -4160,3 +4160,16 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Remaining blockers before any live report GET: (1) ensure no saved manual execution contains raw Mobile/MessageText; execution redaction hides data from the viewer but leaves DB storage intact, so use a no-manual-save/production-only live-report path, and (2) preserve nullable provider DeliveryDateTime as blank rather than substituting poll time.
 - Then run only the added synthetic regressions: no timestamp for State 1 must leave Delivered_At blank; States 2–7 with no timestamp must preserve status with blank Provider_Event_At; State 8/null must not reconcile; PII secret marker must not appear in stored execution data.
 - No live report GET, workflow change, GET enablement, hard-lock change or activation is authorized at this stage.
+
+# NEXT ACTION — implement and test the minimal receipt timestamp patch (2026-11-19)
+
+- Confirm exact latest owner/agent execution rules before any live workflow edit; no execution should be inferred from documentation.
+- The patch is limited to three locations:
+  1. Poller `Build SMS.ir Authenticated Receipt Request`: preserve missing/invalid provider DeliveryDateTime as null; never use poll time.
+  2. Receipt Reconciler `Normalize and Validate Provider Delivery Receipt`: allow null Provider_Event_At only for fully authenticated SMS.ir report-lookup mode; preserve signed callback requirements; remove the Date.now fallback in the safe receipt object.
+  3. Receipt Reconciler `Update Attempt From Verified Receipt`: remove `Request_Finished_At` from the update mapping; retain `Receipt_Reconciled_At`.
+- Queue update already writes blank Delivered_At when Provider_Event_At is absent; keep this behavior.
+- Keep manual Poller branch synthetic-only; non-synthetic manual branch must remain blocked. Live report GET only through the restricted production caller after exact accepted Attempt/Message_ID.
+- Preserve Poller/Sender Adapter settings: production success/error execution data not saved; execution progress false. Do not rely on Enterprise-only Redaction.
+- Then run only the synthetic Poller/Receipt Reconciler integration cases: null/valid/invalid/future DeliveryDateTime, State 1–8/null, Message_ID mismatch, both HTTP/API failure paths, signed callback event-time requirement, queue Delivered_At, Request_Finished_At preservation, and synthetic cleanup.
+- Do not enable GET/POST nodes, change hard locks, read a live report or send SMS during this patch.
