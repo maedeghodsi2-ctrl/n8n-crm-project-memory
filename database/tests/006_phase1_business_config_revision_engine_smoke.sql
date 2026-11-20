@@ -197,12 +197,6 @@ BEGIN
   RAISE EXCEPTION 'M006 smoke: non-DRAFT revision was mutable: %',v_result;
  END IF;
 
- INSERT INTO pg_temp.m006_config_test_context(business_id,invalid_revision_id)
- SELECT v_business,(
-  SELECT revision_id FROM crm_control.business_config_revisions
-  WHERE business_id=v_business AND revision_status='CANCELLED'
-  ORDER BY revision_sequence DESC LIMIT 1
- );
 END;
 $create_draft$;
 RESET SESSION AUTHORIZATION;
