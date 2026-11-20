@@ -1,3 +1,14 @@
+## LATEST ARCHITECTURE DEFAULTS / CONTINUATION — 2026-11-20
+
+Read `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md` before continuing Package A. Owner clarification: do not return routine technical parameters to the owner; choose the simplest structurally compatible V1 while preserving safety/capabilities.
+
+A1–A6 are selected as engineering defaults. `004a_business_registry` is already physically represented in repo SQL, checksum and explicit sandbox Apply/Rollback lists. Legacy 005 poll prototype remains excluded. Retention uses bounded 90-day content / 30-day resolved diagnostics / 365-day audit tiers, disables durable intake answer/audit storage and preserves explicit customer erasure/hold behavior.
+
+Next: reconcile any stale Package A baseline/plan gate language, finish M005/M006 only in disposable PostgreSQL 17.11, run finite acceptance tests and explicit rollback/CI rehearsal. The remaining legacy Business_ID import item is evidence-gated, not owner-preference-gated. Then continue B → C1 → D → B activation → C2 → separate Answer Core integration.
+
+Main `bale_crm 2` remains inactive/unpublished/unchanged; Phase 4 remains paused. No live database/source/Sheet/Qdrant/provider/credential/deployment or workflow changes are implied by this documentation checkpoint.
+
+---
 ## LATEST CRM DELTA VALIDATOR REGRESSION — 2026-11-20
 
 The isolated Answer Core pilot now includes fixture-only tests for prohibited customer-state paths, invalid quote provenance, and duplicate candidate proposals. Executions 5173 and 5174 rejected the invalid path/quote; 5175 retained one of two identical proposals and recorded the other as a duplicate no-op; 5176 restored and passed the baseline Product + Service fixture. Full details: `PHASE1_ANSWER_CORE_SYNTHETIC_CRM_DELTA_PILOT_REPORT_2026-11-20_FA.md`.
