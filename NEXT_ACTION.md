@@ -4181,3 +4181,15 @@ Keep next work intentionally narrow: do not build more nodes, add more tests, or
 - Active fix: Poller Build SMS.ir Authenticated Receipt Request must preserve provider_event_at=null when provider DeliveryDateTime is absent; include timestamp status in attestation. Parent Reconciler must allow null only for authenticated report lookup with status=absent, preserve null, and remove all Date.now fallback. Other receipt sources still require their provider event timestamp.
 - Ensure Receipt_Received_At is always platform observation time; Queue Delivered_At is blank unless a valid provider event timestamp exists.
 - TS-01…TS-23 passed 23/23 in isolated reference evaluation. Next test is a synthetic Poller→Reconciler integration with injected timestamp-present, timestamp-absent and invalid-timestamp fixtures plus cleanup count zero. Do not edit workflows or activate report GET until the platform-owner release packet authorizes physical changes.
+
+# NEXT ACTION — latest consolidated receipt patch (2026-11-19)
+
+This section supersedes earlier NEXT_ACTION entries that described a three-location patch or said Queue Delivered_At already writes an empty string for a missing provider timestamp.
+
+The exact four-node patch is:
+1. Poller `Build SMS.ir Authenticated Receipt Request`: provider event timestamp is the valid provider timestamp or null; Receipt_Received_At is platform observation time.
+2. Receipt Reconciler `Normalize and Validate Provider Delivery Receipt`: exclude provider_event_at from unconditional nonempty fields; allow null only for a fully matched authenticated_report_lookup; keep it mandatory for signed callback/synthetic signed fixture; remove Date.now fallback from normalized safe object.
+3. Receipt Reconciler `Update Queue From Verified Receipt`: change Delivered_At mapping to write provider_event_at only when normalized_status is delivered AND provider_event_at is non-empty/valid; otherwise write empty string. Current mapping returns actual null for delivered + missing timestamp.
+4. Receipt Reconciler `Update Attempt From Verified Receipt`: remove Request_Finished_At from mapping; retain separate Receipt_Reconciled_At.
+
+Reference checks: TS 25/25 + AF 4/4 + QF 4/4 = **33/33**. They verify intended patch behavior only; no n8n node was changed or run. Keep all GET/POST nodes and hard locks unchanged, and do not fetch a live report or send SMS. The refined static privacy-path assessment is: manual Poller path synthetic-only; live GET behind production child-call and current hard locks; production execution save success/error none + progress false; Enterprise-only Redaction is not a required dependency.
