@@ -112,3 +112,44 @@ Do not rename or remove these commands. The regulatory reference additionally me
 5. Keep all customer sends disabled until the above gates pass. No live customer test is permitted as a substitute for these proofs.
 
 **Current decision:** owner-device connectivity = PASS (owner-confirmed delivery); customer/service lifecycle dispatch = BLOCKED pending route-purpose-recipient eligibility and opt-out-policy evidence.
+
+
+## 9. Implemented Message_Class persistence and sender policy-scope enforcement — 2026-11-20
+
+This section records an internal n8n hardening change. It does **not** declare the real SMS.ir sender line or account approved for service messaging.
+
+### Data contract and workflow changes
+- Added the string column `Message_Class` to `Phase4_Message_Attempts`. The table contained 0 rows at migration time; the change is additive.
+- Main Phase 4 now requires a non-empty `Provider_Message_Class` before it builds an operational Attempt, persists it as `Message_Class`, and verifies the exact value on readback.
+- The Attempt handoff also carries `provider_message_class` into the customer Sender Adapter.
+- Sender Adapter's line resolver now parses `Message_Policy_Scope_JSON` using this versioned structure:
+
+```json
+{
+  "schema_version": "1.0",
+  "allowed_message_classes": [
+    "customer_requested_service_reminder"
+  ]
+}
+```
+
+- The resolver requires a non-empty, well-formed, duplicate-free `allowed_message_classes` array and exact membership of the requested `provider_message_class`. Missing class, missing/malformed JSON, duplicate classes, or a class outside the allowlist all fail closed.
+- The final outbound contract independently requires both the requested class and `message_policy_scope_verified=true`; resolver rejection reasons are preserved through the final contract output.
+- `Bulk_Eligible=true` remains only a method gate. It does not imply that every message class or recipient type is eligible.
+- The synthetic fixture's default allowed class is `customer_requested_service_reminder`. This is only a fixture contract and is not a real provider approval.
+
+### Test evidence
+- Execution **5265**: sender contract matrix **12/12 PASS**. The two new cases specifically reject a missing message class and an unverified message-policy scope. The two valid method contracts (Bulk and Verify) reached only the static hard lock.
+- Execution **5266**: real Resolver integration, positive case **1/1 PASS**. The requested `customer_requested_service_reminder` was present in the synthetic line's allowed class list; the contract passed and then stopped at the static hard lock. No provider call.
+- Execution **5268**: real Resolver integration, negative case **1/1 PASS**. The same synthetic Bulk-eligible line was asked to send `marketing_promotion`, which was absent from the scope. Resolver returned `outbound_message_class_not_approved_by_sender_policy`; the contract was rejected before provider I/O.
+- Executions 5266 and 5268 each also completed the existing synthetic parent-attempt no-send assertion **1/1 PASS** and verified cleanup.
+- After test cleanup, readback counts are all **0** for `Phase4_Outbound_Line_Registry`, `Phase4_Contact_Permissions`, `Phase4_Message_Attempts`, `Phase4_Message_Template_Registry`, and `Phase4_Business_Config_Registry`.
+- No provider API call, customer SMS, or production data row was created by these tests.
+
+### Safety state and remaining gates
+- Main Phase 4 workflow and customer Sender Adapter remain inactive.
+- Customer Sender Adapter still has `manual_send_authorized=false`; its Sandbox and Production POST nodes remain disabled.
+- The owner-device send workflow remains inactive and its Production POST node remains disabled.
+- No actual SMS.ir sender-line or message-policy scope row has been inserted. The account's real sender route remains Advertising unless SMS.ir confirms otherwise.
+- Recipient reachability remains a separate unimplemented provider-evidence gate. A valid message class must **not** imply the line can reach advertising-blocked recipients.
+- Service/transactional route approval, recipient blacklist scope, provider plan/tariff, and regulatory/provider unsubscribe handling remain unresolved. Customer dispatch therefore remains **BLOCKED**.
