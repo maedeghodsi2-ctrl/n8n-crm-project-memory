@@ -158,11 +158,12 @@ These are isolated synthetic contract/reference checks only. They did not call S
 
 ## 10. Report Poller privacy and timestamp gate
 
-The dedicated read-only audit `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md` found two blockers before any live `GET /v1/send/{messageId}`:
-- Raw report response contains destination Mobile and MessageText before the later PII-stripping node. Poller currently saves manual executions; no explicit redaction policy is set. Do not manually run a live report GET until this path is configured not to retain raw data, or a deployed-version redaction policy is proven on the HTTP node output.
-- If the provider's nullable DeliveryDateTime is absent, the Poller builder and parent Receipt Reconciler currently substitute poll/processing time as Provider_Event_At. Preserve it as null/blank, and use Receipt_Received_At for observation time. Queue Delivered_At must remain blank if the provider supplied no delivery timestamp.
-
-A synthetic audit with ten cases passed 10/10 as a defect-detection suite; timestamp fallback was reproduced for missing timestamps, and unknown/null states remained unreconciled/blocked. These are not workflow integration results. No live report was fetched, and all report GET nodes remain disabled.
+The dedicated audit `PHASE4_SMSIR_REPORT_POLL_PII_RETENTION_AND_EVENT_TIMESTAMP_AUDIT_DRAFT_2026-11-19.md` was refined after a full trigger-to-GET graph check:
+- Poller's manual trigger is synthetic-only; the non-synthetic sub-workflow path is stopped by the current false report-authorization hard lock. Sender Adapter is the only caller and is also protected by its false send lock and disabled POST nodes. Thus no current manual path reaches the live GET, and `saveManualExecutions=true` is not a current PII exposure.
+- Keep the future release condition: manual path stays synthetic-only; production success/error execution data remain unsaved and progress saving false; no raw provider payload is logged or returned. n8n redaction is Enterprise-only and does not remove stored DB content.
+- The active event-time defect remains: absent DeliveryDateTime is replaced by poll/processing time in Poller and parent Reconciler. Keep Provider_Event_At null for authenticated lookup when absent; Receipt_Received_At is observation time; Delivered_At stays blank without provider time.
+- A second timestamp defect was found: Receipt Reconciler overwrites Attempt.Request_Finished_At (the original send-request completion time) with Receipt_Received_At. Remove that assignment; preserve existing Request_Finished_At and use Receipt_Reconciled_At for reconciliation.
+- Proposed semantics reference tests passed TS-01…TS-23 (23/23) and AT-01…AT-06 (6/6), total 29/29. These do not execute n8n or fetch a live report. Both report GET nodes remain disabled.
 
 ## 11. Current report path and nullable event-time correction
 
