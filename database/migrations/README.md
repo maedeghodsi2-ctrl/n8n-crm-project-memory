@@ -2,6 +2,14 @@
 - `PHASE1_BALE_POLL_ACK_CURSOR_006_SOURCE_REVIEW_2026-11-10.md` — provisional safe-ack, durable conflict, cross-cursor gap and poll-failure source review.
 - `PHASE1_BALE_POLL_ADAPTER_N8N_WORKFLOW_DESIGN_2026-11-10.md` — separate inactive receive-only n8n workflow architecture; not implemented.
 
+## Current V1 addition — 004a Business Registry
+
+The source sequence is 001 → 002 → 003 → 004 → **004a_business_registry**. Migration 004a adds the Business Registry identity root, direct tenant-root foreign keys, the identity_operations composite scope foreign key, count-only reconciliation preflight and Business/Channel active-state fencing. The four foreign keys are NOT VALID for legacy rows but enforce new/updated rows; validate only after the authoritative Business_ID import manifest is reconciled.
+
+Migration 004a inserts no real Business_ID and exposes no normal lifecycle write API. M005 still owns the retained lifecycle event ledger, Business/Platform retention namespaces, first-platform policy bootstrap and ordinary lifecycle APIs. The existing unmanifested `005_phase1_provider_update_poll_state.sql` and rollback files are **excluded**, remain untouched, and are not the planned retention M005.
+
+---
+
 # Phase 1 — Canonical PostgreSQL migration package
 
 **Status: SQL draft, validated in isolated CI only. No migration has been applied to live `crm_state`. PostgreSQL 17.11 sequential apply/smoke/rollback and Migration 004 two-session concurrency have passed in ephemeral GitHub Actions services.**

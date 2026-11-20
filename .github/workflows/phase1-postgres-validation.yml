@@ -2,6 +2,8 @@ name: Phase 1 PostgreSQL 17 validation
 
 on:
   push:
+    branches:
+      - main
     paths:
       - "database/migrations/**"
       - "database/functions/**"
@@ -79,6 +81,7 @@ jobs:
               ("002_phase1_atomic_runtime_functions.sql", "002_phase1_atomic_runtime_functions"),
               ("003_phase1_provider_update_ordering.sql", "003_phase1_provider_update_ordering"),
               ("004_phase1_identity_lifecycle.sql", "004_phase1_identity_lifecycle"),
+              ("004a_business_registry.sql", "004a_business_registry"),
           ]
           for filename, migration_id in migrations:
               path = Path("database/migrations") / filename
@@ -100,19 +103,20 @@ jobs:
               print(f"CHECKSUM PASS {migration_id} {computed}")
           PY
 
-      - name: Apply migrations 001 to 004
+      - name: Apply migrations 001 to 004a
         run: |
           set -euo pipefail
           for migration in \
             001_phase1_canonical_runtime_schema.sql \
             002_phase1_atomic_runtime_functions.sql \
             003_phase1_provider_update_ordering.sql \
-            004_phase1_identity_lifecycle.sql; do
+            004_phase1_identity_lifecycle.sql \
+            004a_business_registry.sql; do
             echo "::group::Apply $migration"
             psql -v ON_ERROR_STOP=1 -f "database/migrations/$migration"
             echo "::endgroup::"
           done
-          test "$(psql -Atqc "SELECT count(*) FROM crm_control.schema_migrations")" = "4"
+          test "$(psql -Atqc "SELECT count(*) FROM crm_control.schema_migrations")" = "5"
 
       - name: Run rollback-only smoke fixtures
         run: |
@@ -120,7 +124,8 @@ jobs:
           for fixture in \
             002_phase1_atomic_runtime_api_smoke.sql \
             003_phase1_provider_update_ordering_smoke.sql \
-            004_phase1_identity_lifecycle_smoke.sql; do
+            004_phase1_identity_lifecycle_smoke.sql \
+            004a_business_registry_smoke.sql; do
             echo "::group::Smoke $fixture"
             psql -v ON_ERROR_STOP=1 -f "database/tests/$fixture"
             echo "::endgroup::"
@@ -130,6 +135,7 @@ jobs:
         run: |
           set -euo pipefail
           for migration in \
+            004a_business_registry.rollback.sql \
             004_phase1_identity_lifecycle.rollback.sql \
             003_phase1_provider_update_ordering.rollback.sql \
             002_phase1_atomic_runtime_functions.rollback.sql \
@@ -140,7 +146,7 @@ jobs:
           done
           remaining="$(psql -Atqc "SELECT count(*) FROM pg_namespace WHERE nspname IN ('crm_control','crm_identity','crm_runtime')")"
           test "$remaining" = "0"
-          echo "PASS: reverse rollback removed the four-migration sandbox schemas"
+          echo "PASS: reverse rollback removed the five-migration sandbox schemas"
 
       - name: Confirm sandbox has no Phase 1 objects
         run: |
@@ -214,6 +220,7 @@ jobs:
               ("002_phase1_atomic_runtime_functions.sql", "002_phase1_atomic_runtime_functions"),
               ("003_phase1_provider_update_ordering.sql", "003_phase1_provider_update_ordering"),
               ("004_phase1_identity_lifecycle.sql", "004_phase1_identity_lifecycle"),
+              ("004a_business_registry.sql", "004a_business_registry"),
           ]
           for filename, migration_id in migrations:
               path = Path("database/migrations") / filename
@@ -233,19 +240,20 @@ jobs:
               print(f"CHECKSUM PASS {migration_id} {computed}")
           PY
 
-      - name: Apply migrations 001 to 004
+      - name: Apply migrations 001 to 004a
         run: |
           set -euo pipefail
           for migration in \
             001_phase1_canonical_runtime_schema.sql \
             002_phase1_atomic_runtime_functions.sql \
             003_phase1_provider_update_ordering.sql \
-            004_phase1_identity_lifecycle.sql; do
+            004_phase1_identity_lifecycle.sql \
+            004a_business_registry.sql; do
             echo "::group::Apply $migration"
             psql -v ON_ERROR_STOP=1 -f "database/migrations/$migration"
             echo "::endgroup::"
           done
-          test "$(psql -Atqc "SELECT count(*) FROM crm_control.schema_migrations")" = "4"
+          test "$(psql -Atqc "SELECT count(*) FROM crm_control.schema_migrations")" = "5"
 
       - name: Run rollback-only smoke prerequisites
         run: |
@@ -253,7 +261,8 @@ jobs:
           for fixture in \
             002_phase1_atomic_runtime_api_smoke.sql \
             003_phase1_provider_update_ordering_smoke.sql \
-            004_phase1_identity_lifecycle_smoke.sql; do
+            004_phase1_identity_lifecycle_smoke.sql \
+            004a_business_registry_smoke.sql; do
             echo "::group::Smoke $fixture"
             psql -v ON_ERROR_STOP=1 -f "database/tests/$fixture"
             echo "::endgroup::"

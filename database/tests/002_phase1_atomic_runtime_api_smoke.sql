@@ -31,6 +31,9 @@ DECLARE
     v_provider_event_at timestamptz := pg_catalog.clock_timestamp();
 BEGIN
     -- Synthetic-only tenant/channel/account and verified platform identity.
+    INSERT INTO crm_control.business_registry (business_id, business_status, creation_reference)
+    VALUES ('SYNTHETIC_PHASE1', 'ACTIVE', 'synthetic:fixture:002');
+
     INSERT INTO crm_control.channel_accounts (
         business_id, channel, channel_account_id, provider_account_id,
         credential_reference, enabled, verification_status, verified_at,
@@ -817,7 +820,8 @@ BEGIN;
 SET LOCAL ROLE crm_owner;
 DO $cleanup_verify$
 BEGIN
-    IF EXISTS (SELECT 1 FROM crm_control.channel_accounts WHERE business_id = 'SYNTHETIC_PHASE1')
+    IF EXISTS (SELECT 1 FROM crm_control.business_registry WHERE business_id = 'SYNTHETIC_PHASE1')
+       OR EXISTS (SELECT 1 FROM crm_control.channel_accounts WHERE business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_identity.customer_channel_identities WHERE business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_runtime.conversation_state WHERE business_id = 'SYNTHETIC_PHASE1')
        OR EXISTS (SELECT 1 FROM crm_runtime.inbound_messages WHERE business_id = 'SYNTHETIC_PHASE1')

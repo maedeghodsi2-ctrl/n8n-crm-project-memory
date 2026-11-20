@@ -1,5 +1,12 @@
 # Disposable PostgreSQL 17.11 validation sandbox
 
+## V1 Package A addendum — migration 004a
+
+The current V1 rehearsal sequence is **001 → 002 → 003 → 004 → 004a_business_registry**. The additive migration creates an empty canonical Business Registry, enforces new/updated tenant rows with NOT VALID foreign keys, adds exact identity-operation scope integrity, and blocks channel enablement unless Business_Status is ACTIVE. Its rollback refuses to remove any registered Business_ID.
+
+The PowerShell scripts and GitHub Actions matrix include 004a. Historical CI run records below describe the earlier 001–004 source revision; the new PR run must pass before 004a is marked validated. No live database or real Business_ID import is part of this step.
+
+
 This package prepares a separate PostgreSQL cluster for Phase 1 migration rehearsal. It does not connect to, mount, or reuse the existing `crm_state` database, the main `crm-postgres` service, or the n8n Docker network.
 
 ## Isolation controls
@@ -18,7 +25,7 @@ The database is disposable. Removing the container removes the tmpfs data. Do no
 
 ## PowerShell sequence
 
-Run these commands from a local clone of this repository. The file-only verification step checks the normalized SHA-256 of all four exact migration files and does not require Docker:
+Run these commands from a local clone of this repository. The file-only verification step checks the normalized SHA-256 of all five exact migration files and does not require Docker:
 
 ```powershell
 .\database\sandbox\Verify-Phase1MigrationFiles.ps1
@@ -27,7 +34,7 @@ Run these commands from a local clone of this repository. The file-only verifica
 .\database\sandbox\Run-Phase1SmokeTests.ps1
 ```
 
-The apply and rollback scripts require exact typed confirmations. Before applying, the script checks all four GitHub-frozen migration checksums, and after applying or before smoke/rollback it compares the database migration ledger against the approved checksums. Apply order is 001 → 002 → 003 → 004. The identity lifecycle fixture runs after migrations 001–004. Smoke tests run with `psql -v ON_ERROR_STOP=1` and the fixtures roll back their synthetic data.
+The apply and rollback scripts require exact typed confirmations. Before applying, the script checks all four GitHub-frozen migration checksums, and after applying or before smoke/rollback it compares the database migration ledger against the approved checksums. Current apply order is 001 → 002 → 003 → 004 → 004a_business_registry. The identity lifecycle fixture runs after migrations 001–004. Smoke tests run with `psql -v ON_ERROR_STOP=1` and the fixtures roll back their synthetic data.
 
 Then run both bounded two-session rehearsals in the disposable database: [provider update ordering](../tests/003_phase1_provider_update_ordering_concurrency_runbook.md) and [identity/ingress/outbox ordering](../tests/004_phase1_identity_lifecycle_concurrency_runbook.md). The latter covers accept-vs-rebind, concurrent provision idempotency, and outbox claim-vs-rebind; neither runbook is executed by the scripts above.
 
