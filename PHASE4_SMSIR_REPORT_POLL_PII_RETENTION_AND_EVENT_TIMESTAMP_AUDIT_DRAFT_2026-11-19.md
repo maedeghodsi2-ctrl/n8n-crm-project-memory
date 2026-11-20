@@ -329,3 +329,56 @@ The minimum changes, pending platform-owner/runtime gate approval, are:
 6. Run the existing synthetic Poller→Reconciler acceptance test with injected timestamp-present, timestamp-absent and invalid-timestamp fixtures. Verify cleanup count zero. Do not enable live GET.
 
 No workflow or node was changed as part of this specification.
+
+
+## 14. Final minimal patch shape — four existing node mappings only
+
+The latest read-only node review expands the timestamp fix to four existing nodes. No new table, field or workflow is needed.
+
+### A. Poller — Build SMS.ir Authenticated Receipt Request
+
+Replace the fallback-to-now behavior with a nullable conversion:
+```js
+const now = new Date().toISOString();
+const parsed = r.delivery_time && Number.isFinite(Date.parse(r.delivery_time))
+  ? new Date(Date.parse(r.delivery_time)).toISOString()
+  : null;
+...
+provider_event_at: parsed,
+receipt_received_at: now,
+```
+The Poller normalizer should keep valid `DeliveryDateTime` as ISO; missing/invalid/out-of-range values remain null. The status state mapping is independent of event timestamp availability.
+
+### B. Reconciler — Normalize and Validate Provider Delivery Receipt
+
+- Remove `provider_event_at` from the unconditional required-field loop.
+- In `pollMode`, allow null/empty provider event time, but reject a non-empty malformed date.
+- Outside `pollMode`, preserve the current signed-callback/synthetic event-time requirement.
+- In the normalized `safe` object, set the event time to a valid parsed ISO timestamp or null. Never use `Date.now()`/current time as a fallback for Provider_Event_At.
+- Continue setting `receipt_received_at` to platform observation time.
+
+### C. Reconciler — Update Queue From Verified Receipt
+
+Current mapping:
+```js
+{{ $json.normalized_status === "delivered" ? $json.provider_event_at : "" }}
+```
+This evaluates to actual `null` (not an empty string) for delivered + missing event time. Replace it with:
+```js
+{{ $json.normalized_status === "delivered" && $json.provider_event_at ? $json.provider_event_at : "" }}
+```
+This preserves a real provider event time and explicitly writes blank otherwise.
+
+### D. Reconciler — Update Attempt From Verified Receipt
+
+Remove the `Request_Finished_At` property from the update mapping. Sender Adapter owns the provider request completion timestamp and the receipt reconciliation process must not overwrite it. Retain `Receipt_Reconciled_At=$now` and the existing receipt claim fields.
+
+### QF local checks
+
+QF-01…QF-04 passed 4/4:
+- current mapping returns null for delivered + missing event time (the defect);
+- proposed mapping writes an empty string;
+- a valid provider timestamp is retained;
+- a pending/failed state never writes Delivered_At.
+
+Combined intended-patch contract checks: TS 25/25 + AF 4/4 + QF 4/4 = **33/33**. None of these checks executed n8n nodes; actual workflow code and settings remain unchanged.
