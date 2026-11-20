@@ -1,3 +1,10 @@
+## SUPERSEDING ENGINEERING DEFAULTS — 2026-11-20
+
+The platform owner has instructed engineering to choose routine technical defaults from the existing architecture and structural constraints, selecting the simplest effective V1 without removing required capability. This document's older wording that sends routine A1–A6 settings, retention tiers, role names or migration labels back to the owner is superseded by `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md`.
+
+Do not ask the owner to complete a technical decision form. Use the selected defaults in that addendum. Only evidence-dependent items (especially a trusted legacy Business_ID import manifest) or a real external legal/business requirement remain gates. No live migration, purge, source access, production activation or provider send/receive is implied.
+
+---
 # Phase 1 + Phase 4 — Canonical Business Registry, M005 Retention and M006 Polling Baseline v1
 
 **Date:** 2026-11-19  
