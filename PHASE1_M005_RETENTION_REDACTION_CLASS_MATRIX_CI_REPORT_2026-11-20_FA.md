@@ -2,7 +2,7 @@
 
 ## نتیجه
 
-<badge color="success">PASS — هر ۳ job</badge>
+**نتیجه: PASS — هر ۳ job**
 
 PR #5 با عنوان `test(phase1): run complete M005 retention redaction matrix in CI` در شاخهٔ اصلی ادغام شد.
 
