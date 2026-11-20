@@ -714,3 +714,10 @@ Fresh read-only source audit execution 5101 failed at Read Business_Profile Only
 - Synthetic method-aware checks passed 22/22. Not a live SMS.ir or n8n test.
 - Production GET preflight still only proves authenticated credit/line read access. Raw credit value 10 remains semantically unverified for this account; GET /line returned one numeric line (identity remains masked). Internal Outbound Line and Template Registries were previously observed at zero rows; no refreshed registry read was performed in this pass.
 - Sender POST nodes disabled; manual_send_authorized=false; no SMS sent. No registry, workflow, credential, permission, DB or provider state changed.
+
+# CURRENT STATE ADDENDUM — operator self-test authorization separated from customer consent (2026-11-19)
+
+- The one-time personal-device test now uses a dedicated platform-owner test approval bound to the exact destination and preview; it must not use or create a Phase4_Contact_Permissions customer row.
+- Owner destination ownership, the exact one-time approval, provider account/service-route policy, and atomic dispatch reservation are separate gates.
+- Added four isolated reference checks for this boundary; 4/4 passed. Combined with the 22 method-aware SMS.ir checks, 26/26 reference checks passed. Not a live provider or n8n test.
+- No customer permission row, registry record, workflow, provider request, database or credential was changed. Sender POST remains disabled and manual_send_authorized=false.
