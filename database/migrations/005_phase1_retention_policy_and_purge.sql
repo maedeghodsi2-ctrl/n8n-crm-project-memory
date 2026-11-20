@@ -546,25 +546,6 @@ BEGIN
 END;
 $triggers$;
 
-CREATE TRIGGER inbound_messages_retention_children
-AFTER UPDATE OF processing_status ON crm_runtime.inbound_messages
-FOR EACH ROW EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
-CREATE TRIGGER provider_update_journal_retention_children
-AFTER UPDATE OF handling_status ON crm_runtime.provider_update_journal
-FOR EACH ROW EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
-CREATE TRIGGER response_results_retention_children
-AFTER UPDATE OF retention_terminal_at ON crm_runtime.response_results
-FOR EACH ROW EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
-CREATE TRIGGER outbound_outbox_retention_children
-AFTER UPDATE OF send_status ON crm_runtime.outbound_outbox
-FOR EACH ROW EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
-CREATE TRIGGER outbound_receipts_retention_children
-AFTER UPDATE OF apply_status ON crm_runtime.outbound_delivery_receipts
-FOR EACH ROW EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
-CREATE TRIGGER customer_state_events_retention_children
-AFTER UPDATE OF merge_status ON crm_runtime.customer_state_events
-FOR EACH ROW EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
-
 -- Existing registry rows are bootstrapped before the future-insert trigger is enabled.
 DO $seed_existing$
 DECLARE b record; v_platform_policy uuid;
@@ -638,7 +619,7 @@ RETURNS void LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog
 AS $function$
 BEGIN
- IF NOT pg_catalog.pg_has_role(session_user,p_role,'MEMBER') THEN
+ IF NOT pg_catalog.pg_has_role(session_user,p_role::name,'MEMBER') THEN
   RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='required platform capability is not held by the authenticated database principal';
  END IF;
 END;
@@ -655,6 +636,7 @@ BEGIN
  OR pg_catalog.btrim(coalesce(p_creation_reference,''))='' OR pg_catalog.length(p_creation_reference)>500 THEN
   RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='request key and creation reference are required and bounded';
  END IF;
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext(p_request_key));
  v_fp:=pg_catalog.md5(p_request_key||'|'||p_creation_reference);
  SELECT * INTO v_existing FROM crm_control.business_registry WHERE registration_request_key=p_request_key FOR UPDATE;
  IF FOUND THEN
@@ -698,6 +680,13 @@ BEGIN
  END IF;
  SELECT * INTO v_business FROM crm_control.business_registry WHERE business_id=p_business_id FOR UPDATE;
  IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','business_not_found'); END IF;
+ -- Re-check the idempotency key after taking the row lock so concurrent exact replay returns the committed event.
+ SELECT * INTO v_existing FROM crm_control.business_lifecycle_events
+ WHERE business_id=p_business_id AND idempotency_key=p_idempotency_key;
+ IF FOUND THEN
+  IF v_existing.request_fingerprint<>v_fp THEN RETURN pg_catalog.jsonb_build_object('outcome','idempotency_conflict'); END IF;
+  RETURN pg_catalog.jsonb_build_object('outcome','duplicate_noop','event_id',v_existing.event_id,'new_status',v_existing.new_status);
+ END IF;
  IF v_business.lifecycle_version<>p_expected_lifecycle_version THEN
   RETURN pg_catalog.jsonb_build_object('outcome','version_conflict','current_version',v_business.lifecycle_version);
  END IF;
