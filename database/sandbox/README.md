@@ -1,8 +1,16 @@
-## Latest M005 lifecycle/retention CI — 2026-11-20
+## Latest M005 redaction-matrix CI — 2026-11-20
 
-PR #4 merged `005_phase1_retention_policy_and_purge.sql` (`75498c72afb4bda3a59facb434166cb5289c21fa`). Normalized migration SHA-256: `7df523759b6e0efdb647543c44a828faba74b6958d80452f94f189f5f87f4fd2`. GitHub Actions run `44718103678` / #51 completed SUCCESS: PostgreSQL 17.11 apply 001–005, rollback-only Smoke, reverse rollback 005→001 and clean-schema verification; two-session identity/ingress/outbox, provider ordering and M005 registration/lifecycle CAS concurrency; Windows PowerShell 5.1 parse/checksum and PowerShell 7 checksum. Full report: `PHASE1_M005_RETENTION_LIFECYCLE_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
+PR #5 merged: `e69d0241a16c5939222c4a75aea0688239163da9`. GitHub Actions run [44721655340](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44721655340), run #61, PASS across all 3 jobs. The rollback-only matrix executes all 17 active Business retention classes plus Platform governance (18 total), checks redaction/preserved metadata and verifies unresolved/unknown records—including a review-required provider receipt—remain unexpired and unredacted. PostgreSQL 17.11 apply/rollback/clean schema, concurrency suites, and Windows PowerShell 5.1/7 checks all PASS.
 
-M005 has not been applied to live `crm_state`. This CI does not replace local PowerShell/Docker rehearsal; Remote Desktop Commander was disconnected during this work. Smoke currently validates one Business redaction class (identity operation) plus Platform governance redaction; all active class-specific payload/conflict/receipt/customer-state branches still need individual fixtures before live activation.
+Current normalized M005 SHA-256: `606720a46107644d3cb83bed92d8848993452e0a7ecc6c3e826b6b6ccf1e6d0a`. PR #5 also synchronized this checksum in the migration ledger and PowerShell allowlist after the current M005 `[redacted]` response marker refinement. The original PR #4 report retains the checksum valid for that historical revision. Full report: `PHASE1_M005_RETENTION_REDACTION_CLASS_MATRIX_CI_REPORT_2026-11-20_FA.md`.
+
+M005 has not been applied to live `crm_state`. This is GitHub-hosted ephemeral CI only; local Docker rehearsal was not run because Remote Desktop Commander was disconnected. No live CRM, n8n, Sheet, Qdrant, provider, credential, production grant or deployment changes occurred.
+
+---
+
+## Earlier M005 lifecycle/retention CI — 2026-11-20
+
+PR #4 merged the initial `005_phase1_retention_policy_and_purge.sql` revision (`75498c72afb4bda3a59facb434166cb5289c21fa`). At that revision, normalized migration SHA-256 was `7df523759b6e0efdb647543c44a828faba74b6958d80452f94f189f5f87f4fd2`. Run `44718103678` / #51 passed the initial PostgreSQL 17.11, concurrency and Windows checks. This is the historical PR #4 validation record; current checksum and all-class coverage are recorded above.
 
 ---
 
