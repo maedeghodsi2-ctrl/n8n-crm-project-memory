@@ -7,6 +7,8 @@ $script:Phase1ExpectedChecksums = @{
     "004_phase1_identity_lifecycle" = "db7d87d53c93724dc2314b9c6bb29c8d45ef9d7af5ff4236ebb43573c5be37d7"
     "004a_business_registry" = "01195a1ec9aa86274a4cfbb9d6dc583699f3398c3a5e7a9b31af00e5834a6b8a"
     "005_phase1_retention_policy_and_purge" = "606720a46107644d3cb83bed92d8848993452e0a7ecc6c3e826b6b6ccf1e6d0a"
+    "006_phase1_business_config_revision_engine" = "ac1dd77f9191b765158083cbae03c2c5e14daffcf3a862c8f849ae861daeaf72"
+    "007_phase1_business_config_guarded_evidence_and_pinning" = "67cb969c6932e3bc57d699ef197cb07915fc7c790559e037705e76f0f1f34f55"
 }
 
 function Invoke-Phase1Compose {
@@ -88,6 +90,8 @@ function Assert-Phase1MigrationChecksums {
         "004_phase1_identity_lifecycle" = "database/migrations/004_phase1_identity_lifecycle.sql"
         "004a_business_registry" = "database/migrations/004a_business_registry.sql"
         "005_phase1_retention_policy_and_purge" = "database/migrations/005_phase1_retention_policy_and_purge.sql"
+        "006_phase1_business_config_revision_engine" = "database/migrations/006_phase1_business_config_revision_engine.sql"
+        "007_phase1_business_config_guarded_evidence_and_pinning" = "database/migrations/007_phase1_business_config_guarded_evidence_and_pinning.sql"
     }
     foreach ($migrationId in @(
         "001_phase1_canonical_runtime_schema",
@@ -95,7 +99,9 @@ function Assert-Phase1MigrationChecksums {
         "003_phase1_provider_update_ordering",
         "004_phase1_identity_lifecycle",
         "004a_business_registry",
-        "005_phase1_retention_policy_and_purge"
+        "005_phase1_retention_policy_and_purge",
+        "006_phase1_business_config_revision_engine",
+        "007_phase1_business_config_guarded_evidence_and_pinning"
     )) {
         $actual = Get-Phase1NormalizedMigrationChecksum -MigrationId $migrationId -RepositoryPath $paths[$migrationId]
         if ($actual -ne $script:Phase1ExpectedChecksums[$migrationId]) {
@@ -115,14 +121,16 @@ function Assert-Phase1SandboxRunning {
 function Assert-Phase1MigrationsInstalled {
     Assert-Phase1SandboxRunning
     Assert-Phase1MigrationChecksums
-    $actual = Get-Phase1SandboxQuery -Sql "SELECT migration_id || '|' || checksum_sha256 FROM crm_control.schema_migrations WHERE migration_id IN ('001_phase1_canonical_runtime_schema','002_phase1_atomic_runtime_functions','003_phase1_provider_update_ordering','004_phase1_identity_lifecycle','004a_business_registry','005_phase1_retention_policy_and_purge') ORDER BY migration_id"
+    $actual = Get-Phase1SandboxQuery -Sql "SELECT migration_id || '|' || checksum_sha256 FROM crm_control.schema_migrations WHERE migration_id IN ('001_phase1_canonical_runtime_schema','002_phase1_atomic_runtime_functions','003_phase1_provider_update_ordering','004_phase1_identity_lifecycle','004a_business_registry','005_phase1_retention_policy_and_purge','006_phase1_business_config_revision_engine','007_phase1_business_config_guarded_evidence_and_pinning') ORDER BY migration_id"
     $expectedRows = @(
         '001_phase1_canonical_runtime_schema',
         '002_phase1_atomic_runtime_functions',
         '003_phase1_provider_update_ordering',
         '004_phase1_identity_lifecycle',
         '004a_business_registry',
-        '005_phase1_retention_policy_and_purge'
+        '005_phase1_retention_policy_and_purge',
+        '006_phase1_business_config_revision_engine',
+        '007_phase1_business_config_guarded_evidence_and_pinning'
     )
     $expected = ($expectedRows | ForEach-Object { $_ + '|' + $script:Phase1ExpectedChecksums[$_] }) -join "`n"
     if ($actual -ne $expected) {
