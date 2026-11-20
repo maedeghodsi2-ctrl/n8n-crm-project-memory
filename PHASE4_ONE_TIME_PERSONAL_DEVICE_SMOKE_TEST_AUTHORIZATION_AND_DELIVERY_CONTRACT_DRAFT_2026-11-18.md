@@ -29,7 +29,7 @@ Therefore API reachability is proven, but no outbound line or message template i
 
 The first live test, if eventually authorized, is one personal-device connectivity test only:
 
-- One recipient, one exact message, one provider method, one approved sender line, one approved template/policy and one durable Attempt.
+- One recipient, one exact message, one provider method, one method-specific approved route (Verify service-route/template binding OR Bulk numeric sender line), one approved policy and one durable Attempt.
 - Production is required for actual handset delivery. Sandbox acceptance is simulation only and is never delivery proof.
 - No bulk recipient list, broadcast, marketing, follow-up sequence, scheduled send, retry, fallback channel, alternate sender line or second message.
 - No inbound receive endpoint is called as part of this test.
@@ -45,13 +45,13 @@ Before any real POST, the operator must receive a final preview showing:
 1. The exact destination (visible to the operator for confirmation, masked in logs).
 2. The exact message text, character count and encoding/segment count.
 3. The exact SMS.ir environment and provider account.
-4. The exact registered sender line identity and provider method.
-5. The exact approved template key/version/provider template reference.
+4. The exact provider route and method: for Verify, the approved service-route/template binding; for single-recipient Bulk, the exact registered numeric sender line.
+5. The exact approved template key/version/provider template reference for Verify; for Bulk, confirm that no template is used.
 6. The estimated one-message charge and the maximum allowed charge.
 7. The exact purpose: one-time personal-device connectivity test.
 8. The warning that provider acceptance is not proof of handset delivery.
 
-The operator must then explicitly approve that exact preview in the current interaction. Any change to recipient, text, sender line, method, provider template, cost, environment or timing invalidates the approval and requires a new preview and approval.
+The operator must then explicitly approve that exact preview in the current interaction. Any change to recipient, text, route/line reference, method, provider template, cost, environment or timing invalidates the approval and requires a new preview and approval.
 
 The user's current "continue" instruction authorizes continued design and diagnostics only; it does not authorize a live SMS send.
 
@@ -68,9 +68,10 @@ The authorization is an ephemeral capability bound to one Attempt, not a reusabl
 | `Provider_Account_Reference` | Exact internally verified account registration |
 | `Recipient_Reference` | Exact permission-resolver reference; never a recipient list |
 | `Message_Fingerprint` | Fingerprint of exact approved message bytes; changed text invalidates approval |
-| `Sender_Line_Reference` | Exact enabled, verified and method-eligible registry record |
-| `Template_Key` / version | Exact enabled, verified, approved and effective registry row |
-| `Provider_Method` | Exact method proven eligible by line + template + provider plan; never inferred |
+| `Provider_Route_Reference` | Exact method-specific route/policy evidence; required for Verify service-route approval and for Bulk line authorization |
+| `Sender_Line_Reference` | For Bulk: exact enabled numeric sender-line registry record matching the request `lineNumber`; for Verify: may be null because Verify has no numeric lineNumber body field; never substitute an arbitrary line |
+| `Template_Key` / version | For Verify: exact enabled, verified, approved and effective provider template; for Bulk: null/not applicable |
+| `Provider_Method` | Exactly `verify` or `bulk_single`; Verify is template/service-route based, Bulk is explicit-line/free-text; never inferred |
 | `Consent_Record_ID` | Current, granted, verified, non-expired, non-suppressed and non-opted-out permission evidence scoped to this test |
 | `Max_Messages` | Exactly 1 |
 | `Max_Attempts` | Exactly 1 |
@@ -103,16 +104,16 @@ Every gate is mandatory and fails closed:
 2. Authorization is unexpired and unused.
 3. Recipient reference resolves to exactly one destination, which the owner confirms is their personal device.
 4. The matching consent/permission record is current, verified, granted, effective, non-expired, not opted out and not suppressed.
-5. One outbound line row exists for the exact SMS.ir Production account, is enabled/verified/effective, and explicitly permits the selected method.
-6. Provider plan and sender identity/line capability are independently evidenced.
-7. One template row exists and is active, verified, provider-approved, effective and unexpired; its locale, channel, provider method, sender line/identity and message class match exactly.
+5. The method-specific route is approved: for Bulk, one outbound line row exists for the exact SMS.ir Production account, matches a current `GET /v1/line` result and is enabled/verified/effective for this purpose; for Verify, verified provider service-route evidence and a panel-approved template binding exist. Do not require a numeric lineNumber in the Verify request.
+6. Provider plan and method eligibility are independently evidenced.
+7. For Verify only, one template row exists and is active, verified, provider-approved, effective and unexpired; its exact provider template ID, parameter schema, channel, locale, purpose and route scope match. For Bulk, no template row is required by that endpoint; the exact text and line/purpose approval are required.
 8. Message policy and opt-out policy references are verified and applicable to this exact content/purpose.
 9. The exact one-message cost and maximum permitted charge are known and within the configured cap. The numeric credit response alone does not satisfy this gate.
-10. The exact preview was shown and matches the stored message fingerprint, recipient reference, line, template and method.
+10. The exact preview was shown and matches the stored message fingerprint, recipient reference, method-specific provider route (Verify template/service route or Bulk numeric line), template where applicable, and method.
 11. The atomic one-time reservation is proven and the durable Attempt is persisted.
 12. No other blocking rule, consent state, provider restriction or rate limit applies.
 
-The current registry row counts (zero outbound-line rows and zero template rows) mean gates 5–8 currently fail. No live recipient permission for this test has been established, and no exact recipient has been supplied. Do not bypass these conditions.
+The current registry row counts (zero outbound-line rows and zero template rows) mean the method-specific route/template evidence is not yet established. A numeric line returned by `GET /v1/line` is relevant to Bulk; it is not a `lineNumber` parameter for Verify. No live recipient permission for this test has been established, and no exact recipient has been supplied. Do not bypass these conditions.
 
 ## 7. Dispatch outcome state machine
 
@@ -196,8 +197,8 @@ These are local reference-rule tests only. They did not call SMS.ir, send any SM
 ## 10. Current stop/go result
 
 - Production API authentication and read access: **PASS** (workflow `oKNd6uVsOgo0wkjB`, execution `5114`).
-- Credit endpoint: **PASS**; returned numeric value 10, meaning/unit/cost not established.
-- Production line endpoint: **PASS**; one line returned, exact identity omitted from this document.
+- Credit endpoint: **PASS**; returned raw numeric value 10. Its account-specific unit/meaning is unverified; do not treat it as a monetary amount or a confirmed SMS count.
+- Production line endpoint: **PASS**; one numeric line returned, exact identity omitted. This may be a Bulk route candidate only after method/purpose verification; it is not required as a numeric body field for Verify.
 - Internal verified outbound line registration: **BLOCKED** (0 rows).
 - Internal approved message template registration: **BLOCKED** (0 rows).
 - Exact one-message price/cost cap: **NOT VERIFIED**.
@@ -207,7 +208,7 @@ These are local reference-rule tests only. They did not call SMS.ir, send any SM
 - Manual send authorization: **FALSE**.
 - Actual SMS sent: **NO**.
 
-**Conclusion:** account connectivity works, but the first personal-device Production test is not yet safe or eligible to send. The next work is operator registration/evidence for the exact returned sender line and one approved message path, plus proving the existing atomic Attempt reservation. Only after those gates can the exact recipient and message preview be requested and the single-send approval collected.
+**Conclusion:** account connectivity works, but the first personal-device Production test is not yet safe or eligible to send. The next work is to establish which route is eligible for this exact test: Verify needs a panel template + service-route/content-purpose evidence; Bulk needs an approved numeric line + free-text content-purpose evidence. Then prove the one-time Attempt reservation. Only after those gates can the exact recipient and message preview be requested and the single-send approval collected.
 
 ## 11. Explicit non-effects
 
@@ -337,3 +338,44 @@ For OBR-01, preserve both session start/barrier/update/commit timestamps and the
 ### Current decision boundary
 
 The 15/15 structural review is complete. OBR-01…OBR-06 are **defined but not run**. No PostgreSQL connection, SQL apply, role/grant, migration, n8n workflow, provider request, Data Table or customer record was touched during this source review.
+
+## 17. DEC-27 correction — SMS.ir method-specific line routing and account evidence (2026-11-19)
+
+This section supersedes any earlier wording in this contract that implies every SMS.ir method must carry a numeric `lineNumber` in the request or that a numeric line returned by `GET /v1/line` is sufficient for Verify.
+
+### Verify method
+- Canonical method: `POST /v1/send/verify`.
+- Request fields: `mobile`, numeric `templateId`, and named `parameters`.
+- There is no `lineNumber` field in the Verify body.
+- SMS.ir's own OTP feature page states that Verify uses templates and service lines; SMS.ir's first-party SDK also exposes `sendVerifyCode(mobile, templateId, parameters)` separately from line-based `sendBulk(..., customLineNumber?)`.
+- Therefore, the internal Outbound Line Registry reference for Verify must attest the approved service route, audience and content purpose. It must not be copied into the Verify request as a numeric line number.
+- A valid panel template does not, by itself, prove that the test content and personal destination fall within the provider-approved purpose/scope.
+
+### Single-recipient Bulk method
+- Canonical method: `POST /v1/send/bulk`.
+- Request requires numeric `lineNumber`, message text and a mobiles array.
+- For the personal smoke test, the array must contain exactly one destination; scheduling, multi-recipient bulk and retries remain disabled.
+- The numeric line must be both returned by a current `GET /v1/line` and independently verified/registered for the selected content purpose. GET line availability alone does not prove message-policy approval.
+
+### Method selection
+- The only allowed candidate methods for the personal smoke test are `verify` and `bulk_single`.
+- Choose Verify only when the exact provider template, parameter schema, plan entitlement and service-route/content-purpose approval are evidenced.
+- Choose Bulk only when the exact numeric line, line class, content purpose, plan entitlement and exact free-text preview are evidenced.
+- Do not call the legacy URL method, do not switch methods automatically after an error, and do not infer that a provider line has the same meaning across both methods.
+- The actual account currently has zero internal outbound-line registry rows and zero template registry rows; neither method is eligible yet.
+
+### Credit and report clarification
+- The previous Production GET returned `data=10`. Keep it as a raw numeric provider value with semantics unverified for this account. An independent guide suggests it may represent remaining SMS count, but that guide is unofficial; this does not override the account-specific panel/provider evidence.
+- An accepted response must contain a correlatable Message_ID. The returned `cost` is post-acceptance charge evidence, not a pre-send cost guarantee.
+- Provider-reported delivery remains distinct from owner-confirmed handset receipt; null/unmapped status never means delivered.
+
+### Synthetic method-aware check
+A local evaluator checked method-specific Verify/Bulk request shapes, exact template parameters, required service-route evidence, explicit Bulk line validation, single-recipient restriction, provider error/cost/message-ID semantics, timeout/no-retry, and delivery-state interpretation. **22/22 expected decisions passed.** These were isolated reference checks only, not live SMS.ir calls or n8n integration tests.
+
+References:
+- SMS.ir official OTP feature page: https://sms.ir/feature/پیامک-otp/
+- SMS.ir first-party TypeScript SDK: https://github.com/IPeCompany/SmsPanelV2.TypeScript
+- SMS.ir first-party Laravel SDK send-method reference: https://github.com/IPeCompany/SmsPanelV2.Laravel/blob/main/Send.md
+- Official REST API reference: https://sms.ir/rest-api/ (could not be fetched in this recheck; the project's earlier direct review remains recorded in `PHASE4_SMSIR_OFFICIAL_PROVIDER_REQUIREMENTS_2026-11-11.md`)
+
+No provider API, report endpoint, registry, workflow, database, credential, permission, or sender POST node was changed or called by this correction.
