@@ -310,6 +310,18 @@ SELECT '94000000-0000-4000-8000-000000000001'::uuid,business_id,'test_channel',
  'unknown',1,pg_catalog.clock_timestamp(),pg_catalog.clock_timestamp()
 FROM pg_temp.m005_matrix_context;
 
+-- A provider receipt awaiting review has no terminal clock and must remain intact.
+INSERT INTO crm_runtime.outbound_delivery_receipts(
+ receipt_id,business_id,channel,channel_account_id,conversation_id,
+ provider_event_key,provider_message_id,receipt_type,receipt_sha256,receipt_payload,
+ apply_status
+)
+SELECT '95000000-0000-4000-8000-000000000001'::uuid,business_id,'test_channel',
+ 'm005-matrix-account','m005-matrix-conversation','m005-matrix-receipt-pending',
+ 'm005-provider-message-pending','read',repeat('7',64),
+ '{"private_pending_receipt":"must remain"}'::jsonb,'review_required'
+FROM pg_temp.m005_matrix_context;
+
 RESET ROLE;
 
 -- Assert all tested rows got assigned terminal clocks before the test-only time travel.
@@ -360,7 +372,8 @@ BEGIN
  IF (SELECT retention_expires_at FROM crm_runtime.inbound_messages WHERE inbound_message_id='90000000-0000-4000-8000-000000000001'::uuid) IS NOT NULL
  OR (SELECT retention_expires_at FROM crm_runtime.provider_update_journal WHERE provider_update_journal_id='91000000-0000-4000-8000-000000000001'::uuid) IS NOT NULL
  OR (SELECT retention_expires_at FROM crm_runtime.outbound_outbox WHERE outbound_intent_id='94000000-0000-4000-8000-000000000001'::uuid) IS NOT NULL
- OR (SELECT retention_expires_at FROM crm_runtime.response_results WHERE response_result_id='93000000-0000-4000-8000-000000000001'::uuid) IS NOT NULL THEN
+ OR (SELECT retention_expires_at FROM crm_runtime.response_results WHERE response_result_id='93000000-0000-4000-8000-000000000001'::uuid) IS NOT NULL
+ OR (SELECT retention_expires_at FROM crm_runtime.outbound_delivery_receipts WHERE receipt_id='95000000-0000-4000-8000-000000000001'::uuid) IS NOT NULL THEN
   RAISE EXCEPTION 'unresolved/unknown records must not receive an expiry clock';
  END IF;
 END;
@@ -434,7 +447,8 @@ BEGIN
  IF NOT EXISTS(SELECT 1 FROM crm_runtime.inbound_messages WHERE inbound_message_id='90000000-0000-4000-8000-000000000001'::uuid AND canonical_payload<>'{}'::jsonb AND processing_status='queued' AND retention_expires_at IS NULL)
  OR NOT EXISTS(SELECT 1 FROM crm_runtime.provider_update_journal WHERE provider_update_journal_id='91000000-0000-4000-8000-000000000001'::uuid AND canonical_payload<>'{}'::jsonb AND handling_status='review_required' AND retention_expires_at IS NULL)
  OR NOT EXISTS(SELECT 1 FROM crm_runtime.outbound_outbox WHERE outbound_intent_id='94000000-0000-4000-8000-000000000001'::uuid AND message_payload<>'{}'::jsonb AND send_status='unknown' AND retention_expires_at IS NULL)
- OR NOT EXISTS(SELECT 1 FROM crm_runtime.response_results WHERE response_result_id='93000000-0000-4000-8000-000000000001'::uuid AND response_text IS NOT NULL AND retention_expires_at IS NULL) THEN
+ OR NOT EXISTS(SELECT 1 FROM crm_runtime.response_results WHERE response_result_id='93000000-0000-4000-8000-000000000001'::uuid AND response_text IS NOT NULL AND retention_expires_at IS NULL)
+ OR NOT EXISTS(SELECT 1 FROM crm_runtime.outbound_delivery_receipts WHERE receipt_id='95000000-0000-4000-8000-000000000001'::uuid AND receipt_payload<>'{}'::jsonb AND apply_status='review_required' AND retention_expires_at IS NULL) THEN
   RAISE EXCEPTION 'M005 class matrix: unresolved/review/unknown content was redacted or expired';
  END IF;
 END;

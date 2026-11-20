@@ -961,7 +961,7 @@ EXECUTE FUNCTION crm_control.propagate_retention_terminal_to_children();
 -- Business lifecycle audit/event rows receive their policy before INSERT.
 -- Seed initial platform bootstrap evidence after the migration ledger is written below.
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
-VALUES('005_phase1_retention_policy_and_purge','Business/Platform retention policies, lifecycle API and bounded redaction','7df523759b6e0efdb647543c44a828faba74b6958d80452f94f189f5f87f4fd2');
+VALUES('005_phase1_retention_policy_and_purge','Business/Platform retention policies, lifecycle API and bounded redaction','606720a46107644d3cb83bed92d8848993452e0a7ecc6c3e826b6b6ccf1e6d0a');
 
 INSERT INTO crm_control.retention_governance_audit(
  platform_policy_id,affected_business_id,event_type,actor_principal,reason,evidence_reference,event_metadata,retention_expires_at
