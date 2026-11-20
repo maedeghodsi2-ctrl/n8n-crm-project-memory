@@ -1,48 +1,68 @@
 # Phase 4 — SMS.ir template inventory preflight checkpoint
 **Date:** 2026-11-20  
-**Scope:** Read-only production template metadata inspection preparation; no SMS dispatch.
+**Scope:** Read-only Production template metadata inspection; no SMS dispatch.
 
-## Workflow change
-Updated the existing workflow:
-- Name: `SMS.ir — Production Preflight (Read Only, No Inbound)`
-- ID: `oKNd6uVsOgo0wkjB`
-- Current draft version after update: `ec0c610e-786d-4194-a3a5-d0ec06c080b1`
-- Current state verified after update: inactive; manual-only.
-- Existing Production credential reused: `SMS.ir API Production` (credential ID intentionally not repeated here).
+## Result — live read completed
+The Production endpoint returned:
+- HTTP status: **200**
+- SMS.ir API envelope status: **1**
+- Response shape: `data` array
+- First page returned: **0 templates**
+- Sanitized template metadata: empty array
 
-Added:
-1. `GET Production Verify Templates — Read Only` — GET `/v1/templates`, page 1, page size 100.
-2. `Sanitize Verify Template Inventory` — projects only template ID, approval-status code/label and parameter names. It deliberately drops template body/text, title, description, rejection reason and other content.
+This is evidence that the authenticated account/API route returned no Verify templates on page 1 (requested page size 100). There is currently no provider-issued template ID or parameter schema to use for Verify. This does not prove that a template could not be created/approved later in the panel.
 
-The final summary node exposes only sanitized template metadata plus the existing limited credit/line preflight fields. No inbound API, report lookup, POST, send path, provider write, DB write, registry write or customer-data read was added.
+Live request: `GET https://api.sms.ir/v1/templates?pageNumber=1&pageSize=100`. This was a read-only GET. No provider write, inbound read, report lookup or SMS send occurred.
 
-## Data-retention protection
-Workflow settings now explicitly include:
-- `saveManualExecutions=false`
-- `saveDataSuccessExecution=none`
-- `saveDataErrorExecution=none`
+## Safe execution architecture
+Created two inactive workflows in the existing personal project `Eren work` (project ID `tMufGxwGrR88hvA4`):
 
-The workflow remains inactive. This avoids retaining raw provider responses (which can include full template content) in execution history. Do not weaken these settings merely to retrieve the result through an API.
+1. **Raw-data child:** `SMS.ir — Template Inventory Sanitizer (No Raw Persistence)`  
+   ID: `GU31VsbK3yOQ1toO`  
+   Nodes: Execute Workflow Trigger → HTTP GET templates → metadata-only sanitizer. Reuses the existing Production header credential. Settings: manual execution saving OFF; success/error data saving NONE; progress saving OFF; caller policy restricted to same owner.
 
-## Verification
-- New HTTP Request node and sanitizer node passed isolated node-config validation.
-- Workflow update: 10 operations applied; no validation warnings.
-- Full read-back verified 6 nodes, correct chain, the Production credential bound to the new GET node, and `active=false`.
-- One synthetic pin-data integration test completed successfully: execution 5161, status `success`. The fixture included deliberately private fake template text; this was a synthetic test only and did not call SMS.ir.
-- Because manual execution persistence is disabled, the test result was not retrievable through execution-history API. This is expected and consistent with the privacy setting.
+2. **Sanitized parent:** `SMS.ir — Verify Template Inventory (Sanitized Output Only)`  
+   ID: `N5aSxJspUDFR7uXV`  
+   Nodes: Manual Trigger → Execute Sub-workflow. It stores only the sanitized child result and no raw template response. It remains inactive/manual-only.
 
-## Live provider result
-**Not yet run.** No `GET /v1/templates` request was made during this checkpoint. The next bounded action is for the operator to open the workflow in n8n, execute the manual preflight once, and copy only the final node's sanitized `verify_templates_metadata_only` plus HTTP/API status back to the project conversation. The run should be viewed in the editor; do not turn execution-data persistence back on.
+The original Production Credit/Lines preflight remains separate and inactive. No sender workflow was enabled or published.
 
-The API endpoint and response shape have third-party SDK corroboration only. Template status code mapping (1 pending, 2 approved, 3 rejected) is likewise provisional until the authenticated account response/panel confirms it. Do not treat any template as eligible without matching the exact approved template, declared parameter names, account plan and service-route/content-purpose evidence.
+## Execution evidence
+- Parent execution **5177**: SUCCESS.
+- Child execution **5178**: completed as a sub-execution; a subsequent attempt to retrieve its execution record returned “not found”, confirming that raw child execution data was not retained.
+- Parent output contained only:
+  - checked_at
+  - templates_http_status = 200
+  - templates_api_status = 1
+  - templates_response_shape = data_array
+  - templates_count_page_1 = 0
+  - templates_count_returned_page_1 = 0
+  - verify_templates_metadata_only = []
+  - raw_template_body_returned = false
+  - raw_template_body_persisted = false
+- No full template text, title, description, rejection reason, phone number, or API credential appeared in the parent output.
+
+The isolated sanitizer logic and Execute Sub-workflow node config were validated before creation. The parent and child graphs/settings/credential binding were read back after creation. Both workflows remain inactive and unpublished.
+
+## API evidence confidence
+`GET /v1/templates` and its pageNumber/pageSize/status interface are documented by an independent, explicitly unofficial Go SDK; it describes template status 1=pending, 2=approved, 3=rejected and type codes. First-party SMS.ir TypeScript/Python SDK READMEs document Verify sending but do not expose the template-list method. Therefore endpoint use was treated as a bounded, read-only account probe; the actual authenticated response succeeded, but the status label mapping remains provisional until confirmed by SMS.ir panel/support.
+
+References:
+- Unofficial Go SDK, endpoint and template metadata/status definitions: https://pkg.go.dev/github.com/aliashahi/go-sms-ir
+- First-party TypeScript SDK: https://github.com/IPeCompany/SmsPanelV2.TypeScript
+- First-party Python SDK: https://github.com/IPeCompany/SmsPanelV2.Python
 
 ## Consequence for the personal-device test
-No send is authorized. The method decision remains open:
-- Verify requires a suitable approved provider template and exact parameter schema, plus verified service-route/content-purpose evidence.
-- Single-recipient Bulk requires an independently verified and internally approved numeric sender line and explicit free-text content/purpose approval.
-- Internal line and template registries were last read as zero rows; GET line availability alone is not method/purpose approval.
-- Exact one-message price/cap and atomic one-time authorization/Attempt reservation remain unproven.
-- The eventual one-time owner-device test still requires a fresh exact preview and explicit approval of the exact recipient and message. No customer consent row may be fabricated or reused for this owner test.
+**Verify is currently unavailable** because the authenticated template list returned zero records.
+
+**Single-recipient Bulk remains only a candidate**, not an approved send route:
+- The prior read-only Production `GET /v1/line` returned one numeric line, but the API exposes line numbers only; it does not prove line class or content-purpose eligibility.
+- Internal `Phase4_Outbound_Line_Registry` and `Phase4_Message_Template_Registry` were last read as zero rows.
+- Provider plan eligibility and one-message cost/cap remain unverified. The earlier raw credit value `10` is not interpreted as SMS count or currency.
+- The existing one-time authorization/Attempt atomic reservation gap remains unproven. The Sender Adapter POST branch and hard locks remain closed.
+- No customer consent row may be fabricated or reused for the owner-device test.
+
+Before any live send, the exact destination, message, encoding/segment count, route/line, Production environment, cost cap and one-time purpose must be previewed and explicitly approved in the same interaction. One attempt only; no retry/fallback; timeout remains unknown.
 
 ## Next action
-Run the new manual-only, non-persisting preflight once in the n8n editor and share only the sanitized template metadata. Then choose Verify vs single-recipient Bulk strictly from the account evidence; continue to keep all sender POST nodes and hard locks closed.
+Establish the exact SMS.ir sender-line type and whether the account/plan permits one free-text Bulk message for a one-time owner-device connectivity test. This requires authenticated panel/provider evidence; `GET /v1/line` alone cannot establish it. Keep sender POST nodes disabled and all hard locks closed.
