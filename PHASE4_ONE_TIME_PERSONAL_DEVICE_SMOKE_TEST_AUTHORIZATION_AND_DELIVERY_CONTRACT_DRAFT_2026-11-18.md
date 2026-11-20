@@ -66,7 +66,7 @@ The authorization is an ephemeral capability bound to one Attempt, not a reusabl
 | `Owner_Approval_Reference` | Reference to the exact final approval and preview |
 | `Provider_Name` / `Environment` | SMS.ir / Production only |
 | `Provider_Account_Reference` | Exact internally verified account registration |
-| `Recipient_Reference` | Exact permission-resolver reference; never a recipient list |
+| `Recipient_Reference` | Protected reference to the exact one-time owner-device destination; never a customer list or raw phone number in audit logs |
 | `Message_Fingerprint` | Fingerprint of exact approved message bytes; changed text invalidates approval |
 | `Provider_Route_Reference` | Exact method-specific route/policy evidence; required for Verify service-route approval and for Bulk line authorization |
 | `Sender_Line_Reference` | For Bulk: exact enabled numeric sender-line registry record matching the request `lineNumber`; for Verify: may be null because Verify has no numeric lineNumber body field; never substitute an arbitrary line |
@@ -92,7 +92,7 @@ A one-time approval must not be implemented as a simple "read row, then insert r
 
 Required behavior:
 - Atomically reserve/consume the authorization with a compare-and-set/unique durable key before provider I/O.
-- Persist exactly one Attempt with the exact recipient reference, message fingerprint, line, template, environment and idempotency key before POST.
+- Persist exactly one Attempt with the exact recipient reference, message fingerprint, method-specific provider route (Verify service-route/template or Bulk numeric line), template where applicable, environment and idempotency key before POST.
 - The sender may proceed only after the durable Attempt and reservation are verified.
 - A second execution using the same Authorization_ID or idempotency key is blocked.
 - If the platform cannot prove atomic single-use reservation and duplicate exclusion, the live send remains blocked. Do not create a separate registry or claim atomicity without evidence.
@@ -104,8 +104,8 @@ Every gate is mandatory and fails closed:
 
 1. Exact final owner approval is current and bound to the preview.
 2. Authorization is unexpired and unused.
-3. Recipient reference resolves to exactly one destination, which the owner confirms is their personal device.
-4. The operator confirms that the destination is their own device and approves the exact one-time preview. This is a platform-owner test approval, not a customer contact-consent record. Do not create or borrow a Phase4_Contact_Permissions row for this test. Any applicable provider/account restriction still blocks dispatch.
+3. Recipient reference resolves to exactly one destination and its ownership evidence identifies the operator's own device.
+4. The operator approves the exact one-time preview. This is a platform-owner test approval, not a customer contact-consent record. Do not create or borrow a Phase4_Contact_Permissions row for this test. Any applicable provider/account restriction still blocks dispatch.
 5. The method-specific route is approved: for Bulk, one outbound line row exists for the exact SMS.ir Production account, matches a current `GET /v1/line` result and is enabled/verified/effective for this purpose; for Verify, verified provider service-route evidence and a panel-approved template binding exist. Do not require a numeric lineNumber in the Verify request.
 6. Provider plan and method eligibility are independently evidenced.
 7. For Verify only, one template row exists and is active, verified, provider-approved, effective and unexpired; its exact provider template ID, parameter schema, channel, locale, purpose and route scope match. For Bulk, no template row is required by that endpoint; the exact text and line/purpose approval are required.
@@ -233,7 +233,7 @@ Observed implementation:
 The existing `claim_verified` and `attempt_persisted` inputs must not be treated as atomicity proof. Before one-time send is considered eligible, an approved implementation must demonstrate:
 1. Two simultaneous executions racing for the same Authorization_ID result in exactly one successful reservation.
 2. A second request with the same Authorization_ID/idempotency key is blocked before provider I/O.
-3. The durable Attempt is bound to the exact preview fingerprint, recipient reference, line, template, method and environment.
+3. The durable Attempt is bound to the exact preview fingerprint, recipient reference, method-specific provider route (Verify service-route/template or Bulk numeric line), template where applicable, method and environment.
 4. The reservation and Attempt state are durable before the provider POST branch can run.
 5. An uncertain provider timeout becomes `send_outcome_unknown` and cannot trigger automatic replay.
 6. The static hard lock remains closed until a separate owner-approved guarded-dispatch implementation is reviewed and synthetically accepted.
