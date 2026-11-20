@@ -1,3 +1,12 @@
+## M005 V1 IMPLEMENTATION SLICE — 2026-11-20
+
+- Focused contract for next implementation: `PHASE1_M005_V1_RETENTION_LIFECYCLE_IMPLEMENTATION_SLICE_V1_2026-11-20_FA.md`.
+- Active V1 classes are limited to currently needed Phase 1 lifecycle, inbound/provider payloads and conflicts, response/outbox/receipt, customer state deltas, identity/provider operation audit and coordinator/purge audit. Config/source/Qdrant/intake/poll classes remain inactive until those features exist.
+- Every retained Business row must get a trigger-assigned `retention_policy_id` + fixed class and composite same-Business/same-class FK. No caller-supplied class/policy/timestamp.
+- M005 must contain the Business/Platform namespaces, bootstrap, lifecycle event ledger, hold operations and bounded redaction. M006 deferred.
+- No M005 SQL has yet been authored/applied; this is the design slice for the next feature-branch implementation.
+
+---
 ## 004a POSTGRESQL 17.11 CI VALIDATION — 2026-11-20
 
 - Enhanced rollback-only Business Registry smoke fixture merged via PR #3; only `database/tests/004a_business_registry_smoke.sql` changed.
