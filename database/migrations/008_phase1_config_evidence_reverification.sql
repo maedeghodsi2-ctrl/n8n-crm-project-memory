@@ -117,6 +117,6 @@ INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha2
 VALUES(
  '008_phase1_config_evidence_reverification',
  'Allow independently audited source evidence replacement for an immutable Config revision',
- '42c69d5f3e08476312973baa019754d171694ef49d2de0aa3c4f989ff93912ae'
+ '1bca3fd59ba5fe45b3dc0d2c5ce0aee053a204c2d8598bd0da31f025ad29d288'
 );
 COMMIT;
