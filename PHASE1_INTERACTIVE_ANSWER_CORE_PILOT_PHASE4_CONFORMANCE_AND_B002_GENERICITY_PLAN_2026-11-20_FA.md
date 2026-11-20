@@ -220,3 +220,8 @@ The full Guard test confirms future-memory claims are blocked without a success 
 The CRM Delta builder accepts an explicit durable negative preference as candidate_only, suppresses a one-off/transient preference, and records an explicit purchase intent as a buying_signals candidate. All are non-persistent proposals: attempted=false and persisted=false.
 
 Groq E2E remains blocked by the organization-level GPT-OSS-120B TPD limit documented in execution 5259 (200,000 daily limit, 197,054 used, 2,984 requested). Role-named alternative credentials are present, but model discovery returned verified=false; no credential mapping was changed. The synthetic run does not verify LLM reasoning or generated answer quality.
+## 13. Revalidation of latest 7-node harness draft — execution 5320
+
+Latest draft `f379f47e-3b47-448b-90ce-b36c65b33218` of workflow `t96SgIGIbTQutYC1` was re-executed as 5320 and succeeded. Final checks: Adapter 523/523, Answer Context 334/334, Planning/Writer 46/46 (three mocked B002 scenarios), Guard 4/4, Guard receipt contract 8/8 across six cases, and Delta Candidate 8/8 across three cases.
+
+This is the current verified draft, replacing earlier execution 5307 as the newest checkpoint. It remains inactive with no credentials. No actual LLM calls or source/customer read/write occurred; real six-role testing is still pending Groq quota. A001 Answer Core pilot and main `bale_crm 2` remain inactive/unpublished and unchanged.
