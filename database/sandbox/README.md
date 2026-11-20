@@ -37,7 +37,7 @@ This is GitHub-hosted ephemeral CI; it does not replace the owner's local PowerS
 
 The current explicit V1 rehearsal sequence is **001 → 002 → 003 → 004 → 004a_business_registry → 005_phase1_retention_policy_and_purge → 006_phase1_business_config_revision_engine → 007_phase1_business_config_guarded_evidence_and_pinning → 008_phase1_config_evidence_reverification**. The additive migration creates an empty canonical Business Registry, enforces new/updated tenant rows with NOT VALID foreign keys, adds exact identity-operation scope integrity, and blocks channel enablement unless Business_Status is ACTIVE. Its rollback refuses to remove any registered Business_ID.
 
-The PowerShell scripts and GitHub Actions matrix include 004a. Historical CI run records below describe the earlier 001–004 source revision; the new PR run must pass before 004a is marked validated. No live database or real Business_ID import is part of this step.
+The PowerShell scripts and GitHub Actions matrix include 004a and the later 005–008 migrations in the explicit nine-migration chain. 004a has been validated by PR #3 and run 44708193528; M005–M008 have separate synthetic PostgreSQL 17.11 acceptance recorded above. No live database or real Business_ID import is part of this step.
 
 
 This package prepares a separate PostgreSQL cluster for Phase 1 migration rehearsal. It does not connect to, mount, or reuse the existing `crm_state` database, the main `crm-postgres` service, or the n8n Docker network.
