@@ -94,3 +94,56 @@ Establish the exact SMS.ir sender-line type and whether the account/plan permits
 4. Only after that approval may the single real POST be enabled/executed. No other recipient, batch, inbound read, or automatic retry.
 
 No additional provider API request, inbound read, provider/database write, SMS send, workflow activation, or publish occurred during this follow-up review.
+
+
+## Live SMS.ir panel evidence and owner-test acceptance — 2026-11-20
+
+### Sender line status observed in authenticated panel
+- The connected SMS.ir panel's sender-line page shows one line with status **Active** and type **Advertising** (`تبلیغاتی`).
+- The line registration-information status is displayed as **not registered** (`عدم ثبت اطلاعات`). No raw sender number is copied into this report.
+- The panel account sidebar displays **10 SMS** and **26,000 IRR**. The panel view inspected did not establish a per-segment tariff, nor does this balance establish that every message length costs one credit.
+- This is sufficient to record that the line is active for its configured advertising route. It is **not** evidence that it is a service/transactional line or that the line can reach recipients who have blocked advertising SMS.
+- The one-time owner-device connectivity test remains a separate candidate Bulk test to the owner's explicitly approved destination. The post-purchase Phase 4 lifecycle notifications must not silently inherit this advertising line as a service route. Obtain account/provider confirmation or an eligible service line before treating it as the production service-notification route.
+- Independent SMS.ir API client references describe Bulk as the free-text one-to-many send route using a sender line, message text and recipient array; they also warn that a line not activated as service may not reach recipients who have blocked advertising messages. These are third-party API references, not first-party account authorization:
+  - https://github.com/IPeCompany/SmsPanelV2.TypeScript
+  - https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+
+### Separate owner-only authorization data structures
+Created in project `Eren work`:
+- `Phase4_Owner_Test_Authorizations`, ID `aOXM3G6MC8DIXNA7`.
+- `Phase4_Owner_Test_Attempts`, ID `I6hezom3dbuGzwc6`.
+
+These registries are separate from customer, contact-permission, opt-in, and normal outbound queue tables. They contain no customer ID column and no customer consent semantics. At the end of acceptance execution both tables were read back with zero leftover synthetic fixtures.
+
+### Owner claim workflow
+- Workflow: `Phase 4 — Owner Test Authorization Claim (No Provider I/O)`, ID `6SAmIuAWpfvu94D5`, 14 nodes, inactive/unpublished.
+- It reads exactly one Authorization_ID, validates the exact destination and message against the stored owner authorization, sender line/method/environment, active/verified line, plan/provider/message-policy evidence, one-segment limit, exact cost within the cap, issue/expiry timestamps, and one-attempt limit.
+- Synthetic test calls alone take a short race-window delay; real owner claim calls bypass this delay.
+- A conditional Data Table update claims only rows still marked `ready`, with `Attempt_Count=0`, one allowed attempt, unexpired timestamp, exact approval reference, and matching synthetic/real mode.
+- Only one row update can win. A replay or competing claim that matches zero rows is blocked. The worker then writes a masked Attempt audit record.
+- This workflow contains **no HTTP Request node and no provider send node**. It always returns `dispatch_allowed=false`, `provider_called=false`, `real_send_performed=false`, and `retry_allowed=false`.
+- Manual/success/error execution-data persistence is disabled. Workflow remains inactive.
+
+### Acceptance suite — final result 8/8 PASS
+- Workflow: `Phase 4 — Owner Test Authorization Acceptance (Synthetic Only)`, ID `9vmXfsrICbeIYgTI`, 15 nodes, manual-only, inactive/unpublished.
+- Execution **5195** completed successfully. The suite recorded **8/8 PASS**:
+  1. Valid one-time owner authorization was claimed and one audit Attempt was inserted.
+  2. Expired authorization was rejected before claim.
+  3. Exact-message mismatch was rejected before claim.
+  4. Sender-line-type mismatch was rejected before claim.
+  5. Replay of an already-claimed Authorization_ID was rejected.
+  6. Two independent concurrent claims against one synthetic authorization resulted in exactly one claimed authorization and exactly one Attempt audit row.
+  7. Synthetic authorization fixtures were deleted and read back as zero.
+  8. Synthetic Attempt fixtures were deleted and read back as zero.
+- Five synthetic authorization rows and two synthetic Attempt rows were observed before cleanup; final readback confirmed zero rows left in either table.
+- The first execution exposed an over-escaped digit regex in the new validator. It was replaced with explicit ASCII digit classes; the final complete 8/8 run above passed.
+- After reading the sanitized summary, manual execution saving and success/error execution retention were disabled again. Both parent and child workflows remain inactive.
+- No customer records, customer-consent rows, real phone number, production API calls, inbound SMS reads, provider POST requests, or real SMS sends were used.
+
+### Remaining path to the first owner-phone SMS
+1. Confirm a one-message Production Bulk tariff/maximum charge from the authenticated SMS.ir account, including how the account's displayed 10-SMS balance is applied to segments.
+2. Prepare one exact message preview for the owner's device, bound to the active Advertising line and a one-segment cap. This owner test does not validate service-line eligibility for Phase 4.
+3. Present the exact destination, full message, expected segment count, sender route, Production environment, and maximum cost for explicit approval.
+4. Only after approval of that exact one-attempt envelope may a separate controlled Production send be considered. Timeout/ambiguous response means unknown; no retry or fallback.
+
+No live send, provider POST, inbound read, workflow activation, or publishing occurred in this section.
