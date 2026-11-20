@@ -60,6 +60,36 @@ DROP FUNCTION IF EXISTS crm_control.bootstrap_business_retention();
 DROP FUNCTION IF EXISTS crm_control.propagate_retention_terminal_to_children();
 DROP FUNCTION IF EXISTS crm_control.assign_business_retention_policy();
 
+-- Remove policy and tenant-scope constraints before dropping their backing columns.
+ALTER TABLE crm_runtime.inbound_messages DROP CONSTRAINT inbound_messages_retention_fk;
+ALTER TABLE crm_runtime.inbound_conflicts
+ DROP CONSTRAINT inbound_conflicts_retention_fk, DROP CONSTRAINT inbound_conflicts_business_fk, DROP CONSTRAINT inbound_conflicts_parent_scope_fk;
+ALTER TABLE crm_runtime.provider_update_journal DROP CONSTRAINT provider_update_journal_retention_fk;
+ALTER TABLE crm_runtime.provider_update_conflicts
+ DROP CONSTRAINT provider_update_conflicts_retention_fk, DROP CONSTRAINT provider_update_conflicts_business_fk, DROP CONSTRAINT provider_update_conflicts_parent_scope_fk;
+ALTER TABLE crm_runtime.response_results DROP CONSTRAINT response_results_retention_fk;
+ALTER TABLE crm_runtime.response_result_conflicts
+ DROP CONSTRAINT response_result_conflicts_retention_fk, DROP CONSTRAINT response_result_conflicts_business_fk, DROP CONSTRAINT response_result_conflicts_parent_scope_fk;
+ALTER TABLE crm_runtime.outbound_outbox DROP CONSTRAINT outbound_outbox_retention_fk;
+ALTER TABLE crm_runtime.outbound_intent_conflicts
+ DROP CONSTRAINT outbound_intent_conflicts_retention_fk, DROP CONSTRAINT outbound_intent_conflicts_business_fk, DROP CONSTRAINT outbound_intent_conflicts_parent_scope_fk;
+ALTER TABLE crm_runtime.outbound_delivery_receipts DROP CONSTRAINT outbound_delivery_receipts_retention_fk;
+ALTER TABLE crm_runtime.outbound_receipt_conflicts
+ DROP CONSTRAINT outbound_receipt_conflicts_retention_fk, DROP CONSTRAINT outbound_receipt_conflicts_business_fk, DROP CONSTRAINT outbound_receipt_conflicts_parent_scope_fk;
+ALTER TABLE crm_runtime.customer_state_events DROP CONSTRAINT customer_state_events_retention_fk;
+ALTER TABLE crm_runtime.customer_state_event_conflicts
+ DROP CONSTRAINT customer_state_event_conflicts_retention_fk, DROP CONSTRAINT customer_state_event_conflicts_business_fk, DROP CONSTRAINT customer_state_event_conflicts_parent_scope_fk;
+ALTER TABLE crm_identity.identity_operations DROP CONSTRAINT identity_operations_retention_fk;
+ALTER TABLE crm_runtime.provider_update_operations DROP CONSTRAINT provider_update_operations_retention_fk;
+ALTER TABLE crm_runtime.coordinator_events DROP CONSTRAINT coordinator_events_retention_fk;
+
+ALTER TABLE crm_runtime.inbound_messages DROP CONSTRAINT inbound_messages_retention_parent_uq;
+ALTER TABLE crm_runtime.provider_update_journal DROP CONSTRAINT provider_update_journal_retention_parent_uq;
+ALTER TABLE crm_runtime.response_results DROP CONSTRAINT response_results_retention_parent_uq;
+ALTER TABLE crm_runtime.outbound_outbox DROP CONSTRAINT outbound_outbox_retention_parent_uq;
+ALTER TABLE crm_runtime.outbound_delivery_receipts DROP CONSTRAINT outbound_receipts_retention_parent_uq;
+ALTER TABLE crm_runtime.customer_state_events DROP CONSTRAINT customer_state_events_retention_parent_uq;
+
 ALTER TABLE crm_runtime.inbound_messages
  DROP COLUMN retention_policy_id,DROP COLUMN retention_record_class,DROP COLUMN retention_terminal_at,
  DROP COLUMN retention_expires_at,DROP COLUMN retention_redacted_at;
