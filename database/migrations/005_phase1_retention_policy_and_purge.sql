@@ -567,10 +567,16 @@ BEGIN
  ELSIF v_rule='first_seen_at' THEN
   IF TG_TABLE_NAME='response_result_conflicts' THEN v_start:=NEW.first_seen_at; END IF;
  ELSIF v_rule='terminal_at' THEN
-  IF TG_TABLE_NAME='inbound_messages' AND NEW.processing_status='completed' THEN v_start:=v_now;
-  ELSIF TG_TABLE_NAME='provider_update_journal' AND NEW.handling_status IN ('dispatched','ignored') THEN v_start:=coalesce(NEW.handled_at,v_now);
-  ELSIF TG_TABLE_NAME='outbound_outbox' AND NEW.send_status IN ('accepted','rejected','cancelled') THEN v_start:=coalesce(NEW.provider_accepted_at,NEW.attempted_at,NEW.updated_at,v_now);
-  ELSIF TG_TABLE_NAME='customer_state_events' AND NEW.merge_status IN ('committed','no_change') THEN v_start:=coalesce(NEW.committed_at,v_now);
+  IF TG_TABLE_NAME='inbound_messages' THEN
+   IF NEW.processing_status='completed' THEN v_start:=v_now; END IF;
+  ELSIF TG_TABLE_NAME='provider_update_journal' THEN
+   IF NEW.handling_status IN ('dispatched','ignored') THEN v_start:=coalesce(NEW.handled_at,v_now); END IF;
+  ELSIF TG_TABLE_NAME='outbound_outbox' THEN
+   IF NEW.send_status IN ('accepted','rejected','cancelled') THEN
+    v_start:=coalesce(NEW.provider_accepted_at,NEW.attempted_at,NEW.updated_at,v_now);
+   END IF;
+  ELSIF TG_TABLE_NAME='customer_state_events' THEN
+   IF NEW.merge_status IN ('committed','no_change') THEN v_start:=coalesce(NEW.committed_at,v_now); END IF;
   END IF;
  ELSIF v_rule='ended_at' AND TG_TABLE_NAME='retention_purge_runs' THEN v_start:=NEW.completed_at;
  END IF;
@@ -1026,7 +1032,7 @@ REVOKE ALL ON FUNCTION crm_control.validate_retention_policy_interval() FROM PUB
 INSERT INTO crm_control.schema_migrations(migration_id,description,checksum_sha256)
 VALUES('005_phase1_retention_policy_and_purge',
  'Add Business/Platform retention namespaces, lifecycle audit, bootstrap, holds and bounded content purge',
- 'f899dd3379a10104189a06d711c8350d3ae2d6f5f1d3302a7beaab8c3bda64b8');
+ 'b1902336374b7d8d0b71a6fb1d1f1bca19dbba6c904097042b862396cdb935aa');
 
 COMMIT;
 
