@@ -1,3 +1,15 @@
+## LATEST LIVE IMPLEMENTATION ADDENDUM — synthetic Answer Core + CRM Delta — 2026-11-20
+
+- The separate `TEMP - Answer Core Pilot (Synthetic / No Send)` workflow is now 20 nodes / 5 groups, current draft `ac210e08-175a-4305-a2a7-9bee28187b08`, Manual Trigger only, inactive/unpublished.
+- New post-Guard Code node `Build CRM State Delta Candidate` creates a synthetic candidate envelope (contract `customer-state-delta-candidate/0.1.0`) and includes a recent-turn candidate with the final guarded answer.
+- The candidate validator requires an allowlisted path, explicit customer_reported provenance, certainty=explicit and an exact evidence quote found in the current inbound message. It marks existing-value conflicts review_required, avoids silent overwrite, and suppresses duplicate/same-value updates. It emits no database/Sheet write.
+- Synthetic cases: 5162 vehicle and preference proposals passed validation; 5163 reported delivery-delay complaint passed without confirming delivery/order truth; 5164 buying signal passed without purchase/order/payment; 5165 conflicting existing vehicle value routed to review_required; 5167 opt-out corrected (no permission delta; unable_to_verify/review_required); 5168 greeting/no_change; 5169 final baseline answer complete/Guard passed/Delta no_change. 5166 is retained in the report as an initial FAIL that led to the opt-out fix, not as a passing test.
+- 5159 was the first baseline candidate-builder execution. Full matrix and caveats are in `PHASE1_ANSWER_CORE_SYNTHETIC_CRM_DELTA_PILOT_REPORT_2026-11-20_FA.md`.
+- Current pilot fixture restored to the fictional Product + Service baseline.
+- No live Sheet/customer/price/source reads, no DB or Qdrant operations, no credentials/permissions/Docker/deployment changes, no provider/receiver/sender, and no persistence.
+- Groq was called for model inference with only synthetic fixtures. No real business/customer data was sent.
+- Main `bale_crm 2` re-read after edits: 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished and unchanged. Phase 4 remains paused.
+
 ## LIVE IMPLEMENTATION ADDENDUM — synthetic Answer Core pilot — 2026-11-20
 
 - Created a separate n8n workflow `TEMP - Answer Core Pilot (Synthetic / No Send)` (ID `SOCV6GS0ZXJKUJTj`), 19 nodes, 4 canvas groups, manual-only, current draft `40ea54f6-33a7-4219-aac9-48ca95c5ef37`, inactive and unpublished.
