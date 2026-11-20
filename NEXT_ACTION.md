@@ -1,3 +1,13 @@
+# NEXT ACTION — Author additive M005 V1 retention/lifecycle migration — 2026-11-20
+
+- 004a Business Registry migration is verified by successful CI run `44708193528`; report: `PHASE1_004A_BUSINESS_REGISTRY_POSTGRESQL_CI_VALIDATION_REPORT_2026-11-20_FA.md`.
+- M005 implementation slice: `PHASE1_M005_V1_RETENTION_LIFECYCLE_IMPLEMENTATION_SLICE_V1_2026-11-20_FA.md`.
+- Next: create an isolated feature branch and author `005_phase1_retention_policy_and_purge.sql`, its guarded rollback, smoke fixtures and authorization/concurrency cases against the M005 slice. Use PostgreSQL 17.11 GitHub Actions CI. Do not change M001–M004 or 004a.
+- Enforce policy-bound row writes via DB-owned class assignments and composite Business/class policy FK. Keep Business/Platform namespaces distinct; bootstrap new Business policies and initial lifecycle event atomically; make hold-aware redaction bounded and idempotent.
+- Keep optional Package B/C/intake/M006 classes inactive until their features are introduced. M006 remains deferred from initial webhook V1.
+- No live DB, Sheet, Qdrant, provider, credential, deployment or main n8n workflow changes.
+
+---
 # NEXT ACTION — Implement M005 after verified 004a baseline — 2026-11-20
 
 - 004a verification is now PASS in GitHub Actions run `44708193528` (PR #3, merge `677ed63ac0e89babf4f403db2a6923a092f92142`). All three jobs pass: PostgreSQL apply/smoke/rollback; two-session identity/ingress/outbox + provider ordering; Windows PowerShell 5.1/7 preflight.
