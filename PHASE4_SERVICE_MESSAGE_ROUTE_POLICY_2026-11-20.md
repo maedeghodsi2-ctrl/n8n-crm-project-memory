@@ -1,0 +1,114 @@
+# Phase 4 — Service-message route and consent gate design
+
+**Date:** 2026-11-20  
+**Project:** n8n CRM Phase 4  
+**Status:** Design checkpoint only — no workflow or provider configuration changed.
+
+## 1. Verified account and test state
+
+- The dedicated owner-only Production Bulk test completed in manual execution `5238`.
+- SMS.ir accepted the request (provider message ID `829787243`), and the owner confirmed the message arrived on the target handset.
+- The tested sender line is still classified as **Advertising** in the panel. The user completed the separate activation step inside line details, which resolved the original API status 123 rejection.
+- This one-recipient owner test proves the Production API path and delivery to this specific handset. It does not prove service-line eligibility or delivery to numbers that have blocked promotional messages.
+- Owner workflow `dqoE4XvE0qhaRYzi` remains inactive; its Production POST node is disabled. The customer Sender Adapter `zYwfMU6WC4HgqDc2` remains hard-locked with its Sandbox and Production POST nodes disabled.
+- Current live registries remain empty: `Phase4_Outbound_Line_Registry` = 0 rows; `Phase4_Message_Template_Registry` = 0 rows; `Phase4_Business_Config_Registry` = 0 rows; `Phase4_Contact_Permissions` = 0 rows.
+- Authenticated `GET /v1/templates` previously returned zero templates. No provider-approved Verify template is available in the captured account snapshot.
+- No provider support response or written account-specific confirmation of service-line eligibility has been received.
+
+## 2. Evidence and confidence boundaries
+
+### SMS.ir API route reference (unofficial transcription)
+The independently maintained SMS.ir API transcription documents:
+- `POST /v1/send/bulk` as the free-text route using the account's dedicated sender line.
+- A warning that if the dedicated line has not been activated as a service line, messages through Bulk may not reach recipients who have blocked promotional SMS.
+- `POST /v1/send/verify` as a template/pattern-based route requiring a pre-created template ID and named parameters.
+- The per-message report endpoint `GET /v1/send/{messageId}` and delivery-state values, including code 1 = delivered and code 7 = blacklist.
+
+This document explicitly says it is an independent, unofficial rewrite of the SMS.ir panel documentation. It is useful technical evidence, but it is not account-specific permission or written provider confirmation.
+
+Reference: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+
+### Regulatory / subscriber-consent notice
+A report attributed to the Iranian Communications Regulatory Authority states that bulk advertising, informational and value-added messages require prior subscriber permission. It also reports that service informational SMS must include `لغو ۱۱` at the end, with 11 used to stop and 12 to re-subscribe to service informational messages.
+
+Reference: https://www.didbaniran.ir/fa/news/222351
+
+The notice should be treated as a compliance requirement to reconcile with SMS.ir and the operator's current implementation before production release. It is not a substitute for the provider's actual API/line configuration instructions.
+
+### Time-bound emergency-policy history
+A trade publication quoted SMS.ir's public-relations representative during the 1405 emergency restrictions. On 10 Farvardin 1405, the report described staged restoration of OTP, transactional/order messages and personalized notifications to previous customers. A later 19 Farvardin 1405 report described the restoration of ordinary advertising sends after a temporary ceasefire. These are historical, event-specific notices and must not be treated as a permanent current permission.
+
+References:
+- https://dmboard.media/news/sms-for-businsses-in-war/
+- https://dmboard.media/news/advertising-sms-avtivation/
+
+## 3. Message-purpose classification for Phase 4
+
+Every candidate must have one exact message class before template resolution or sender routing. Conservative proposed classes:
+
+| Class | Examples | Default policy |
+|---|---|---|
+| `transactional_essential` | Order receipt, shipment state, service booking confirmation, payment result | Strictly related to an active transaction; requires a provider-approved transactional route and current lawful basis/permission |
+| `customer_requested_service_reminder` | Oil-change/inspection reminder explicitly requested by the customer; reminder for a product/service the customer registered | Requires the recorded request/permission and a provider-approved service route |
+| `requested_availability_notice` | A customer asked to be notified when a specific item/service becomes available | Keep narrow to the specific request; no added offer, cross-sell or promotional copy |
+| `marketing_promotion` | Discounts, new products, upsells, broad availability announcements, seasonal offers | Marketing route and explicit marketing permission; never send through a service-line route as a bypass |
+
+Ambiguous wording must fail closed or be reviewed. Adding a discount, offer, new product or cross-sell to a service reminder changes its purpose and must not inherit service eligibility.
+
+## 4. Separate sender eligibility from recipient eligibility
+
+The system must not collapse the following checks into one boolean:
+
+1. **API/method eligibility:** the provider account accepts Bulk or Verify with this sender identity.
+2. **Line-class eligibility:** the registered line is advertising, service/transactional, shared service, or another provider-defined class.
+3. **Message-purpose eligibility:** the provider has approved this exact class of content on this route.
+4. **Recipient-route eligibility:** ordinary recipient vs. advertising-blocked/blacklist recipient. A successful owner test to one handset says nothing about this category.
+5. **Account/plan entitlement:** current plan and sender registration permit the route.
+6. **Recipient permission:** current, verified and non-revoked permission for this business, channel and purpose.
+7. **Opt-out policy:** all applicable provider/operator unsubscribe requirements are implemented and reflected in the current permission state.
+8. **Delivery receipt:** API acceptance is not delivery. Only a correlated provider receipt (or, for this first owner test, the owner's handset confirmation) establishes delivery evidence.
+
+For Bulk, `Bulk_Eligible=true` must mean only that Bulk API use is allowed. It must not implicitly mean service-message or blacklist reachability.
+
+## 5. Existing n8n design: what is already guarded
+
+- `Phase 4 — Message Template Resolver` (`4l2JbTOmHPWlC0hV`) requires an exact match on Business_ID, Message_Class, Trigger_Event_Type, Channel, Locale, Provider_Name and Provider_Environment. It rejects missing/ambiguous, unapproved, disabled, expired or unverified templates and requires explicit fallback policy `do_not_fallback`.
+- `Phase 4 — SMS.ir Outbound Sender Adapter (Locked)` (`zYwfMU6WC4HgqDc2`) requires verified consent, current permission, valid recipient, persisted pre-send Attempt, provider plan approval, message-policy approval and opt-out-policy verification. It currently forces `manual_send_authorized=false`; both provider POST nodes are disabled.
+- The sender-line resolver reads `Phase4_Outbound_Line_Registry` and currently checks generic `Bulk_Eligible`, `Pattern_Eligible`, `Message_Policy_Approved`, plan and opt-out evidence. It does not yet enforce a distinct provider-evidenced service/blacklist recipient scope against the exact requested message class.
+- The report poller and receipt reconciler remain locked/inactive. Synthetic acceptance is already recorded: Sender Adapter 10/10, Message Template Resolver 5/5 on the passing run, and Delivery Report Contract 18/18. Do not repeat these suites unless the relevant code changes.
+
+## 6. Recommended schema/validator hardening before any customer release
+
+Do not insert a production line row until provider evidence exists. Before the first customer send, extend the sender registry contract so it can represent recipient reachability independently from method eligibility. Recommended provider-neutral field:
+
+- `Recipient_Eligibility_Scope_JSON` — a verified, sourced declaration of recipient classes supported by the line/route (for example ordinary recipients vs. advertising-blocked recipients), each with evidence reference and effective/expiry bounds.
+
+Keep `Message_Policy_Scope_JSON` as the separate list of message classes/content purposes permitted on the route. Do not overload `Bulk_Eligible` to mean service-line approval.
+
+Then update the line resolver and acceptance tests so that:
+- missing, malformed, expired, ambiguous or unverified recipient scope blocks dispatch;
+- a blocked/advertising-opt-out recipient is eligible only when the provider-evidenced route explicitly supports that recipient class;
+- a service-only line can never carry `marketing_promotion`;
+- every requested `Message_Class` must be present in the verified message-policy scope;
+- provider method, sender line, business, plan, template, opt-out policy and recipient class must all match the persisted attempt exactly;
+- no fallback to another line, route or method occurs when any check fails.
+
+The exact JSON schema and n8n node edits should be designed against the actual SMS.ir response/instructions, not guessed now.
+
+## 7. Opt-out command compatibility — do not silently change the existing mapping
+
+The CRM's finalized inbound command meanings remain:
+- `شروع` = opt-in/join
+- `توقف` = opt-out/stop
+
+Do not rename or remove these commands. The regulatory reference additionally mentions the provider/operator-level service-message suffix `لغو ۱۱` and 11/12 handling. Before customer release, determine whether SMS.ir requires the literal suffix, whether its inbound service handles 11/12 automatically or exposes those replies to the webhook, and how those commands should coexist with the CRM's existing `شروع`/`توقف` interface. Until resolved, keep service messaging blocked; do not silently alter the inbound command contract.
+
+## 8. Next work order
+
+1. Obtain provider/account evidence for whether this sender line can be service-enabled, whether Bulk may be used for service notifications, whether it reaches advertising-blocked recipients, and what exact service/registration approvals are required. If not, determine whether SMS.ir offers an approved shared-service or Verify/template route for these message classes.
+2. Confirm the line and plan conditions in the authenticated panel or directly with SMS.ir. Public third-party API references are not enough to mark the production registry Verified.
+3. Settle exact opt-out suffix and 11/12 handling without changing the current `شروع`/`توقف` contract silently.
+4. Once provider evidence exists, define only the required real templates/message classes, populate the line/template registries with provenance and expiry, then run new synthetic tests for service vs. marketing and ordinary vs. blocked recipients.
+5. Keep all customer sends disabled until the above gates pass. No live customer test is permitted as a substitute for these proofs.
+
+**Current decision:** owner-device connectivity = PASS (owner-confirmed delivery); customer/service lifecycle dispatch = BLOCKED pending route-purpose-recipient eligibility and opt-out-policy evidence.
