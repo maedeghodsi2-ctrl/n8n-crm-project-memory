@@ -72,7 +72,9 @@ The authorization is an ephemeral capability bound to one Attempt, not a reusabl
 | `Sender_Line_Reference` | For Bulk: exact enabled numeric sender-line registry record matching the request `lineNumber`; for Verify: may be null because Verify has no numeric lineNumber body field; never substitute an arbitrary line |
 | `Template_Key` / version | For Verify: exact enabled, verified, approved and effective provider template; for Bulk: null/not applicable |
 | `Provider_Method` | Exactly `verify` or `bulk_single`; Verify is template/service-route based, Bulk is explicit-line/free-text; never inferred |
-| `Consent_Record_ID` | Current, granted, verified, non-expired, non-suppressed and non-opted-out permission evidence scoped to this test |
+| `Owner_Test_Authorization_ID` | One-time platform-owner approval bound to the exact preview and destination |
+| `Recipient_Ownership_Evidence_Reference` | Evidence reference that the destination belongs to the operator |
+| `Customer_Consent_Record_ID` | Not used for this test; do not create a customer permission row |
 | `Max_Messages` | Exactly 1 |
 | `Max_Attempts` | Exactly 1 |
 | `Automatic_Retry` | FALSE |
@@ -103,7 +105,7 @@ Every gate is mandatory and fails closed:
 1. Exact final owner approval is current and bound to the preview.
 2. Authorization is unexpired and unused.
 3. Recipient reference resolves to exactly one destination, which the owner confirms is their personal device.
-4. The matching consent/permission record is current, verified, granted, effective, non-expired, not opted out and not suppressed.
+4. The operator confirms that the destination is their own device and approves the exact one-time preview. This is a platform-owner test approval, not a customer contact-consent record. Do not create or borrow a Phase4_Contact_Permissions row for this test. Any applicable provider/account restriction still blocks dispatch.
 5. The method-specific route is approved: for Bulk, one outbound line row exists for the exact SMS.ir Production account, matches a current `GET /v1/line` result and is enabled/verified/effective for this purpose; for Verify, verified provider service-route evidence and a panel-approved template binding exist. Do not require a numeric lineNumber in the Verify request.
 6. Provider plan and method eligibility are independently evidenced.
 7. For Verify only, one template row exists and is active, verified, provider-approved, effective and unexpired; its exact provider template ID, parameter schema, channel, locale, purpose and route scope match. For Bulk, no template row is required by that endpoint; the exact text and line/purpose approval are required.
@@ -379,3 +381,15 @@ References:
 - Official REST API reference: https://sms.ir/rest-api/ (could not be fetched in this recheck; the project's earlier direct review remains recorded in `PHASE4_SMSIR_OFFICIAL_PROVIDER_REQUIREMENTS_2026-11-11.md`)
 
 No provider API, report endpoint, registry, workflow, database, credential, permission, or sender POST node was changed or called by this correction.
+
+## 18. Owner-device test approval is separate from customer permission (2026-11-19)
+
+For this personal connectivity test:
+- Confirm that the destination belongs to the operator.
+- Require one-time approval of the exact destination, message, provider method, route/template and cost cap.
+- Record this as a platform-owner test authorization.
+- Do not insert, borrow or fabricate a customer permission record in Phase4_Contact_Permissions for the operator's own device.
+- Provider account/service-route/content-purpose restrictions remain separate gates and still apply.
+- A general instruction to continue design is not approval of a specific message preview.
+
+An isolated reference check covered four cases: missing ownership confirmation blocks; exact one-time owner approval is accepted only as one gate; customer permission is not used as a substitute; no customer permission row is created. Result: 4/4. No provider or workflow was called or changed.
