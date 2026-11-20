@@ -85,6 +85,7 @@ jobs:
               ("005_phase1_retention_policy_and_purge.sql", "005_phase1_retention_policy_and_purge"),
               ("006_phase1_business_config_revision_engine.sql", "006_phase1_business_config_revision_engine"),
               ("007_phase1_business_config_guarded_evidence_and_pinning.sql", "007_phase1_business_config_guarded_evidence_and_pinning"),
+              ("008_phase1_config_evidence_reverification.sql", "008_phase1_config_evidence_reverification"),
           ]
           for filename, migration_id in migrations:
               path = Path("database/migrations") / filename
@@ -117,12 +118,13 @@ jobs:
             004a_business_registry.sql \
             005_phase1_retention_policy_and_purge.sql \
             006_phase1_business_config_revision_engine.sql \
-            007_phase1_business_config_guarded_evidence_and_pinning.sql; do
+            007_phase1_business_config_guarded_evidence_and_pinning.sql \
+            008_phase1_config_evidence_reverification.sql; do
             echo "::group::Apply $migration"
             psql -v ON_ERROR_STOP=1 -f "database/migrations/$migration"
             echo "::endgroup::"
           done
-          test "$(psql -Atqc "SELECT count(*) FROM crm_control.schema_migrations")" = "8"
+          test "$(psql -Atqc "SELECT count(*) FROM crm_control.schema_migrations")" = "9"
 
       - name: Run rollback-only smoke fixtures
         run: |
@@ -144,6 +146,7 @@ jobs:
         run: |
           set -euo pipefail
           for migration in \
+            008_phase1_config_evidence_reverification.rollback.sql \
             007_phase1_business_config_guarded_evidence_and_pinning.rollback.sql \
             006_phase1_business_config_revision_engine.rollback.sql \
             005_phase1_retention_policy_and_purge.rollback.sql \
@@ -158,7 +161,7 @@ jobs:
           done
           remaining="$(psql -Atqc "SELECT count(*) FROM pg_namespace WHERE nspname IN ('crm_control','crm_identity','crm_runtime')")"
           test "$remaining" = "0"
-          echo "PASS: reverse rollback removed the eight-migration sandbox schemas"
+          echo "PASS: reverse rollback removed the nine-migration sandbox schemas"
 
       - name: Confirm sandbox has no Phase 1 objects
         run: |
@@ -236,6 +239,7 @@ jobs:
               ("005_phase1_retention_policy_and_purge.sql", "005_phase1_retention_policy_and_purge"),
               ("006_phase1_business_config_revision_engine.sql", "006_phase1_business_config_revision_engine"),
               ("007_phase1_business_config_guarded_evidence_and_pinning.sql", "007_phase1_business_config_guarded_evidence_and_pinning"),
+              ("008_phase1_config_evidence_reverification.sql", "008_phase1_config_evidence_reverification"),
           ]
           for filename, migration_id in migrations:
               path = Path("database/migrations") / filename
@@ -266,12 +270,13 @@ jobs:
             004a_business_registry.sql \
             005_phase1_retention_policy_and_purge.sql \
             006_phase1_business_config_revision_engine.sql \
-            007_phase1_business_config_guarded_evidence_and_pinning.sql; do
+            007_phase1_business_config_guarded_evidence_and_pinning.sql \
+            008_phase1_config_evidence_reverification.sql; do
             echo "::group::Apply $migration"
             psql -v ON_ERROR_STOP=1 -f "database/migrations/$migration"
             echo "::endgroup::"
           done
-          test "$(psql -Atqc "SELECT count(*) FROM crm_control.schema_migrations")" = "8"
+          test "$(psql -Atqc "SELECT count(*) FROM crm_control.schema_migrations")" = "9"
 
       - name: Run rollback-only smoke fixtures
         run: |
