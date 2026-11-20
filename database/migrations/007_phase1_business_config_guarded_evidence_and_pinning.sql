@@ -196,12 +196,14 @@ DECLARE
  v_domain text;
  v_alias text;
  v_entry jsonb;
+ v_item jsonb;
  v_settings jsonb;
  v_unit jsonb;
  v_allowed text[];
  v_schema text;
  v_count integer;
  v_distinct integer;
+ v_factor numeric;
 BEGIN
  IF p_snapshot IS NULL OR pg_catalog.jsonb_typeof(p_snapshot)<>'object' THEN
   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','snapshot_not_object');
@@ -209,6 +211,7 @@ BEGIN
  IF pg_catalog.pg_column_size(p_snapshot)>65536 THEN
   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','snapshot_too_large');
  END IF;
+
  FOR v_key IN SELECT pg_catalog.jsonb_object_keys(p_snapshot) LOOP
   IF v_key<>ALL(ARRAY[
    'schema_version','response_style_json','enabled_domains_json','domain_configs_json',
@@ -222,47 +225,64 @@ BEGIN
   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','unsupported_schema_version');
  END IF;
 
- IF p_snapshot ? 'response_style_json' AND pg_catalog.jsonb_typeof(p_snapshot->'response_style_json')<>'null' THEN
+ IF p_snapshot ? 'response_style_json'
+  AND pg_catalog.jsonb_typeof(p_snapshot->'response_style_json')<>'null' THEN
   v_entry:=p_snapshot->'response_style_json';
-  IF pg_catalog.jsonb_typeof(v_entry)<>'object' OR v_entry->>'schema_version' IS DISTINCT FROM '1.0' THEN
+  IF pg_catalog.jsonb_typeof(v_entry)<>'object'
+   OR NOT (v_entry ?& ARRAY['schema_version'])
+   OR v_entry->>'schema_version' IS DISTINCT FROM '1.0' THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','response_style_schema_invalid');
   END IF;
   FOR v_key IN SELECT pg_catalog.jsonb_object_keys(v_entry) LOOP
    IF v_key<>ALL(ARRAY['schema_version','greeting_enabled','emoji_enabled','offer_help']::text[]) THEN
     RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','response_style_unknown_key','field',v_key);
    END IF;
-   IF v_key<>'schema_version' AND pg_catalog.jsonb_typeof(v_entry->v_key)<>'boolean' THEN
+   IF v_key<>'schema_version'
+    AND pg_catalog.jsonb_typeof(v_entry->v_key) IS DISTINCT FROM 'boolean' THEN
     RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','response_style_value_not_boolean','field',v_key);
    END IF;
   END LOOP;
  END IF;
 
- IF p_snapshot ? 'enabled_domains_json' AND pg_catalog.jsonb_typeof(p_snapshot->'enabled_domains_json')<>'null' THEN
+ IF p_snapshot ? 'enabled_domains_json'
+  AND pg_catalog.jsonb_typeof(p_snapshot->'enabled_domains_json')<>'null' THEN
   v_entry:=p_snapshot->'enabled_domains_json';
-  IF pg_catalog.jsonb_typeof(v_entry)<>'object' OR NOT (v_entry ?& ARRAY['schema_version','enabled_domains'])
+  IF pg_catalog.jsonb_typeof(v_entry)<>'object'
+   OR NOT (v_entry ?& ARRAY['schema_version','enabled_domains'])
    OR v_entry->>'schema_version' IS DISTINCT FROM '1.0'
-   OR pg_catalog.jsonb_typeof(v_entry->'enabled_domains') IS DISTINCT FROM 'array' THEN
+   OR pg_catalog.jsonb_typeof(v_entry->'enabled_domains') IS DISTINCT FROM 'array'
+   OR pg_catalog.jsonb_object_length(v_entry)<>2 THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','enabled_domains_schema_invalid');
   END IF;
-  IF pg_catalog.jsonb_object_length(v_entry)<>2 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','enabled_domains_unknown_key');
-  END IF;
+  FOR v_item IN SELECT value FROM pg_catalog.jsonb_array_elements(v_entry->'enabled_domains') AS x(value) LOOP
+   IF pg_catalog.jsonb_typeof(v_item) IS DISTINCT FROM 'string' THEN
+    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','enabled_domain_not_string');
+   END IF;
+  END LOOP;
   SELECT pg_catalog.count(*),pg_catalog.count(DISTINCT value)
-   INTO v_count,v_distinct FROM pg_catalog.jsonb_array_elements_text(v_entry->'enabled_domains') AS d(value);
+   INTO v_count,v_distinct
+  FROM pg_catalog.jsonb_array_elements_text(v_entry->'enabled_domains') AS d(value);
   IF v_count>16 OR v_count<>v_distinct THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','enabled_domains_duplicate_or_too_many');
   END IF;
-  FOR v_domain IN SELECT value FROM pg_catalog.jsonb_array_elements_text(v_entry->'enabled_domains') AS d(value) LOOP
+  FOR v_domain IN
+   SELECT value FROM pg_catalog.jsonb_array_elements_text(v_entry->'enabled_domains') AS d(value)
+  LOOP
    IF v_domain !~ '^[A-Z][A-Z0-9_]{0,31}$'
-    OR NOT EXISTS(SELECT 1 FROM crm_control.business_config_domain_catalog WHERE domain_key=v_domain AND active) THEN
+    OR NOT EXISTS(
+     SELECT 1 FROM crm_control.business_config_domain_catalog
+     WHERE domain_key=v_domain AND active
+    ) THEN
     RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','domain_not_in_platform_catalog','domain',v_domain);
    END IF;
   END LOOP;
  END IF;
 
- IF p_snapshot ? 'domain_configs_json' AND pg_catalog.jsonb_typeof(p_snapshot->'domain_configs_json')<>'null' THEN
+ IF p_snapshot ? 'domain_configs_json'
+  AND pg_catalog.jsonb_typeof(p_snapshot->'domain_configs_json')<>'null' THEN
   v_entry:=p_snapshot->'domain_configs_json';
-  IF pg_catalog.jsonb_typeof(v_entry)<>'object' OR NOT (v_entry ?& ARRAY['schema_version','domains'])
+  IF pg_catalog.jsonb_typeof(v_entry)<>'object'
+   OR NOT (v_entry ?& ARRAY['schema_version','domains'])
    OR v_entry->>'schema_version' IS DISTINCT FROM '1.0'
    OR pg_catalog.jsonb_typeof(v_entry->'domains') IS DISTINCT FROM 'object'
    OR pg_catalog.jsonb_object_length(v_entry)<>2 THEN
@@ -271,7 +291,9 @@ BEGIN
   IF pg_catalog.jsonb_object_length(v_entry->'domains')>16 THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','domain_configs_too_many');
   END IF;
-  FOR v_domain,v_entry IN SELECT key,value FROM pg_catalog.jsonb_each(v_entry->'domains') LOOP
+  FOR v_domain,v_entry IN
+   SELECT key,value FROM pg_catalog.jsonb_each(v_entry->'domains')
+  LOOP
    IF pg_catalog.jsonb_typeof(v_entry)<>'object'
     OR NOT (v_entry ?& ARRAY['config_schema_version','settings'])
     OR pg_catalog.jsonb_object_length(v_entry)<>2
@@ -282,592 +304,49 @@ BEGIN
    SELECT allowed_setting_keys INTO v_allowed
    FROM crm_control.business_config_domain_schema_catalog
    WHERE domain_key=v_domain AND schema_version=v_schema AND active;
-   IF NOT FOUND OR NOT EXISTS(SELECT 1 FROM crm_control.business_config_domain_catalog
-     WHERE domain_key=v_domain AND active) THEN
+   IF NOT FOUND OR NOT EXISTS(
+    SELECT 1 FROM crm_control.business_config_domain_catalog
+    WHERE domain_key=v_domain AND active
+   ) THEN
     RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','domain_schema_not_registered','domain',v_domain);
    END IF;
    v_settings:=v_entry->'settings';
    FOR v_key IN SELECT pg_catalog.jsonb_object_keys(v_settings) LOOP
-    IF NOT (v_key=ANY(v_allowed)) THEN
-     RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','domain_setting_not_allowed','domain',v_domain,'field',v_key);
-    END IF;
-    IF v_key ~* '^(source|source_id|source_url|url|uri|credential|credential_ref|token|secret|password|workbook_id|spreadsheet_id|tab_id|drive_id|qdrant_collection|prompt|sql|script|code|indexer_config)
-   END LOOP;
-  END LOOP;
- END IF;
-
- IF p_snapshot ? 'data_sources_json' AND pg_catalog.jsonb_typeof(p_snapshot->'data_sources_json')<>'null' THEN
-  v_entry:=p_snapshot->'data_sources_json';
-  IF pg_catalog.jsonb_typeof(v_entry)<>'object' OR NOT (v_entry ?& ARRAY['schema_version','aliases'])
-   OR v_entry->>'schema_version' IS DISTINCT FROM '1.0'
-   OR pg_catalog.jsonb_typeof(v_entry->'aliases') IS DISTINCT FROM 'object'
-   OR pg_catalog.jsonb_object_length(v_entry)<>2
-   OR pg_catalog.jsonb_object_length(v_entry->'aliases')>16 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_sources_schema_invalid');
-  END IF;
-  FOR v_alias,v_entry IN SELECT key,value FROM pg_catalog.jsonb_each(v_entry->'aliases') LOOP
-   IF v_alias !~ '^[a-z][a-z0-9_]{0,31}$'
-    OR pg_catalog.jsonb_typeof(v_entry)<>'object'
-    OR pg_catalog.jsonb_object_length(v_entry)<>2
-    OR NOT (v_entry ?& ARRAY['source_type','source_name'])
-    OR pg_catalog.jsonb_typeof(v_entry->'source_type') IS DISTINCT FROM 'string'
-    OR pg_catalog.jsonb_typeof(v_entry->'source_name') IS DISTINCT FROM 'string'
-    OR (v_entry->>'source_type') !~ '^[a-z][a-z0-9_]{0,31}
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR NOT (v_unit ?& ARRAY['schema','profile_version','currency_code','unit_definition_id',
-       'source_denomination','base_unit','factor_to_base','amount_precision'])
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id') IS DISTINCT FROM 'string'
-   OR (v_unit->>'unit_definition_id') !~ '^[A-Z0-9][A-Z0-9_.-]{0,95}
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base') IS DISTINCT FROM 'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination') IS DISTINCT FROM 'string'
-   OR (v_unit->>'source_denomination') !~ '^[A-Z0-9][A-Z0-9_.-]{0,95}
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit') IS DISTINCT FROM 'string'
-   OR (v_unit->>'base_unit') !~ '^[A-Z0-9][A-Z0-9_.-]{0,95}
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-   OR pg_catalog.length(v_unit->>'factor_to_base')>48
-   OR (v_unit->>'factor_to_base')::numeric<=0
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision') IS DISTINCT FROM 'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination') IS DISTINCT FROM 'string'
-   OR (v_unit->>'source_denomination') !~ '^[A-Z0-9][A-Z0-9_.-]{0,95}
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit') IS DISTINCT FROM 'string'
-   OR (v_unit->>'base_unit') !~ '^[A-Z0-9][A-Z0-9_.-]{0,95}
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
+    IF NOT (v_key=ANY(v_allowed))
+     OR v_key ~* '^(source|source_id|source_url|url|uri|credential|credential_ref|token|secret|password|workbook_id|spreadsheet_id|tab_id|drive_id|qdrant_collection|prompt|sql|script|code|indexer_config)$'
      OR pg_catalog.jsonb_typeof(v_settings->v_key) IN ('object','array')
-     OR (pg_catalog.jsonb_typeof(v_settings->v_key)='string' AND (v_settings->>v_key) ~ '://|[?&]') THEN
+     OR (
+      pg_catalog.jsonb_typeof(v_settings->v_key)='string'
+      AND (v_settings->>v_key) ~ '://|[?&]'
+     ) THEN
      RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','domain_setting_not_allowed','domain',v_domain,'field',v_key);
     END IF;
    END LOOP;
   END LOOP;
  END IF;
 
- IF p_snapshot ? 'data_sources_json' AND pg_catalog.jsonb_typeof(p_snapshot->'data_sources_json')<>'null' THEN
+ IF p_snapshot ? 'data_sources_json'
+  AND pg_catalog.jsonb_typeof(p_snapshot->'data_sources_json')<>'null' THEN
   v_entry:=p_snapshot->'data_sources_json';
-  IF pg_catalog.jsonb_typeof(v_entry)<>'object' OR NOT (v_entry ?& ARRAY['schema_version','aliases'])
+  IF pg_catalog.jsonb_typeof(v_entry)<>'object'
+   OR NOT (v_entry ?& ARRAY['schema_version','aliases'])
    OR v_entry->>'schema_version' IS DISTINCT FROM '1.0'
    OR pg_catalog.jsonb_typeof(v_entry->'aliases') IS DISTINCT FROM 'object'
    OR pg_catalog.jsonb_object_length(v_entry)<>2
    OR pg_catalog.jsonb_object_length(v_entry->'aliases')>16 THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_sources_schema_invalid');
   END IF;
-  FOR v_alias,v_entry IN SELECT key,value FROM pg_catalog.jsonb_each(v_entry->'aliases') LOOP
+  FOR v_alias,v_entry IN
+   SELECT key,value FROM pg_catalog.jsonb_each(v_entry->'aliases')
+  LOOP
    IF v_alias !~ '^[a-z][a-z0-9_]{0,31}$'
     OR pg_catalog.jsonb_typeof(v_entry)<>'object'
-    OR pg_catalog.jsonb_object_length(v_entry)<>2
     OR NOT (v_entry ?& ARRAY['source_type','source_name'])
+    OR pg_catalog.jsonb_object_length(v_entry)<>2
     OR pg_catalog.jsonb_typeof(v_entry->'source_type') IS DISTINCT FROM 'string'
     OR pg_catalog.jsonb_typeof(v_entry->'source_name') IS DISTINCT FROM 'string'
-    OR (v_entry->>'source_type') !~ '^[a-z][a-z0-9_]{0,31}
-    OR pg_catalog.length(v_entry->>'source_name')>128
+    OR (v_entry->>'source_type') !~ '^[a-z][a-z0-9_]{0,31}$'
+    OR pg_catalog.length(v_entry->>'source_name') NOT BETWEEN 1 AND 128
     OR (v_entry->>'source_name') ~ '://|[?&]' THEN
     RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
    END IF;
@@ -880,10 +359,10 @@ $function$;
   END IF;
  END LOOP;
 
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
+ IF p_snapshot ? 'price_currency_unit'
+  AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
+  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit') IS DISTINCT FROM 'string'
+   OR pg_catalog.length(p_snapshot->>'price_currency_unit') NOT BETWEEN 1 AND 4096 THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
   END IF;
   BEGIN
@@ -891,505 +370,31 @@ $function$;
   EXCEPTION WHEN others THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
   END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
+  IF pg_catalog.jsonb_typeof(v_unit) IS DISTINCT FROM 'object'
    OR NOT (v_unit ?& ARRAY['schema','profile_version','currency_code','unit_definition_id',
        'source_denomination','base_unit','factor_to_base','amount_precision'])
+   OR pg_catalog.jsonb_object_length(v_unit)<>8
    OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
+   OR pg_catalog.jsonb_typeof(v_unit->'profile_version') IS DISTINCT FROM 'number'
    OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
+   OR pg_catalog.jsonb_typeof(v_unit->'currency_code') IS DISTINCT FROM 'string'
    OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
    OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id') IS DISTINCT FROM 'string'
-   OR (v_unit->>'unit_definition_id') !~ '^[A-Z0-9][A-Z0-9_.-]{0,95}
+   OR (v_unit->>'unit_definition_id') !~ '^[A-Z0-9][A-Z0-9_.-]{0,95}$'
+   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination') IS DISTINCT FROM 'string'
+   OR (v_unit->>'source_denomination') !~ '^[A-Z0-9][A-Z0-9_.-]{0,95}$'
+   OR pg_catalog.jsonb_typeof(v_unit->'base_unit') IS DISTINCT FROM 'string'
+   OR (v_unit->>'base_unit') !~ '^[A-Z0-9][A-Z0-9_.-]{0,95}$'
    OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base') IS DISTINCT FROM 'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
    OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination') IS DISTINCT FROM 'string'
-   OR (v_unit->>'source_denomination') !~ '^[A-Z0-9][A-Z0-9_.-]{0,95}
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit') IS DISTINCT FROM 'string'
-   OR (v_unit->>'base_unit') !~ '^[A-Z0-9][A-Z0-9_.-]{0,95}
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
    OR pg_catalog.length(v_unit->>'factor_to_base')>48
-   OR (v_unit->>'factor_to_base')::numeric<=0
    OR pg_catalog.jsonb_typeof(v_unit->'amount_precision') IS DISTINCT FROM 'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
+   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$' THEN
    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
   END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination') IS DISTINCT FROM 'string'
-   OR (v_unit->>'source_denomination') !~ '^[A-Z0-9][A-Z0-9_.-]{0,95}
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit') IS DISTINCT FROM 'string'
-   OR (v_unit->>'base_unit') !~ '^[A-Z0-9][A-Z0-9_.-]{0,95}
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
-  END IF;
- END IF;
-
- RETURN pg_catalog.jsonb_build_object('outcome','valid','schema_version','business-config/v1');
-END;
-$function$;
-    OR pg_catalog.length(v_entry->>'source_type')>64
-    OR pg_catalog.length(v_entry->>'source_name')>128
-    OR (v_entry->>'source_name') ~ '://|[?&]' THEN
-    RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','data_source_alias_invalid','alias',v_alias);
-   END IF;
-  END LOOP;
- END IF;
-
- FOREACH v_key IN ARRAY ARRAY['business_policies_json','field_mappings_json','relation_rules_json'] LOOP
-  IF p_snapshot ? v_key AND pg_catalog.jsonb_typeof(p_snapshot->v_key)<>'null' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','unsupported_feature','feature',v_key);
-  END IF;
- END LOOP;
-
- IF p_snapshot ? 'price_currency_unit' AND pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'null' THEN
-  IF pg_catalog.jsonb_typeof(p_snapshot->'price_currency_unit')<>'string'
-   OR pg_catalog.length(p_snapshot->>'price_currency_unit')>4096
-   OR pg_catalog.btrim(p_snapshot->>'price_currency_unit')='' THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_serialization_invalid');
-  END IF;
-  BEGIN
-   v_unit:=(p_snapshot->>'price_currency_unit')::jsonb;
-  EXCEPTION WHEN others THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_json_invalid');
-  END;
-  IF pg_catalog.jsonb_typeof(v_unit)<>'object'
-   OR v_unit->>'schema' IS DISTINCT FROM 'money-unit/v1'
-   OR pg_catalog.jsonb_typeof(v_unit->'profile_version')<>'number'
-   OR (v_unit->>'profile_version') !~ '^[1-9][0-9]*$'
-   OR pg_catalog.jsonb_typeof(v_unit->'currency_code')<>'string'
-   OR (v_unit->>'currency_code') !~ '^[A-Z]{3}$'
-   OR pg_catalog.jsonb_typeof(v_unit->'unit_definition_id')<>'string'
-   OR pg_catalog.btrim(v_unit->>'unit_definition_id')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'source_denomination')<>'string'
-   OR pg_catalog.btrim(v_unit->>'source_denomination')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'base_unit')<>'string'
-   OR pg_catalog.btrim(v_unit->>'base_unit')=''
-   OR pg_catalog.jsonb_typeof(v_unit->'factor_to_base')<>'string'
-   OR (v_unit->>'factor_to_base') !~ '^[0-9]+([.][0-9]+)?$'
-   OR pg_catalog.jsonb_typeof(v_unit->'amount_precision')<>'number'
-   OR (v_unit->>'amount_precision') !~ '^(0|[1-9]|1[0-2])$'
-   OR pg_catalog.jsonb_object_length(v_unit)<>8 THEN
-   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_profile_schema_invalid');
+  v_factor:=(v_unit->>'factor_to_base')::numeric;
+  IF v_factor<=0 THEN
+   RETURN pg_catalog.jsonb_build_object('outcome','invalid','error_code','money_unit_factor_not_positive');
   END IF;
  END IF;
 
