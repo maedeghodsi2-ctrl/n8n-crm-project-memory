@@ -80,7 +80,7 @@ Do not ask the owner to complete a technical decision form. Use the selected def
 - [ ] **Step 4: Verify the NOT VALID FK behavior.** Legacy rows may remain pending reconciliation, but every new or updated row must satisfy the Registry and composite identity constraints.
 - [ ] **Step 5: Verify channel/lifecycle guards.** A channel cannot be enabled for an unregistered or non-ACTIVE business; a business cannot leave ACTIVE while any channel remains enabled.
 - [ ] **Step 6: Verify guarded rollback on a clean disposable target.** It must refuse if Registry rows or dependent references remain; no CASCADE and no live database.
-- [ ] **Step 7: Verify the existing normalized checksum exactly matches `01195a1ec9aa86274e5a7f4d895917e5a6b7b???` only if sourced from the authoritative manifest; use the exact digest in `Sandbox.Common.ps1` rather than copying a placeholder.
+- [ ] **Step 7: Verify the existing normalized checksum exactly matches `01195a1ec9aa86274a4cfbb9d6dc583699f3398c3a5e7a9b31af00e5834a6b8a` in `Sandbox.Common.ps1`; confirm the same digest is embedded in the migration ledger entry.
 - [ ] **Step 8: Run the current explicit 001→002→003→004→004a manifest in a fresh disposable PostgreSQL 17.11 sandbox, then run the focused tests.
 - [ ] **Step 9: Record 004a as verified existing baseline. Do not import any real legacy Business_ID until its trusted provisioning manifest is available; use synthetic IDs for the sandbox.
 
