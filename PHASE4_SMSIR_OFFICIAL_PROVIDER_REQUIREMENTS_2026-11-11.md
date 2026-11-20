@@ -154,3 +154,24 @@ Official references:
 - Service-line requirements: https://sms.ir/خدماتی-سازی-خطوط/
 
 No API key was used; no Provider request, SMS, report lookup, n8n execution, workflow activation or operational-registry write occurred during this documentation recheck.
+
+## Method-specific route distinction — Verify vs. Bulk (2026-11-19)
+
+A first-party source check was performed against SMS.ir's own OTP feature page and IPeCompany SDKs:
+- SMS.ir's OTP page states the Verify service uses pre-defined/custom templates and service-line routing. It directs developers to create templates in Programmer → Fast Send and integrate through Verify. It also states custom template messages are not limited solely to numeric OTP content, while all content remains subject to provider/account policy.
+- The first-party TypeScript SDK exposes sendVerifyCode(mobile, templateId, parameters) separately from sendBulk(messageText, mobiles, sendDateTime?, customLineNumber?).
+- The first-party Laravel SDK likewise documents Verify with mobile/template/parameters and Bulk with an optional line_number.
+
+**Required interpretation for Phase 4:**
+1. Verify's request body does not carry a numeric lineNumber; the selected template and provider-side service route determine that path. The internal line/policy reference for Verify is evidence of approved service-route/audience/content-purpose, not a request-body line value.
+2. Bulk requires an explicit numeric line; it must be verified against current GET /v1/line, the exact Outbound Line Registry row and purpose approval.
+3. A GET /line result does not prove service-route eligibility or message-purpose approval for Verify.
+4. Keep the Outbound Line Registry but make method eligibility explicit. Do not make numeric sender-line injection a universal precondition for Verify; do not create a false equivalence between provider route reference and Bulk lineNumber.
+5. The personal smoke test may choose Verify only after exact template, parameter, plan and service-route/content-purpose evidence is approved; Bulk only after exact line and free-text purpose evidence is approved. No method fallback is allowed after a provider rejection.
+
+First-party references:
+- https://sms.ir/feature/پیامک-otp/
+- https://github.com/IPeCompany/SmsPanelV2.TypeScript
+- https://github.com/IPeCompany/SmsPanelV2.Laravel/blob/main/Send.md
+
+The official REST reference timed out during this recheck; the earlier direct review is preserved in the existing requirements section. Synthetic method-aware adapter checks passed 22/22; they are not provider or n8n integration evidence. No provider request, registry write, workflow change or credential/permission change was made.
