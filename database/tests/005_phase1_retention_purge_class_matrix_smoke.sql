@@ -398,6 +398,27 @@ SELECT '96000000-0000-4000-8000-000000000002'::uuid,c.business_id,
    AND record_class='business_config_revision_audit' AND policy_status='active'),
  'business_config_revision_audit',pg_catalog.clock_timestamp()-interval '35 days'
 FROM pg_temp.m005_matrix_context c;
+
+INSERT INTO crm_control.business_config_activation_evidence(
+ evidence_id,business_id,revision_id,config_version,snapshot_hash,source_binding_id,
+ source_system_key,source_schema_version,source_field_key,money_unit_profile_hash,
+ unit_definition_id,evidence_reference,evidence_reference_sha256,evidence_status,
+ verified_by,verified_at,valid_until,retention_policy_id,retention_record_class,
+ retention_terminal_at,retention_expires_at
+)
+SELECT '96000000-0000-4000-8000-000000000003'::uuid,c.business_id,
+ '96000000-0000-4000-8000-000000000001'::uuid,'r1',repeat('a',64),
+ 'aaaaaaaa-0000-4000-8000-000000000009'::uuid,'synthetic_matrix_source',
+ 'synthetic-schema-v1','sale_price',repeat('c',64),'EUR_CENT_V1',
+ 'synthetic:private:evidence-reference',repeat('d',64),'VERIFIED',
+ 'synthetic-m006-verifier',pg_catalog.clock_timestamp()-interval '400 days',
+ '2050-01-01 00:00:00+00'::timestamptz,
+ (SELECT policy_id FROM crm_control.retention_policies WHERE business_id=c.business_id
+   AND record_class='business_config_activation_evidence' AND policy_status='active'),
+ 'business_config_activation_evidence',
+ pg_catalog.clock_timestamp()-interval '400 days',
+ pg_catalog.clock_timestamp()-interval '35 days'
+FROM pg_temp.m005_matrix_context c;
 SET LOCAL session_replication_role = origin;
 
 -- The unresolved/unknown fixtures intentionally retain NULL terminal/expiry values.
@@ -446,7 +467,8 @@ INSERT INTO pg_temp.m005_matrix_results VALUES
  ('business_lifecycle_audit',crm_control.purge_business_retention((SELECT business_id FROM pg_temp.m005_matrix_context),'business_lifecycle_audit',25)),
  ('purge_operation_audit',crm_control.purge_business_retention((SELECT business_id FROM pg_temp.m005_matrix_context),'purge_operation_audit',25)),
  ('business_config_revision_snapshot',crm_control.purge_business_retention((SELECT business_id FROM pg_temp.m005_matrix_context),'business_config_revision_snapshot',25)),
- ('business_config_revision_audit',crm_control.purge_business_retention((SELECT business_id FROM pg_temp.m005_matrix_context),'business_config_revision_audit',25));
+ ('business_config_revision_audit',crm_control.purge_business_retention((SELECT business_id FROM pg_temp.m005_matrix_context),'business_config_revision_audit',25)),
+ ('business_config_activation_evidence',crm_control.purge_business_retention((SELECT business_id FROM pg_temp.m005_matrix_context),'business_config_activation_evidence',25));
 INSERT INTO pg_temp.m005_matrix_results
 VALUES('retention_governance_audit',crm_control.purge_platform_retention(25));
 RESET ROLE;
@@ -454,7 +476,7 @@ RESET ROLE;
 DO $matrix_assert$
 BEGIN
  IF EXISTS(SELECT 1 FROM pg_temp.m005_matrix_results WHERE redacted_count<>1)
- OR (SELECT count(*) FROM pg_temp.m005_matrix_results)<>20 THEN
+ OR (SELECT count(*) FROM pg_temp.m005_matrix_results)<>21 THEN
   RAISE EXCEPTION 'M005 purge class matrix did not redact exactly one row per class: %',
    (SELECT pg_catalog.jsonb_object_agg(record_class,redacted_count) FROM pg_temp.m005_matrix_results);
  END IF;
@@ -478,6 +500,7 @@ BEGIN
  OR NOT EXISTS(SELECT 1 FROM crm_control.retention_purge_operations WHERE operation_id='83000000-0000-4000-8000-000000000001'::uuid AND operation_metadata='{}'::jsonb AND purged_record_class='identity_operation_audit' AND records_redacted=1 AND actor_principal='synthetic-matrix-actor')
  OR NOT EXISTS(SELECT 1 FROM crm_control.business_config_revisions WHERE revision_id='96000000-0000-4000-8000-000000000001'::uuid AND config_snapshot='{}'::jsonb AND snapshot_hash=repeat('a',64) AND revision_status='CANCELLED' AND retention_redacted_at IS NOT NULL)
  OR NOT EXISTS(SELECT 1 FROM crm_control.business_config_revision_audit WHERE event_id='96000000-0000-4000-8000-000000000002'::uuid AND event_metadata='{}'::jsonb AND reason='preserve Config audit reason' AND idempotency_key='m006-matrix-idempotency' AND retention_redacted_at IS NOT NULL)
+ OR NOT EXISTS(SELECT 1 FROM crm_control.business_config_activation_evidence WHERE evidence_id='96000000-0000-4000-8000-000000000003'::uuid AND evidence_reference='[redacted]' AND evidence_reference_sha256=repeat('d',64) AND evidence_status='VERIFIED' AND unit_definition_id='EUR_CENT_V1' AND retention_redacted_at IS NOT NULL)
  OR NOT EXISTS(SELECT 1 FROM crm_control.retention_governance_audit WHERE event_type='m005_class_matrix_platform_audit' AND event_metadata='{}'::jsonb AND reason='preserve this Platform audit reason' AND evidence_reference='synthetic:m005:platform-evidence' AND redacted_at IS NOT NULL) THEN
   RAISE EXCEPTION 'M005 class matrix: redaction or metadata preservation failed';
  END IF;
