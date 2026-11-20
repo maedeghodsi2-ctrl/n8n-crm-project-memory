@@ -641,3 +641,501 @@ CREATE TRIGGER business_config_stream_protect
 BEFORE INSERT OR UPDATE OR DELETE ON crm_control.business_config_stream
 FOR EACH ROW EXECUTE FUNCTION crm_control.protect_business_config_stream();
 
+
+
+CREATE FUNCTION crm_control.find_business_config_request(
+ p_business_id text,p_idempotency_key text,p_request_fingerprint text
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE v_event crm_control.business_config_revision_audit%ROWTYPE;
+BEGIN
+ SELECT * INTO v_event FROM crm_control.business_config_revision_audit
+ WHERE business_id=p_business_id AND idempotency_key=p_idempotency_key
+ ORDER BY occurred_at,event_id LIMIT 1;
+ IF NOT FOUND THEN RETURN NULL; END IF;
+ IF v_event.request_fingerprint<>p_request_fingerprint THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','idempotency_conflict');
+ END IF;
+ RETURN v_event.event_metadata||pg_catalog.jsonb_build_object('outcome','duplicate_noop');
+END;
+$function$;
+
+CREATE FUNCTION crm_control.record_business_config_audit(
+ p_business_id text,p_revision_id uuid,p_event_type text,p_idempotency_key text,
+ p_request_fingerprint text,p_reason text,p_metadata jsonb
+)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE v_id uuid;
+BEGIN
+ INSERT INTO crm_control.business_config_revision_audit(
+  business_id,revision_id,event_type,idempotency_key,request_fingerprint,
+  actor_principal,reason,event_metadata
+ ) VALUES(
+  p_business_id,p_revision_id,p_event_type,p_idempotency_key,p_request_fingerprint,
+  session_user::text,p_reason,coalesce(p_metadata,'{}'::jsonb)
+ ) RETURNING event_id INTO v_id;
+ RETURN v_id;
+END;
+$function$;
+
+CREATE FUNCTION crm_control.create_business_config_draft(
+ p_business_id text,p_expected_current_revision_id uuid,p_snapshot jsonb,
+ p_change_reason text,p_idempotency_key text,p_effective_at timestamptz,p_expires_at timestamptz
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE
+ v_business_status text; v_stream crm_control.business_config_stream%ROWTYPE;
+ v_revision uuid; v_sequence bigint; v_version text; v_fp text; v_existing jsonb;
+ v_hash text; v_now timestamptz:=pg_catalog.clock_timestamp();
+BEGIN
+ PERFORM crm_control.assert_platform_capability('crm_platform_admin');
+ IF pg_catalog.btrim(coalesce(p_business_id,''))='' OR p_snapshot IS NULL
+  OR pg_catalog.jsonb_typeof(p_snapshot)<>'object'
+  OR pg_catalog.btrim(coalesce(p_change_reason,''))='' OR pg_catalog.length(p_change_reason)>500
+  OR pg_catalog.btrim(coalesce(p_idempotency_key,''))='' OR pg_catalog.length(p_idempotency_key)>200
+  OR (p_expires_at IS NOT NULL AND p_effective_at IS NOT NULL AND p_expires_at<=p_effective_at) THEN
+  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Config draft inputs are missing or outside their bounded contract';
+ END IF;
+ v_fp:=crm_control.business_config_snapshot_hash(pg_catalog.jsonb_build_object(
+  'op','create_draft','business_id',p_business_id,'expected_current_revision_id',p_expected_current_revision_id,
+  'snapshot',p_snapshot,'change_reason',p_change_reason,'effective_at',p_effective_at,'expires_at',p_expires_at
+ ));
+ v_existing:=crm_control.find_business_config_request(p_business_id,p_idempotency_key,v_fp);
+ IF v_existing IS NOT NULL THEN RETURN v_existing; END IF;
+
+ SELECT business_status INTO v_business_status FROM crm_control.business_registry
+ WHERE business_id=p_business_id FOR SHARE;
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','business_not_found'); END IF;
+ IF v_business_status IN ('OFFBOARDING','TERMINATED') THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','business_not_eligible');
+ END IF;
+ INSERT INTO crm_control.business_config_stream(business_id)
+ VALUES(p_business_id) ON CONFLICT(business_id) DO NOTHING;
+ SELECT * INTO v_stream FROM crm_control.business_config_stream
+ WHERE business_id=p_business_id FOR UPDATE;
+ IF v_stream.current_revision_id IS DISTINCT FROM p_expected_current_revision_id THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','version_conflict',
+   'current_revision_id',v_stream.current_revision_id,'pointer_version',v_stream.pointer_version);
+ END IF;
+ v_sequence:=v_stream.next_revision_sequence;
+ v_version:='r'||v_sequence::text;
+ UPDATE crm_control.business_config_stream
+ SET next_revision_sequence=next_revision_sequence+1
+ WHERE business_id=p_business_id;
+ INSERT INTO crm_control.business_config_revisions(
+  business_id,revision_sequence,config_version,revision_status,schema_version,
+  config_snapshot,snapshot_hash,previous_revision_id,change_reason,effective_at,expires_at,
+  retention_policy_id
+ ) VALUES(
+  p_business_id,v_sequence,v_version,'DRAFT','business-config/v1',
+  p_snapshot,'0',v_stream.current_revision_id,p_change_reason,coalesce(p_effective_at,v_now),p_expires_at,
+  (SELECT policy_id FROM crm_control.retention_policies
+   WHERE business_id=p_business_id AND record_class='business_config_revision_snapshot' AND policy_status='active')
+ ) RETURNING revision_id,snapshot_hash INTO v_revision,v_hash;
+ PERFORM crm_control.record_business_config_audit(
+  p_business_id,v_revision,'CONFIG_DRAFT_CREATED',p_idempotency_key,v_fp,p_change_reason,
+  pg_catalog.jsonb_build_object('outcome','draft_created','revision_id',v_revision,
+   'config_version',v_version,'revision_sequence',v_sequence,'snapshot_hash',v_hash)
+ );
+ RETURN pg_catalog.jsonb_build_object('outcome','draft_created','revision_id',v_revision,
+  'config_version',v_version,'revision_sequence',v_sequence,'snapshot_hash',v_hash);
+END;
+$function$;
+
+CREATE FUNCTION crm_control.update_business_config_draft(
+ p_business_id text,p_revision_id uuid,p_snapshot jsonb,p_change_reason text,
+ p_idempotency_key text,p_effective_at timestamptz,p_expires_at timestamptz
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE v_revision crm_control.business_config_revisions%ROWTYPE;
+ v_fp text; v_existing jsonb; v_hash text;
+BEGIN
+ PERFORM crm_control.assert_platform_capability('crm_platform_admin');
+ IF p_snapshot IS NULL OR pg_catalog.jsonb_typeof(p_snapshot)<>'object'
+  OR pg_catalog.btrim(coalesce(p_change_reason,''))='' OR pg_catalog.length(p_change_reason)>500
+  OR pg_catalog.btrim(coalesce(p_idempotency_key,''))='' OR pg_catalog.length(p_idempotency_key)>200
+  OR (p_expires_at IS NOT NULL AND p_effective_at IS NOT NULL AND p_expires_at<=p_effective_at) THEN
+  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Config draft update inputs are invalid';
+ END IF;
+ v_fp:=crm_control.business_config_snapshot_hash(pg_catalog.jsonb_build_object(
+  'op','update_draft','business_id',p_business_id,'revision_id',p_revision_id,
+  'snapshot',p_snapshot,'change_reason',p_change_reason,'effective_at',p_effective_at,'expires_at',p_expires_at
+ ));
+ v_existing:=crm_control.find_business_config_request(p_business_id,p_idempotency_key,v_fp);
+ IF v_existing IS NOT NULL THEN RETURN v_existing; END IF;
+ SELECT * INTO v_revision FROM crm_control.business_config_revisions
+ WHERE business_id=p_business_id AND revision_id=p_revision_id FOR UPDATE;
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','revision_not_found'); END IF;
+ IF v_revision.revision_status<>'DRAFT' OR v_revision.retention_redacted_at IS NOT NULL THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','draft_not_editable','revision_status',v_revision.revision_status);
+ END IF;
+ UPDATE crm_control.business_config_revisions
+ SET config_snapshot=p_snapshot,change_reason=p_change_reason,
+  effective_at=coalesce(p_effective_at,effective_at),expires_at=p_expires_at
+ WHERE revision_id=p_revision_id AND business_id=p_business_id
+ RETURNING snapshot_hash INTO v_hash;
+ PERFORM crm_control.record_business_config_audit(
+  p_business_id,p_revision_id,'CONFIG_DRAFT_UPDATED',p_idempotency_key,v_fp,p_change_reason,
+  pg_catalog.jsonb_build_object('outcome','draft_updated','revision_id',p_revision_id,'snapshot_hash',v_hash)
+ );
+ RETURN pg_catalog.jsonb_build_object('outcome','draft_updated','revision_id',p_revision_id,'snapshot_hash',v_hash);
+END;
+$function$;
+
+CREATE FUNCTION crm_control.validate_business_config_draft(
+ p_business_id text,p_revision_id uuid,p_idempotency_key text,p_reason text
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE v_revision crm_control.business_config_revisions%ROWTYPE;
+ v_fp text; v_existing jsonb; v_result jsonb;
+BEGIN
+ PERFORM crm_control.assert_platform_capability('crm_platform_admin');
+ IF pg_catalog.btrim(coalesce(p_idempotency_key,''))='' OR pg_catalog.length(p_idempotency_key)>200
+  OR pg_catalog.btrim(coalesce(p_reason,''))='' OR pg_catalog.length(p_reason)>500 THEN
+  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='validation idempotency key and reason are required';
+ END IF;
+ v_fp:=crm_control.business_config_snapshot_hash(pg_catalog.jsonb_build_object(
+  'op','validate_draft','business_id',p_business_id,'revision_id',p_revision_id
+ ));
+ v_existing:=crm_control.find_business_config_request(p_business_id,p_idempotency_key,v_fp);
+ IF v_existing IS NOT NULL THEN RETURN v_existing; END IF;
+ SELECT * INTO v_revision FROM crm_control.business_config_revisions
+ WHERE business_id=p_business_id AND revision_id=p_revision_id FOR UPDATE;
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','revision_not_found'); END IF;
+ IF v_revision.revision_status<>'DRAFT' OR v_revision.retention_redacted_at IS NOT NULL THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','draft_not_validatable','revision_status',v_revision.revision_status);
+ END IF;
+ v_result:=crm_control.validate_business_config_snapshot(v_revision.config_snapshot);
+ IF v_result->>'outcome'<>'valid' THEN
+  PERFORM crm_control.record_business_config_audit(
+   p_business_id,p_revision_id,'CONFIG_VALIDATION_FAILED',p_idempotency_key,v_fp,p_reason,
+   pg_catalog.jsonb_build_object('outcome',v_result->>'outcome','error_code',v_result->>'error_code',
+    'feature',v_result->>'feature','field',v_result->>'field','domain',v_result->>'domain')
+  );
+  RETURN v_result||pg_catalog.jsonb_build_object('revision_id',p_revision_id);
+ END IF;
+ UPDATE crm_control.business_config_revisions SET revision_status='VALIDATED'
+ WHERE business_id=p_business_id AND revision_id=p_revision_id;
+ PERFORM crm_control.record_business_config_audit(
+  p_business_id,p_revision_id,'CONFIG_VALIDATED',p_idempotency_key,v_fp,p_reason,
+  pg_catalog.jsonb_build_object('outcome','validated','revision_id',p_revision_id,
+   'snapshot_hash',v_revision.snapshot_hash,'schema_version',v_revision.schema_version)
+ );
+ RETURN pg_catalog.jsonb_build_object('outcome','validated','revision_id',p_revision_id,
+  'snapshot_hash',v_revision.snapshot_hash,'schema_version',v_revision.schema_version);
+END;
+$function$;
+
+CREATE FUNCTION crm_control.approve_business_config_revision(
+ p_business_id text,p_revision_id uuid,p_expected_snapshot_hash text,
+ p_approval_reference text,p_idempotency_key text,p_reason text
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE v_revision crm_control.business_config_revisions%ROWTYPE;
+ v_fp text; v_existing jsonb;
+BEGIN
+ PERFORM crm_control.assert_platform_capability('crm_config_approver');
+ IF pg_catalog.btrim(coalesce(p_expected_snapshot_hash,'')) !~ '^[0-9a-f]{64}$'
+  OR pg_catalog.btrim(coalesce(p_approval_reference,''))='' OR pg_catalog.length(p_approval_reference)>500
+  OR pg_catalog.btrim(coalesce(p_idempotency_key,''))='' OR pg_catalog.length(p_idempotency_key)>200
+  OR pg_catalog.btrim(coalesce(p_reason,''))='' OR pg_catalog.length(p_reason)>500 THEN
+  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Config approval inputs are invalid';
+ END IF;
+ v_fp:=crm_control.business_config_snapshot_hash(pg_catalog.jsonb_build_object(
+  'op','approve','business_id',p_business_id,'revision_id',p_revision_id,
+  'snapshot_hash',p_expected_snapshot_hash,'approval_reference',p_approval_reference
+ ));
+ v_existing:=crm_control.find_business_config_request(p_business_id,p_idempotency_key,v_fp);
+ IF v_existing IS NOT NULL THEN RETURN v_existing; END IF;
+ SELECT * INTO v_revision FROM crm_control.business_config_revisions
+ WHERE business_id=p_business_id AND revision_id=p_revision_id FOR UPDATE;
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','revision_not_found'); END IF;
+ IF v_revision.revision_status<>'VALIDATED' THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','revision_not_approvable','revision_status',v_revision.revision_status);
+ END IF;
+ IF v_revision.snapshot_hash<>p_expected_snapshot_hash THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','snapshot_hash_conflict');
+ END IF;
+ IF v_revision.created_by=session_user::text THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','independent_approval_required');
+ END IF;
+ UPDATE crm_control.business_config_revisions
+ SET revision_status='APPROVED',approval_reference=p_approval_reference
+ WHERE business_id=p_business_id AND revision_id=p_revision_id;
+ PERFORM crm_control.record_business_config_audit(
+  p_business_id,p_revision_id,'CONFIG_APPROVED',p_idempotency_key,v_fp,p_reason,
+  pg_catalog.jsonb_build_object('outcome','approved','revision_id',p_revision_id,
+   'snapshot_hash',p_expected_snapshot_hash,'approval_reference',p_approval_reference)
+ );
+ RETURN pg_catalog.jsonb_build_object('outcome','approved','revision_id',p_revision_id,
+  'snapshot_hash',p_expected_snapshot_hash);
+END;
+$function$;
+
+CREATE FUNCTION crm_control.activate_business_config_revision(
+ p_business_id text,p_revision_id uuid,p_expected_current_revision_id uuid,
+ p_expected_snapshot_hash text,p_idempotency_key text,p_reason text
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE
+ v_business_status text; v_stream crm_control.business_config_stream%ROWTYPE;
+ v_revision crm_control.business_config_revisions%ROWTYPE;
+ v_previous crm_control.business_config_revisions%ROWTYPE;
+ v_evidence crm_control.business_config_activation_evidence%ROWTYPE;
+ v_unit_text text; v_validation jsonb; v_fp text; v_existing jsonb; v_now timestamptz:=pg_catalog.clock_timestamp();
+BEGIN
+ PERFORM crm_control.assert_platform_capability('crm_config_activator');
+ IF pg_catalog.btrim(coalesce(p_expected_snapshot_hash,'')) !~ '^[0-9a-f]{64}$'
+  OR pg_catalog.btrim(coalesce(p_idempotency_key,''))='' OR pg_catalog.length(p_idempotency_key)>200
+  OR pg_catalog.btrim(coalesce(p_reason,''))='' OR pg_catalog.length(p_reason)>500 THEN
+  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Config activation inputs are invalid';
+ END IF;
+ v_fp:=crm_control.business_config_snapshot_hash(pg_catalog.jsonb_build_object(
+  'op','activate','business_id',p_business_id,'revision_id',p_revision_id,
+  'expected_current_revision_id',p_expected_current_revision_id,'snapshot_hash',p_expected_snapshot_hash
+ ));
+ v_existing:=crm_control.find_business_config_request(p_business_id,p_idempotency_key,v_fp);
+ IF v_existing IS NOT NULL THEN RETURN v_existing; END IF;
+
+ SELECT business_status INTO v_business_status FROM crm_control.business_registry
+ WHERE business_id=p_business_id FOR UPDATE;
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','business_not_found'); END IF;
+ IF v_business_status<>'ACTIVE' THEN RETURN pg_catalog.jsonb_build_object('outcome','business_not_active'); END IF;
+ SELECT * INTO v_stream FROM crm_control.business_config_stream
+ WHERE business_id=p_business_id FOR UPDATE;
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','config_stream_not_found'); END IF;
+ IF v_stream.current_revision_id IS DISTINCT FROM p_expected_current_revision_id THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','version_conflict',
+   'current_revision_id',v_stream.current_revision_id,'pointer_version',v_stream.pointer_version);
+ END IF;
+ SELECT * INTO v_revision FROM crm_control.business_config_revisions
+ WHERE business_id=p_business_id AND revision_id=p_revision_id FOR UPDATE;
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','revision_not_found'); END IF;
+ IF v_revision.revision_status<>'APPROVED' THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','revision_not_approved','revision_status',v_revision.revision_status);
+ END IF;
+ IF v_revision.previous_revision_id IS DISTINCT FROM p_expected_current_revision_id THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','version_conflict','reason','draft_previous_revision_mismatch');
+ END IF;
+ IF v_revision.snapshot_hash<>p_expected_snapshot_hash
+  OR v_revision.approved_snapshot_hash IS DISTINCT FROM p_expected_snapshot_hash THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','snapshot_hash_conflict');
+ END IF;
+ IF v_revision.created_by=session_user::text OR v_revision.approved_by=session_user::text THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','independent_activation_required');
+ END IF;
+ IF v_revision.effective_at>v_now OR (v_revision.expires_at IS NOT NULL AND v_revision.expires_at<=v_now) THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','revision_outside_effective_window');
+ END IF;
+ v_validation:=crm_control.validate_business_config_snapshot(v_revision.config_snapshot);
+ IF v_validation->>'outcome'<>'valid' THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','activation_blocked_invalid_snapshot','validation',v_validation);
+ END IF;
+ v_unit_text:=v_revision.config_snapshot->>'price_currency_unit';
+ IF v_unit_text IS NULL THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','activation_blocked_money_unit_not_verified');
+ END IF;
+ SELECT * INTO v_evidence FROM crm_control.business_config_activation_evidence
+ WHERE business_id=p_business_id AND revision_id=p_revision_id
+  AND config_version=v_revision.config_version
+  AND snapshot_hash=v_revision.snapshot_hash
+  AND money_unit_profile_hash=crm_control.business_config_text_hash(v_unit_text)
+  AND evidence_status='VERIFIED'
+  AND (valid_until IS NULL OR valid_until>v_now)
+  AND revoked_at IS NULL
+ FOR SHARE;
+ IF NOT FOUND THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','activation_blocked_source_or_money_unit_evidence_missing_or_mismatched');
+ END IF;
+
+ IF v_stream.current_revision_id IS NOT NULL THEN
+  SELECT * INTO v_previous FROM crm_control.business_config_revisions
+  WHERE business_id=p_business_id AND revision_id=v_stream.current_revision_id FOR UPDATE;
+  IF NOT FOUND OR v_previous.revision_status<>'ACTIVE' THEN
+   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Config stream pointer does not reference the expected ACTIVE revision';
+  END IF;
+  UPDATE crm_control.business_config_revisions SET revision_status='SUPERSEDED'
+  WHERE business_id=p_business_id AND revision_id=v_previous.revision_id;
+ END IF;
+ UPDATE crm_control.business_config_revisions
+ SET revision_status='ACTIVE',activation_evidence_id=v_evidence.evidence_id
+ WHERE business_id=p_business_id AND revision_id=p_revision_id;
+ UPDATE crm_control.business_config_stream
+ SET current_revision_id=p_revision_id,pointer_version=pointer_version+1
+ WHERE business_id=p_business_id;
+
+ PERFORM crm_control.record_business_config_audit(
+  p_business_id,p_revision_id,'CONFIG_ACTIVATED',p_idempotency_key,v_fp,p_reason,
+  pg_catalog.jsonb_build_object('outcome','activated','revision_id',p_revision_id,
+   'config_version',v_revision.config_version,'snapshot_hash',v_revision.snapshot_hash,
+   'activation_evidence_id',v_evidence.evidence_id,'pointer_version',v_stream.pointer_version+1)
+ );
+ IF v_stream.current_revision_id IS NOT NULL THEN
+  PERFORM crm_control.record_business_config_audit(
+   p_business_id,v_stream.current_revision_id,'CONFIG_SUPERSEDED',p_idempotency_key,v_fp,p_reason,
+   pg_catalog.jsonb_build_object('outcome','superseded','revision_id',v_stream.current_revision_id,
+    'replaced_by_revision_id',p_revision_id)
+  );
+ END IF;
+ RETURN pg_catalog.jsonb_build_object('outcome','activated','revision_id',p_revision_id,
+  'config_version',v_revision.config_version,'snapshot_hash',v_revision.snapshot_hash,
+  'activation_evidence_id',v_evidence.evidence_id,'pointer_version',v_stream.pointer_version+1);
+END;
+$function$;
+
+CREATE FUNCTION crm_control.create_business_config_rollback_draft(
+ p_business_id text,p_source_revision_id uuid,p_expected_current_revision_id uuid,
+ p_idempotency_key text,p_reason text
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control
+AS $function$
+DECLARE v_source crm_control.business_config_revisions%ROWTYPE;
+ v_stream crm_control.business_config_stream%ROWTYPE; v_sequence bigint; v_version text;
+ v_revision uuid; v_hash text; v_fp text; v_existing jsonb;
+BEGIN
+ PERFORM crm_control.assert_platform_capability('crm_platform_admin');
+ IF pg_catalog.btrim(coalesce(p_business_id,''))='' OR p_source_revision_id IS NULL
+  OR pg_catalog.btrim(coalesce(p_idempotency_key,''))='' OR pg_catalog.length(p_idempotency_key)>200
+  OR pg_catalog.btrim(coalesce(p_reason,''))='' OR pg_catalog.length(p_reason)>500 THEN
+  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='rollback draft inputs are invalid';
+ END IF;
+ v_fp:=crm_control.business_config_snapshot_hash(pg_catalog.jsonb_build_object(
+  'op','rollback_draft','business_id',p_business_id,'source_revision_id',p_source_revision_id,
+  'expected_current_revision_id',p_expected_current_revision_id,'reason',p_reason
+ ));
+ v_existing:=crm_control.find_business_config_request(p_business_id,p_idempotency_key,v_fp);
+ IF v_existing IS NOT NULL THEN RETURN v_existing; END IF;
+ INSERT INTO crm_control.business_config_stream(business_id)
+ VALUES(p_business_id) ON CONFLICT(business_id) DO NOTHING;
+ SELECT * INTO v_stream FROM crm_control.business_config_stream WHERE business_id=p_business_id FOR UPDATE;
+ IF v_stream.current_revision_id IS DISTINCT FROM p_expected_current_revision_id THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','version_conflict','current_revision_id',v_stream.current_revision_id);
+ END IF;
+ SELECT * INTO v_source FROM crm_control.business_config_revisions
+ WHERE business_id=p_business_id AND revision_id=p_source_revision_id FOR SHARE;
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','rollback_source_not_found'); END IF;
+ IF v_source.revision_status<>'SUPERSEDED' OR v_source.retention_redacted_at IS NOT NULL
+  OR v_source.config_snapshot='{}'::jsonb THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','rollback_source_not_eligible');
+ END IF;
+ v_sequence:=v_stream.next_revision_sequence; v_version:='r'||v_sequence::text;
+ UPDATE crm_control.business_config_stream SET next_revision_sequence=next_revision_sequence+1
+ WHERE business_id=p_business_id;
+ INSERT INTO crm_control.business_config_revisions(
+  business_id,revision_sequence,config_version,revision_status,schema_version,
+  config_snapshot,snapshot_hash,previous_revision_id,rollback_source_revision_id,
+  change_reason,effective_at,retention_policy_id
+ ) VALUES(
+  p_business_id,v_sequence,v_version,'DRAFT',v_source.schema_version,
+  v_source.config_snapshot,'0',v_stream.current_revision_id,p_source_revision_id,
+  p_reason,pg_catalog.clock_timestamp(),
+  (SELECT policy_id FROM crm_control.retention_policies
+   WHERE business_id=p_business_id AND record_class='business_config_revision_snapshot' AND policy_status='active')
+ ) RETURNING revision_id,snapshot_hash INTO v_revision,v_hash;
+ PERFORM crm_control.record_business_config_audit(
+  p_business_id,v_revision,'CONFIG_ROLLBACK_DRAFT_CREATED',p_idempotency_key,v_fp,p_reason,
+  pg_catalog.jsonb_build_object('outcome','rollback_draft_created','revision_id',v_revision,
+   'rollback_source_revision_id',p_source_revision_id,'config_version',v_version,'snapshot_hash',v_hash)
+ );
+ RETURN pg_catalog.jsonb_build_object('outcome','rollback_draft_created','revision_id',v_revision,
+  'rollback_source_revision_id',p_source_revision_id,'config_version',v_version,'snapshot_hash',v_hash);
+END;
+$function$;
+
+CREATE FUNCTION crm_control.pin_current_config_to_response_batch(
+ p_response_batch_id uuid,p_worker_id text,p_lease_generation bigint
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control,crm_runtime
+AS $function$
+DECLARE v_batch crm_runtime.response_batches%ROWTYPE; v_stream crm_control.business_config_stream%ROWTYPE;
+ v_revision crm_control.business_config_revisions%ROWTYPE; v_evidence crm_control.business_config_activation_evidence%ROWTYPE;
+ v_now timestamptz:=pg_catalog.clock_timestamp();
+BEGIN
+ PERFORM crm_control.assert_platform_capability('crm_runtime');
+ IF p_response_batch_id IS NULL OR pg_catalog.btrim(coalesce(p_worker_id,''))=''
+  OR p_lease_generation IS NULL THEN
+  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='response batch lease context is required';
+ END IF;
+ SELECT * INTO v_batch FROM crm_runtime.response_batches
+ WHERE response_batch_id=p_response_batch_id FOR UPDATE;
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','batch_not_found'); END IF;
+ IF v_batch.batch_status NOT IN ('claimed','processing') OR v_batch.worker_id<>p_worker_id
+  OR v_batch.lease_generation<>p_lease_generation THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','batch_lease_mismatch');
+ END IF;
+ IF v_batch.config_revision_id IS NOT NULL THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','already_pinned','revision_id',v_batch.config_revision_id);
+ END IF;
+ SELECT * INTO v_stream FROM crm_control.business_config_stream
+ WHERE business_id=v_batch.business_id FOR SHARE;
+ IF NOT FOUND OR v_stream.current_revision_id IS NULL THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','config_not_configured');
+ END IF;
+ SELECT * INTO v_revision FROM crm_control.business_config_revisions
+ WHERE business_id=v_batch.business_id AND revision_id=v_stream.current_revision_id;
+ IF NOT FOUND OR v_revision.revision_status<>'ACTIVE'
+  OR v_revision.retention_redacted_at IS NOT NULL
+  OR v_revision.effective_at>v_now OR (v_revision.expires_at IS NOT NULL AND v_revision.expires_at<=v_now) THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','current_config_not_usable');
+ END IF;
+ SELECT * INTO v_evidence FROM crm_control.business_config_activation_evidence
+ WHERE evidence_id=v_revision.activation_evidence_id AND business_id=v_batch.business_id
+  AND evidence_status='VERIFIED' AND revoked_at IS NULL AND (valid_until IS NULL OR valid_until>v_now);
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','activation_evidence_not_usable'); END IF;
+ UPDATE crm_runtime.response_batches SET config_revision_id=v_revision.revision_id
+ WHERE response_batch_id=p_response_batch_id AND config_revision_id IS NULL;
+ RETURN pg_catalog.jsonb_build_object('outcome','pinned','revision_id',v_revision.revision_id,
+  'config_version',v_revision.config_version,'snapshot_hash',v_revision.snapshot_hash);
+END;
+$function$;
+
+CREATE FUNCTION crm_control.read_pinned_config_for_response_batch(
+ p_response_batch_id uuid,p_worker_id text,p_lease_generation bigint
+)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,crm_control,crm_runtime
+AS $function$
+DECLARE v_batch crm_runtime.response_batches%ROWTYPE; v_revision crm_control.business_config_revisions%ROWTYPE;
+ v_evidence crm_control.business_config_activation_evidence%ROWTYPE;
+BEGIN
+ PERFORM crm_control.assert_platform_capability('crm_runtime');
+ SELECT * INTO v_batch FROM crm_runtime.response_batches
+ WHERE response_batch_id=p_response_batch_id;
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','batch_not_found'); END IF;
+ IF v_batch.batch_status NOT IN ('claimed','processing') OR v_batch.worker_id<>p_worker_id
+  OR v_batch.lease_generation<>p_lease_generation THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','batch_lease_mismatch');
+ END IF;
+ IF v_batch.config_revision_id IS NULL THEN RETURN pg_catalog.jsonb_build_object('outcome','config_not_pinned'); END IF;
+ SELECT * INTO v_revision FROM crm_control.business_config_revisions
+ WHERE business_id=v_batch.business_id AND revision_id=v_batch.config_revision_id;
+ IF NOT FOUND OR v_revision.retention_redacted_at IS NOT NULL
+  OR v_revision.revision_status NOT IN ('ACTIVE','SUPERSEDED') THEN
+  RETURN pg_catalog.jsonb_build_object('outcome','pinned_config_not_available');
+ END IF;
+ SELECT * INTO v_evidence FROM crm_control.business_config_activation_evidence
+ WHERE evidence_id=v_revision.activation_evidence_id AND business_id=v_batch.business_id
+  AND evidence_status='VERIFIED' AND revoked_at IS NULL AND (valid_until IS NULL OR valid_until>pg_catalog.clock_timestamp());
+ IF NOT FOUND THEN RETURN pg_catalog.jsonb_build_object('outcome','pinned_config_evidence_not_usable'); END IF;
+ RETURN pg_catalog.jsonb_build_object('outcome','pinned','revision_id',v_revision.revision_id,
+  'config_version',v_revision.config_version,'schema_version',v_revision.schema_version,
+  'snapshot_hash',v_revision.snapshot_hash,'config_snapshot',v_revision.config_snapshot);
+END;
+$function$;
+
