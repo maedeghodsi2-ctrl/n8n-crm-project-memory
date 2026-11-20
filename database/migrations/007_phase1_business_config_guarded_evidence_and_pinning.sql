@@ -8,7 +8,7 @@ BEGIN
  IF NOT EXISTS (
   SELECT 1 FROM crm_control.schema_migrations
   WHERE migration_id='006_phase1_business_config_revision_engine'
-   AND checksum_sha256='M006_CHECKSUM_PLACEHOLDER'
+   AND checksum_sha256='ac1dd77f9191b765158083cbae03c2c5e14daffcf3a862c8f849ae861daeaf72'
  ) THEN
   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='M007 requires the verified Package B Config revision migration';
  END IF;
