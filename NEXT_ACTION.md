@@ -1,3 +1,13 @@
+## LATEST CONTINUATION — isolated Answer Core pilot — 2026-11-20
+
+- Read the synthetic pilot report first: `PHASE1_ANSWER_CORE_SYNTHETIC_PILOT_REPORT_2026-11-20_FA.md`.
+- An isolated manual-only 19-node Answer Core pilot now exists in n8n: `TEMP - Answer Core Pilot (Synthetic / No Send)`, ID `SOCV6GS0ZXJKUJTj`; current draft `40ea54f6-33a7-4219-aac9-48ca95c5ef37`; inactive/unpublished.
+- It reuses the six Answer Core roles and deterministic context/Guard nodes. Six distinct Groq credentials are assigned. Manual tests use synthetic Product/Service/customer/retrieval fixtures only. Groq API calls are the only external model egress; no real business/customer/source values are sent.
+- Test execution IDs and results are in the report. Current baseline execution 5158 passed with Guard=passed. Missing attributes, empty results, incomplete coverage, service Availability gaps and conflicting values remain fail-closed/review_required as documented.
+- The real `bale_crm 2` remains 79 nodes, draft `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished and unchanged. Phase 4 remains paused.
+- This synthetic pilot does NOT clear or replace the platform-owner gates. The owner packet is still a recommendation/decision packet, not approval. Do not read live Sheets/customer/price/source data, create/activate bindings, change PostgreSQL/M005/M006, configure Qdrant, activate the main workflow, or enable Provider/Bale send/receive until their exact owner approvals and release evidence are recorded.
+- Next physical sequence remains Package A → B → C1 → D → B real Config activation → C2 → separate Answer Core/Gateway/Customer State/Outbox integration → independent provider release. The open owner decisions remain consolidated in `PHASE1_PHASE4_PLATFORM_OWNER_RELEASE_DECISION_PACKET_V1_2026-11-19.md`.
+
 ## LIVE STATUS CHECK — 2026-11-19
 
 - Read-only n8n refresh confirms main `bale_crm 2` remains inactive/unpublished (79 nodes; draft version 29891f5a-6702-43e5-a485-e6567da7a465) and the Shared Runtime Conformance Harness remains inactive/unpublished (3 nodes; version e6756e84-1124-492c-ba89-72006013e26b).
