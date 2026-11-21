@@ -28,6 +28,7 @@ function recordCase(id, name, fn) {
 }
 
 function normalizeIranMobile(raw) {
+  if (typeof raw !== 'string') return null;
   const asciiDigits = (value) => String(value ?? '')
     .normalize('NFKC')
     .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06F0))
