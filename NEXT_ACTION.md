@@ -1,3 +1,23 @@
+## PHASE 4 — Next controlled implementation sequence — 2026-11-21
+
+1. Host gate: connect Desktop Commander to the Windows n8n host; run the read-only backup preflight and prove the complete .n8n volume backup plus isolated restore. The prior image archive alone is not enough.
+2. Crypto runtime gate: create a disposable synthetic-only Crypto credential through n8n UI, prove Crypto v2 HMAC-SHA256 against known synthetic vectors, verify output HEX and credential binding, then remove/retire the disposable test credential without exposing the secret. Local node type docs are incomplete for HMAC; do not rely only on schema validation.
+3. Fix inbound operational path only after gates: authorize only the Intake workflow in the Resolver's caller allowlist; add HMAC token generation for exact STOP on a uniquely verified destination line; sanitizer output must contain only business ID, scope, token, key_version, provider/environment/receive ID/time, source endpoint and opaque destination_line_reference, with all customer/sender/consent references null and no phone/message/token input.
+4. Update Intake actionable allowlist only for stop_unmatched_sender_suppression_token_ready and verify all token/provenance/null invariants before inserting as received. Keep non-ready/unverified STOP blocked.
+5. Apply the Inbox migration; create the Ledger only after owner-approved retention/deletion and key custody/recovery decisions.
+6. Build a new operational Processor (do not modify synthetic-only FBj2RpyGHzu9bnmT). Branch unmatched STOP before Contact Permission lookup; upsert ledger idempotently, exact-readback verify one active row, then finalize Inbox claim. Known START/STOP, provider 11, and provider 12 continue distinct paths; 12 never grants CRM consent.
+7. Implement primary suppression lookup inside UHA5Hf6qOV9zJMOO; require explicit clear in main Verify Pre-Send Consent and Recipient before Attempt insert.
+8. Implement just-in-time suppression lookup inside tMvw55ND8RGM1Uh2 before raw destination release; both paths must canonicalize to the same E.164 input.
+9. Add synthetic operational tests for unknown STOP, duplicate replay, later contact-row creation, strict single-business line scope, missing/invalid key, key-version mismatch, ledger readback failure, primary pre-Attempt block, JIT block, and no destination release on error. No real phone, no provider calls.
+
+Completed this turn:
+- Read-only workflow/schema review; current unmatched STOP business_id fallback exists in the nested contract, but Intake still blocks it because token generation is absent.
+- Rebuilt both draft SQL files against actual Inbox column names and verified their saved text integrity (9 checks).
+- Disabled manual execution-history retention on the ephemeral recipient resolver (settings only). No test rerun because no logic changed.
+- No SQL was applied, no Crypto credential exists, no provider SMS/API call occurred, and all reviewed workflows remain inactive.
+
+---
+
 ## PHASE 4 — SQL draft validation and remaining implementation gates — 2026-11-21
 
 Completed:
