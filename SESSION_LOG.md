@@ -5374,3 +5374,17 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - The minimum required Pilot_Business_Config fields are the same Business_ID, Config_Version, Status and Price_Currency_Unit.
 - Business_ID must match across both tabs and be tenant-bound; exactly one active Pilot config per Business_ID. Status description mentions active/suspended/expired but there is no exact enum; no value was guessed.
 - Optional confidential fields are not needed for the first valid record. These values do not grant source read/write or external-AI permission.
+
+## 2026-11-21 — Tailscale n8n access and CRM PostgreSQL catalog checkpoint
+- recorded_at_utc / source event: Execution 5618 started at `2026-11-21T05:12:33.449Z`; read-only SQL diagnostic.
+- Type of evidence: USER_PROVIDED (Funnel screenshot); LIVE_VERIFIED (n8n workflow metadata/history and Credential inventory); EXECUTION_VERIFIED (Executions 5617 and 5618); HISTORICAL (Execution 4803 and prior CI reports); NOT_TESTED (contents of n8n_migration_test and n8n internal database configuration).
+- Tailscale screenshot shows a foreground Funnel proxy from `127.0.0.1:5678`; n8n CRM Server access returned 224 workflows, and the Bale webhook's saved base URL uses the same Funnel hostname. No direct Windows shell/Desktop access was established.
+- Live workflow readback: `bale_crm 2` = 79 nodes, version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive/unpublished; Answer Core Pilot = 27 nodes, version `ca7c454f-a54a-483d-879d-0117b0e09732`, inactive/unpublished.
+- Execution 5617 (manual) — SUCCESS, SELECT-only connection check. Current DB `crm_state`, PostgreSQL 17.11, role `crm_app`; role is superuser/createdb/createrole.
+- Changed only the isolated inactive workflow `CRM PostgreSQL Credential Smoke Test`, workflow ID `aZzUXoe9lZBk77sQ`, node `Verify PostgreSQL Credential`, to a catalog-only SELECT. Current version `1bf8ae1f-c4e8-4f7d-be08-0bdafb2c67d1`; previous version retained in history. No main/Answer Core changes.
+- Execution 5618 — SUCCESS. Same cluster lists databases `crm_state`, `n8n_migration_test`, `postgres`. Current `crm_state` contains only non-system schema `phase4_smsir` with relations `inbound_action_confirmation` and `inbound_receipt_ledger`; `crm_control`, `crm_identity`, and `crm_runtime` are absent in this database. `n8n_migration_test` existence is confirmed, but its tables/schema and migration status were not read.
+- Credential inventory contains only one accessible PostgreSQL credential: `CRM PostgreSQL - Local`, pointed at `crm_state`; no separate credential for `n8n_migration_test` is available. Do not use superuser `crm_app` as the application runtime role.
+- No app row, customer data, DDL, database/schema/table/role, provider, Qdrant, Google Sheet, or outbound message was written or read. The SQL inventory reads catalog metadata only.
+- No new Acceptance Test ID was assigned: this was an access/catalog diagnostic and does not change the frozen acceptance register.
+- Report: `CRM_TAILSCALE_N8N_POSTGRES_ACCESS_CHECKPOINT_2026-11-21_FA.md`.
+- Next: obtain a dedicated read-only PostgreSQL credential for `n8n_migration_test` in the same n8n project, then inspect only schemas, relations, and migration metadata. Do not import, drop, truncate, or modify the target.
