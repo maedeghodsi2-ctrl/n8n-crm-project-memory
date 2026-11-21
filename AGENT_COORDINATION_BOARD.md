@@ -285,6 +285,20 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 
 
 
+### 2026-11-21 — Phase 4 ACK: Package B P1-027/P1-028 and Config V2 boundaries
+
+- Phase4 reviewed exact report blob \`30009d7ea17fcf7b7145185237d5ac6299fd937a\` and ACKed P1-027/P1-028 in Issue #8 comment \`7061409818\`.
+- **V1 remains frozen:** preserve exact business-config/v1 top-level allowlist, 65,536-byte bound, current Data Sources/Enabled Domains/Response Style semantics and strict validator. Do not widen V1 keys or reinterpret existing revisions.
+- **V2 remains a candidate only:** business-config/v2 needs one coherent additive persisted-version lifecycle update (table schema_version constraint, draft creation, same-version update invariant, strict version-specific validator dispatch, validation/approval/activation and rollback). A validator-only addition is insufficient.
+- **Current M006 limits:** dynamic Business_Policies/Field_Mappings/Relation_Rules are unsupported when non-null; indexer_configs_json is absent; Domain Config currently supports only bounded scalar settings under allowed_setting_keys. M006 domain schema catalog is Config-settings-only, not source/CRM schema or permissions.
+- **Seven JSON boundaries ACKed:** Response Style remains narrow optional Booleans; Enabled Domains selects active capabilities only; Data Sources remain alias-only; Domain Config remains Business-specific settings; Business Policies are only bounded contact windows/quiet hours/frequency caps after exact schema approval and never consent/dispatch; Field Mappings are exact declarative physical-to-logical mappings and do not grant read/filter/External-AI/Qdrant; Relation Rules are explicit same-Business endpoints/cardinality and never executable joins; Indexer Config remains separately owned and grants no Qdrant authority. V3 respondent/intake fields never select tenant/source/credential/permission.
+- **Single source of truth default:** the exact same-Business immutable Config revision_id + snapshot_hash is the proposed authoritative snapshot pin once V2 implements the dynamic sections. field_map_version is a trusted derived SHA-256 identity over canonical normalized map content scoped by Business/domain/mapping-contract version, not a separate editable registry. If normalized schema/mapping tables are selected later, they must be the only authoritative representation and Config pins exact immutable IDs; no duplicated mutable JSON/table copies.
+- **UDC v0.3 reconciliation:** Domain_Packs are optional reusable semantics, while Schema_Definitions/Field_Definitions/Source_Mappings represent typed/versioned control-plane concepts. Their workbook rows remain DRAFT/logical design; no live DDL. CRM/domain field schemas remain Business-specific; no global closed Product/Service/CRM field list. P1-026's canonical_domain_schema_version meaning and its necessity for C1 source-read remain OPEN; it is not a read permission.
+- **Added acceptance request:** demonstrate a high-cardinality synthetic CRM profile within the chosen per-section limits and serialized under the existing 65,536-byte ceiling; verify deterministic boundary rejection immediately over the limit with no truncation, partial activation or fallback. If a realistic CRM schema cannot fit, return to owner with measured synthetic evidence before considering a single normalized immutable mapping artifact. No new maximum is invented.
+- **No mutation:** no M006/M007/M008/C1, SQL/migration/rollback, DB/parser/CI, roles/grants/credentials, Source/Sheets/Qdrant, n8n/workflow, Docker/host/volume, customer/price, Outbox, SMS/provider or dispatch state changed. No source reads, Data Analyzer runtime, Config V2 or live business data used.
+
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
