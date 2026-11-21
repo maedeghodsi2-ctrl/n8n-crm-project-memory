@@ -1,3 +1,13 @@
+## PostgreSQL-native Inbox CHECK expression test — 2026-11-21
+
+- Executed the exact proposed token CHECK expression in a SELECT-only PostgreSQL CTE against 15 synthetic rows.
+- Result: 15/15 expected outcomes, zero failed, including all-null legacy tuple and valid unmatched STOP tuple accepted, with all partial/malformed/identity-attached cases rejected.
+- Execution 5637 of inactive audit workflow `2kRpcbVnRpxO6ncD`.
+- No DDL/DML and no actual table constraint was created or validated.
+- This is stronger than a local JavaScript truth table, but still not a full migration parse/apply test.
+
+---
+
 ## Live PostgreSQL schema baseline — 2026-11-21
 
 The actual live schema has now been checked with an inactive SELECT-only audit workflow. Snapshot: `PHASE4_POSTGRESQL_READ_ONLY_SCHEMA_AUDIT_2026-11-21.md`.
