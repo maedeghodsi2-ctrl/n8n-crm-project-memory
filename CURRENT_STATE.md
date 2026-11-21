@@ -1,3 +1,14 @@
+## PHASE 4 — Additional static checks and Sender Adapter privacy — 2026-11-21
+
+- Iranian mobile canonicalizer: 10 synthetic input forms, 10/10 expected E.164 +98 or rejection.
+- Inbox token tuple logic: 10 synthetic rows, 10/10 expected pass/reject including missing opaque destination_line_reference and customer/sender references.
+- Logical/static checks only; no n8n execution or PostgreSQL parser/server test.
+- Sender Adapter zYwfMU6WC4HgqDc2 remains inactive; manual/success/error/progress execution data retention all disabled; both Sandbox and Production HTTP POST nodes remain disabled. It is caller-allowlisted only for main workflow 4WbjLyw6AWo229Ym.
+- Ephemeral Recipient Resolver remains inactive with saveManualExecutions=false and all execution retention disabled.
+- No change to Sender Adapter; no SQL, Crypto Credential, provider API, SMS send, or workflow activation.
+
+---
+
 ## PHASE 4 — Live graph review and privacy hardening — 2026-11-21
 
 - Inspected real Inbox setup workflow knOCl0GN6NsZSKzU. Actual route fields include destination_line_reference (opaque Provider_Line_Reference), business_id, customer_id, consent_record_id, permission_source_system, permission_source_record_id, sender_reference, plus provider receive metadata and claim fields. Setup checks no raw phone/message columns.
