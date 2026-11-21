@@ -1,3 +1,117 @@
+## Inbound HMAC data path and operational processor boundary — verified graph readback 2026-11-21
+
+### Current inbound Resolver behavior
+
+The current Resolver `KVcYjDlzmSp90ebx` is inactive, caller policy none, and has:
+1. `Normalize Inbound SMS and Command` — strict Iranian mobile canonicalization, exact command classification and transient `normalized_mobile`.
+2. Local inbound line registry lookup + `Resolve Unique Verified Inbound Business Line` — one verified destination line for this workflow; returns one fixed `business_id`.
+3. Contact Permission lookup by exact normalized mobile + the one Business_ID.
+4. `Resolve Unique Inbound Sender Contact` — resolves known contact, else for unmatched sender returns no Customer_ID/Recipient_Reference.
+5. Invitation and command config checks.
+6. `Evaluate Inbound Command Eligibility` — exact unmatched `توقف` returns `status=stop_unmatched_sender_suppression`, `action=no_customer_mutation`, retains the Business_ID from the unique local inbound line, keeps Customer_ID/Recipient_Reference null, and emits no phone or message content.
+
+The raw/canonical mobile still exists only as transient data inside this Resolver. Its workflow settings are explicitly:
+- `saveExecutionProgress=false`
+- `saveManualExecutions=false`
+- `saveDataErrorExecution=none`
+- `saveDataSuccessExecution=none`.
+
+### Current Inbox handoff behavior
+
+Intake `pTxJ40js8cVlNUTb` is inactive and has the same execution-data saving controls disabled. Its current sequence:
+`Parse Exact 64-bit Receive IDs and Split Messages` → call Resolver → `Build PII-Minimized Idempotent Inbox Record` → atomic PostgreSQL insert.
+
+The current record-builder marks only these states actionable:
+- `start_opt_in_candidate_ready`
+- `stop_opt_out_candidate_ready`
+- `stop_internal_opt_out_candidate_ready`
+- `provider_stop_candidate`.
+
+The existing `stop_unmatched_sender_suppression` is **not** actionable. It is therefore written as `processing_status=blocked` today, with no token. The builder currently inserts only the existing inbox fields: provider/environment/receive ID, command, status, opaque sender/line refs, Business_ID/Customer_ID/consent refs and error code. It has no `recipient_token`, `suppression_scope` or `key_version` handoff.
+
+### Existing processor is a test harness dependency, NOT a production worker
+
+- `FBj2RpyGHzu9bnmT` is explicitly `Inbound Receipt Processor (Synthetic Acceptance Only — Not Live)`.
+- Its first node hardcodes five synthetic production-environment ReceiveReturnIds (900000001201–900000001205) and drops every other ID.
+- Its caller policy is `workflowsFromSameOwner` with only caller `aU3vPUFBROQ6hmuY` (the Synthetic Processor Acceptance harness).
+- It is inactive, saves no success/error/manual execution data, and is designed only to prove synthetic known-contact mutations and claims.
+- Do **not** add the unmatched STOP production branch to this harness or widen its caller allowlist. Keep all previously accepted synthetic tests immutable unless their test implementation needs a narrow correction.
+- There is currently no separately identified operational inbound receipt worker in the Phase 4 workflow search. Intake does not call an operational processor after inserting receipts.
+
+### Required new privacy-safe handoff
+
+1. In the Resolver, exact unmatched STOP can become a HMAC-ready status only after all of these are true: normalized Iranian mobile accepted; exact command is `توقف`; this workflow's destination line resolves uniquely and is verified; the workflow's one fixed Business_ID is available; Crypto credential/key version is available; HMAC succeeds.
+2. Compute HMAC while `normalized_mobile` is still transient. The HMAC Value receives a deterministic scope string built from the single fixed Business_ID and canonical +98 number. Do not include message text, receive ID or destination line number in the token input.
+3. The Crypto node input item should carry only the minimum required expression input. Since the input string itself contains the phone, rely on the Resolver's already-verified execution retention settings (no success/error/manual data, no progress) and keep those settings when adding the node. Never pin data or save a manual execution with a real phone. Synthetic vectors use non-phone identifiers.
+4. Immediately after Crypto, sanitize/allowlist output. The Resolver output to Intake must contain only:
+   - `inbound_resolution.status=stop_unmatched_sender_suppression_token_ready`
+   - action indicating unmatched-stop ledger persistence only (not CRM mutation)
+   - the fixed `business_id`
+   - `suppression_scope=internal_stop`
+   - `recipient_token` (64 lowercase HEX chars)
+   - `key_version`
+   - provider/environment/receive ID/time and opaque destination-line reference
+   - `customer_id=null`, `recipient_reference=null`
+   - explicit no-raw-PII safety metadata.
+   It must contain no `normalized_mobile`, sender phone, line number, message text or HMAC input.
+5. Any Crypto/credential/key-version/line/Business_ID error returns a blocked resolver status with no token and no customer mutation. Intake must persist as blocked, not actionable.
+6. Intake should mark the unmatched STOP as processable only when token format, scope, key version, Business_ID and resolver status are all verified. Otherwise retain `processing_status=blocked`.
+
+### Required inbox schema additions (design only; not applied)
+
+The existing `phase4_smsir.inbound_receipt_ledger` was created by workflow `knOCl0GN6NsZSKzU`. It already has a composite primary key on provider/environment/receive ID; it includes Business_ID/Customer_ID/Consent refs, sender and destination-line references, lease/claim fields, command code, processing state and timestamps. It intentionally has no raw message or raw-phone columns.
+
+Add only explicit token handoff columns:
+- `suppression_scope TEXT`
+- `recipient_token CHAR(64)`
+- `key_version TEXT`.
+
+Add a check constraint so either all three are null, or scope is exactly `internal_stop`, token matches lowercase 64-char HEX, and key version is non-empty. For a token-bearing unmatched STOP receipt, also require:
+- `command_code='stop_internal_opt_out'`
+- `business_id` is non-empty
+- `customer_id IS NULL`
+- `sender_reference IS NULL)
+- `consent_record_id IS NULL)
+- `permission_source_system IS NULL`
+- `permission_source_record_id IS NULL).
+
+Do not put the raw phone, canonical number, text, Crypto secret or HMAC input in this table.
+
+### Dedicated suppression ledger (design only; not created)
+
+Candidate: `phase4_smsir.inbound_suppression_ledger`. One table in this workflow's isolated operational database; not a cross-business lookup service. Suggested explicit fields:
+- business_id (fixed installation Business_ID)
+- suppression_scope (`internal_stop`)
+- channel (`sms`)
+- key_version
+- recipient_token (lowercase 64-char HEX)
+- status (`active`, `expired`, `superseded`)
+- effective_at, retain_until (retention decision remains pending)
+- source_provider, source_environment
+- first_source_receive_id, last_source_receive_id
+- opaque source_line_reference
+- created_at, updated_at.
+
+Unique idempotency key: `business_id + suppression_scope + channel + key_version + recipient_token`. Repeated receipt IDs are already deduplicated by Inbox PK; a later STOP for the same token should be an idempotent upsert preserving first-seen audit fields and updating last-seen metadata. Do not store a raw phone or message text. Do not create this table until retention, key custodian/recovery and runtime Crypto are approved and proven.
+
+### Operational processor must be a distinct workflow
+
+Create a new locked operational Processor only after the gates pass. It should not reuse/widen `FBj2RpyGHzu9bnmT`:
+- Claim one receipt using the existing atomic claim pattern.
+- Read all receipt columns including token/scope/key version.
+- Before any Contact Permission lookup, branch:
+  - unmatched STOP + null Customer_ID + null sender reference + verified Business_ID + valid token fields → upsert suppression ledger, read exact row back, verify exact one active row, then finalize receipt as processed;
+  - known sender → existing known-contact START/STOP path;
+  - invalid/incomplete token → blocked/retryable, no fallback to customer mutation.
+- Receipt finalization is permitted only after ledger readback verifies exact row and claim is still valid.
+- The live worker must have its own strict caller policy and operational intake/worker trigger arrangement. The test harness remains restricted to the test caller and inactive.
+
+### Current integration state
+
+No table or column was created. No workflow was changed. The Resolver, Intake, test Processor, test harness and atomic claim remain inactive. Provider POSTs remain disabled.
+
+---
+
 ## Exact outbound pre-Attempt and just-in-time integration points — graph readback 2026-11-21
 
 This section supersedes earlier wording that placed the primary outbound suppression check only in the Sender Adapter "before Attempt creation". The live graph shows the Main workflow creates and persists its operational Attempt before invoking the Adapter.
