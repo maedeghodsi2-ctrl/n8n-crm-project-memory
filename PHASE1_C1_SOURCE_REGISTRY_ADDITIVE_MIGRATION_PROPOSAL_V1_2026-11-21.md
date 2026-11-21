@@ -113,6 +113,9 @@ Required constraints:
 
 - FK `business_id → business_registry.business_id`.
 - Composite FK `(source_connection_id, business_id) → source_connections(source_connection_id, business_id)`. A Binding cannot point at another Business's Connection.
+- Composite FK `(domain_key, canonical_domain_schema_version) → crm_control.business_config_domain_schema_catalog(domain_key, schema_version)`. This uses Migration 006's exact composite candidate key; domain key and canonical target schema version cannot drift apart.
+- The verifier must reject a Binding when the referenced domain schema is missing, inactive or unsupported. A valid FK to an inactive schema row does not itself make that schema eligible.
+- The physical source `schema_version` and `schema_fingerprint_sha256` remain independent source-provenance values; neither substitutes for the canonical target schema key.
 - Unique candidate key `(source_binding_id, business_id)` for the later Package D Evidence composite FK.
 - Unique `(business_id, domain_key, binding_version)`.
 - At most one enabled + VERIFIED + currently effective Binding per Business_ID + domain. This is a deliberately narrow V1 simplification; multiple resources/operations/bindings per domain require a separately reviewed schema and must not be inferred from the general resolver contract.
