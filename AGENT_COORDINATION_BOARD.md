@@ -407,6 +407,19 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 
 
 
+### 2026-11-21 — Phase 4 review: P1-034 memory field identity and P1-027 capacity boundary
+
+- Reviewed P1-034 report blob \`67308e04e58a290a91f8468639f255fb0d883700\`, P1-026-R1 blob \`b023219867fcd5558fe144e8b98adf5333bbcf4b\`, and P1-027/P1-028 latest blob \`4495bb43329096717383b2cd479392c6339209de\`.
+- Phase4 ACK comment: Issue #8 \`7062409283\`.
+- P1-034 evidence shows two synthetic candidate runs with same logical field_key \`oil_preference\` but different LLM-proposed paths; both persistence=false. This is a candidate-shape inconsistency, not a proven durable duplicate.
+- Phase4 accepts distinction among logical field_key, Business-scoped Field Definition, Customer State storage path, physical source mapping, and exact version pin. Source Field Mappings (physical source→logical domain field) must remain separate from Customer Memory Field Definitions (logical customer fact→typed durable field/path/operations/evidence). Neither grants the other's permission.
+- Initial single-authority direction remains exact Business Config V2 snapshot pinned by revision_id + Business_ID + snapshot_hash, if the selected bounded V2 schema supports the memory profile. Trusted mapper derives the memory path; preserve field_key + canonical Field Definition identity through validation; LLM-supplied path is diagnostic only. No universal CRM path catalogue and no selected oil preference path.
+- No second independently editable memory registry beside Config JSON unless a future independent lifecycle proves necessary; if selected, it must become the single authoritative artifact with exact same-Business pin.
+- P1-027 now includes PB-DYN-22..26 capacity cases and distinguishes canonical UTF-8 serialization length from PostgreSQL JSONB pg_column_size(snapshot), the current M006 size predicate. Phase4 ACKs this addendum; none of those size tests has run and no new bound is approved.
+- P1-034/P1-027 remain docs-only. No pilot workflow mutation, customer-state persistence, M006/C1/SQL/DB/credential/source/Sheets/Qdrant, Docker/host/volume, Outbox/provider/SMS or dispatch action occurred.
+
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
