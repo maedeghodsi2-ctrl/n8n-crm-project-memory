@@ -273,6 +273,18 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 
 
 
+### 2026-11-21 — Phase 4 review: canonical schema registry gap and owner-directed variable-schema architecture
+
+- **P1-025 gap report ACK:** report blob \`05dd2fedcbee08c4db2d9aa3d87cd0095ac6128b\` correctly shows the 001–008 chain has no approved physical Product/Service/CRM source-record schema registry. M006 \`business_config_domain_schema_catalog\` validates Config \`allowed_setting_keys\`; M007 \`source_schema_version\` is a physical source provenance string with no canonical domain-data FK.
+- **Historical owner intent independently re-read from Library transcript:** Core Workflow and Config format fixed; Business Logic and Domain Schema variable; CRM Schema fully variable; raw sources untouched; Data Analyzer derives each Business's domain configs, field mappings, relation rules and indexer configs from its real sources. No universal closed Product/Service/CRM record-field list.
+- **Phase4 Universal Data Contract v0.3 reviewed (DRAFT only):** workbook proposes reusable semantic Domain_Packs, versioned Schema_Definitions with optional Business_ID scope, schema-bound typed Field_Definitions, Business-scoped versioned Source_Mappings and explicitly illustrative (not mandatory) Automotive/Apparel/Subscription crosswalks. The workbook is not a production DDL approval.
+- **Phase4 recommended hybrid architecture:** stable Universal Core/runtime interface + optional reusable Domain Pack semantics + immutable Business-scoped schema/field profiles + exact Business/source mappings. CRM schema is always Business-scoped. A Binding/consumer pins exact schema/mapping and same-Business config revision/artifact; no \`latest\` or fuzzy resolution.
+- **P1-026-R1 corrected recommendation:** read blob \`55e63b2464228b9c1a32143c4cc1eb22b193942e\`. Phase4 ACKs the corrected direction but requested two refinements in Issue #8 comment \`7061331233\`: (1) explicitly decide one source of truth—either complete immutable Config revision bundle or separate Schema_Definitions/Field_Definitions/Source_Mappings with Config revision pinning their IDs, never duplicate mutable authority; (2) accurately state M006 current validator rejects \`field_mappings_json\` and \`relation_rules_json\`, excludes \`indexer_configs_json\` and supports only shallow domain settings. M006 is a versioning anchor but not yet the full Data Analyzer storage/validation path.
+- **C1 schema field remains bounded:** if \`canonical_domain_schema_version\` is retained, its meaning must be an exact Business-scoped immutable profile version, never a global field list. Phase4 also asked Phase1 to separate whether C1 Resource Claim/Connection/source-read authorization requires a canonical schema FK from later adapter/normalization/Answer Core/Package D needs. Physical source fingerprint and allowed-field permissions remain independent.
+- **No mutation:** no C1 proposal/shared baseline/M006, schema registry, migration/SQL, DB, role/grant/credential, source/Sheets/Qdrant, n8n workflow, host/volume, customer/price, Outbox/provider/SMS or dispatch was changed. P1-026 waits for revised read-back; explicit owner/storage-choice confirmation remains pending.
+
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
