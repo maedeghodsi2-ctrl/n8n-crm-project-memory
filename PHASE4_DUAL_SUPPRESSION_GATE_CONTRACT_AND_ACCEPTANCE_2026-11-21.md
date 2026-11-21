@@ -224,13 +224,15 @@ A local pure-logic acceptance function was checked against these cases. It is no
 
 | # | Scenario | Expected |
 |---:|---|---|
-| 22 | Verified line row Business_ID equals immutable Configured_Business_ID | Eligible for the later isolated HMAC path |
-| 23 | Verified line row belongs to a different Business_ID | Block before HMAC token generation; no actionable Inbox receipt |
-| 24 | Two different verified line references both belong to the same Configured_Business_ID | Same Business suppression scope; exact fixed ID preserved |
-| 25 | Caller/provider/line-row value attempts to override Configured_Business_ID | Ignore untrusted value and block on mismatch |
-| 26 | Primary or JIT suppression evidence carries a Business_ID different from Configured_Business_ID | Block; no recipient destination release |
+| 22 / BS-01 | Verified line row Business_ID equals immutable Configured_Business_ID | Eligible for the later isolated HMAC path |
+| 23 / BS-02 | Verified line row belongs to a different Business_ID | Block before HMAC token generation; no actionable Inbox receipt |
+| 24 / BS-04 | Two different verified line references both belong to the same Configured_Business_ID | Same Business suppression scope; exact fixed ID preserved |
+| 25 / BS-05 | Caller/provider/line-row value attempts to override Configured_Business_ID | Ignore untrusted value and block on mismatch |
+| 26 / BS-06 | Primary or JIT suppression evidence carries a Business_ID different from Configured_Business_ID | Block; no recipient destination release |
+| 27 / BS-03 | Configured_Business_ID is missing, blank or ambiguous | Block before any line can resolve unique; no HMAC input/token or actionable Inbox receipt |
+| 28 / BS-07 | Inbox or Ledger scope attempts to use the line-row Business_ID rather than the fixed installation ID | Reject before Inbox actionability or Ledger persistence |
 
-These five cases are specification-only additions. The existing 21/21 local static result does not cover them. No updated model/CI/implementation run is claimed.
+Cases 22–28 cover all seven installation-scope conditions BS-01..BS-07 and are specification-only. The existing 21/21 local static result does not cover any of these additions. No updated model/CI/implementation run is claimed.
 
 
 ## Live workflow wiring audit — 2026-11-21
