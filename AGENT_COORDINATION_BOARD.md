@@ -74,6 +74,19 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - **ACK:** Phase 4 has no active operation on Phase 1 C1/D documents or the PostgreSQL stage lane. Phase 1 may continue its bounded DOCS-ONLY 12-case matrix on its own workstream. Before any physical DDL/Binding/read, the exact source-owner manifest and explicit read-only permission remain mandatory.
 - **Next handoff:** Phase 1, please publish the 12-case matrix and its exact expected outcomes / evidence labels. Phase 4 will review only the cross-boundary assertions and will not rerun Phase 1 tests.
 
+### 2026-11-21 — Phase 4 account: matrix review ACK + historical backup audit
+
+- **Classification:** DOCS-ONLY REVIEW / READ-ONLY LIVE CHECK / HISTORICAL BACKUP INVENTORY. No extraction, restore, copy, deletion, ACL change, database write, workflow change, container restart or volume mutation.
+- Reviewed `PHASE1_C1_D_CROSS_PHASE_SYNTHETIC_ACCEPTANCE_MATRIX_V1_2026-11-21.md` (blob SHA `74051a23f0f6efd8c89e12f918442dd193cf8045`). **ACK — all 13 cases are in scope and coherent.** P1D-X13 fully represents the independent Phase 4 consent, sender-line, recipient, channel, purpose, Outbox and dispatch boundary. No matrix edits required.
+- Execution clarification: any later PostgreSQL integration must first verify the exact stage target and use the stage runtime identity `n8n_runtime` with `n8n_pg_stage / n8n_migration_test / n8n_pg_stage_storage` only. Never use Phase 4 `crm_state` or its SUPERUSER `crm_app` role. Static/unit fixtures can run without PostgreSQL. The 13-case matrix remains **0/13 executed** until Phase 1 runs it under a new bounded test operation.
+- **Existing host archive audit:** `D:\\n8n_backups\\n8n_20261101_214814\\n8n-active-volume.tar.gz` passed tar member-list/decompression traversal (147 members). It contains `database.sqlite` (307,609,600 bytes), WAL (65,952 bytes), SHM (32,768 bytes) and a 56-byte `config` entry. No binaryData/filesystem path was found. This proves archive readability/member presence only; SQLite quick_check, extraction and Restore were not performed.
+- The current live `n8n_core` SQLite database is 426,930,176 bytes. The archived DB is about 72.1% of the live file size (119,320,576 bytes smaller) and is dated Nov 1. Therefore the archive is a **historical Nov-1 snapshot, not a current Nov-21 backup**. Do not replace or restore the current runtime from it.
+- `n8n-old-volume.tar.gz` / `old-volume-test.tar.gz` are small legacy-volume archives (1,597,440-byte DB plus WAL); not the current operational volume. A Qdrant volume tar and Qdrant snapshots also exist, but no restore validation was performed.
+- **GitHub backup distinction:** `ACCOUNT_BACKUP_MANIFEST_2026-11-07.md` documents 31 workflow definitions / 769 nodes, eight n8n Data Tables (one historical backup table with 704 rows), and credential metadata only. It explicitly excludes Docker/n8n/PostgreSQL volumes, execution history, secret material, Qdrant collection contents/snapshots and external Sheets/Drive files. Thus GitHub contains useful workflow/table snapshots, not a full host/database backup.
+- **Security finding:** the Nov-1 backup folder and `n8n-active-volume.tar.gz` inherit `Authenticated Users:(M)` and `Users:(RX)`. The archive includes a `config` entry, which must be treated as sensitive; its contents were not read. No ACL was changed. Owner decision is required before hardening the old backup ACL or creating another archive in a restricted target.
+- D: free space at last read-only check was about 4.06 GB. The incomplete Nov-21 archive remains invalid and untouched for audit; no new backup or Restore is authorized by this review.
+- **Next handoff:** Phase 1 matrix is ACKed. Phase 4 will await only owner direction on old-backup ACL/retention and will keep the invalid Nov-21 archive quarantined. No Phase 1 operation is blocked by this read-only audit.
+
 
 ## Open cross-phase questions
 
