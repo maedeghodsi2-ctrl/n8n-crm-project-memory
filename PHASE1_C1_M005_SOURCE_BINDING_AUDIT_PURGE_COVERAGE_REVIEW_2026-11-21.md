@@ -21,15 +21,22 @@ Frozen SQL: `database/migrations/005_phase1_retention_policy_and_purge.sql`, blo
 
 The physical `crm_control.retention_record_class_catalog` stores `record_scope`, exact `record_class`, positive `retention_days`, `clock_start_rule`, `expiry_action` (currently constrained to `REDACT_CONTENT`) and `v1_enabled`.
 
-The actual M005 seed does **not** include `source_binding_audit` or `source_sync_job`. Their presence in the logical catalog is not a physical seed, an active policy or purge capability.
+The actual M005 seed contains 17 Business classes plus one Platform governance class; it does **not** include `source_binding_audit` or `source_sync_job`. Their presence in the logical catalog is not a physical seed, an active policy or purge capability.
+
+The current explicit migration chain extends this physical catalog after M005:
+- **M006** inserts two Business classes: `business_config_revision_snapshot` and `business_config_revision_audit`, and seeds their per-Business policies for existing Business rows.
+- **M007** inserts one further Business class: `business_config_activation_evidence`, and seeds its per-Business policy for existing Business rows.
+- **M008** contains no retention-class, retention-policy or purge-function change in the inspected source.
+
+Thus the physical 001–008 chain defines **20 Business retention classes + 1 Platform retention class**. Neither M006 nor M007 inserts `source_binding_audit`; the final count does not include it.
 
 Business policies are scoped to an exact Business_ID and class, use a composite policy/Business/class key, and enforce one active policy per Business/class. M005's `bootstrap_business_retention()` dynamically seeds every Business class with `v1_enabled=true`; so a new C1 class must not be marked enabled before its assignment and redaction path exists. Existing Business rows require a separate idempotent policy seed/backfill when the class is activated.
 
 ### 2.2 The existing assignment trigger is table-aware
 
-M005's `crm_control.assign_business_retention_policy()` resolves the active Business policy, fixes the Business_ID/class/policy fields, and computes expiry from a database-owned terminal timestamp. Its parent map and terminal-time CASE are explicit. A new C1 audit-event table is not in that map.
+M005's `crm_control.assign_business_retention_policy()` resolves the active Business policy, fixes the Business_ID/class/policy fields, and computes expiry from a database-owned terminal timestamp. Its parent/table map and terminal-time CASE are explicit; a new C1 audit-event table is not in that map. On INSERT, the generic trigger resets caller-supplied retention timestamps and derives terminal time only from known table names/fields. Attaching it unchanged would leave the C1 event table without a terminal timestamp/expiry.
 
-On INSERT, the trigger resets caller-supplied retention timestamps and derives the terminal time only from known table names/fields. Attaching the existing trigger unchanged would therefore leave a new C1 audit table without a terminal timestamp/expiry.
+M006 and M007 add specialized retention-protection triggers for their own Config revision audit and activation-evidence tables (`protect_business_config_revision_audit()` and `protect_business_config_activation_evidence()`). Those demonstrate the correct pattern—fixed class, exact Business policy, database event/verification time, immutable content except bounded redaction—but neither trigger targets C1 Resource Claim / Connection / Binding audit events. C1 still requires its own fixed-class event assignment/redaction trigger or a separately reviewed C1-specific extension.
 
 C1 needs a dedicated fixed-class assignment trigger (or a separately reviewed additive extension) that:
 - derives Business_ID from the trusted Resource Claim / Connection / Binding relationship, not from caller or event JSON;
@@ -38,17 +45,23 @@ C1 needs a dedicated fixed-class assignment trigger (or a separately reviewed ad
 - sets `retention_terminal_at=occurred_at` and computes `retention_expires_at=occurred_at + retention_days` inside PostgreSQL;
 - makes scope, class, policy and lifecycle timestamps immutable after insertion, except the authorized redaction marker.
 
-### 2.3 The existing Business purge is a fixed allowlist
+### 2.3 The final M007 Business purge function remains a fixed allowlist
 
-M005's `crm_control.purge_business_retention(p_business_id,p_record_class,p_limit)` requires `crm_retention_worker`, bounds batch size to 1–500, checks active Business holds, and uses `FOR UPDATE SKIP LOCKED`. It dispatches through an explicit class-to-table/columns redaction CASE and records results in `retention_purge_operations`.
+The purge API is progressively replaced through the explicit migration chain:
+- **M005** creates the base `crm_control.purge_business_retention(p_business_id,p_record_class,p_limit)` allowlist;
+- **M006** uses `CREATE OR REPLACE FUNCTION` to extend the same function with `business_config_revision_snapshot` and `business_config_revision_audit` redaction branches;
+- **M007** replaces it again, adding the `business_config_activation_evidence` redaction branch;
+- **M008** contains no further retention/purge replacement.
 
-The CASE has no `source_binding_audit` branch. Unknown classes raise an error (“record class is not enabled for Business purge”). Thus class registration and a policy do not provide redaction. The smallest isolated C1 design is a new exact function such as `crm_control.purge_source_binding_audit`, granted only to `crm_retention_worker`, or a fully reviewed additive extension to the fixed allowlist. It must preserve the M005 controls: 1–500 hard limit, row locking, hold check, fixed redaction columns, idempotent read-back and a purge audit result. Missing/ambiguous policy or hold state is blocked/held, never permission to purge.
+The final M007 function requires `crm_retention_worker`, bounds batch size to 1–500, checks active Business holds, dispatches through a fixed class-to-table/column CASE, selects eligible rows using `FOR UPDATE OF t SKIP LOCKED`, performs the class-specific redaction and writes `retention_purge_operations`. Its final CASE has **20 Business class branches** but no `source_binding_audit` branch. Unknown classes still fail with “record class is not enabled for Business purge”.
+
+Thus the issue is not merely that the original M005 base function lacks C1: the **latest function in the current 001–008 chain (M007) also lacks the C1 class and target table redaction branch**. Adding a class/policy row alone does not provide redaction. The smallest isolated C1 design is a new exact function such as `crm_control.purge_source_binding_audit`, granted only to `crm_retention_worker`, rather than widening/replacing the shared 20-class allowlist again. It must preserve the current final API controls: 1–500 hard limit, row locking, hold check, fixed redaction columns, idempotent read-back and a purge audit result. Missing/ambiguous policy or hold state is blocked/held, never permission to purge.
 
 ### 2.4 Hold insertion versus purge/transfer concurrency
 
-A further static check of the frozen M005 functions found a concurrency boundary:
+A further static check of the frozen M005 hold API and the M005→M006→M007 purge evolution found a concurrency boundary:
 - `place_business_retention_hold` selects the active Business policy and checks for an existing hold, but neither read uses `FOR UPDATE` on the policy row before inserting the hold.
-- `purge_business_retention` checks for an active hold with an ordinary `EXISTS` query, then proceeds to select/redact rows. It does not acquire a lock shared with hold insertion.
+- The final M007 `purge_business_retention` replacement still checks for an active hold with an ordinary `EXISTS` query, then proceeds to select/redact rows. M006 and M007 do not add a shared policy-row lock to this hold check; it does not serialize against concurrent hold insertion.
 
 Therefore a new C1-specific purge/transfer function must not rely on a plain hold `EXISTS` query as its only serialization boundary. A C1-only additive design can serialize the relevant class without changing M005 source:
 1. Add a narrowly scoped `BEFORE INSERT` trigger on `crm_control.retention_holds` for `record_class='source_binding_audit'`. It validates the exact active policy tuple and locks that row `FOR UPDATE` before the hold insert proceeds.
