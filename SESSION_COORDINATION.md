@@ -6,7 +6,7 @@
 - Diagnostic workflow restored/read back at version `e60e3b28-3f30-49e2-9aba-aca4452faf49`, 2 nodes, `active=false`, `activeVersionId=null`, simple SELECT-only query. Main `bale_crm 2` remains 79 nodes/inactive; Answer Core Pilot remains 27 nodes/inactive.
 - SSH credential search returned none. Node search did not expose local Execute Command; SSH node exists but no credential. Desktop Commander currently reports no connected devices.
 - Next decisive task: once Desktop Commander device is connected, map Docker IP `172.18.0.5` to a container and inspect only non-secret effective DB settings for the service behind local port 5678. Until then, no DB migration/restore/cutover, workflow activation or provider send.
-- Full report: `CRM_TAILSCALE_N8N_POSTGRES_ACCESS_CHECKPOINT_2026-11-21_FA.md`; latest report commit `4453170e2f8e12d9fcc1f62708722713e12528a6`; session log commit `b2bae1d758631afae9625b1417ac53d2d0954471`.
+- Full report: `CRM_TAILSCALE_N8N_POSTGRES_ACCESS_CHECKPOINT_2026-11-21_FA.md`; latest report commit `5af0c8ee3aa76d55bc753f0482e3e9fd90876d86`; session log commit `b2bae1d758631afae9625b1417ac53d2d0954471`.
 
 ---
 
