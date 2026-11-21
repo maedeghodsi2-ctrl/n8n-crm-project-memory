@@ -1,3 +1,45 @@
+## Fresh first-party SMS.ir public-source cross-check — 2026-11-20
+
+This addendum records a second pass over SMS.ir's currently public website. It does not replace the account-specific support gate.
+
+### First-party SMS.ir evidence
+
+1. **Official SMS.ir n8n integration article** — https://sms.ir/lab/n8n/ (accessed 2026-11-20).
+   - The article separates Bulk (`POST /v1/send/bulk`) from Verify (`POST /v1/send/verify`).
+   - It describes Verify as a templated route for important messages such as OTP and sensitive notifications, using service lines and priority handling; a panel-defined template and named parameters are required.
+   - It describes Bulk as free-text sending from a dedicated line. The article's method separation must not be collapsed into a single route or treated as proof that the account's current Advertising line has service reachability.
+   - This is an official provider integration guide, but it is still a general public guide, not a response about this account, line, recipient, or message purpose.
+
+2. **Official SMS.ir homepage** — https://sms.ir/ (accessed 2026-11-20).
+   - The public service-line section says service-line sending is intended to reach customers who blocked promotional messages and names invoice notifications, installment-due reminders, and important notifications as examples.
+   - Elsewhere on the same public page, SMS.ir also markets customer-club campaigns, discounts, birthdays and occasions. This marketing copy is not an operator approval and must not be used to infer that promotional content is permitted through a service line.
+   - The published page supports investigating a service route for legitimate transactional/customer-requested lifecycle messages; it does not establish that this account's Advertising line is eligible, that Verify can carry every proposed Phase 4 message, or that any particular message class has been approved.
+
+3. **API contract details** — the official n8n article's examples show the Bulk body fields `lineNumber`, `messageText`, `mobiles`, and Verify fields `mobile`, `templateId`, `parameters`; it places `X-API-KEY` in the HTTP header. The interactive official REST API page (https://sms.ir/rest-api/) timed out during this re-check, so no new claim is made here about undocumented response codes or template approval states. Keep the previously captured account evidence (`GET /v1/templates` returned zero templates on the inspected first page) as the current blocker.
+
+### Regulatory 11/12 cross-check — secondary reporting, not account-specific provider proof
+
+- News reports attributing the rule to the Communications Regulatory Authority say service-information messages from service sender numbers should include `لغو ۱۱`; sending `11` to that sender opts out of those messages, and `12` requests re-subscription to that service-information stream. References: https://armaneghtesadi.com/935216/1404/03/17/ and https://www.didbaniran.ir/بخش-اقتصادی-4/222351-ارسال-پیامک-تبلیغاتی-اطلاع-رسانی-بدون-اجازه-ممنوع-است .
+- These are secondary reports of regulator statements, not a retrieved operator specification or a written SMS.ir ruling for this account. They do not prove how this provider currently routes incoming 11/12 to this panel, webhook, or inbox.
+- Preserve the finalized internal command contract exactly: `شروع` is CRM opt-in only through the invitation/consent flow; `توقف` is immediate internal opt-out; `11` remains provider/operator stop; `12` remains provider reactivation only and never grants CRM consent or clears an internal STOP. Do not silently alias or merge these scopes.
+
+### Decision and implementation boundary
+
+- No message-class permission was upgraded from this public-source review.
+- No sender line, template, plan, tariff, recipient reachability, or account-specific 11/12 behavior is marked verified.
+- Do not create registry approvals, enable Verify/Bulk customer sends, or change the Sender Adapter based on these general pages.
+- The owner-only Bulk handset delivery remains limited to the one authorized owner test; it is not proof of service-line or advertising-blocked-recipient delivery.
+- Next provider evidence remains a written answer tied to this account, the exact line, exact message purpose, recipient class, template/route, and tariff.
+
+### Tool-access checkpoint — 2026-11-20
+
+- The read-only n8n project-preference call failed twice (initial attempt plus one retry after five seconds); no n8n modification or execution was attempted after that failure.
+- Desktop Commander device inventory returned no connected devices. Therefore the host-side `N8N_ENCRYPTION_KEY` presence/source/backup check and actual Crypto v2 UI/runtime Value + credential-binding check remain unverified.
+- No Crypto credential, HMAC node, suppression table, workflow activation, provider call, or real SMS was created or executed in this checkpoint.
+- Previously completed acceptance suites were not rerun.
+
+---
+
 ## Latest Gmail follow-up verification — 2026-11-20
 
 - Rechecked the existing SMS.ir thread `1a195a4cb75892a4`: it still contains only the four owner-sent messages dated Nov 1 (three messages) and Nov 8 (one message). No reply from `info@sms.ir` was found in the last 60 days.
