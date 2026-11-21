@@ -261,7 +261,21 @@ Customer identity and source authorization remain different trust paths. `read_c
 
 The first verifier is an operator/control-plane capability, not a customer request capability.
 
-Candidate state transition policy. Actor identity in verified_by / disabled_by / revoked_by is populated only from the authenticated database session/capability (for example `session_user::text`); no API parameter or caller text may set it. The source-owner manifest/evidence reference is evidence to validate, not proof that the requester is authorized to verify or revoke.
+Candidate Resource Claim transition policy (separate from Connection/Binding verification):
+
+| Current claim state | Requested claim state | Allowed only when |
+|---|---|---|
+| PENDING_VERIFICATION | ACTIVE | authenticated verifier validates the exact resource identity, adapter-attested namespace scope, Business ownership, source-owner authority evidence and absence of another non-RELEASED claim |
+| PENDING_VERIFICATION | REJECTED | verifier records an exact reason/evidence; REJECTED continues to reserve the resource identity |
+| ACTIVE | REVIEW_REQUIRED | source ownership/principal/resource identity becomes uncertain; all source use is blocked immediately, and the claim continues reserving the identity |
+| ACTIVE | RELEASED | source owner explicitly authorizes release/transfer; exact release evidence, reason, actor and timestamp are recorded |
+| REVIEW_REQUIRED | ACTIVE | a fresh verifier pass revalidates exact owner authority and resource identity; no operator-only status flip |
+| REVIEW_REQUIRED / REJECTED | RELEASED | authorized release/transfer evidence is validated and recorded; claim identity is never deleted |
+| RELEASED | any other state | prohibited; create a new claim row only after a new source-owner grant/transfer. The partial unique claim key prevents overlap |
+
+A claim remains reserved in PENDING_VERIFICATION, ACTIVE, REVIEW_REQUIRED and REJECTED. Only RELEASED removes it from the unique reservation predicate. Releasing a claim atomically disables every enabled child Connection version; all child Bindings become unusable because the resolver requires the parent claim to remain ACTIVE. Connection version revocation alone does not change claim status or free the resource identity.
+
+Candidate Connection/Binding state transition policy. Actor identity in claimed_by / released_by / verified_by / disabled_by / revoked_by is populated only from the authenticated database session/capability (for example `session_user::text`); no API parameter or caller text may set it. Source-owner manifest/evidence references are data to validate, not proof that the requester is an authorized verifier or releaser.
 
 | Current state | Requested state | Allowed only when |
 |---|---|---|
@@ -287,10 +301,10 @@ Therefore a complete verifier/audit API cannot be enabled until an additive rete
 - add the exact Business-scoped `source_binding_audit` class;
 - approve its retention clock, positive duration, redaction disposition and required retained metadata;
 - seed/validate one active per-Business policy through the existing M005 retention namespace;
-- connect every verification/status event to the exact Business_ID + record_class policy assignment;
+- connect every Resource Claim assignment/release/review event and every Connection/Binding verification/status/enable/disable/revoke event to the exact Business_ID + record_class policy assignment; the claim key's cross-Business ownership transition must retain both prior and new claim references in the audit record;
 - fail closed when the policy/hold lookup is missing or ambiguous.
 
-Do not invent a 30/90/365-day duration. Until that gate is closed, C1 may retain pending design/preflight artifacts only; it must not claim a fully audited verified-binding lifecycle.
+Do not invent a 30/90/365-day duration. Until that gate is closed, C1 may retain pending design/preflight artifacts only; it must not claim a fully audited Resource Claim / Connection / Binding lifecycle. The one source_binding_audit class is proposed to cover all three C1 lifecycle layers; it does not currently exist in M005 and cannot be used until its class and per-Business policy are approved.
 
 ## 6. Package D linkage — later additive migration, not part of C1
 
