@@ -92,7 +92,6 @@ Candidate responsibilities below are logical intent only; exact JSON shapes and 
 | `enabled_domains_json` | Selection of up to 16 unique active platform capability-domain keys | Source existence, Connection/Binding, read permission, credential, workflow activation or Qdrant provisioning |
 | `domain_configs_json` | Business-specific domain behavior and bounded settings for supported capability domains | Workbook/tab selection, source permission, SQL/JS/formula execution |
 | `data_sources_json` | Optional stable logical aliases for backward compatibility/display; current V1 permits up to 16 aliases | Physical workbook/document/tab IDs, URL, principal, credential, access mode, columns, filters or authorization |
-
 | `field_mappings_json` | Logical Business field/concept → exact physical source field mapping for a verified source schema | Read permission, filters, External-AI, Qdrant, credentials |
 | `relation_rules_json` | Explicit Business-specific relation/join semantics between declared logical records/fields | Inferred joins, arbitrary query code, cross-tenant reads |
 | `business_policies_json` | Narrow business contact windows/quiet hours and bounded frequency caps, only after their own nested schema and counter/time semantics are approved | Consent/START/STOP, legal or marketing permission, sender-line/recipient/provider eligibility, purpose/template approval, delivery entitlement, API credentials, source access, External-AI, Outbox or dispatch authority |
@@ -145,19 +144,24 @@ Relations must be declarative and bounded:
 - use exact logical field keys and an explicitly supported relation type/cardinality;
 - validate both endpoints exist in the same Business's pinned mappings/schema artifacts;
 - no implicit join inference from similar labels;
-- no SQL/JS/formula/custom executable predicates;
-- every physical source field used by a relation is still separately authorized by the Binding before read.
+- no SQL/JS/formula/regex execution, arbitrary predicate, external API call or dynamic node selection;
+- every physical source field used by a relation is still separately authorized by the Binding before read;
+- a relation cannot silently trigger a second-domain or cross-Business read.
 
 ### 3.5 Business Policies
 
-Business policies may guide business-facing response behavior only after approval. They cannot override:
-- user/customer opt-out or provider-side suppression;
-- sender-line or recipient eligibility;
-- channel purpose or legal/provider restrictions;
-- Source Binding permissions;
-- response Guard, transaction/outbox gates or dispatch authorization.
+**V1 scope is deliberately narrow:** `business_policies_json` is reserved for business-defined contact windows / quiet hours and bounded frequency caps, after a dedicated nested schema and counter/time enforcement contract are approved. The older boundary draft lists unresolved semantics including BUSINESS_LOCAL versus RECIPIENT_LOCAL timezone, required timezone evidence, daylight-saving behavior, cross-midnight handling, frequency-cap scope/window, aggregation and atomic counter storage. None is safe to infer or implement from the parent dictionary field alone. M006 currently rejects every non-null `business_policies_json` value as `unsupported_feature`.
 
-Any policy key whose meaning belongs to a different authority plane must be rejected or kept outside this section.
+These are restrictions on when/how often a message may be considered, **not permission to send**. They cannot override:
+- user/customer opt-out or provider-side suppression;
+- consent or START/STOP state;
+- sender-line or recipient eligibility;
+- channel/message-purpose, legal or provider restrictions;
+- template approval, provider quota/plan or delivery-report entitlement;
+- Source Binding or External-AI permissions;
+- response Guard, transaction/Outbox gates or dispatch authorization.
+
+V1 excludes lifecycle actions, follow-up rule definitions, drafting flags and unrestricted prompt/tone text. Q04 business opening hours and Q09 preferred message cap remain separate intake facts; neither creates a send window or permission. The respondent does not directly write this Policy Admin-owned section. Any policy key belonging to another authority plane must be rejected or kept outside this section.
 
 ### 3.6 Indexer Config
 
