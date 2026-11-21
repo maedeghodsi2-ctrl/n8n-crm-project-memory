@@ -1,3 +1,17 @@
+## PHASE 4 — Inbound STOP token handoff: next design/implementation sequence — 2026-11-21
+
+1. Keep the current Resolver's strict normalization, local verified-line check and single fixed Business_ID. For unmatched exact STOP, create HMAC only while the normalized mobile remains transient. Keep its existing execution-data retention controls (`saveExecutionProgress=false`, success/error/manual execution saves disabled).
+2. Add a post-Crypto sanitizer. Only allow out: verified status, fixed Business_ID, `suppression_scope=internal_stop`, 64-char lowercase HEX `recipient_token`, `key_version`, ReceiveReturnId/time/provider/environment and opaque line ref; all Customer_ID/contact refs remain null. No raw phone, message, normalized mobile, line number or HMAC input.
+3. Update Intake's actionable-state allowlist and inbox insert only after HMAC success; blocked stays blocked on any missing/unavailable/invalid token/key/line/Business_ID. Inbox columns required: `suppression_scope`, `recipient_token`, `key_version`. Add a check constraint linking all-or-none fields and the unmatched STOP no-customer invariants.
+4. Create the dedicated `phase4_smsir.inbound_suppression_ledger` only after runtime HMAC, backup/restore, key custody and retention are approved. Use a unique business-local key of Business_ID + internal_stop + sms + key_version + token; no raw PII.
+5. Do **not** edit `FBj2RpyGHzu9bnmT` for production. It is a synthetic-only Processor with hardcoded test ReceiveReturnIds and only the Acceptance harness as caller. Build a separate, locked operational Processor after the HMAC/DB gates.
+6. Operational Processor branch order: claim receipt → read row/token fields → unmatched STOP token branch before any Contact Permission read → upsert suppression ledger → exact-row readback → finalize receipt under claim. Known sender commands continue to the existing permission path. Any token/ledger/readback/claim uncertainty keeps dispatch blocked.
+7. Outbound side remains dual-checked: pre-Attempt check inside the PII-isolated Contact Permission Resolver, then just-in-time check inside the Ephemeral Recipient Resolver immediately before destination is released to Sender Adapter.
+
+No schema or workflow changes yet. First complete host full-backup/isolated restore and actual Crypto credential/runtime vector test.
+
+---
+
 ## PHASE 4 — Corrected HMAC suppression implementation order — 2026-11-21
 
 Live graph inspection identified the exact safe integration points. The Sender Adapter receives a Parent Attempt **after** Main has created it, so an Adapter-only check is insufficient.
