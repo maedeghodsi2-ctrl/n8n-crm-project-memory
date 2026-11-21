@@ -1,0 +1,58 @@
+# Phase 4 — Crypto v2 HMAC synthetic acceptance harness
+
+**Workflow:** wnHmGQaXwn0Y2Lwp  
+**Name:** Phase 4 — Crypto v2 HMAC Synthetic Acceptance Harness  
+**Status:** Inactive, manual-only, awaiting a separately created synthetic Crypto credential.
+
+## n8n contract verification
+
+Official n8n release notes state that Crypto node v2 moved Hmac Secret and Sign Private Key out of node parameters and into a dedicated Crypto credential. This capability was introduced in n8n 2.8; the previously recorded host version 2.28.7 is later than that release.
+
+The official Crypto node documentation defines HMAC parameters:
+- Action: Hmac.
+- Binary File: off.
+- Value: input text.
+- Type: SHA256.
+- Property Name: output field.
+- Encoding: HEX.
+
+The Crypto credential type is crypto; its UI field is Hmac Secret. The current upstream V2 implementation obtains hmacSecret from getCredentials('crypto'), then computes createHmac(type, hmacSecret).update(value).digest(encoding).
+
+The local get_node_types extractor omits some HMAC-specific parameter/credential detail in its TypeScript summary. This is a metadata extraction discrepancy, not evidence that Crypto v2 lacks HMAC. The prior local validator also accepted the candidate HMAC parameter shape. Actual runtime remains unproven until this harness passes.
+
+## Disposable credential
+
+Create a credential in the n8n UI:
+- Type: Crypto.
+- Name: Phase4 HMAC Synthetic Test Only.
+- Hmac Secret: PHASE4-SYNTHETIC-HMAC-TEST-ONLY-KEY-2026-11-21.
+
+This is a public deterministic test key only. Never use it for any business, production, or customer token. Do not reuse it after this test. It must be attached to node Crypto — HMAC SHA256 (Synthetic Credential) after creation. The MCP connection cannot create credentials, and the workflow builder did not auto-assign a nonexistent credential.
+
+## Two synthetic reference inputs
+
+| Case | Input |
+|---|---|
+| A | PH4|SUPPRESSION|v1|installation|INSTALL-TEST-01|sms|+999000000001 |
+| B | PH4|SUPPRESSION|v1|installation|INSTALL-TEST-01|sms|+999000000002 |
+
+Expected HMAC-SHA256 lowercase HEX reference digests are embedded internally in the workflow:
+- A: e591c5b93dd8d78ddf86479246e2c19995c15f51833e3200e626a93a9a1fb4e4
+- B: acdb589f136d02609b62c1f875bae67cf83c5e29ae46113ed519d70a0f09b167
+
+The final Code node compares both digests and throws a sanitized error if either case fails. The successful output only contains PASS/FAIL, case labels, format validity and output length. It does not return the raw test input, digest, or secret.
+
+Workflow execution data retention has been disabled for manual/success/error/progress runs. This prevents even synthetic inputs/digests from being retained in Execution History. An execution status of success is the acceptance signal because the final node throws unless both vectors match.
+
+## What this proves / does not prove
+
+A successful run proves:
+- Crypto v2 credential binding works.
+- HMAC-SHA256 runtime executes with the configured credential.
+- Exact digest bytes/encoding match the fixed reference vectors.
+- Both distinct inputs yield their expected outputs.
+- The harness returns no digest, input, or secret in its final node output.
+
+It does not prove key custody, production key creation, migration/ledger behavior, retention, or outbound fail-closed logic.
+
+After a successful run, delete the disposable credential in the UI; keep the harness inactive or archive it. Never change this harness to use a production key.
