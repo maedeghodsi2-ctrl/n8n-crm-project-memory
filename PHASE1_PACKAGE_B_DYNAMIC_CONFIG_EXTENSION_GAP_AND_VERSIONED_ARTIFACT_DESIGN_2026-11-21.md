@@ -115,7 +115,9 @@ Preserve the distinction:
 - Canonical domain/interface meaning: shared consumer contract or Business-specific logical schema, still being reconciled in P1-026.
 - Business `domain_configs`: Business-specific behavior settings, not a source-row schema or read grant.
 
-A future version must support the nested/object/array shapes actually required by approved domain configs; it must not simply disable the current nested-value check globally. Each field/setting needs an exact type/length/depth/cardinality/enum/extension contract.
+Under frozen M006 `business-config/v1`, `domain_configs_json` is currently capped at 16 domain blocks; each block must select an active M006 Config-settings schema and may contain only keys from `allowed_setting_keys` with scalar values. Nested objects/arrays are rejected. This validates Config settings only, not source-row schemas.
+
+A future version must support the nested/object/array shapes actually required by approved domain configs; it must not simply disable the current nested-value check globally. Each field/setting needs an exact type/length/depth/cardinality/enum/extension contract. **Do not merge `indexer_configs_json` into `domain_configs_json`: Indexer Config remains a separate technical contract/owner, and current M006 does not accept it as a snapshot key at all.**
 
 ### 3.3 Field Mappings
 
