@@ -1,3 +1,54 @@
+## Live graph / PostgreSQL contract verification — 2026-11-21
+
+### Actual Inbox schema verified from the existing setup workflow
+
+Read-only inspection of workflow knOCl0GN6NsZSKzU ("Phase 4 — PostgreSQL Atomic Inbox Ledger Setup") confirms the existing table contract:
+
+- Core receipt: provider_name, provider_environment, provider_receive_id, source_endpoint, received_at, command_code, processing_status, processing_attempt_count, last_error_code, first_seen_at, last_updated_at.
+- Privacy-safe route/contact reference fields: sender_reference, destination_line_reference, business_id, customer_id, consent_record_id, permission_source_system, permission_source_record_id.
+- Atomic claim: claim_token, claimed_by, claim_expires_at, processed_at.
+- Setup verification explicitly checks that raw phone and raw message columns do not exist.
+- destination_line_reference is the opaque Provider_Line_Reference from the unique verified inbound line registry. It is not the raw provider line number. Both SQL drafts now use this exact existing column name as the inbound line provenance field.
+
+### Existing Resolver output and the outstanding Intake gap
+
+Current saved Resolver version adb0f2e0-6d5a-4baf-943b-5d6d69875ccc was inspected read-only:
+
+- Normalize Inbound SMS and Command canonicalizes supported Iranian mobile formats to +98 E.164 before lookup and discards raw input after matching.
+- Resolve Unique Verified Inbound Business Line returns the unique fixed business_id and opaque destination_line_reference only after provider/environment/channel/purpose/enabled/verified/effective/provenance checks.
+- Evaluate Inbound Command Eligibility currently returns the unknown STOP case as nested inbound_resolution.business_id; when the sender is unmatched but the inbound line is unique, it falls back to the verified line's business_line_resolution.business_id.
+- Intake node Build PII-Minimized Idempotent Inbox Record reads this nested item.json.inbound_resolution object. Therefore the current saved source retains the business ID in the expected nested field; it is not top-level.
+- The actual unresolved intake gap is its actionable allowlist: it includes known START/STOP and mapped provider STOP candidate statuses, but does not include stop_unmatched_sender_suppression or the future token-ready status. Therefore the unmatched STOP is still written with processing_status='blocked', not received. Keep this until Crypto returns a verified token and the Intake sanitization/validation contract is updated.
+
+### Actual inbound caller boundary and processor separation
+
+- The Intake's sub-workflow node calls Resolver KVcYjDlzmSp90ebx; the Resolver currently has callerPolicy='none'. Before an eventual controlled inbound release, authorize only the specific locked Intake workflow ID pTxJ40js8cVlNUTb (and only any separately approved synthetic acceptance caller) using an explicit caller allowlist. Do not widen to any or same-owner broadly.
+- Search for Inbound Receipt Processor returns one workflow: FBj2RpyGHzu9bnmT, explicitly synthetic-only with hard-coded test receive IDs. It remains isolated and must not be repurposed.
+- A new locked operational worker is required; it must branch unmatched STOP before Contact Permission/Invitation lookup, upsert suppression, exact-readback verify, then finalize the claimed Inbox row. Known sender START/STOP and provider 11/12 retain their separate command semantics.
+
+### Actual outbound suppression insertion points
+
+- Primary pre-Attempt location is the existing PII-isolated Contact Permission Resolver UHA5Hf6qOV9zJMOO, which currently reads the exact contact permission row and then strips the raw destination. Add transient HMAC and suppression-ledger lookup there; return only a safe suppression_check.status value (clear|blocked|unavailable).
+- Existing main node Verify Pre-Send Consent and Recipient currently checks claim/permission/consent/destination readiness but does not require a suppression status. It must require explicit suppression_check.status === 'clear' before IF Pre-Send Gate Passed? can create Build Operational Message Attempt Before Send.
+- Second check belongs in the JIT subworkflow tMvw55ND8RGM1Uh2 after reading the current contact row but before Resolve and Release Recipient Ephemerally returns the destination to the sender Adapter.
+- Inbound normalization emits canonical Iranian E.164 +98.... The JIT resolver currently accepts both E.164 and local 09.... Before HMAC use, both paths must use the same canonical E.164 representation; either normalize the JIT row identically or fail closed on non-canonical values. Never hash different strings for the same mobile.
+
+### Crypto v2 documentation discrepancy
+
+The local get_node_types output for Crypto v2 documents action='hmac' but does not expose the HMAC-specific value, type, dataPropertyName, encoding, or credential secret fields in its TypeScript interface (these appear documented for hash/sign instead). A prior local config validator accepted the candidate HMAC parameter shape and rejected a missing value, but this is schema-level only. Actual credential binding and runtime digest still require an isolated synthetic runtime test; do not infer successful HMAC execution from the validator.
+
+### SQL draft rebuild and integrity verification
+
+- Rebuilt database/migrations/2026-11-21_phase4_inbox_hmac_token_columns_draft.sql cleanly against the actual Inbox columns. Token-bearing rows require all three token fields non-NULL, exact internal_stop, lowercase 64-hex, nonblank key_version/business_id/destination_line_reference, stop_internal_opt_out, and no Customer/sender/consent/source-permission references.
+- Rebuilt database/schemas/2026-11-21_phase4_inbound_suppression_ledger_draft.sql with the actual provenance names: provider_name, provider_environment, source_endpoint, and opaque destination_line_reference; no phone/message columns.
+- Re-read both saved files and passed 9 file-integrity checks (single migration COMMIT, complete 64-hex regex anchor, expected provenance field, no phone/message column additions, single ledger CREATE, etc.). This is text-integrity only. No PostgreSQL parser/server was available and no SQL was executed.
+
+### Privacy setting changed
+
+Workflow tMvw55ND8RGM1Uh2 remains inactive. Its saveManualExecutions setting was changed from true to false because it transiently handles the raw recipient destination. Execution-progress, success and error data saving remain false/none. No node logic, credentials, activation state, provider calls, or send behavior changed. This was a settings-only privacy hardening update; accepted workflow tests were not rerun.
+
+---
+
 ## SQL draft review — null-safe Inbox CHECK and static invariant matrix — 2026-11-21
 
 - The Inbox migration now explicitly requires `suppression_scope IS NOT NULL`, `recipient_token IS NOT NULL`, and `key_version IS NOT NULL` in the token-bearing branch. This avoids PostgreSQL CHECK's three-valued NULL behavior accidentally allowing a partially populated suppression tuple.
