@@ -1,3 +1,17 @@
+## PHASE 4 — Read-only host preflight script is ready — 2026-11-21
+
+A Windows PowerShell diagnostic script has been added:
+- [tools/phase4-n8n-backup-preflight.ps1](tools/phase4-n8n-backup-preflight.ps1)
+- Defaults target container `n8n_core`, named volume mounted at `/home/node/.n8n`, backup directory `D:\\n8n_backups\\n8n_20261101_214814`, and Compose file `D:\\automation_project\\docker-compose.yml`.
+- It reports metadata only and never prints/copies encryption key material. It performs no writes, does not stop n8n, and does not create a Credential.
+- It checks candidate file presence only. It cannot prove SQLite snapshot consistency or credential decryption; an isolated restore drill is still required.
+
+When Desktop Commander reconnects, execute the script read-only, inspect its output, then arrange a consistent full SQLite backup/isolated restore. Do not stop n8n without a coordinated maintenance window. Do not create HMAC credentials until restore and custody gates pass.
+
+The script has not been executed or runtime-tested because no host device is connected. Do not claim it passed.
+
+---
+
 ## PHASE 4 — Full SQLite instance backup must be proven before any Credential creation — 2026-11-21
 
 The exact n8n recovery contract is now confirmed from the official Backup and Restore documentation.
