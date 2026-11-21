@@ -1,3 +1,13 @@
+## PHASE 4 — Current external follow-up and host blockers — 2026-11-21
+
+- No new Gmail response from `info@sms.ir` after 2026-11-20. Corrected draft remains unsent; no ticket filed. Do not send without explicit owner approval.
+- SMS.ir browser tab is at login/identify; no new line/template evidence.
+- Desktop Commander still has no connected device. Run `tools/phase4-n8n-backup-preflight.ps1` only when host connection is restored; then arrange consistent SQLite backup and isolated restore.
+- n8n connector has returned. Safe next work is read-only design/schema work and node validation only; no Credential creation endpoint is available and there are zero `crypto` credentials.
+- Do not activate any Workflow, enable POST, run the destructive latest-inbox intake, or send customer SMS.
+
+---
+
 ## PHASE 4 — Inbound STOP token handoff: next design/implementation sequence — 2026-11-21
 
 1. Keep the current Resolver's strict normalization, local verified-line check and single fixed Business_ID. For unmatched exact STOP, create HMAC only while the normalized mobile remains transient. Keep its existing execution-data retention controls (`saveExecutionProgress=false`, success/error/manual execution saves disabled).
