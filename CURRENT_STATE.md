@@ -1,3 +1,15 @@
+## PHASE 4 — HMAC key-version continuity rule — 2026-11-21
+
+- HMAC tokens are key-dependent. A STOP row stored under key k1 will not match an outbound check computed only under k2. This must never create a silent suppression bypass.
+- Initial release: exactly one fixed key version per business workflow (e.g. k1); no secret rotation in Phase 4 initial release. Store non-secret key_version on Inbox and ledger. Domain format version (v1 inside the HMAC input) is separate from key_version.
+- Future planned rotation: outbound checks must calculate candidate HMAC under every retained key version and query every corresponding ledger key. `clear` is allowed only after all credentials/calculations/queries succeed and no active match exists. Missing old credential, HMAC failure, DB failure or ambiguous readback => unavailable/blocked.
+- Do not retire an old version until no active/unexpired suppression rows require it and owner-approved retention/deletion evidence is complete. No retention policy is approved; no expiry is guessed.
+- Suspected key compromise/loss => block all dispatch for that workflow until recovery/re-tokenization is separately proven. Never fall back to newest key only.
+- Synthetic acceptance cases added to design: old-version hit while new current, current-version hit, all-version clear, missing retained key, HMAC/DB error, and attempted early retirement.
+- No key rotation code/registry/credential is implemented.
+
+---
+
 ## PHASE 4 — Inbound unmatched STOP hand-off gap verified — 2026-11-21
 
 - Resolver classifies exact unmatched `توقف` as `stop_unmatched_sender_suppression` / `stop_internal_opt_out`, preserves the fixed installation Business_ID, and keeps Customer_ID/Recipient_Reference null. It currently emits no token, scope or key version.
