@@ -129,3 +129,91 @@ This work is based on saved workflow source, the exact synthetic executions abov
 No pilot/workflow Code, prompt, schema, C1 proposal, shared Resource Binding baseline, M006, Package B implementation, SQL/rollback/DDL/CI, database, role/grant/credential, Google Sheets/source, Qdrant, host/volume, customer/price, Outbox, provider/SMS or dispatch state was changed. No persistence or source I/O occurred.
 
 **Review required:** Phase 4 / Owner should confirm the authoritative Business-scoped Field Definition / memory-profile artifact and the exact schema/config version pin before any future candidate can be committed. This report does not pick `preferences.oil_preference` or `preferences.oil_type_preference` as the canonical path and does not authorize a migration, alias merge or persistence implementation.
+
+
+## 8. Phase 4 review response — separate source mapping and memory field identity (P1-037)
+
+Phase 4's review comment 7062409283 ACKs the P1-034 candidate-shape finding and requires a stricter separation between two independent contracts. The same word "field" must not cause these contracts, permissions, identities, or version numbers to be merged.
+
+### 8.1 Source Field Mapping contract — source side only
+
+A Source Field Mapping connects a physical field in an exact source resource to a logical Business/domain field:
+
+- Physical source key/header and its exact verified source schema version + header fingerprint.
+- Exact Business, Domain, Source Connection and Source Binding identity.
+- Approved mapping from physical source key to logical Business/domain field.
+- Exact Source Binding operation and field capability, such as VALUE/RECORD_ID read or FILTER_ONLY, checked independently from mapping membership.
+- A deterministic mapping identity/version (the existing `field_map_version` concept is reserved for this source-field mapping scope only, once its exact contract is approved).
+
+A mapping says how an already-authorized source value is interpreted. It does not itself authorize a source read, widen a Binding's field/filter allowlist, grant External-AI/Qdrant projection, or permit a Customer State write.
+
+### 8.2 Customer Memory Field Definition contract — Customer State side only
+
+A Customer Memory Field Definition connects a Business-scoped logical customer fact/preference to one exact canonical Customer State identity:
+
+- Stable logical `field_key` proposed by the extractor.
+- Exact Business-scoped canonical Customer State Field Definition ID.
+- Exactly one canonical Customer State storage path for that identity under the pinned profile.
+- Type, nullability, value validation, sensitivity, durability class and allowed Customer State operation.
+- Required provenance/evidence and state-transition semantics, including how a positive value, negative constraint, correction, replacement or conflict is treated.
+- Exact Business-scoped profile/configuration pin used by trusted validation and commit.
+
+This contract controls how an already-observed customer fact is validated and represented in Customer State. It does not authorize reading any Product/Service/CRM source, create a Source Binding, or grant source Read/Filter permissions.
+
+### 8.3 Authority and permission separation
+
+These are separate contracts even when both are represented inside the same immutable Business Config revision:
+
+| Concern | Source Field Mapping | Customer Memory Field Definition |
+|---|---|---|
+| Primary direction | Physical source key → logical Business/domain field | Logical customer fact/preference → canonical Customer State field/path |
+| Physical source fingerprint dependency | Required for source mapping verification | Not a source-read grant; may be referenced only as provenance if a customer fact originated from a source |
+| Permission boundary | Exact Source Binding Read/Filter/operation capability | Separate Customer State commit/write transaction and field-operation policy |
+| Main version identity | Source mapping identity, e.g. existing `field_map_version` concept | Separate Business-scoped Customer Memory profile identity/version |
+| Failure effect | Block source access/projection or mapping use | Block candidate merge/commit and set `review_required` |
+
+**Never collapse the two into a shared `field_map_version` or one ambiguous alias registry.** A Source Mapping cannot confer Customer State write authority; a Customer Memory storage path cannot confer Source Read authority. A source schema version/fingerprint, source mapping version, Customer Memory profile version, optional platform interface-contract version and overall immutable Config revision/hash remain distinct identifiers. One does not substitute for another.
+
+Where an approved Business Config revision contains both sections, it is only the immutable aggregate snapshot pin. Trusted consumers must still resolve and validate each section against its own schema, permissions and derived identity. Changing Source Field Mappings must not silently change Customer Memory Field Definitions; changing the memory profile must not widen Source Binding permissions.
+
+### 8.4 Config-snapshot-first direction acknowledged conditionally
+
+Phase 4 ACKs Config-snapshot-first as the initial storage direction for Customer Memory Field Definitions **only if** a separately approved Package B V2 schema explicitly supports the required memory-profile section and its exact lifecycle:
+
+- Store the complete Business-scoped memory field profile in the same immutable Business Config revision, once, with the exact `revision_id + business_id + snapshot_hash` pinned for the response/commit.
+- The trusted deterministic mapper resolves `field_key` against that pinned profile, derives the one canonical field identity/path and validates type, operation, durability and evidence. It verifies the model's logical field/value/evidence proposal, but never trusts an LLM-proposed durable path.
+- The validated candidate retains both the original `field_key` and the resolved canonical memory Field Definition ID/path/profile reference through the trusted validation/commit boundary.
+- Do not create a second independently editable Customer Memory schema registry beside the Config JSON. If a future design proves an independent normalized artifact necessary, it must become the sole authoritative immutable memory-profile source and the Config revision must pin its exact same-Business immutable ID/version. There must never be two mutable copies or two writers.
+- A mutable `latest` pointer or cross-Business schema/profile lookup during a turn is forbidden.
+
+This is a design direction, not an implementation claim: current frozen M006/business-config/v1 does not support the complete Data Analyzer memory profile and current Package B V2 is not implemented or approved.
+
+### 8.5 Candidate, source and memory versions must not be conflated
+
+The trusted candidate/commit boundary should preserve these distinct references where they apply:
+
+1. Exact physical Source Schema version + source header fingerprint.
+2. Exact Source Binding ID and its permitted field/operation/filter scope.
+3. Source Field Mapping identity/version (the source-side `field_map_version` concept only).
+4. Exact Business-scoped Customer Memory profile/schema identity and version, or the exact immutable Config revision/hash that authoritatively contains it.
+5. Optional stable Platform Domain Interface Contract version, only where a downstream consumer actually uses that interface.
+6. Overall immutable Business Config revision ID + Business_ID + snapshot hash.
+
+No name, path, mapping membership, version, schema profile or Config pin can add permissions that are not separately authorized at its proper boundary.
+
+### 8.6 Additional synthetic separation cases (proposed; not executed)
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| MEM-PATH-09 | One approved source column maps to a logical Product/Service field while the same Business also has an unrelated Customer Memory field profile. | Source mapping remains source-only; it creates no Customer State path or write operation. |
+| MEM-PATH-10 | A Customer Memory profile references a valid Business preference field but the current workflow has no authorized Source Binding. | Memory field validation does not open a source reader or authorize source I/O. |
+| MEM-PATH-11 | A source mapping is valid and the source Binding permits VALUE read, but no approved Customer State write transaction/capability exists. | Source retrieval may remain independently eligible within the Binding scope; no Customer State write is inferred from the mapping. |
+| MEM-PATH-12 | One immutable Config revision contains both source mapping and Customer Memory profile sections, each with a different deterministic subdocument identity. | The overall Config revision/hash pins the aggregate snapshot; source and memory section identities remain separate. A change to one section does not silently mutate or re-version the other section's semantic identity. |
+
+These are design-only examples, not additions to the frozen project acceptance register and not executed tests.
+
+### 8.7 Updated authority / approval boundary
+
+Phase 4's P1-034 review is **ACKED with this separation incorporated**. The final Customer Memory field-profile section schema, exact version identity, and Package B V2 implementation remain subject to the shared Owner/Phase 4 approval process. No canonical path is selected for `oil_preference`; the examples `preferences.oil_preference` and `preferences.oil_type_preference` remain competing unapproved model proposals until a pinned approved profile exists.
+
+No source mapping or memory-field contract is activated by this addendum. It does not authorize a persistence workflow, Source Read, Customer State write, schema row, migration, C1/M006/Package B implementation, Qdrant projection, workflow activation or customer communication.
