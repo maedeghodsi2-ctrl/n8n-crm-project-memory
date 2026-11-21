@@ -1,3 +1,17 @@
+## PHASE 4 — Inbox HMAC DDL draft review and static invariant check — 2026-11-21
+
+- Hardened the draft Inbox CHECK so a token-bearing row explicitly requires all three fields non-NULL before checking `internal_stop`, 64-char lowercase HEX, key version and unmatched-STOP no-customer invariants. This avoids PostgreSQL CHECK tri-state NULL behavior.
+- Ran a 10-case synthetic logical matrix: old record with all three token fields NULL (pass), valid unmatched STOP token (pass), plus partial token tuple, wrong length, wrong command, attached customer ID, blank Business_ID, blank version and uppercase HEX (all rejected). **10/10 logical invariant cases passed**.
+- This does not prove SQL parser/database acceptance; no PostgreSQL `psql` binary was available and no SQL was executed.
+- Draft files:
+  - `database/migrations/2026-11-21_phase4_inbox_hmac_token_columns_draft.sql`
+  - `database/schemas/2026-11-21_phase4_inbound_suppression_ledger_draft.sql`
+- Ledger schema requires a non-empty opaque source-line reference and positive ReceiveReturnId. No raw phone/message fields.
+- Both SQL files are DRAFT ONLY, not applied. Backup/restore, Crypto runtime, key custody and retention gates remain open.
+- Production inbound Processor scope: existing `FBj2RpyGHzu9bnmT` is synthetic-only and must remain isolated. A new full operational Processor is required for START/STOP/11/12/unmatched STOP; no live worker has been confirmed.
+
+---
+
 ## PHASE 4 — HMAC key-version continuity rule — 2026-11-21
 
 - HMAC tokens are key-dependent. A STOP row stored under key k1 will not match an outbound check computed only under k2. This must never create a silent suppression bypass.
