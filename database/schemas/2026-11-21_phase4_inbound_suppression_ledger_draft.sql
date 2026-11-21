@@ -1,5 +1,7 @@
 -- PHASE 4 — Business-local inbound suppression ledger
 -- STATUS: DESIGN DRAFT ONLY — DO NOT RUN.
+-- Review hardening (2026-11-21): table + index creation are transactional,
+-- existing table name fails closed, and PUBLIC receives no table privileges.
 -- Creation is blocked until full backup/restore, actual Crypto v2 HMAC runtime,
 -- key custody/recovery, and owner-approved retention/deletion policy are proven.
 --
@@ -11,10 +13,16 @@
 -- destination_line_reference is the opaque Provider_Line_Reference from the
 -- unique verified inbound line row, never the provider's actual line number.
 
+BEGIN;
+
 DO $preflight$
 BEGIN
   IF to_regnamespace('phase4_smsir') IS NULL THEN
     RAISE EXCEPTION 'Required schema phase4_smsir does not exist';
+  END IF;
+  IF to_regclass('phase4_smsir.inbound_suppression_ledger') IS NOT NULL THEN
+    RAISE EXCEPTION
+      'Table phase4_smsir.inbound_suppression_ledger already exists; inspect its complete definition and privileges before proceeding';
   END IF;
 END
 $preflight$;
@@ -78,6 +86,12 @@ CREATE INDEX inbound_suppression_ledger_active_lookup_idx
     (business_id, suppression_scope, channel, key_version, recipient_token)
   WHERE status = 'active';
 
+-- Keep this table inaccessible through PUBLIC. Only explicitly created
+-- least-privilege Phase 4 roles may receive later, reviewed grants.
+REVOKE ALL PRIVILEGES
+  ON TABLE phase4_smsir.inbound_suppression_ledger
+  FROM PUBLIC;
+
 -- Application write semantics — design only, not executed here:
 -- INSERT ... ON CONFLICT
 --   (business_id, suppression_scope, channel, key_version, recipient_token)
@@ -102,3 +116,5 @@ CREATE INDEX inbound_suppression_ledger_active_lookup_idx
 --
 -- Do not create this table until the retention period and deletion/legal
 -- policy has an explicit owner decision.
+
+COMMIT;
