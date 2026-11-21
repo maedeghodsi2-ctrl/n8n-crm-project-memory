@@ -1,3 +1,15 @@
+## PHASE 4 — Local HMAC node validation and current live-lock audit — 2026-11-21
+
+- n8n project preference read succeeded and returned no saved preferences. Desktop Commander still has no connected host device.
+- Installed node type `n8n-nodes-base.crypto` v2 was inspected. Its generated TypeScript declaration has incomplete HMAC field display metadata, but a read-only node validator accepted the complete HMAC candidate (Value expression, SHA256, output property and HEX): **1/1 VALID**. Negative control omitting Value was rejected with required-field error: **1/1 expected rejection**. This is configuration validation only, not a live HMAC execution.
+- `crypto` credentials: **0** in the Phase 4 project and **0** across accessible credentials; no creation endpoint exposed. No credential or key created.
+- Current n8n Phase 4 inventory: **101** workflows matched "Phase 4", all inactive. Main Phase 4 is inactive at 504 nodes; inbound Resolver is inactive/unpublished at 9 nodes and 0 triggers; outbound Sender Adapter is inactive/unpublished at 60 nodes; Sandbox and Production POST nodes both Disabled. No suppression table exists (search result 0).
+- Updated the read-only host preflight script so it does not capture the complete container environment when checking the encryption key. It asks Docker for status/mount metadata only and evaluates key presence inside the container, returning a boolean. Latest content SHA `4f5c88ea7036409dcdf8cdf50abb1da4546e7f55`. Script remains unexecuted because Desktop Commander is disconnected.
+- Host key source, full named-volume backup presence/consistency and isolated restore are still unverified. No HMAC Credential/runtime, suppression ledger, workflow test or customer dispatch was performed.
+- Customer dispatch remains BLOCKED.
+
+---
+
 ## PHASE 4 — Read-only host recovery preflight script prepared — 2026-11-21
 
 - Added [tools/phase4-n8n-backup-preflight.ps1](tools/phase4-n8n-backup-preflight.ps1), a read-only Windows PowerShell script for the first host reconnection.
