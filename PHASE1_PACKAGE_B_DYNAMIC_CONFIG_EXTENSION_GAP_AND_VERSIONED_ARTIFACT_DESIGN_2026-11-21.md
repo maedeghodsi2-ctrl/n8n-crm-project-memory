@@ -103,7 +103,112 @@ These three existing V1 sections must not be absorbed into the dynamic Data Anal
 
 - **Response Style:** M006 currently accepts only `schema_version='1.0'` plus optional Boolean `greeting_enabled`, `emoji_enabled` and `offer_help`. Omission is distinct from explicit false. The earlier Phase 4 boundary document leaves even these nested fields in DRAFT/OPEN pending approval; no free-form prompt, unrestricted tone instruction or provider permission may be added.
 - **Enabled Domains:** M006 currently accepts a `schema_version='1.0'` object with exactly `enabled_domains`; the array is capped at 16, duplicates are rejected, and each value must match the platform key format and an active row in `business_config_domain_catalog`. This remains feature selection only. It does not grant a source read, Connection/Binding, credential, deployment/activation, Qdrant or data-transfer permission.
-- **Data Sources:** M006 currently accepts a `schema_version='1.0'` alias object capped at 16. Each alias has exactly `source_type` and `source_name` strings, with length bounds; URL-like source names are rejected. These values are logical aliases only, never operational locators or authorizations. The earlier contract leaves whether this compatibility field remains needed OPEN; remove it only after legacy consumers are migrated and the owner approves.
+- **Data Sources:** M006 currently accepts a `schema_version='1.0'` envelope with exactly two top-level keys (`schema_version`, `aliases`), and caps the `aliases` object at 16 entries. Each alias key must match `^[a-z][a-z0-9_]{0,31}# Phase 1 — Package B Dynamic Config Extension Gap and Versioned Artifact Design
+
+**Date:** 2026-11-21  
+**Operation:** P1-027  
+**Classification:** DOCS-ONLY / STATIC-M006-IMPLEMENTATION-READ / DESIGN RECOMMENDATION / NO_DDL  
+**Status:** TARGET CONTRACT PROPOSAL — PHASE 4 / OWNER REVIEW REQUIRED
+
+## 1. Executive result
+
+Package B already provides a sound immutable, tenant-scoped Config revision lifecycle. It does **not yet implement the full owner-directed Data Analyzer target**.
+
+The current M006 validator:
+- accepts only the bounded `business-config/v1` snapshot shape;
+- recognizes `business_policies_json`, `field_mappings_json`, and `relation_rules_json` as top-level keys but returns `unsupported_feature` when any is non-null;
+- does not include `indexer_configs_json` in the allowed top-level key list;
+- accepts `domain_configs_json` only as a shallow settings object whose keys must be listed in M006's Config-settings schema catalogue, and rejects nested object/array values.
+
+The historical owner-directed target is broader: one stable Config format, with Business-specific `domain_configs`, `field_mappings`, `relation_rules` and `indexer_configs` generated from the actual Business sources by a future Data Analyzer. CRM remains fully variable per Business; raw sources are not rewritten.
+
+**Recommendation:** keep M006 V1 behavior unchanged. Define an additive, explicitly versioned Config contract (candidate `business-config/v2`) with strict section-specific validators and a single immutable Config revision/hash as the source of truth. Data Analyzer output is only a proposal until deterministic validation and independent owner approval. Field mappings must remain separate from Source Binding permissions: a mapping never grants Read, Filter, External-AI, Qdrant or provider authority.
+
+This is a design recommendation only. It does not create a new Package B migration, alter M006, change the C1 proposal, or authorize actual source reads.
+
+## 2. Exact M006 facts (read-only source review)
+
+Source: `database/migrations/006_phase1_business_config_revision_engine.sql`  
+Blob SHA: `1fe94257d184a43d57248e64a00d302bbb67d17f`
+
+### 2.1 Existing immutable revision anchor
+
+`crm_control.business_config_revisions` already provides:
+- `business_id TEXT NOT NULL`;
+- immutable `revision_id`;
+- per-Business `revision_sequence` and `config_version`;
+- `schema_version='business-config/v1'`;
+- `config_snapshot JSONB` and database-generated SHA-256 `snapshot_hash`;
+- exact candidate key `UNIQUE(revision_id,business_id)`;
+- same-Business `previous_revision_id` / rollback-source references;
+- DRAFT → VALIDATED → APPROVED → ACTIVE → SUPERSEDED lifecycle, with CANCELLED/REJECTED terminal paths;
+- independent validator, approver and activator capabilities;
+- independent approval and activation actors;
+- one current ACTIVE revision pointer per Business and CAS-style pointer update;
+- audit and retention assignment.
+
+This is a strong existing anchor for one immutable Business-specific Config/mapping snapshot. A future response/Binding may pin the exact `(revision_id,business_id)` and `snapshot_hash`; a mutable current pointer must not change the snapshot halfway through an execution. The exact Binding FK/linkage must be separately reviewed against C1 before any DDL.
+
+### 2.2 Current validator envelope and bounds
+
+`validate_business_config_snapshot(jsonb)`:
+- requires an object;
+- rejects a serialized payload above 65,536 bytes;
+- rejects unknown top-level keys;
+- accepts only `schema_version='business-config/v1'`;
+- bounds enabled domains and Data Source aliases to 16;
+- requires domain keys to exist and be active in the platform-owned Domain Catalog;
+- limits response-style keys and their types;
+- treats Data Sources as logical aliases only and disallows URI-like locators.
+
+### 2.3 Domain Config is currently settings-only
+
+M006 `business_config_domain_schema_catalog` is keyed by `(domain_key,schema_version)`, but its payload is only `allowed_setting_keys text[]`. It validates the keys inside a Config `settings` object. It is not a source-record schema, source-field catalogue or permission registry.
+
+For `domain_configs_json`, the current validator:
+- expects `schema_version='1.0'`, a `domains` object, and per-domain `config_schema_version` + `settings`;
+- checks every settings key against `allowed_setting_keys`;
+- rejects nested JSON objects and arrays as `domain_setting_nested_value_not_allowed`.
+
+### 2.4 Other dynamic sections are currently closed
+
+The top-level key allowlist contains `business_policies_json`, `field_mappings_json` and `relation_rules_json`, but an explicit validator loop returns `unsupported_feature` for any non-null value in these sections.
+
+`indexer_configs_json` is not in the top-level allowlist and would currently fail as an unknown snapshot key.
+
+**Do not represent these sections as currently supported.** The current Config Engine is a validated V1 subset, not the completed Data Analyzer contract.
+
+## 3. Owner-directed target and section ownership
+
+The historical owner design (2026-08-29) states:
+- Core Workflow and Config format remain stable;
+- Business logic and Domain schema vary by Business;
+- CRM schema is fully variable by Business;
+- raw Product/Service/CRM sources remain unchanged;
+- Data Analyzer inspects each Business's actual sources and proposes Business-specific Config;
+- `domain_configs`, `field_mappings`, `relation_rules` and `indexer_configs` are Business-specific;
+- adapters map Business-specific raw structures into shared consumers.
+
+Candidate responsibilities below are logical intent only; exact JSON shapes and version identifiers still require approval.
+
+| Section | Owner / purpose | Must not grant |
+|---|---|---|
+| `response_style_json` | Narrow conversational presentation settings; current V1 only supports optional Boolean `greeting_enabled`, `emoji_enabled`, `offer_help` | Arbitrary prompt/tone text, provider/channel permission, consent, template or send eligibility |
+| `enabled_domains_json` | Selection of up to 16 unique active platform capability-domain keys | Source existence, Connection/Binding, read permission, credential, workflow activation or Qdrant provisioning |
+| `domain_configs_json` | Business-specific domain behavior and bounded settings for supported capability domains | Workbook/tab selection, source permission, SQL/JS/formula execution |
+| `data_sources_json` | Optional stable logical aliases for backward compatibility/display; current V1 permits up to 16 aliases | Physical workbook/document/tab IDs, URL, principal, credential, access mode, columns, filters or authorization |
+| `field_mappings_json` | Logical Business field/concept → exact physical source field mapping for a verified source schema | Read permission, filters, External-AI, Qdrant, credentials |
+| `relation_rules_json` | Explicit Business-specific relation/join semantics between declared logical records/fields | Inferred joins, arbitrary query code, cross-tenant reads |
+| `business_policies_json` | Narrow business contact windows/quiet hours and bounded frequency caps, only after their own nested schema and counter/time semantics are approved | Consent/START/STOP, legal or marketing permission, sender-line/recipient/provider eligibility, purpose/template approval, delivery entitlement, API credentials, source access, External-AI, Outbox or dispatch authority |
+| `indexer_configs_json` | Business/domain-specific projection/indexing configuration for a separately approved indexing consumer | Qdrant collection/URL/credential selection or Qdrant write permission |
+
+### 3.1 Response Style, Enabled Domains and Data Sources — compatibility boundaries
+
+These three existing V1 sections must not be absorbed into the dynamic Data Analyzer feature set:
+
+- **Response Style:** M006 currently accepts only `schema_version='1.0'` plus optional Boolean `greeting_enabled`, `emoji_enabled` and `offer_help`. Omission is distinct from explicit false. The earlier Phase 4 boundary document leaves even these nested fields in DRAFT/OPEN pending approval; no free-form prompt, unrestricted tone instruction or provider permission may be added.
+- **Enabled Domains:** M006 currently accepts a `schema_version='1.0'` object with exactly `enabled_domains`; the array is capped at 16, duplicates are rejected, and each value must match the platform key format and an active row in `business_config_domain_catalog`. This remains feature selection only. It does not grant a source read, Connection/Binding, credential, deployment/activation, Qdrant or data-transfer permission.
+ (1–32 lowercase ASCII letters/digits/underscores, starting with a letter). Each alias value must be an object with exactly two keys (`source_type`, `source_name`); both must be strings; `source_type` is at most 64 characters and `source_name` at most 128 characters. `source_name` rejects URI/query-like content matching `://|[?&]`. These values are logical aliases only, never operational locators or authorizations. The earlier contract leaves whether this compatibility field remains needed OPEN; remove it only after legacy consumers are migrated and the owner approves.
 
 The Phase 4 JSON-boundary document is a **design draft, not owner approval**. It identifies Response Style, Domain Config, Data Sources, Business Policies, Field Mappings and Relation Rules as optional/open nested schemas until separately versioned, validated and approved. A parent Data_Dictionary `ACTIVE` or Crosswalk `MAPPED` label does not approve the nested schema. No respondent or LLM may create/write these control-plane sections.
 
@@ -187,7 +292,7 @@ The V3 questionnaire mapping is conservative and does not grant technical/config
 - `domain_configs_json`, `field_mappings_json` and `relation_rules_json` are operator/platform-owned and schema-gated; `business_policies_json` is Policy Admin-owned, not overwritten directly by respondent preferences.
 - `Price_Currency_Unit` remains an internal verified inventory/price-master fact and is not collected from respondent; it stays subject to the separate Package D evidence gate.
 
-The above source documents are design/mapping drafts and historical permission snapshots; they do not activate fields or grant Crosswalk access. Refresh Data_Dictionary/permission evidence before any future implementation.
+The above source documents are design/mapping drafts and historical permission snapshots; they do not activate fields or grant Crosswalk access. In particular, the 2026-11-17 saved Crosswalk audit recorded 148 rows with `Read_Allowed=FALSE` and `Write_Allowed=FALSE`; no `External_AI_Allowed` permission field is assumed or fabricated. This is historical read-only evidence only, not a current live permission check or an access grant. Refresh the exact Data_Dictionary/Crosswalk permission evidence before any future implementation.
 
 ## 4. Candidate additive contract strategy (no migration number assigned)
 
