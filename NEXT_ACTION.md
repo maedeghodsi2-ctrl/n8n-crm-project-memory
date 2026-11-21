@@ -1,3 +1,22 @@
+## PHASE 4 — Updated HMAC implementation prerequisites — 2026-11-20
+
+A fresh official n8n documentation review resolves the Crypto v2 field question but tightens the host-backup prerequisite.
+
+1. **Restore n8n connector access first.** Project preferences read failed twice (including one retry after five seconds). Do not modify n8n until this read succeeds.
+2. **Reconnect the controlled host route.** Desktop Commander currently has no connected device. The local Docker volume is automation_project_n8n_storage at /home/node/.n8n.
+3. **Verify encryption-key source without displaying it.** n8n normally stores an automatically generated key in ~/.n8n; if N8N_ENCRYPTION_KEY is custom/environment-supplied, preserve its exact value only in protected secret storage. Record metadata/booleans only.
+4. **Verify full backup/recovery, not just exports.** Confirm backup contains the complete named .n8n volume and deployment configuration. A CLI workflow/credential export or Docker image archive alone is insufficient. Validate an isolated restore can decrypt a harmless existing credential. Do not touch production data.
+5. **Do not enable encryption-key rotation** as a shortcut. Current recorded n8n version is 2.28.7; the current official docs warn that before 2.40.3, disabling rotation after new-format writes can make those records inaccessible. The HMAC task does not need rotation.
+6. **Use official Crypto v2 contract for the synthetic UI test:** Action=HMAC; Binary File=false; Value receives the temporary hmac_input expression; Type=SHA256; output Property Name=recipient_token; Encoding=HEX; dedicated Crypto credential with Hmac Secret. Never use the old V1 secret node parameter. Local runtime/editor readback is still required.
+7. **Create only a disposable synthetic credential after steps 1–5 and owner custody/retention decision.** Run exact test vectors with execution saving disabled; no live phone, provider calls or customer data.
+8. **Only after runtime proof:** implement the one-workflow/one-business suppression receipt hand-off, idempotent ledger and sender pre-Attempt lookup. Fail closed on any credential/key-version/query/readback issue.
+
+Do not repeat completed inbound acceptance suites (31/31, 10/10, 27/27, 5/5) unless relevant logic changes. Customer dispatch remains blocked.
+
+Detailed gate and official-source links: [PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md).
+
+---
+
 ## PHASE 4 — Immediate access and release-gate checkpoint — 2026-11-20
 
 The latest public-source review is documented in [SMS.ir service-route evidence](PHASE4_SMSIR_SERVICE_ROUTE_EVIDENCE_AND_SUPPORT_FOLLOWUP_2026-11-20.md). It adds first-party SMS.ir evidence for the Bulk/Verify split and legitimate service-line examples, but it does **not** authorize the current Advertising line, any message class, or blocked-recipient delivery.
