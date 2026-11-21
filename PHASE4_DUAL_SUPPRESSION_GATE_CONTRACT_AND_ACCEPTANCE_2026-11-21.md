@@ -1,3 +1,19 @@
+## Live PostgreSQL schema baseline — 2026-11-21
+
+The actual live schema has now been checked with an inactive SELECT-only audit workflow. Snapshot: `PHASE4_POSTGRESQL_READ_ONLY_SCHEMA_AUDIT_2026-11-21.md`.
+
+- Inbox table exists in schema phase4_smsir and currently has 22 columns.
+- suppression_scope, recipient_token and key_version do not yet exist.
+- suppression ledger table does not exist.
+- No named raw phone/mobile/message columns were found.
+- The existing command code check already accepts start_opt_in, stop_internal_opt_out, carrier_stop_11 and carrier_resubscribe_12.
+- The proposed draft migration's provenance field destination_line_reference matches the live schema.
+- Execution 5633 succeeded with SELECT-only information_schema and PostgreSQL catalog queries. No customer/receipt rows read; no database writes performed.
+
+The additive migration and ledger creation remain blocked pending full backup/restore and Crypto v2 runtime/key custody approval.
+
+---
+
 # Phase 4 — Dual HMAC suppression gate contract and acceptance matrix
 
 **Status:** Design / static acceptance only. No HMAC credential, SQL migration, ledger, processor, or outbound node has been implemented by this document.
