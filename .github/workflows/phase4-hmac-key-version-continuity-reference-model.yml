@@ -1,0 +1,32 @@
+name: Phase 4 HMAC Key Version Continuity Reference Model (No I/O)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/phase4-hmac-key-version-continuity-reference-model.yml"
+      - "tests/phase4_hmac_key_version_continuity_reference_model_v1.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase4-hmac-key-version-continuity-reference-model-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic-hmac-key-version-model:
+    name: HMAC key-version continuity assertions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout canonical repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run synthetic HMAC key-version reference model
+        run: node tests/phase4_hmac_key_version_continuity_reference_model_v1.js
