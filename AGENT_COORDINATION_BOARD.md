@@ -393,6 +393,20 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 
 
 
+### 2026-11-21 — Phase 4: live mobile canonicalization parity gap recorded
+
+- Claim: \`PH4-DUAL-HMAC-CANONICALIZATION-LIVE-GAP-2026-11-21\`, Issue #8 comments \`7062312064\` / completion \`7062344705\`.
+- Updated canonical dual-HMAC contract commit \`6202c87cd3d8bcb2a520a32c4c52f3e17a207576\`, final blob \`c58ed448bef231765c1d3eeb9fa3f534adeb8ec4\`; static checks 10/10 passed.
+- Read-only comparison found live code mismatch:
+  - inbound Resolver KVcYjDlzmSp90ebx canonicalizes Iranian representations to +98;
+  - Primary Resolver UHA5Hf6qOV9zJMOO currently validates broad E.164 without using identical canonicalization before future HMAC;
+  - JIT Resolver tMvw55ND8RGM1Uh2 accepts +E.164 or local 09 format and returns the stored representation unchanged.
+- Contract now marks this \`PARITY_GAP_NOT_IMPLEMENTED\`, requires one deterministic shared canonicalizer, strict primitive-string input, Iranian +98 output only, and fail-closed invalid/foreign/malformed behavior. Raw and canonical mobiles stay ephemeral; no raw fallback.
+- Synthetic parity model NORM-01..NORM-10: Run \`44901435722\`, Job \`136837976565\`, 10/10 scenarios and 54/54 assertions. This does not prove live resolver implementation.
+- **No live n8n change:** owner-approved operational n8n_core preservation rule remains; full current volume backup and isolated restore are unproven. A future Phase4 implementation CLAIM and isolated no-send workflow acceptance are required before HMAC wiring. No HMAC, workflow activation, POST or send occurred.
+
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
