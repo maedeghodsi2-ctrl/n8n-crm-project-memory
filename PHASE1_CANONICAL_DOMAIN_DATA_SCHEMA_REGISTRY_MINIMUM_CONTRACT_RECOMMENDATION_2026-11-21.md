@@ -1,180 +1,138 @@
-# Minimum Contract Recommendation — Canonical Domain-Data Schema Registry
+# Minimum Contract Recommendation — Business-Specific Domain Schema and Stable Interface
 
 **Date:** 2026-11-21  
-**Operation:** P1-026  
-**Classification:** DOCS-ONLY / ARCHITECTURE-RECOMMENDATION / NO_DDL  
-**Status:** Recommendation for Phase 4 / owner review only. No registry, schema version, domain key, migration, or data row was created.
+**Operation:** P1-026-R1  
+**Classification:** DOCS-ONLY / HISTORICAL-OWNER-DESIGN-RECONCILIATION / NO_DDL  
+**Status:** Corrected recommendation for Phase 4 / owner review. No registry, schema version, domain key, migration, or data row was created.
 
-## 1. Recommendation
+## 1. Corrected recommendation
 
-Introduce one **platform-owned, immutable, versioned canonical domain-data schema registry** as a separate contract from the existing Business Config settings schema catalog and from physical source provenance.
+The earlier P1-026 draft recommended a universal normalized Product/Service/CRM canonical field catalog. That is withdrawn as a V1 requirement because it conflicts with the owner's prior platform design.
 
-For the first implementation, prefer a small normalized catalogue, while keeping its tenant scope explicit:
-- one immutable schema-version header per exact schema identity;
-- a child field-definition set for the canonical logical fields in that exact schema;
-- an optional relation-definition set only where a built domain actually needs explicit record relationships.
+The owner-directed design is:
+- Core Workflow and Config format remain stable.
+- Business logic and Domain schema vary by Business.
+- CRM schema is fully variable by Business.
+- Raw Product/Service/CRM source data remains unchanged.
+- A future Data Analyzer inspects each Business's actual raw sources and derives that Business's domain configuration, field mappings, relations and indexer configuration.
+- Adapters map the Business-specific source structure into the stable platform interfaces consumed by shared workflows/agents. A Business must not be forced to rebuild its source to match a fixed universal field list.
 
-**Historical owner-design constraint:** Domain schema varies by Business and CRM schema is fully variable. The Data Analyzer derives each Business's domain schema/mappings from its own actual source. Therefore a catalogue keyed only by `(domain_key, schema_version)` is valid only if it represents a truly shared interface contract with open extensions; it must not become one global closed field list. For a Business-specific canonical record schema, the candidate exact identity must include `business_id`, e.g. `(business_id, domain_key, schema_version)`, and the Binding FK must include that tenant key. Phase 4/owner must select and document the scope before any DDL.
+**Recommendation:** keep a small, stable **Platform Domain Interface Contract** only if shared downstream consumers require a versioned interface boundary. Do not make it a universal source-record field schema. Treat each Business's detected source schema and field mappings as Business-specific, immutable, approved and versioned configuration/artifact data. The cleanest existing versioning anchor is the immutable Business Config revision, once Package B explicitly supports those dynamic sections.
 
-This is preferred over a single opaque JSON document for the first release because Binding validation must resolve exact canonical field keys, types, nullability, requiredness and stable record identity. A normalized field set supports deterministic joins/FKs and exact validation without a free-form JSON schema interpreter at runtime. The version header may still retain a canonical schema document/fingerprint for evidence, but it should not become a second independently editable source of field truth.
+There may be no need for a separate canonical-domain-data schema registry at the C1 source-read boundary. Phase 4 and the owner must decide whether C1's `canonical_domain_schema_version` means an optional Platform Domain Interface Contract version or should be omitted from C1 and enforced later by the adapter/normalization consumer. Do not change the C1 baseline/proposal unilaterally.
 
-This is a **logical recommendation**, not an approved physical schema. Candidate table names and SQL types below are illustrative only and must be frozen by the platform owner and Phase 4 before any DDL.
+## 2. Owner-directed historical design
 
-## 2. Keep the five schema/version concepts separate
+Source: Library transcript `ادامه-بررسی-گفتگو (27)(1).txt`, 2026-08-29, relevant lines 45220–45470, 45584–45740, 46690–46840 and 49820–49920.
 
-| Concept | What it versions | Owner / existing evidence | Must not be confused with |
+The recorded owner design explicitly says:
+- CORE WORKFLOW = fixed;
+- CONFIG FORMAT = fixed;
+- BUSINESS LOGIC = variable;
+- DOMAIN SCHEMA = variable;
+- CRM SCHEMA = fully variable;
+- DATA = variable.
+
+It also establishes these implementation intentions:
+- one Business Config record per Business, with stable identity/context/behavior fields plus dynamic JSON sections;
+- `domain_configs`, `field_mappings`, `relation_rules` and `indexer_configs` are Business-specific;
+- the same logical concept can map to different physical source names (for example, one Business may use Car/Price/Brand while another uses Vehicle/Cost/Manufacturer);
+- relations between offers/records are Business-specific rules, not model guesses;
+- CRM remains raw/legacy-compatible; a CRM Adapter maps each Business's actual CRM into the platform's canonical customer/CRM consumer interface;
+- the future Data Analyzer produces a proposed versioned Config from actual Products/Services/CRM sources, followed by validation and human approval;
+- raw source values are not silently rewritten or normalized in place.
+
+These are owner-directed design decisions, not evidence of current Source permission or current Sheet contents.
+
+## 3. Keep the schema/version dimensions distinct
+
+| Dimension | Scope and meaning | Existing evidence | Must not be confused with |
 |---|---|---|---|
-| Runtime envelope/context schema_version | Internal trusted message/context contract passed between server-side components | Shared Runtime Contract; contract-registry authority is still logical/open | Product/Service/CRM source-record schema |
-| M006 Config-settings schema_version | Permitted settings inside a Business Config domain config | M006 business_config_domain_schema_catalog; allowed_setting_keys | Canonical source-record fields/types |
-| Physical source schema_version + fingerprint | Exact source tab/document header and physical source layout observed/approved for a Binding | Source Connection/Binding provenance; M007 records source_schema_version as text in Package D evidence | Canonical target data schema |
-| Canonical domain-data schema_version | Stable platform-owned Product/Service/CRM record contract and its canonical fields/types/relations | Proposed new platform-owned registry; no physical registry found in 001–008 | Config settings or physical header version |
-| field_map_version | Exact Binding-specific mapping from physical source fields to canonical fields | Per-Binding allowlist/mapping contract | Either source version or canonical domain schema version |
+| Runtime envelope/context schema version | Stable internal message/context contract between trusted components | Shared Runtime Contract; its contract-registry authority is still logical/open | A Business's physical source columns |
+| M006 Config-settings schema version | Allowed keys/shape of a Config domain-settings object | M006 business_config_domain_schema_catalog with allowed_setting_keys | Product/Service/CRM source-record schema |
+| Physical source schema version + fingerprint | Exact external tab/document layout observed/approved for one Source Binding | Connection/Binding provenance; M007 stores source_schema_version as text evidence | A platform-wide field list |
+| Business-specific schema/mapping artifact version | The Data Analyzer-approved physical-to-logical map, per-Business domain config, relations and indexer config | Target of the owner-directed design; should be pinned by immutable Config revision or explicit mapping artifact | Shared platform schema or Config-settings schema |
+| Optional Platform Domain Interface Contract version | Stable adapter/result/evidence/type-role interface, if consumers require independent versioning | No separate physical registry identified in reviewed 001–008 | A closed Product/Service/CRM field catalog |
 
-There is no implicit equivalence. A matching source header fingerprint does not establish that a source is semantically compatible with a canonical contract. A Config schema version does not define the Product/Service row schema.
+No version may be substituted for another. A matching source fingerprint does not prove compatibility with an interface or approved Business mapping. A Config settings schema version does not describe the raw source.
 
-## 3. Minimal logical catalogue shape
+## 4. Current M006 implementation versus the owner target
 
-### 3.1 Schema-version header — candidate only
+Physical source: `database/migrations/006_phase1_business_config_revision_engine.sql`, blob `1fe94257d184a43d57248e64a00d302bbb67d17f`.
 
-Candidate logical relation: `crm_control.domain_data_schema_catalog`.
+What M006 already provides:
+- immutable tenant-scoped Business Config revisions;
+- `config_snapshot` JSONB and database-generated `snapshot_hash`;
+- exact `(revision_id,business_id)` candidate key;
+- one active revision pointer per Business;
+- response batch `config_revision_id` scoped to the same Business;
+- a deterministic Config revision lifecycle.
 
-Minimum logical attributes:
-- `business_id`: `TEXT NOT NULL` when the schema is a Business-specific Data Analyzer output; omit only for a genuinely shared platform interface contract;
-- `domain_key`: exact platform-owned key, with FK to `crm_control.business_config_domain_catalog(domain_key)`;
-- `schema_version`: immutable canonical schema/interface version identifier;
-- `schema_status`: finite lifecycle (DRAFT, VALIDATED, ACTIVE, DEPRECATED, RETIRED);
-- `schema_definition_format`: version of the canonical contract representation/serialization;
-- `schema_fingerprint_sha256`: hash of the canonical normalized schema definition;
-- actor/time/evidence for create, validate, approve, activate and retire, derived from authenticated platform capability/session;
-- predecessor/supersession reference where applicable.
+This is a useful existing place to pin a Business-specific mapping snapshot. A Binding or response context could reference the exact Business Config `revision_id` (composite same-Business scope) so a later Config edit cannot silently change the mapping used by an in-flight or previously verified Binding. The exact linkage must be reviewed against the Resource Binding baseline before DDL.
 
-The exact table name, key types, version syntax, lifecycle transitions and whether all lifecycle evidence resides in this table or a separate audit relation remain OPEN.
+**Important implementation gap:** the current M006 validator is not yet the full owner-directed Data Analyzer target:
+- its top-level allowed snapshot key list includes response style, enabled domains, domain configs, data sources, business policies, field mappings, relation rules and price unit names, but it explicitly returns `unsupported_feature` for non-null `business_policies_json`, `field_mappings_json` and `relation_rules_json`;
+- `indexer_configs_json` is not currently in the allowed top-level key list;
+- current `domain_configs_json` accepts only shallow settings validated against M006 `allowed_setting_keys`, with nested object/array values rejected.
 
-Required invariants:
-- exact candidate key is scope-dependent: `(domain_key, schema_version)` for a shared platform interface contract, or `(business_id, domain_key, schema_version)` for a Business-specific canonical record schema. The Binding composite FK must use the exact approved key and include Business_ID whenever the schema content is tenant-specific;
-- a released/ACTIVE schema version is immutable; changes require a new version, not an UPDATE of fields or fingerprint;
-- no implicit "latest" lookup: every Binding pins one explicit supported version;
-- ACTIVE means explicitly approved for new Binding verification/use; more than one ACTIVE compatible version may coexist if the platform needs gradual migration, because the Binding always pins one exact version;
-- DEPRECATED stops new Binding verification unless an explicit migration policy allows it, but it does not silently rewrite or invalidate historical Binding provenance;
-- RETIRED/unsupported versions block new verification and any source use unless a separately approved compatibility bridge exists;
-- registry lifecycle and publication are platform-owned. A Business-specific schema is derived from that Business's approved source by Data Analyzer and published/approved through the platform process; the Business runtime cannot mutate registry rows. This preserves platform governance without forcing all Businesses to share the same fields.
-- A Business-specific schema version is scoped to that Business and domain. CRM fields may differ by Business; no universal CRM column list is imposed. A truly shared interface contract may define the stable envelope/types/roles and controlled extension rules, but it must not be mistaken for every tenant's canonical record schema.
+Therefore the historical Data Analyzer design is not fully implemented by the present M006 validator. Do not claim that current Config revisions already accept all Business-specific mappings/relations/indexer configs. Package B needs its own separately reviewed additive validator/catalogue change before those dynamic sections can be stored, approved and consumed. C1 must not bypass that gate through arbitrary JSON or an LLM-provided mapping.
 
-### 3.2 Canonical field definitions — candidate only
+## 5. Recommended C1 / Binding linkage
 
-Candidate logical relation: `crm_control.domain_data_schema_fields`.
+C1's source authorization job remains narrow:
+- prove stable Resource Claim ownership;
+- prove versioned Connection principal/credential authority;
+- bind one exact physical source resource/tab;
+- record exact physical source schema version/fingerprint and stable record identity;
+- authorize exact read-only operation, VALUE/RECORD_ID and FILTER_ONLY fields;
+- enforce bounded row/page/pagination/completeness/empty-source behavior.
 
-Each row describes one canonical field in one exact schema version:
-- `domain_key`, `schema_version`: composite FK to the header;
-- `canonical_field_key`: exact stable field identifier within that schema;
-- `field_path`: exact structural path if nested records are allowed by the approved format;
-- `canonical_type_key`: finite platform-owned canonical type key;
-- `required` and `nullable`: separate explicit semantics, not inferred from one another;
-- `record_identity_role`: NONE or RECORD_ID, with exactly one RECORD_ID for a record schema that requires a stable row identity;
-- optional bounded semantic/relationship descriptor where approved.
+The source Binding must not impose a universal fixed source-field schema.
 
-A schema release must reject duplicate canonical field keys/paths, missing/ambiguous record identity, unsupported type keys, contradictory required/nullability combinations and invalid relationship definitions. Exact canonical type vocabulary and nested-path grammar remain OPEN until the platform's data contract is frozen.
+For a verified Business-specific adapter/mapping:
+1. The exact immutable Business Config revision (or a separately approved immutable mapping artifact) should be pinned to the Binding or the trusted execution context. Use Business_ID-scoped reference integrity; do not use a mutable "current" pointer during a run.
+2. The pinned mapping identifies the Business-specific logical field names and exact physical source-field keys.
+3. Source Binding permissions still independently authorize each exact physical field/operation/filter. Being present in a Business mapping does not itself grant source read, filter, External-AI or Qdrant permission.
+4. A new Business Config revision/mapping version requires an explicit re-verification/new Binding version where the source permission set or physical mapping changes. It must not mutate an already verified mapping in place.
+5. CRM Adapter preserves unknown/extra Business CRM fields through an explicitly bounded extension mechanism; it must not drop, rename, merge duplicate legacy fields or invent absent columns.
+6. The stable Platform Domain Interface Contract, if required, defines only the adapter/consumer envelope, evidence/provenance semantics, type-role expectations and extension behavior. It does not contain every Business's physical or logical field set.
 
-### 3.3 Relationships — only if the built domain requires them
+This section is a recommendation for Phase 4 review. The current baseline requires a canonical domain schema/version field, but the meaning and whether it is required for C1 source-read must be resolved before the C1 proposal changes.
 
-Do not prebuild a speculative universal relation engine. For a domain whose approved record contract contains references between record types, introduce an exact versioned relation-definition child relation with source record type/field, target domain/schema/record type, cardinality and integrity semantics. If no released domain requires cross-record relations in V1, leave this out until an actual approved domain contract demonstrates the need.
+## 6. Options and recommendation
 
-The canonical registry defines canonical logical record semantics and relationships only. It does not define a Business's source tab names, physical column names, source credentials, workbook IDs, filter permissions, External-AI disclosure or Qdrant collection. Physical source fields are linked through the exact Business-specific field-map version; Binding permissions remain separate.
+### A. Universal normalized canonical source-field catalog — do not adopt as the V1 Business schema
 
-## 4. Exact Binding and field-map linkage
+A fixed Product/Service/CRM field catalogue may be useful for stable shared interface roles, but making it the required schema for all Businesses conflicts with the owner's explicit variable-Domain/fully-variable-CRM design. It risks forcing raw-source normalization or causing business-specific fields to disappear. Do not implement this as the assumed meaning of `canonical_domain_schema_version`.
 
-After this registry is approved, the C1 Binding may use the following **candidate** exact relationship:
+### B. Business-specific mapping/schema artifact pinned to immutable Config revision — recommended
 
-Shared-interface option: `(domain_key, canonical_domain_schema_version) → domain_data_schema_catalog(domain_key, schema_version)`.
+Use the versioned Business Config revision as the source of truth for each Business's Data Analyzer-approved `domain_configs`, `field_mappings`, `relation_rules` and `indexer_configs`, once Package B explicitly supports them. Bind each Source Binding/execution to the exact approved revision/mapping version. Keep exact physical Source Binding permissions separate.
 
-Business-specific schema option: `(business_id, domain_key, canonical_domain_schema_version) → domain_data_schema_catalog(business_id, domain_key, schema_version)`. The registry must expose that exact same-Business candidate key before C1 can declare the composite FK. Do not accept a `(domain_key, schema_version)` FK alone if schema field definitions are Business-specific.
+This aligns with the owner's one-Config-record-per-Business architecture and existing M006 immutable snapshot/hash mechanism. The validator gap must be closed first; no unsupported JSON is to be inserted today.
 
-This replaces neither the separate M006 domain-key FK nor the physical-source provenance fields.
+### C. Optional Platform Domain Interface Contract — only if shared consumers need a separate version
 
-A Binding still separately pins:
-- exact Source Resource Claim and Connection version;
-- exact tab/document locator;
-- exact physical source schema version and source schema/header fingerprint;
-- exact canonical domain-data schema version;
-- exact field_map_version;
-- allowed operation keys;
-- readable VALUE/RECORD_ID fields and FILTER_ONLY fields;
-- row/page ceiling, pagination, completeness and empty-source policy.
+If the platform requires an explicit version beyond its deployed adapter code, define a stable interface contract for request/result/evidence/typed-value/record-identity roles and extension semantics. It should allow arbitrary Business-specific field mappings and CRM extensions. Its physical registry/key/FK is not currently defined; do not invent it just to keep a C1 column.
 
-The field map maps physical source fields to exact canonical field keys from the pinned schema version. Each mapped canonical field key must exist in that exact version. No case-insensitive/fuzzy alias, display-name guessing, implicit field mapping or LLM-generated mapping is allowed.
+## 7. Phase 4 / owner decisions needed
 
-For the Business-specific model, the schema definition is scoped to the same Business_ID + domain_key as the Binding. The field-map artifact then maps the exact physical fields of one source Binding to that Business's canonical logical fields. The canonical schema must not store workbook/tab/column names or credential/resource locators. If `field_mappings` is carried in the immutable M006 Config snapshot, the Binding/Resolver should pin that exact same-Business `revision_id` (or another immutable mapping artifact) so mapping semantics cannot drift; choose one source of truth rather than storing independently editable copies.
+Please resolve:
+1. Does `canonical_domain_schema_version` mean an optional stable Platform Domain Interface Contract version (not a field catalog)?
+2. Is that reference required for C1 source-read verification, or only for downstream adapter/normalization, Answer Core, indexing and Package D?
+3. Should the exact immutable M006 Config `revision_id` be pinned to the Source Binding (or trusted execution context) as the version of Business-specific mappings, once Package B supports these fields?
+4. What exact additive Package B validator/catalogue change is required to safely admit `field_mappings_json`, `relation_rules_json`, `indexer_configs_json` and Business-specific domain config without arbitrary keys or nested free-form permissions?
+5. How should an already verified Binding be re-versioned when only a Business mapping changes but the physical source schema/fingerprint does not?
+6. Confirm that raw Product/Service/CRM source data remains unchanged and that CRM stays Business-specific through the Adapter; no universal field list is imposed.
 
-Before source I/O, the trusted Resolver verifies:
-1. the Business Registry row and exact domain key are valid;
-2. the exact canonical data-schema version exists, is supported/eligible and is immutable;
-3. the physical source version/fingerprint matches the approved Source Binding evidence;
-4. the exact field-map version references fields in the pinned canonical schema;
-5. mapped source types/nullability/requiredness satisfy the approved deterministic compatibility/transform rules;
-6. operation/field/filter grants and row/page/completeness limits permit the requested operation.
-
-Unknown, inactive, unsupported, mismatched or ambiguous canonical version; unknown canonical field; source-schema drift; missing record ID; incompatible type/nullability; or unresolved transform means fail closed **before source I/O**. Do not silently select a newer version or change a Binding's pin.
-
-## 5. Minimal acceptance outline
-
-When an isolated synthetic validator exists, test at least:
-1. exact (domain_key, schema_version) resolves; same version under another domain is not equivalent;
-2. unknown, inactive, deprecated-for-new-use or retired version is rejected according to its explicit state;
-3. released schema header/field rows are immutable; a changed definition requires a new version/fingerprint;
-4. a field map referencing an absent canonical field or wrong schema version is rejected;
-5. source header fingerprint drift, missing RECORD_ID or duplicate record identity blocks the Binding;
-6. incompatible type, required/nullability or unapproved transform blocks before source I/O;
-7. a client/model/caller cannot select another domain/schema version or substitute Config/runtime schema_version for it.
-
-These are proposed contract cases, not executed acceptance. They do not change the existing C1↔D 13-case matrix or 48/48 MU/CG/CE decisions.
-
-## 6. Alternatives considered
-
-### A. One canonical JSON Schema document per domain/version
-
-Advantages:
-- minimal header storage;
-- flexible nested record shape;
-- natural content fingerprint.
-
-Costs:
-- requires an explicitly supported JSON Schema dialect and deterministic canonicalization;
-- field lookups/type/nullability/RECORD_ID integrity become dependent on a runtime schema interpreter or duplicated extracted field index;
-- easy to accidentally make the schema document caller-editable or allow inconsistent duplicate field lists.
-
-This could be appropriate later if the platform adopts one tested schema dialect and validator. No such physical/runtime validator was established in the inspected 001–008 chain.
-
-### B. Normalized header + field definitions (recommended for V1)
-
-Advantages:
-- exact composite key/FK;
-- direct canonical-field lookup for Binding maps;
-- simple uniqueness and type/nullability/record-identity checks;
-- no need to infer schema semantics from display names or parse arbitrary caller JSON at runtime.
-
-Costs:
-- more explicit columns and migration work;
-- nested/complex relationships may need a reviewed extension.
-
-**Recommendation:** use B for the first accepted domain-data schema registry, with normalized field definitions, subject to an explicit scope decision. Given the historical owner design, the minimum record-schema registry should be Business-scoped: one immutable definition per `(business_id, domain_key, schema_version)`, with exact tenant-scoped Binding FK. A separate shared interface contract may define the stable envelope and extension semantics, but should not impose a global Product/Service/CRM field list. Keep complex relationships out until a concrete approved domain requires them. Do not maintain both an independently editable JSON schema and normalized field rows as competing sources of truth.
-
-## 7. Open owner / Phase 4 decisions
-
-Before the C1 proposal may name a physical table or FK, approve:
-1. platform ownership and administration path for the canonical domain-data schema registry;
-2. whether the registry contains a shared interface contract only or Business-specific record schemas; the historical owner design requires variable Domain/CRM schemas and favours tenant-scoped records;
-3. normalized header/field model (recommended) or one canonical JSON Schema dialect/validator;
-4. canonical type vocabulary, required/nullability semantics, record-identity rule and relationship scope;
-5. exact domain/version candidate key, including Business_ID if schema content is tenant-specific; immutable release lifecycle and multi-active compatibility policy;
-6. deterministic canonical fingerprint serialization/hash and schema compatibility policy;
-7. how physical source schema version/fingerprint maps to the Business-specific canonical version;
-8. how `field_map_version` is pinned to the exact Business Config revision/mapping artifact and how duplicate copies are prevented;
-9. adapter/resolver/evidence/Answer Core/Qdrant consumer support-version contract.
-
-Until then, C1's `canonical_domain_schema_version` remains a required logical field with no invented physical FK target. M006's Config-settings schema catalog must not be reused. No Product/Service/CRM domain key, schema version, field list or production schema row is supplied by this recommendation.
+Until these decisions are approved:
+- do not create a universal canonical Product/Service/CRM field registry;
+- do not set or infer a canonical data-schema version;
+- do not put unvalidated mappings into current M006 Config snapshots;
+- keep C1 Binding disabled until all exact authority/permission/schema/mapping gates are satisfied.
 
 ## 8. Evidence boundary
 
-This is a docs-only architecture recommendation. No C1 proposal, migration, SQL/rollback, PostgreSQL parser/CI, database, role/grant/credential, source/Sheet/Qdrant, workflow, Docker/host/volume, customer/price, Outbox/provider/SMS or dispatch artifact was changed or exercised.
+This is a docs-only recommendation. No C1 proposal, shared baseline, M006 migration, SQL/rollback, parser/CI, database, role/grant/credential, Source Binding row, source/Sheet/Qdrant, n8n workflow, Docker/host/volume, customer/price, Outbox/provider/SMS or dispatch artifact was changed or exercised.
 
-**Status:** recommendation for Phase 4 / owner review only. Not an implementation plan, migration approval or source authorization.
+**Status:** corrected recommendation for Phase 4 / owner review only. Not an implementation plan, migration approval or source authorization.
