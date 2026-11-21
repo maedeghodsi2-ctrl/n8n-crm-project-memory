@@ -33,11 +33,17 @@ The following schema lineage is already present in the canonical migration chain
 | `crm_control.business_config_revisions` (M006) | Immutable, tenant-scoped Config snapshots | Config remains separate; it does not supply a workbook locator or grant |
 | `crm_control.business_config_activation_evidence` (M006/M007/M008) | Tenant-scoped evidence tied to Config revision and Money Unit profile hash | Existing `source_binding_id` is UUID-only today; Package D needs a later composite FK to the C1 Binding |
 
-Migration order, when later approved, should be the next additive Phase 1 migration after the verified 001–008 chain: **candidate 009**. Do not edit or rewrite 004a or M005–M008. The actual filename/checksum and preflight checks must be generated only after this proposal is reviewed and the target migration chain is re-read.
+Migration order, when later approved, should be the next additive Phase 1 migration after the verified 001–008 chain: **candidate 009**. Do not edit or rewrite 004a or M005–M008. The actual filename/checksum and preflight checks must be generated only after this proposal is reviewed and the canonical migration manifest plus exact 001–008 checksums are re-read.
+
+**Legacy 005 quarantine:** the repository also contains the unmanifested `database/migrations/005_phase1_provider_update_poll_state.sql`, which writes a separate `005_phase1_provider_update_poll_state` ledger ID and conflicts with the current M006 safe-ack design. It is a superseded prototype candidate and remains unchanged pending an explicit migration-owner disposition. It must never be auto-discovered, applied, renumbered or silently included in the executable migration chain. Candidate 009 is not permission to resolve, delete or rewrite this legacy file.
+
+The existing sandbox tooling has historically enumerated only a subset of the migration chain (001–004); do not assume directory discovery will include candidate 009 or the existing 006–008 migrations. When the physical migration is later authorized, update the explicit apply manifest/order, path/checksum verification, matching rollback order and PostgreSQL CI workflow together as one reviewed package. No tooling or manifest is changed by this proposal.
 
 C1 must fail its migration preflight if the expected predecessor migration IDs/checksums, Business Registry, retention catalog or Platform Domain Catalog are absent or mismatched. Never run this proposal against live `crm_state`.
 
 ## 3. Proposed logical schema
+
+**Tenant key SQL type:** every C1 column named `business_id` in Source Connection, Binding, Binding Operations, readable Binding Fields and FILTER_ONLY Fields is `TEXT NOT NULL`, matching `crm_control.business_registry.business_id` in Migration 004a. Every child composite key/FK must use the same exact TEXT type and column order; do not use UUID, VARCHAR aliases or nullable tenant columns.
 
 ### 3.1 Source Connection
 
@@ -51,16 +57,18 @@ One row identifies one exact Business-owned source resource and its static crede
 | `business_id` | Required immutable FK to `business_registry.business_id` |
 | `source_system_key` | Exact platform source-system key; no caller-created provider names |
 | `external_resource_id` | Exact opaque resource identifier (for example, workbook ID), not a guessed URL and not a secret |
+| `resource_identity_scope` | Finite source-catalogue value: PROVIDER_GLOBAL or ACCOUNT_SCOPED; not selected by a caller |
+| `external_resource_namespace_key` | Server/catalog-derived stable namespace. PROVIDER_GLOBAL uses the canonical provider-global namespace; ACCOUNT_SCOPED uses the verified provider-account namespace |
 | `credential_binding_mode` | Finite deployment contract. V1 allows only `STATIC_PER_BUSINESS_WORKFLOW_CREDENTIAL`; shared adapter/broker modes are deferred and require separate approval |
 | `credential_profile_ref` | Opaque administrative reference to the approved fixed credential profile; never an access token, secret or runtime-selectable n8n credential ID |
 | `source_owner_authority_ref` | Opaque evidence reference to the source owner/authority record |
 | `verified_source_account_principal_ref` | Opaque reference to the verified source account/principal that can access this resource; no OAuth token, n8n credential ID or incremental-event secret is stored here |
 | `verification_status` | Finite fail-closed state: PENDING_VERIFICATION, VERIFIED, REJECTED, REVIEW_REQUIRED, DISABLED or REVOKED |
 | `enabled` | Boolean, default false; separate from verification status |
-| `verified_by / verified_at` | Set only by the verifier capability after manifest and permission evidence pass |
-| `disabled_by / disabled_at / disable_reason / disable_evidence_ref` | Required when status becomes DISABLED; status DISABLED always implies enabled=false |
-| `revoked_by / revoked_at / revoked_reason / revocation_evidence_ref` | Required for REVOKED; revocation is terminal for this connection version and always implies enabled=false |
-| `effective_from / effective_until` | Explicit valid-time interval. `effective_from` is mandatory; `effective_until` may be NULL only when the owner-approved source contract explicitly states no end date. No TTL or expiry is inferred |
+| `verified_by / verified_at` | Actor is derived from the authenticated database capability/session (for example `session_user::text`) when the verifier function runs; never accepted as caller-supplied text |
+| `disabled_by / disabled_at / disable_reason / disable_evidence_ref` | Required when status becomes DISABLED; actor is session-derived, status DISABLED always implies enabled=false |
+| `revoked_by / revoked_at / revoked_reason / revocation_evidence_ref` | Required for REVOKED; actor is session-derived, revocation is terminal for this connection version and always implies enabled=false |
+| `effective_from / effective_until` | Explicit valid-time interval. `effective_from` is mandatory; `effective_until` may be NULL only when the owner-approved source contract explicitly states no end date. No TTL or expiry is inferred. Physical row check: `effective_until IS NULL OR effective_until > effective_from` |
 | `created_at / updated_at` | Database-generated timestamps |
 
 Required relational keys and invariants:
@@ -74,7 +82,8 @@ Required relational keys and invariants:
 - Disabling a Source Connection makes every child Binding unusable at resolver time even if the child's stored status remains VERIFIED; revoking the Connection likewise blocks all child bindings. Child records are not silently rewritten.
 - `effective_from` is mandatory. A NULL `effective_until` is accepted only when the exact owner manifest/contract carries explicit no-expiry evidence; no default duration is invented.
 - Business_ID is immutable; deletion is RESTRICTed. Revocation/disablement is a state change, not a DELETE.
-- V1 resource ownership is exclusive: the same source_system_key + external_resource_id must not be silently registered to two businesses. A future shared-workbook model requires an explicit row-level tenant mapping and a separate acceptance contract; it is not inferred here.
+- V1 resource ownership is exclusive and physically enforced: add `UNIQUE(source_system_key, external_resource_namespace_key, external_resource_id)`. The namespace key is resolved from the source-system catalogue, never caller-supplied. Thus a provider-global resource ID uses one stable provider-global namespace, while a provider-account-scoped ID uses the exact verified account namespace. The same external resource cannot be silently registered to two Businesses within its true provider identity namespace.
+- A future shared-workbook model requires an explicit row-level tenant mapping and a separate acceptance contract; it is not inferred here.
 - Credential profile identity is deployment/admin metadata only. The per-business workflow/node keeps its credential statically attached. PostgreSQL does not ask n8n to switch credentials dynamically.
 
 ### 3.2 Business Source Binding
@@ -97,16 +106,16 @@ A Binding narrows one verified Source Connection to one exact tab/data resource,
 | `record_id_field_key` | Stable unique identifier field; must be present in the Binding Field Permissions as RECORD_ID |
 | `field_map_version` | Version reference for the exact allowlist/mapping set |
 | `ingestion_mode` | V1 allows only the canonical read-only snapshot/reconcile mode; incremental event mode remains disabled |
-| `max_rows` / `max_pages` | Explicit positive upper bounds for one snapshot; no implicit/unbounded read |
+| `max_rows` / `max_pages` | Explicit positive per-Binding limits for one snapshot; each must be at or below the finite platform source-adapter policy ceilings. No implicit/unbounded read; the exact numeric ceilings remain OPEN until the adapter policy catalogue is frozen |
 | `pagination_mode` | Exact fixed pagination strategy supported by the approved source adapter |
 | `completeness_policy_key` | Exact platform-owned completeness rule used to decide whether a snapshot is complete |
 | `empty_source_policy_key` | Explicit empty-source policy; empty is not treated as success unless the approved policy explicitly allows it |
 | `verification_status` | Same fail-closed status vocabulary as Source Connection |
 | `enabled` | Boolean, default false; separate from verification status |
-| `verified_by / verified_at` | Verifier-owned evidence |
-| `disabled_by / disabled_at / disable_reason / disable_evidence_ref` | Required for DISABLED; DISABLED always implies enabled=false |
-| `revoked_by / revoked_at / revoked_reason / revocation_evidence_ref` | Required for REVOKED; terminal for this Binding version and enabled=false |
-| `effective_from / effective_until` | Explicit valid-time interval; NULL end requires explicit no-expiry owner evidence |
+| `verified_by / verified_at` | Verifier-owned evidence; actor is derived from the authenticated database capability/session (for example `session_user::text`), never supplied in request data |
+| `disabled_by / disabled_at / disable_reason / disable_evidence_ref` | Required for DISABLED; actor is session-derived; DISABLED always implies enabled=false |
+| `revoked_by / revoked_at / revoked_reason / revocation_evidence_ref` | Required for REVOKED; actor is session-derived; terminal for this Binding version and enabled=false |
+| `effective_from / effective_until` | Explicit valid-time interval; NULL end requires explicit no-expiry owner evidence. Physical row check: `effective_until IS NULL OR effective_until > effective_from` |
 | `created_at / updated_at` | Database-generated timestamps |
 
 Required constraints:
@@ -118,7 +127,9 @@ Required constraints:
 - The physical source `schema_version` and `schema_fingerprint_sha256` remain independent source-provenance values; neither substitutes for the canonical target schema key.
 - Unique candidate key `(source_binding_id, business_id)` for the later Package D Evidence composite FK.
 - Unique `(business_id, domain_key, binding_version)`.
-- At most one enabled + VERIFIED + currently effective Binding per Business_ID + domain. This is a deliberately narrow V1 simplification; multiple resources/operations/bindings per domain require a separately reviewed schema and must not be inferred from the general resolver contract.
+- At most one enabled + VERIFIED Binding per Business_ID + domain. Enforce with a partial unique index over the immutable row predicate `(business_id, domain_key) WHERE enabled AND verification_status='VERIFIED'`; do not include time expressions or `now()`/`clock_timestamp()` in CHECK or index predicates. This is a deliberately narrow V1 simplification; multiple resources/operations/bindings per domain require a separately reviewed schema and must not be inferred from the general resolver contract.
+- Valid-time evaluation is separate from uniqueness: a trusted verifier/resolver captures one database evaluation timestamp once per transaction (for example, one local `v_as_of := clock_timestamp()`) and uses that same value to check both Connection and Binding windows. A row CHECK only guarantees `effective_until IS NULL OR effective_until > effective_from`; it does not auto-expire when wall-clock time advances.
+- An expired but still enabled+VERIFIED Binding continues to occupy the unique V1 slot until an authorized, audited transaction sets it DISABLED/enabled=false. Only then may a replacement Binding be enabled. The enable transaction locks the Business/domain scope and checks Connection + Binding effective intervals against the same trusted database timestamp.
 - `DISABLED` and `REVOKED` always imply enabled=false. A revoked Binding version is terminal and cannot return to VERIFIED; create a new version after new owner evidence. A disabled or REVIEW_REQUIRED Binding may return to PENDING_VERIFICATION only through an explicit verifier recheck; any later VERIFIED state remains disabled until a separate enable action.
 - A Binding is unusable whenever its parent Connection is not enabled, not VERIFIED, revoked or outside its effective interval.
 - Binding resource, tab, domain, source schema, canonical domain schema and field-map identity become immutable once VERIFIED. A change is a new Binding version, not an in-place rewrite of trusted evidence.
@@ -169,6 +180,7 @@ A filter-only field is not automatically a readable/model-visible field. A reada
 - At most one RECORD_ID field per Binding; a valid Binding must have exactly one RECORD_ID field and at least one VALUE field. The verifier must check these cross-row cardinalities before VERIFIED; a partial unique index alone cannot enforce "at least one".
 - The Binding's `record_id_field_key` must exactly equal the child row marked RECORD_ID for the same (source_binding_id, business_id, field_map_version). The final DDL must enforce this by an exact composite FK/constraint design or verifier-only transition guard; never rely on a free-standing text field.
 - Every requested field/filter/operator must be present in the exact Binding/version permissions before any source I/O. Missing permission means denied, not an empty result.
+- The resolver rejects max_rows/max_pages values that are non-positive, absent, or above the approved platform source-adapter ceiling, even if the Binding row itself contains a positive number.
 - No WRITE, UPDATE, DELETE, UPSERT or arbitrary operation permissions exist in V1.
 - No field is readable merely because it appears in a source header, Config mapping or source-schema catalog.
 - Once verified, Binding permission sets are immutable; a change creates a new Binding version.
@@ -211,7 +223,7 @@ Customer identity and source authorization remain different trust paths. `read_c
 
 The first verifier is an operator/control-plane capability, not a customer request capability.
 
-Candidate state transition policy:
+Candidate state transition policy. Actor identity in verified_by / disabled_by / revoked_by is populated only from the authenticated database session/capability (for example `session_user::text`); no API parameter or caller text may set it. The source-owner manifest/evidence reference is evidence to validate, not proof that the requester is authorized to verify or revoke.
 
 | Current state | Requested state | Allowed only when |
 |---|---|---|
@@ -221,10 +233,10 @@ Candidate state transition policy:
 | VERIFIED | REVIEW_REQUIRED | a material mismatch, schema drift, freshness or permission uncertainty is found; enabled=false immediately |
 | VERIFIED | DISABLED | authorized operator disables the exact Connection/Binding, with disable reason/evidence; enabled=false |
 | VERIFIED | REVOKED | authorized verifier records source-owner revocation or resource/principal loss; revocation reason/evidence is mandatory and status is terminal for that version |
-| DISABLED / REVIEW_REQUIRED | PENDING_VERIFICATION | explicit re-verification is requested; exact authority/schema/permission evidence is rechecked; no auto-enable occurs |
-| REJECTED / REVOKED | VERIFIED | prohibited as an in-place transition; create a fresh version after new owner evidence and approval |
+| DISABLED / REVIEW_REQUIRED | PENDING_VERIFICATION | explicit re-verification is requested; exact authority/schema/permission evidence is rechecked; no auto-enable occurs. REVIEW_REQUIRED cannot be cleared by an operator-only status flip |
+| REJECTED / REVOKED | VERIFIED | prohibited as an in-place transition; these states are terminal for that object version. Create a fresh version after new owner evidence and approval |
 
-`verification_status` and `enabled` are separate controls. A VERIFIED Connection does not automatically verify or enable every child Binding. A VERIFIED Binding does not create Source Reader permission or imply External-AI disclosure, Qdrant projection, price evidence, customer persistence or outbound permission.
+`verification_status` and `enabled` are separate controls. A REVIEW_REQUIRED object stays blocked until a new verification pass (or a fresh version where its immutable identity/evidence changed) satisfies the original gate. REJECTED and REVOKED are terminal for the specific object version. A VERIFIED Connection does not automatically verify or enable every child Binding. A VERIFIED Binding does not create Source Reader permission or imply External-AI disclosure, Qdrant projection, price evidence, customer persistence or outbound permission.
 
 Reuse the existing `crm_source_verifier` capability only after its role membership/grants are rechecked in the approved target. Do not create login credentials or grant direct table DML to `crm_runtime`. New scheduler and reader capabilities require a separate least-privilege design and are not part of this first registry proposal.
 
@@ -273,7 +285,7 @@ Do not rewrite 006/007/008. The previously accepted 48/48 MU/CG/CE decisions rem
 2. Resolve the canonical Domain Catalog key and exact source schema/record-ID/allowlist from that manifest. No legacy tab alias or guessed key is accepted.
 3. Approve the source_binding_audit retention class/policy; do not invent duration or expiry.
 4. Review/freeze the additive 009 DDL + rollback and its deterministic PostgreSQL 17.11 synthetic fixtures.
-5. Validate migration + rollback in CI and on an explicitly authorized isolated Phase 1 stage target only. Never use `crm_state` or `n8n_core`.
+5. Validate migration + rollback in CI and, only after a separate CLAIM and target identity preflight, the explicitly authorized Phase 1 stage lane: `n8n_pg_stage` / database `n8n_migration_test` / volume `n8n_pg_stage_storage`. Any later n8n runtime integration test uses the stage runtime identity `n8n_runtime` only after verifying its actual container/database/role mapping. DDL/migration apply must use a separately approved migration identity, never `n8n_runtime`. Never use Phase 4 `crm_state`, its `crm_app` role, or operational `n8n_core` / `automation_project_n8n_storage`.
 6. Create only PENDING_VERIFICATION / disabled records from the approved manifest; run the verifier under its separate capability; read back exact status and audit.
 7. Only after verified Binding and Source Reader gates, implement the exact read-only source adapter.
 8. Then apply Package D composite Evidence linkage/profile check/price Adapter/Guard as a separate additive slice.
