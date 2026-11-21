@@ -1,3 +1,63 @@
+## Exact outbound pre-Attempt and just-in-time integration points — graph readback 2026-11-21
+
+This section supersedes earlier wording that placed the primary outbound suppression check only in the Sender Adapter "before Attempt creation". The live graph shows the Main workflow creates and persists its operational Attempt before invoking the Adapter.
+
+### Verified current graph
+
+**Main Phase 4** `4WbjLyw6AWo229Ym` (inactive, 504 nodes):
+`IF Live Dispatch Claim Verified?`
+→ `Recheck Contact Permission Before Dispatch (PII-Isolated)`
+→ child `Phase 4 — Contact Permission Resolver` (`UHA5Hf6qOV9zJMOO`)
+→ `Verify Pre-Send Consent and Recipient`
+→ `IF Pre-Send Gate Passed?`
+→ `Build Operational Message Attempt Before Send`
+→ `Insert Operational Message Attempt Before Send`
+→ `Read Back Operational Message Attempt`
+→ `Verify Operational Attempt Persistence`
+→ `IF Operational Attempt Persisted?`
+→ `IF Provider Sender Runtime Ready After Attempt?`
+→ `Execute SMS.ir Outbound Sender Adapter` (`zYwfMU6WC4HgqDc2`).
+
+The Main workflow currently creates the Attempt only after the pre-send consent/recipient gate passes. The exact recipient HMAC check must therefore be included in that pre-Attempt gate.
+
+**Contact Permission Resolver** `UHA5Hf6qOV9zJMOO` (inactive, 3 nodes):
+`Execute Workflow Trigger`
+→ `Read Current Contact Permission`
+→ `Resolve and Minimize Contact Permission`.
+
+Its final Code node currently reads `Recipient_Destination` from the permission row, validates it, then explicitly deletes `recipient_destination`, `Recipient_Destination` and `destination` before returning a minimized snapshot to Main. This is the narrowest primary integration point: compute canonical recipient HMAC from the unique verified row, query the one installation's suppression ledger, and pass only a decision/status to Main before PII is discarded.
+
+**Ephemeral SMS Recipient Resolver** `tMvw55ND8RGM1Uh2` (inactive, 8 nodes):
+`Execute Workflow Trigger — Outbound Recipient Lookup`
+→ `Read Current Contact Permission — Dispatch`
+→ `Resolve and Release Recipient Ephemerally`.
+
+This final node currently validates the same permission row and returns the phone destination only transiently to the Sender Adapter. It is the correct location for a second, just-in-time suppression lookup immediately before provider request construction. It must return a fail-closed suppression status and no usable destination on a positive suppression match or any lookup/Crypto failure.
+
+**Sender Adapter** `zYwfMU6WC4HgqDc2` (inactive, 60 nodes):
+the parent-handoff branch resolves the outbound line, calls the ephemeral recipient resolver, then validates the attempt/consent/provider contract and reaches the static send lock. Both provider POST nodes are disabled. Keep the adapter's current static send lock and disabled POSTs unchanged.
+
+### Required two-point control
+
+1. **Primary pre-Attempt guard:** in `UHA5Hf6qOV9zJMOO`, after exact one-row permission resolution and before `Resolve and Minimize Contact Permission` discards the phone, compute the fixed-installation HMAC token and query this business workflow's suppression ledger. Return only `suppression_check.status` (e.g. `clear`, `blocked`, `unavailable`), scope and safe evidence reference. Main's `Verify Pre-Send Consent and Recipient` must require exactly `clear`; missing/unknown/unavailable status means pre-send gate false, so no operational Attempt is created.
+2. **Just-in-time sender guard:** in `tMvw55ND8RGM1Uh2`, recompute the same canonical token from the current Contact Permission destination and read the same ledger immediately before returning the ephemeral destination to the Adapter. Any active match, stale permission, ambiguous row, Credential error, Crypto error, missing key version, ledger error or readback uncertainty returns no sendable destination and a typed blocked status. Adapter's outbound validator must require explicit `clear` before either provider POST path can be considered.
+3. **Inbound creation and processing remain separate:** inbound Resolver `KVcYjDlzmSp90ebx` creates the token only for exact unmatched `توقف` before raw number is discarded; Processor `FBj2RpyGHzu9bnmT` has a dedicated no-customer branch after active claim but before `Read Current Contact Permission`, persists/readbacks the idempotent suppression ledger row, and only then finalizes the receipt.
+4. All three paths use the one fixed Business_ID set during this one business workflow's manual setup and the same key version. No runtime tenant selection or cross-workflow search.
+
+### Why two outbound checks are not redundant
+
+The primary guard prevents the system from creating an operational Attempt for a recipient already suppressed at the time of pre-send permission verification. The just-in-time guard catches an unmatched STOP received after that first check but before the provider POST. If the latter blocks after an Attempt exists, Main/Adapter must finalize it as blocked-before-provider, never retry, and retain no claim of sending. This closes the time-of-check/time-of-use gap.
+
+### Important implementation constraints
+
+- Use the existing one-business installation context; do not create a new tenant resolver or second copy of business configuration.
+- Do not move raw phone or HMAC input into the Main workflow, Attempt table, or execution evidence. HMAC and ledger lookup occur inside the PII-isolated child workflow(s); only safe decision metadata escapes.
+- A missing suppression ledger must not be interpreted as "clear". Before the table is provisioned and verified, outbound dispatch remains blocked.
+- The Sender Adapter receives an existing Parent Attempt; it is too late to use the Adapter alone as the primary pre-Attempt guard.
+- This is graph inspection/design only. No workflow nodes, credentials, tables, or connections were changed.
+
+---
+
 ## Local n8n HMAC schema validation and release lock recheck — 2026-11-21
 
 - n8n connector access returned. Project preference lookup succeeded and reported no saved instance/user/project preferences; no workflow write was required.
