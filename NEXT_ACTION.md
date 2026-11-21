@@ -1,3 +1,13 @@
+## PHASE 4 — Additional checks recorded — 2026-11-21
+
+- Static E.164 normalization cases: 10/10.
+- Static Inbox suppression-token tuple cases: 10/10.
+- Sender Adapter remains locked/inactive, both POST nodes disabled, all execution retention disabled and caller allowlist restricted to the main Phase 4 workflow.
+- Ephemeral Recipient Resolver manual execution-history retention is now disabled. No logic test rerun because this was a settings-only privacy change.
+- These checks do not replace actual n8n, PostgreSQL, HMAC credential, backup restore or provider acceptance tests.
+
+---
+
 ## PHASE 4 — Next controlled implementation sequence — 2026-11-21
 
 1. Host gate: connect Desktop Commander to the Windows n8n host; run the read-only backup preflight and prove the complete .n8n volume backup plus isolated restore. The prior image archive alone is not enough.
