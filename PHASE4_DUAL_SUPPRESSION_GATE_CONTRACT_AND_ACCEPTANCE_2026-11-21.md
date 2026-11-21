@@ -217,14 +217,50 @@ A local pure-logic acceptance function was checked against these cases. It is no
 
 **Result:** 21/21 expected outcomes passed in a local static model. No real phone number, credential, database or provider was used.
 
+## Live workflow wiring audit — 2026-11-21
+
+**Classification:** READ-ONLY LIVE WORKFLOW CHECK. Workflow definitions were fetched from the connected n8n API; none was executed or modified.
+
+The dual HMAC logic above is currently a **design contract, not an implemented dispatch gate**.
+
+### Primary parent path
+
+- Parent: n8n crm phase 4 (4WbjLyw6AWo229Ym), version a5de0ada-11c6-4f27-9a95-6a3b7179e244, inactive.
+- Recheck Contact Permission Before Dispatch (PII-Isolated) calls only Phase 4 — Contact Permission Resolver (UHA5Hf6qOV9zJMOO).
+- Verify Pre-Send Consent and Recipient checks the unique/fresh Contact Permission row, consent status/age, route.opt_out and route.suppressed, sender readiness and a valid recipient reference. It does not require a suppression_check result or query the HMAC ledger.
+- Therefore the current parent can prove only current Contact Permission/consent state. Its inline suppressed field is not the global unknown-sender STOP ledger.
+
+### JIT and Sender Adapter path
+
+- JIT resolver: Phase 4 — Ephemeral SMS Recipient Resolver (Locked) (tMvw55ND8RGM1Uh2), inactive. Its current nodes re-read Contact Permission and return the destination ephemerally; no HMAC or suppression-ledger query is present.
+- Sender Adapter: Phase 4 — SMS.ir Outbound Sender Adapter (Locked) (zYwfMU6WC4HgqDc2), version bfb8bb9b-27cd-4bb6-bb72-fd74fdaeeeb5, inactive.
+- Validate Outbound Attempt, Consent and Provider Contract requires consent granted and opt_out_active === false; it also consumes outbound_sender_registry_blocking_reasons. It does not require a verified primary/JIT HMAC suppression result or query the ledger.
+- Both POST SMS.ir Sandbox Send — DISABLED and POST SMS.ir Production Send — DISABLED nodes are explicitly disabled. Hard Lock — Send Authorization Forced False sets manual_send_authorized=false.
+
+### HMAC workflow inventory
+
+- The only workflow found by name/description search for HMAC is the inactive synthetic harness wnHmGQaXwn0Y2Lwp; it has two non-phone test vectors, no bound Crypto credential and no successful HMAC runtime execution.
+- Workflow search for suppression and recipient token returns no operational workflow. No separate Primary or JIT HMAC suppression gate is currently wired.
+- Contact Permission suppressed/opt-out fields, the HMAC harness itself, or a caller-supplied suppression_check.status='clear' must never be treated as an actual ledger-backed gate.
+
+### Required implementation boundary
+
+1. A future PII-isolated suppression resolver must normalize the same canonical Iranian E.164 identity used by inbound STOP, calculate HMAC internally, read the tenant-scoped ledger, and return only a sanitized status (never the token or raw HMAC input).
+2. The Primary check must be obtained from that internal resolver and required by the main parent before Build Operational Message Attempt Before Send; missing, stale, mismatched or unavailable status blocks before Attempt creation.
+3. The JIT check must run inside the locked destination resolver immediately before raw destination release; raw destination must be omitted unless the ledger-backed result is exactly clear.
+4. The Sender Adapter must reject absent/unverified primary and JIT evidence. A caller-supplied clear object or Contact Permission suppressed=false is not authority.
+5. All of this remains blocked pending full backup + isolated restore, separate HMAC key custody/recovery, retention/audit policy and owner-approved role/table gates. Then run isolated synthetic tests and cleanup before any separate activation/production approval.
+
+No workflow was activated or edited, no node was executed, no database/credential/secret/provider request occurred, and no recipient destination was exposed by this audit.
+
 ## Outstanding gates
 
-1. Connect Desktop Commander to the Windows host.
-2. Prove full `.n8n` backup and isolated restore.
-3. Create disposable synthetic-only Crypto v2 credential through UI and prove HMAC-SHA256 runtime against the established synthetic vectors.
-4. Owner-approved retention/deletion and key custody/recovery decision.
-5. Apply the additive Inbox migration and create the Ledger only after all gates pass.
-6. Build new operational Processor and then implement primary/JIT resolver changes.
-7. Run actual n8n/PostgreSQL synthetic acceptance and cleanup tests.
-8. No workflow activation, customer messages, or provider POST until all provider/consent/release gates pass.
+1. **Still open:** prove a complete .n8n full-volume backup and isolated restore; host connectivity has been re-established, but no new backup/restore proof exists.
+2. Owner-approved HMAC key custody/recovery, retention/deletion, audit redaction/hold policy and key-version continuity.
+3. Only after gates 1–2, create the disposable synthetic-only Crypto v2 credential through UI and prove HMAC-SHA256 runtime against the established synthetic vectors.
+4. Only after the backup/restore, key and retention gates, apply the reviewed additive Inbox migration and create the Ledger with restricted roles/credentials.
+5. Build and test the PII-isolated suppression resolver; wire the Primary check into the parent before Attempt creation and the JIT check immediately before raw destination release; make the Sender Adapter require both.
+6. Run actual n8n/PostgreSQL synthetic acceptance, race/concurrency, failure, cleanup and read-back tests.
+7. Separately verify SMS.ir account/line/message-purpose/template/recipient approval and operator 11/12 treatment.
+8. No workflow activation, customer messages, or provider POST until every backup, key, retention, suppression, sender, consent and provider release gate passes.
 
