@@ -177,6 +177,20 @@ The owner-approved deployment model is one dedicated workflow bundle per Busines
 - Business_ID is derived from the trusted server/deployment or durable job context;
 - Source Binding authority is checked before any source I/O.
 
+### 4.1 Source read does not grant downstream disclosure or use
+
+The C1 registry in this first slice authorizes only a narrowly bounded, server-side read of the exact bound source fields for the approved operation. It does **not** grant:
+
+- disclosure of the field/value to an external AI model, LLM prompt or Answer Core context;
+- Qdrant indexing, projection, search, recommendation or external vector/content storage;
+- customer-state enrichment or durable customer-state persistence;
+- source write/update/delete/upsert;
+- contact/recipient consent, channel eligibility, SMS, Outbox, dispatch or provider permission.
+
+External-AI disclosure and Qdrant projection remain independent purpose/consumer/field authorization decisions. The resolver and downstream adapter must check their own trusted tenant scope, active Config/purpose, exact consumer, field classification, allowlist, permission status and effective interval. A field that is source-readable but lacks a separate disclosure/projection grant must remain absent from model-facing and Qdrant-facing payloads.
+
+This first C1 migration proposal creates or seeds **none** of those downstream grants. It creates no implicit permission from a successful source read, a VALUE field row, Data_Dictionary ACTIVE, PUBLIC classification, Config domain enablement, or a valid Binding. The same principle applies to price evidence: a verified source price fact does not grant purchase, contact, SMS or dispatch authority.
+
 Customer identity and source authorization remain different trust paths. `read_customer_state_for_inbound` proves a claimed customer conversation/lease; it does not authorize a Google Sheets resource. A future scheduled Source Reader must use its own database-owned claimed sync job and worker lease, with Business_ID/domain/binding derived from that job. That job/scheduler/reader is not created by this first registry proposal.
 
 ## 5. Verifier and lifecycle API boundary
