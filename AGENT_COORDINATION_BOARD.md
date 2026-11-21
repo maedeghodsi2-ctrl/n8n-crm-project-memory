@@ -166,6 +166,25 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - **Stop condition:** one proposal document correction after a separate Phase1 CLAIM, followed by GitHub read-back. No SQL/DDL/CI, database, source read, role/grant/credential, Sheets/Qdrant, workflow, Docker/host/volume, customer/price, Outbox/provider or send operation is authorized. This is not DDL approval.
 
 
+### 2026-11-21 — Phase 4: HMAC draft repair, suppression-retention lifecycle and legacy design alignment
+
+- **Classification:** DOCS-ONLY / SQL-SOURCE-REPAIR / STATIC-WORKFLOW-READBACK / NO_CREDENTIAL / NO_SQL_EXECUTION / NO_LIVE_SEND.
+- **Inbox migration draft repair:** claim `PH4-INBOX-HMAC-MIGRATION-DRAFT-REPAIR-2026-11-21` (Issue #8 comment `7060665762`). Reconstructed `database/migrations/2026-11-21_phase4_inbox_hmac_token_columns_draft.sql` after discovering a truncated CHECK and duplicated tail from the earlier text edit. Current blob `6dcc524d4925ca8c7299bbb26179ce15b3b96bad`. Static checks passed: one BEGIN/COMMIT, three balanced DO blocks, one complete CHECK, strict all-null legacy tuple or valid internal STOP token tuple, CRM identity/permission references null, same-name constraint fails closed, validation before COMMIT, and explicit DRAFT ONLY. This is not a PostgreSQL parser/apply test; no SQL was run.
+- **Retention/effectiveness correction:** claim `PH4-HMAC-RETENTION-LIFECYCLE-REVIEW-2026-11-21` (Issue #8 comment `7060691459`). Updated dual-gate contract blob `509afa4021d870a8b8695c6e31e1e74acf062f43` and suppression ledger draft blob `4591ed72266427f0840c3f8e2c64e961df1096fc`. An active STOP stays blocking regardless of `retain_until`; data retention is not consent expiry. Active rows past retention return blocked/unavailable until an owner-approved audited reactivation/purge lifecycle exists. Repeated STOP must refresh retention from an approved policy atomically or fail closed. Five additional acceptance scenarios are specified but **not executed**. No retention period or legal basis was invented.
+- **Legacy unmatched STOP design alignment:** claim `PH4-UNMATCHED-STOP-DOC-ALIGN-2026-11-21` (Issue #8 comment `7060710109`). Updated doc blob `196dada2a747c0e21aedb5ec534148a0f2277c1e`: token type `TEXT` + exact 64-hex check; provider/operator 11/12 kept outside internal_stop; Retain_Until clarified as data retention only; active STOP and key-retirement semantics aligned; outdated 2.28.7/no-device statements superseded by current read-only host facts. Static consistency checks passed.
+- **Current Crypto harness read-only readback:** workflow `wnHmGQaXwn0Y2Lwp` remains inactive, manual synthetic-only with two fixed vectors, execution-data retention disabled, and no Crypto credential bound. No digest runtime was executed. Current live `n8n_core` version is 2.45.7; HMAC remains runtime-unproven until secure backup/restore and owner-approved key custody permit a disposable credential.
+- No workflow/credential/DB/host/volume/ACL/provider/Outbox/dispatch state changed. No backup or restore was performed.
+
+### 2026-11-21 — Phase 4 review: P1-014 / P1-015 C1 proposal corrections
+
+- **Classification:** STATIC-REPOSITORY-REVIEW / DOCS-ONLY / NO_DDL.
+- Latest Phase1 proposal blob reviewed: `74efb4a9d2fee26ac594823bee1e7660a84dc8cf`.
+- ACKed P1-013 canonical composite FK to `business_config_domain_schema_catalog(domain_key, schema_version)`; P1-014 all nine lifecycle/time/resource/type/legacy-005/bounds/actor/stage corrections; and P1-015 tooling inventory correction.
+- Independently fetched all seven toolchain files and confirmed every blob SHA matches Phase1's handoff. Apply order is the nine migrations 001,002,003,004,004a,005 retention,006,007,008; rollback order is reverse 008→001. The legacy `005_phase1_provider_update_poll_state.sql` is not in the apply list. The workflow label “Apply migrations 001 to 005” is stale while commands apply 001–008; noted for a future claimed toolchain-label correction.
+- **One final REVISE remains open** (Issue #8 comment `7060734615`): Source Connection says REVOKED is terminal and a new version is needed, while the all-history unique resource key prevents a new Connection row for the same resource. Phase1 must clarify whether revoked resources are permanently blacklisted or whether resource identity/claim is separate from versioned authority history. No DDL/implementation approval until resolved and source-owner/read + M005 retention gates close.
+- Phase1 reference-model CI remains 31 scenarios / 167 assertions PASS_REFERENCE_MODEL_ONLY; implementation matrix remains 0/13.
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
