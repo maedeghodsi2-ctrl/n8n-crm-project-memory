@@ -1,3 +1,28 @@
+## PostgreSQL role privilege and runtime credential review — execution 5640
+
+A SELECT-only privilege probe was added to the read-only audit workflow and succeeded:
+
+- PostgreSQL server: 17.11.
+- transaction_read_only: off for the session.
+- The credential "CRM PostgreSQL - Local" has rolsuper=true and rolbypassrls=true.
+- It owns phase4_smsir.inbound_receipt_ledger.
+- It can create databases, roles, and schema objects.
+- It has SELECT/INSERT/UPDATE/DELETE/TRUNCATE on the Inbox table.
+- The audit query did not use write privileges and performed no DDL/DML.
+
+Read-only graph inspection confirms at least 12 inactive Phase 4/CRM workflows bind this credential, including Inbox setup, Blue confirmation ledger setup, atomic claim, synthetic-only Processor, diagnostic, test/cleanup workflows and read-only audits. All 12 inspected workflows are inactive. The only Processor found remains synthetic-only; do not repurpose it.
+
+Security conclusion:
+- Do not bind this superuser credential to any new operational Processor, Intake or sender path.
+- Separate a restricted runtime role (SELECT/INSERT/UPDATE only on specific operational tables) from a SELECT-only audit role.
+- Keep elevated administration for controlled schema setup/migrations only, after backup/restore evidence.
+- Drafts are recorded at:
+  - database/roles/2026-11-21_phase4_postgres_least_privilege_roles_draft.sql
+  - PHASE4_POSTGRES_ROLE_SEPARATION_DESIGN_DRAFT_2026-11-21.md
+- No roles or credentials were created; no grants were changed.
+
+---
+
 ## Additional live PostgreSQL CHECK logic rehearsal — execution 5637
 
 The same SELECT-only schema audit was extended with a PostgreSQL CTE evaluating the exact proposed Inbox CHECK expression against 15 synthetic values (no table writes, no row reads).
