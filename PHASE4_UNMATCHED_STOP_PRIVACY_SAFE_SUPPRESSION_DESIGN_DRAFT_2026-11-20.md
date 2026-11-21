@@ -1,3 +1,19 @@
+## SQL draft review — null-safe Inbox CHECK and static invariant matrix — 2026-11-21
+
+- The Inbox migration now explicitly requires `suppression_scope IS NOT NULL`, `recipient_token IS NOT NULL`, and `key_version IS NOT NULL` in the token-bearing branch. This avoids PostgreSQL CHECK's three-valued NULL behavior accidentally allowing a partially populated suppression tuple.
+- Reviewed the token tuple invariant against 10 synthetic logical cases: legacy all-null row, valid unknown STOP row, missing token, missing scope, wrong token length, wrong command, customer identity accidentally attached, blank business, blank key version, and uppercase/noncanonical HEX. **10/10 logical cases matched the expected decision**.
+- This is an application-side/static truth-table check only. No PostgreSQL parser/server was available in this environment (`psql` absent); actual SQL parse/application/constraint validation remains untested.
+- Inbox migration draft: `database/migrations/2026-11-21_phase4_inbox_hmac_token_columns_draft.sql`.
+- Suppression ledger schema draft: `database/schemas/2026-11-21_phase4_inbound_suppression_ledger_draft.sql`.
+- Both files are explicitly marked DRAFT / DO NOT RUN until full backup+restore, actual Crypto v2 runtime, key custody/versioning, and retention approval. No SQL was executed.
+- Ledger schema additionally requires positive ReceiveReturnId values and a non-empty opaque source-line reference; no phone/message fields exist.
+
+### Operational Processor scope correction
+
+The inbound processor found in the current Phase 4 graph is synthetic-only and hardcodes test ReceiveReturnIds. Therefore a future production Operational Processor must implement the full operational inbound contract (known START, known STOP, provider 11, provider 12 blocked, unmatched STOP suppression), rather than calling or widening the synthetic test Processor. No current live inbound worker has been confirmed. Keep the synthetic acceptance workflow isolated and immutable.
+
+---
+
 ## HMAC key-version continuity and rotation safety — 2026-11-21
 
 A token depends on the secret key. If a recipient was suppressed under key version k1 and the outbound workflow later computes only a k2 token, the old suppression row will not match. This is a direct bypass risk unless key-version continuity is explicit.
