@@ -44,6 +44,20 @@ M005's `crm_control.purge_business_retention(p_business_id,p_record_class,p_limi
 
 The CASE has no `source_binding_audit` branch. Unknown classes raise an error (“record class is not enabled for Business purge”). Thus class registration and a policy do not provide redaction. The smallest isolated C1 design is a new exact function such as `crm_control.purge_source_binding_audit`, granted only to `crm_retention_worker`, or a fully reviewed additive extension to the fixed allowlist. It must preserve the M005 controls: 1–500 hard limit, row locking, hold check, fixed redaction columns, idempotent read-back and a purge audit result. Missing/ambiguous policy or hold state is blocked/held, never permission to purge.
 
+### 2.4 Hold insertion versus purge/transfer concurrency
+
+A further static check of the frozen M005 functions found a concurrency boundary:
+- `place_business_retention_hold` selects the active Business policy and checks for an existing hold, but neither read uses `FOR UPDATE` on the policy row before inserting the hold.
+- `purge_business_retention` checks for an active hold with an ordinary `EXISTS` query, then proceeds to select/redact rows. It does not acquire a lock shared with hold insertion.
+
+Therefore a new C1-specific purge/transfer function must not rely on a plain hold `EXISTS` query as its only serialization boundary. A C1-only additive design can serialize the relevant class without changing M005 source:
+1. Add a narrowly scoped `BEFORE INSERT` trigger on `crm_control.retention_holds` for `record_class='source_binding_audit'`. It validates the exact active policy tuple and locks that row `FOR UPDATE` before the hold insert proceeds.
+2. The C1-specific purge function and cross-Business transfer function lock the same active policy row(s) `FOR UPDATE` before checking active holds. A two-Business transfer locks old/new policy rows in ascending Business_ID order.
+3. A hold insert that obtains the policy lock first commits before a later purge/transfer can pass its hold check; that purge/transfer then sees the active hold and blocks. If purge/transfer obtains the lock first, the later hold insert waits and is ordered after the already-serialized operation. The database row lock provides the common serialization point.
+4. Policy resolution, lock acquisition or hold-state uncertainty fails closed. No direct table DML is granted to Runtime or ordinary Business roles; the existing platform-admin hold API remains the only normal hold insertion path.
+
+This trigger/lock pattern is a proposed C1 additive design, not something already present or tested in M005. It must be proven with two-session PostgreSQL tests for hold-vs-purge, hold-vs-transfer, duplicate holds and the two-policy lock order. The generic M005 functions remain frozen.
+
 ## 3. V1 engineering retention default
 
 Canonical source: `PHASE1_PHASE4_ENGINEERING_DEFAULTS_AND_SIMPLIFICATION_DECISIONS_V1_2026-11-20_FA.md`, blob `533d99255b8ae5b242ef61eb354ea50a04bb8c47`, §A4.
@@ -97,6 +111,10 @@ Before class activation/verifier enablement, the C1 disposable PostgreSQL 17.11 
 8. Only approved detail columns are redacted; preserved IDs/state/hash/replay metadata remain.
 9. Purge writes one scoped purge_operation_audit result with Business_ID, class, policy, actor, count and outcome.
 10. Redaction never mutates Claim/Connection/Binding states or their uniqueness/transfer history.
+11. Concurrent hold-vs-purge ordering is linearizable through the shared source_binding_audit policy-row lock: a committed active hold blocks later redaction; the purge cannot pass a hold that committed first.
+12. Concurrent hold-vs-cross-Business-transfer ordering is linearizable across both Business policy locks; a hold on either side blocks the full two-event transfer, and neither predecessor release nor successor creation/audit event can partially commit.
+13. Duplicate same-Business/class hold attempts remain idempotent under concurrency; a second active hold is rejected/duplicate_noop without creating a second active hold.
+14. Two-Business transfer takes policy locks in ascending Business_ID order and demonstrates no deadlock/partial transfer under concurrent reverse-direction contenders.
 
 These are proposed C1 implementation cases, not executed tests. The existing C1↔D matrix remains frozen; no existing 13-case or 48/48 suite is rerun.
 
