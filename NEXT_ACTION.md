@@ -1,3 +1,18 @@
+## PHASE 4 — Next implementation sequence: HMAC token → claimable Inbox → dedicated no-customer worker — 2026-11-21
+
+1. Reconnect Desktop Commander and run `tools/phase4-n8n-backup-preflight.ps1`; verify full consistent SQLite .n8n backup and isolated restore. Script not yet executed; no PowerShell runtime is available in this current environment.
+2. After recovery/custody approval, create a disposable Crypto credential and run synthetic HMAC vectors with execution-data saving disabled. Static parameter validation already passed 1/1 positive and 1/1 expected-negative.
+3. In Resolver, create temporary HMAC input only for exact unmatched STOP with valid line, fixed Business_ID, canonical mobile and Receive ID. Crypto HMAC SHA256/HEX, then immediately sanitize to token/scope/key version; no phone or HMAC input output.
+4. Extend PostgreSQL Inbox with `suppression_scope`, `recipient_token`, `key_version`; update Intake insert and Processor readback. Allow unmatched STOP to enter `received` only when Business_ID fixed, Customer_ID/sender_reference NULL, token 64-char lowercase HEX, scope exact and key version present. Otherwise keep blocked. Atomic Claim already handles received.
+5. Build a separately controlled operational Processor; do not relax synthetic-only `FBj2RpyGHzu9bnmT` (five fixed test IDs, acceptance-only caller). Its unmatched STOP branch must execute after claim and before Contact Permission read, persist/readback the idempotent suppression row, then finalize receipt.
+6. Primary outbound guard: in Contact Permission Resolver `UHA5Hf6qOV9zJMOO`, compute the token before destination sanitization; Main allows Attempt creation only for explicit `suppression_check.status=clear`.
+7. Just-in-time outbound guard: in Ephemeral Resolver `tMvw55ND8RGM1Uh2`, recompute/check current destination before releasing it to Sender Adapter. Any match or uncertainty returns no sendable destination.
+8. Add focused synthetic tests for unmatched STOP claim, ledger idempotency/readback, later-created customer still blocked, both outbound guards, failures fail closed and PII absence. Do not repeat already-passed 31/31, 10/10, 27/27, 5/5 suites without relevant changes.
+
+Customer dispatch remains blocked; do not activate any workflow or enable POST.
+
+---
+
 ## PHASE 4 — Current external follow-up and host blockers — 2026-11-21
 
 - No new Gmail response from `info@sms.ir` after 2026-11-20. Corrected draft remains unsent; no ticket filed. Do not send without explicit owner approval.
