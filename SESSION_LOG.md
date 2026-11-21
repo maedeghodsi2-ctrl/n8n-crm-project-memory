@@ -5388,3 +5388,20 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - No new Acceptance Test ID was assigned: this was an access/catalog diagnostic and does not change the frozen acceptance register.
 - Report: `CRM_TAILSCALE_N8N_POSTGRES_ACCESS_CHECKPOINT_2026-11-21_FA.md`.
 - Next: obtain a dedicated read-only PostgreSQL credential for `n8n_migration_test` in the same n8n project, then inspect only schemas, relations, and migration metadata. Do not import, drop, truncate, or modify the target.
+
+
+## 2026-11-21 — Direct n8n_migration_test inventory and live-runtime reconciliation
+- Evidence types: EXECUTION_VERIFIED / LIVE_VERIFIED / INFERENCE. No Acceptance Test ID assigned; this is a migration/access diagnostic.
+- Remote Desktop Commander still reports no connected Windows device.
+- CRM PostgreSQL Credential Smoke Test was used through its existing CRM PostgreSQL - Local credential. PostgreSQL local socket rules use trust; there is no role named postgres, so crm_app was used for the local cross-database diagnostic.
+- Execution 5620 confirmed dblink available on server but not installed. Execution 5622 successfully installed it temporarily in crm_state; this was only to inspect the separate n8n migration target.
+- Execution 5624 — SUCCESS: direct catalog-only inventory of n8n_migration_test. It is 138 MB, PostgreSQL 17.11, has public schema and n8n internal relations including workflow_entity, credentials_entity, execution_entity, user, migrations, settings and webhook_entity.
+- Execution 5626 — SUCCESS: migration ledger contains 315 rows, IDs 1–315. Latest migration: CreatePromotionRunAndReviewTables1792139680417, timestamp 2026-10-16T08:34:40.417Z.
+- Execution 5627 — SUCCESS: exact row counts in target: workflow_entity 260, credentials_entity 41, execution_entity 406, user 1, migrations 315. Latest instance_version_history: n8n 2.45.7 at 2026-11-02T04:21:44.836Z; previous versions 2.28.7, 2.28.5 and 2.22.5.
+- Execution 5629 — SUCCESS: exact live workflow IDs compared to target SQL. Target has bale_crm 2 ID 5JoiNHqrA5YFLnYS at version 29891f5a-6702-43e5-a485-e6567da7a465; it does not have Answer Core Pilot ID SOCV6GS0ZXJKUJTj; and target stores CRM PostgreSQL Credential Smoke Test at old version 591eeaf3-9c64-4271-b1da-e218605ab1b8 while live n8n is cb5036ef-85c1-408d-b4e1-b8bf7cb14824.
+- Live n8n connector reports Answer Core Pilot at version ca7c454f-a54a-483d-879d-0117b0e09732, 27 nodes, and 224 workflows visible. Target SQL has 260 workflow_entity rows. Active/archive/visibility count reconciliation remains open.
+- Strong inference: n8n_migration_test is a populated migration snapshot but is not the same current database behind the connected n8n API, or writes are not being synchronized. The missing Answer Core Pilot and stale diagnostic workflow version demonstrate the divergence.
+- Cleanup: Execution 5630 — SUCCESS dropping temporary dblink from crm_state. Execution 5631 — SUCCESS verifying dblink_installed=false. No extension remains. No target table/row/schema/migration data was changed.
+- Restored CRM PostgreSQL Credential Smoke Test to a simple SELECT-only query; workflow stays 2 nodes, inactive/unpublished. Latest version cb5036ef-85c1-408d-b4e1-b8bf7cb14824.
+- Updated report: CRM_TAILSCALE_N8N_POSTGRES_ACCESS_CHECKPOINT_2026-11-21_FA.md, commit 69ae61b332c65d6a41c6aff2d0692978d6c40a7c.
+- Next: when Desktop Commander connects, inspect the effective database type/name of the running n8n container and its Compose/volume configuration. Determine whether live n8n is still on SQLite or has switched to n8n_migration_test. Do not import, restore, drop, truncate, or modify the target before that binding is proven.
