@@ -1,3 +1,19 @@
+## PHASE 4 — Immediate access and release-gate checkpoint — 2026-11-20
+
+The latest public-source review is documented in [SMS.ir service-route evidence](PHASE4_SMSIR_SERVICE_ROUTE_EVIDENCE_AND_SUPPORT_FOLLOWUP_2026-11-20.md). It adds first-party SMS.ir evidence for the Bulk/Verify split and legitimate service-line examples, but it does **not** authorize the current Advertising line, any message class, or blocked-recipient delivery.
+
+**Current access blocker:** the n8n project-preference read failed twice (including one retry after five seconds), and Desktop Commander returned no connected devices. No n8n write or execution was attempted. Continue with these steps when access is restored:
+
+1. Recheck the n8n project preferences before any n8n modification. Do not alter workflows while the connector is unavailable.
+2. Run host-side encryption-key recovery preflight using metadata/booleans only: persistent `N8N_ENCRYPTION_KEY` configured, source, backup reference, and restore-test status. Never print or copy the secret.
+3. Verify Crypto v2's live HMAC Value field and dedicated `crypto` credential binding with a disposable synthetic credential and isolated synthetic input. No real credential or key until host backup/recovery, custody, rotation/versioning and retention are approved.
+4. Only after gates 1–3, implement the one-workflow/one-business unknown-sender STOP HMAC ledger and sender pre-Attempt lookup. Test only the newly affected branches; do not repeat the already-passed 31/31 command matrix, 10/10 Processor, 27/27 Resolver, or 5/5 line-routing suites unless their code changes.
+5. Obtain written SMS.ir confirmation tied to the exact account, line, transactional/customer-requested message purpose, blocked-recipient reachability, Verify template policy, `لغو ۱۱` / 11 / 12 handling and tariff. The corrected Gmail draft remains UNSENT; no provider response was found.
+
+Keep all customer workflows inactive, all customer POST nodes disabled, and all production registries unchanged. No customer SMS is authorized.
+
+---
+
 ## PHASE 4 — Next actions under one-business-per-workflow architecture — 2026-11-20
 
 Architecture fixed by owner:
