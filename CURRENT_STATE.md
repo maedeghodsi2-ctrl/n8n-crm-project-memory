@@ -1,3 +1,29 @@
+## PHASE 4 — Postgres superuser credential discovery and role split — 2026-11-21
+
+- Read-only execution 5640 (schema audit workflow 2kRpcbVnRpxO6ncD) confirms PostgreSQL 17.11 and the current credential "CRM PostgreSQL - Local" is a SUPERUSER, has BYPASSRLS, owns the Inbox table, can create roles/databases/schema objects, and has SELECT/INSERT/UPDATE/DELETE/TRUNCATE on Inbox.
+- At least 12 inactive Phase 4/CRM workflows bind this credential. Inspected set includes Inbox setup, Blue confirmation ledger setup, Atomic Inbound Claim, synthetic-only Processor, diagnostic, final audit, test acceptances and cleanup. All 12 inspected are inactive; the atomic claim is restricted to synthetic-only Processor. No production phase4 workflow is published on this PostgreSQL route.
+- Do not use the current superuser credential in any new operational Processor, Intake or sender path.
+- Created two role-separation drafts:
+  - database/roles/2026-11-21_phase4_postgres_least_privilege_roles_draft.sql
+  - PHASE4_POSTGRES_ROLE_SEPARATION_DESIGN_DRAFT_2026-11-21.md
+- Proposed runtime role: phase4_smsir_runtime, NOSUPERUSER/NOBYPASSRLS/NOCREATEDB/NOCREATEROLE, only USAGE schema + SELECT/INSERT/UPDATE on Inbox and the suppression ledger when created. No DELETE/TRUNCATE/DDL.
+- Proposed audit role: phase4_smsir_audit, SELECT only; separate admin/migration credential remains manual-only after backup.
+- No roles/credentials/passwords/grants changed; no SQL DDL/DML executed.
+
+## PHASE 4 — Crypto v2 HMAC contract resolved and harness staged — 2026-11-21
+
+- Official n8n docs and release notes confirm Crypto v2 uses dedicated credential type crypto; Hmac Secret is a credential field and is read by the V2 HMAC action. The feature was in n8n 2.8, so the recorded host version 2.28.7 includes it. Exact HMAC parameters: action=hmac, binaryData=false, type=SHA256, value, dataPropertyName, encoding=hex.
+- The local get_node_types summary omits part of the HMAC display schema; this is an extractor discrepancy, not evidence that HMAC is unsupported. Runtime is still not proven.
+- Created inactive four-node workflow wnHmGQaXwn0Y2Lwp, "Phase 4 — Crypto v2 HMAC Synthetic Acceptance Harness". It uses two fixed synthetic vectors, final code throws if either digest fails, and final result omits raw input/digests/secret.
+- Manual/success/error/progress execution-data retention is disabled.
+- The workflow builder could not auto-assign a non-existent Crypto credential. No credential is bound yet.
+- Disposable credential to create manually in n8n UI: type Crypto, name Phase4 HMAC Synthetic Test Only, Hmac Secret PHASE4-SYNTHETIC-HMAC-TEST-ONLY-KEY-2026-11-21. This is a public synthetic fixture only; never use in production. Attach it to the Crypto test node, run once, then delete the disposable credential.
+- Detailed instructions and expected vectors saved in PHASE4_CRYPTO_V2_HMAC_SYNTHETIC_HARNESS_2026-11-21.md.
+
+No HMAC runtime, key creation, SQL change, workflow activation or provider API/SMS occurred.
+
+---
+
 ## PHASE 4 — PostgreSQL-native CHECK truth table — 2026-11-21
 
 - Extended the inactive SELECT-only audit workflow `2kRpcbVnRpxO6ncD` with a CTE evaluating the exact proposed Inbox CHECK expression against 15 synthetic rows.
