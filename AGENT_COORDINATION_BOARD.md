@@ -206,6 +206,19 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - Phase1 implementation remains 0/13; reference-model CI stays 31/31 scenarios and 167/167 assertions as synthetic reference-only, not implementation acceptance. Source-owner manifest/read permission and M005 source_binding_audit retention remain blocked.
 
 
+### 2026-11-21 — Phase 4 final static C1 review ACK: P1-017-R1 + P1-019
+
+- **Classification:** STATIC-REPOSITORY-REVIEW / DOCS-ONLY / NO_DDL / NO_SOURCE_IO.
+- Reviewed current proposal blob `8c0f4447ae18b3ff4853f7959e8615a6f74f6562`; final Phase4 ACK in Issue #8 comment `7060823988`.
+- **P1-017-R1 ACK:** first-activation actor/time is immutable; PENDING_VERIFICATION can activate only after authenticated exact owner/resource/adapter/principal checks; REJECTED and RELEASED terminal; never-activated PENDING/REJECTED have separate reason codes under UNVERIFIED_ABANDONMENT; previously ACTIVE/REVIEW_REQUIRED requires OWNER_RELEASE_TRANSFER; all release transitions audited. ACCOUNT_SCOPED Connection principal resolves to the same canonical principal as its parent Claim; same-principal credential rotation may create a new Connection version; different principal requires claim release/new claim; PROVIDER_GLOBAL remains adapter-attested.
+- **P1-019 ACK:** `predecessor_resource_claim_id` + `predecessor_transfer_evidence_ref` are explicit; self-FK is ON DELETE RESTRICT; one successor per predecessor; predecessor must already be RELEASED; first-ever claim has NULL predecessor; re-claim verifies exact resource identity or specific cross-namespace transfer evidence; old/new IDs and release evidence are retained in audit; cross-Business linkage is provenance only, not data access.
+- Git history confirms P1-019 commit `e76f3b0f22c5ee8e5ace6cd5b1fc940f73e11c7f` follows P1-017-R1 commit `c19fa547d7c0a7fc75ce8847df292e533e14841a` and modifies only the same C1 proposal file (+6/-1), so no overlapping concurrent writer occurred.
+- Phase4 independent static checks: **23/23 passed**. Confirmed M006 Config-settings schema is not misused as canonical source data schema; canonical domain-data registry remains OPEN; exact Binding→Connection version pinning; legacy second-005 quarantine; explicit Phase1 stage tuple.
+- **Static C1 architecture/document review is ACKed.** This does not approve DDL, Source Read, migration, implementation or production. Phase1 implementation matrix remains 0/13; reference-model CI is still synthetic only.
+- Independent blockers remain: exact source-owner manifest and explicit read-only permission; M005 `source_binding_audit` class + per-Business retention/hold/redaction policy. Until both are approved, only design/preflight artifacts are allowed.
+- No SQL/DDL/rollback, PostgreSQL/CI, source read, role/grant/credential, n8n workflow, host/volume, customer/price, Outbox, SMS/provider or dispatch operation occurred.
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
