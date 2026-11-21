@@ -1,3 +1,14 @@
+## ACTIVE EXECUTION RULE — Preserve parallel n8n tracks — 2026-11-21
+- Do not plan or perform a migration of the currently used `n8n_core` instance. Owner explicitly wants two parallel paths for now.
+- Track A: preserve operational `n8n_core` on SQLite, port 5678, volume `automation_project_n8n_storage`; no restart/reconfigure/repoint/volume swap.
+- Track B: keep `n8n_pg_stage` on PostgreSQL database `n8n_migration_test`, port 5679, separate volume `n8n_pg_stage_storage`; all stage tests and writes stay isolated here.
+- PostgreSQL `crm_state` is a separate CRM state database, not the n8n_core database.
+- Before any SQL write, confirm container + DB + role. Do not expose port 5432 publicly or disclose credentials.
+- Continue stage work independently while protecting Track A. Any future cutover needs a new explicit owner decision, verified full backup/restore and rollback plan.
+- Detailed observed configuration: `N8N_PARALLEL_RUNTIME_TRACKS_DECISION_2026-11-21.md`.
+
+---
+
 ## PHASE 4 — Role preflight and HMAC harness fixture confirmed — 2026-11-21
 
 Completed:
