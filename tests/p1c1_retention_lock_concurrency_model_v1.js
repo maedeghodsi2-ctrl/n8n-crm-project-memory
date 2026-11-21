@@ -260,6 +260,11 @@ async function transferClaim(h, predecessorId, successorBusinessId, options = {}
     const oldPolicy = requireBusinessAndPolicy(h, predecessorBusinessId).policy;
     const newPolicy = requireBusinessAndPolicy(h, successorBusinessId).policy;
 
+    // Test-only barrier: pause only after BOTH Business and policy locks exist,
+    // but before either hold state is inspected. Production/model behavior is
+    // otherwise the same and the barrier is absent in ordinary execution.
+    await gatePause(options.pauseAfterLocks);
+
     // Both hold states are checked while BOTH policy locks remain held.
     if (h.state.holds.get(predecessorBusinessId)?.active ||
         h.state.holds.get(successorBusinessId)?.active) {
