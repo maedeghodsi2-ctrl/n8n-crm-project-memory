@@ -1,3 +1,47 @@
+## Exact SQLite backup/restore requirements — verified against current official n8n docs — 2026-11-21
+
+This addendum refines the generic "back up .n8n plus deployment config" wording above.
+
+### Full backup contents for this deployment
+
+The current official n8n Backup and Restore guide says:
+- A complete backup of the default SQLite deployment includes the **entire .n8n user folder**. It contains the `config` file (with the credential encryption key) and the SQLite database; if filesystem storage modes are used, it also contains binary and execution data.
+- For Docker, the .n8n folder is the persistent volume mounted at `/home/node/.n8n`.
+- With SQLite, stop n8n before copying the .n8n folder. Copying while SQLite is being written may create an inconsistent backup. If n8n cannot be stopped, use a consistent SQLite snapshot tool.
+- If a custom `N8N_ENCRYPTION_KEY` is supplied through deployment environment, the matching value must be preserved in protected deployment configuration. Do not output or store it in GitHub.
+- CLI `--backup` exports include workflows and credentials only; they omit users/roles, execution history/logs, variables and instance settings (including the encryption key). They are not a full-instance recovery backup.
+
+Official source:
+https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore/
+
+### Applying this to the recorded Windows/Docker install
+
+Recorded deployment facts:
+- Container: `n8n_core`
+- n8n version last confirmed: `2.28.7`
+- Named volume: `automation_project_n8n_storage`
+- Mount target: `/home/node/.n8n`
+- Database: SQLite
+- Prior backup directory: `D:\\n8n_backups\\n8n_20261101_214814`
+- Prior backup notes establish a container image tar and rollback image tag, but they do **not** establish that the complete named volume/.n8n contents were backed up consistently. This is still **UNVERIFIED**; do not treat the image archive as a full n8n instance backup.
+
+### Required recovery verification
+
+Before creating any Crypto credential:
+1. Inspect the existing backup directory and identify whether it contains a complete volume snapshot including both `config` and `database.sqlite`; record filenames/sizes and presence only, never contents of `config`.
+2. Check whether the current deployment actually supplies a custom `N8N_ENCRYPTION_KEY` via Compose/env/secret manager; report only presence and source, never its value. If absent, the key should be the one in the .n8n config file.
+3. Before a fresh backup, use either a planned n8n stop and full-volume copy, or a documented consistent SQLite backup method. Do not stop the running production instance without a coordinated maintenance window.
+4. Restore the full .n8n data into an isolated, disconnected test container on a separate volume and verify the DB opens and a harmless existing credential can be decrypted without exposing its value. Never mount the production volume into the test container read/write.
+5. Confirm the rollback image and Compose config match the restore plan. Keep custom environment settings separate and protected.
+
+No such inspection or restore test has been performed because Desktop Commander has no connected device. The recovery gate remains open.
+
+### CLI backup limitation
+
+Do not accept `n8n export:workflow --backup` plus `n8n export:credentials --backup` as proof of full disaster recovery. These are migration/export copies only. Do not use `--decrypted` credential exports for this HMAC work; that would create plaintext secrets and is unnecessary.
+
+---
+
 ## Official n8n Crypto v2 contract and key-recovery clarification — 2026-11-20
 
 This addendum supersedes the earlier uncertainty about whether HMAC exposes a Value parameter in Crypto v2. It does not replace the required live UI/runtime check.
