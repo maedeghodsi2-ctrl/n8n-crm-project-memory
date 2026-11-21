@@ -1,3 +1,26 @@
+## PHASE 4 — SQL draft validation and remaining implementation gates — 2026-11-21
+
+Completed:
+- Inbox token CHECK was hardened against partially NULL values. The all-null tuple remains valid for existing receipts; a suppression-bearing tuple must have all three fields explicitly present.
+- Static synthetic invariant matrix: **10/10** expected outcomes.
+- Two SQL drafts stored in GitHub, not applied:
+  - `database/migrations/2026-11-21_phase4_inbox_hmac_token_columns_draft.sql`
+  - `database/schemas/2026-11-21_phase4_inbound_suppression_ledger_draft.sql`
+- Ledger table draft contains only business/scope/channel/key-version/token/status/time/opaque source references; no raw PII.
+- Operational Processor clarification: do not extend or call the synthetic-only `FBj2RpyGHzu9bnmT`. A new complete operational inbound Processor must support known START/STOP, provider 11/12 (12 blocked), and unmatched STOP suppression. No operational worker has been confirmed.
+
+Still required:
+1. Full backup and isolated restore proof on the Windows host.
+2. Actual Crypto v2 Credential + HMAC runtime test with synthetic input.
+3. Owner-approved key custody/version and retention/deletion policy.
+4. Only then apply the Inbox migration, create the suppression ledger, and build the locked operational inbound processor.
+5. Add 10+ actual PostgreSQL acceptance cases and verify cleanup/readback.
+6. Implement both outbound suppression checks (pre-Attempt and just-in-time).
+
+The 10/10 result is a pure logical check, not actual SQL execution. Do not claim the migration passed PostgreSQL. No SQL or workflow was changed.
+
+---
+
 ## PHASE 4 — Single-key initial release and key-version continuity gate — 2026-11-21
 
 - Initial release must use exactly one fixed HMAC key version per business workflow (e.g. k1); do not rotate the secret in the first release.
