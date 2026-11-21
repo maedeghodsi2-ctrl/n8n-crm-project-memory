@@ -1,3 +1,14 @@
+## PHASE 4 — Single-key initial release and key-version continuity gate — 2026-11-21
+
+- Initial release must use exactly one fixed HMAC key version per business workflow (e.g. k1); do not rotate the secret in the first release.
+- Keep HMAC domain format version (`v1` in the token input) separate from the non-secret credential key_version (`k1`).
+- Future planned rotation requires outbound HMAC for every retained key version and ledger lookup for each version. Missing old credential or any HMAC/query/readback error means unavailable and blocks send.
+- Never retire a key version while suppression rows still require it. No retention policy is approved, so do not invent key/row expiry.
+- If key loss/compromise is suspected, fail closed for all customer dispatch under this workflow until recovery/re-tokenization is proven.
+- Add acceptance cases for old-version suppression hit, current-version hit, all-version clear, missing historical credential, HMAC/query error, and early-retirement rejection before any future rotation.
+
+---
+
 ## PHASE 4 — Next implementation sequence: HMAC token → claimable Inbox → dedicated no-customer worker — 2026-11-21
 
 1. Reconnect Desktop Commander and run `tools/phase4-n8n-backup-preflight.ps1`; verify full consistent SQLite .n8n backup and isolated restore. Script not yet executed; no PowerShell runtime is available in this current environment.
