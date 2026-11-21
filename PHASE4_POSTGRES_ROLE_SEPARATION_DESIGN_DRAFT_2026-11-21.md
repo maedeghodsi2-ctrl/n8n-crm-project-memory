@@ -1,3 +1,18 @@
+## Role-collision and membership preflight — execution 5641
+
+The read-only preflight confirmed:
+- Current DB user is crm_app and current DB is crm_state.
+- crm_app is a superuser and owner of database/Phase 4 schema.
+- phase4_smsir_runtime does not exist; phase4_smsir_audit does not exist.
+- No role membership rows exist for either proposed role because they are absent.
+- PUBLIC has CONNECT on crm_state, but no USAGE/CREATE on phase4_smsir.
+- The SQL draft now explicitly grants CONNECT to each proposed role; it does not rely on PUBLIC CONNECT.
+- This was SELECT-only; no role or grant changes were performed.
+
+The read-only schema audit workflow itself still has the current superuser credential attached. After the audit role is created and validated, rebind this workflow to the audit credential; do not continue routine audits with the admin credential.
+
+---
+
 # Phase 4 — PostgreSQL role separation and least-privilege design
 
 **Status:** Design draft only. No role, credential, grant, or live database setting was changed.
