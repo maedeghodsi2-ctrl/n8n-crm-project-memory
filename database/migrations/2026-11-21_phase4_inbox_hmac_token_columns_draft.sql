@@ -69,6 +69,7 @@ BEGIN
           AND recipient_token ~ '^[0-9a-f]{64}
           AND command_code = 'stop_internal_opt_out'
           AND NULLIF(BTRIM(business_id), '') IS NOT NULL
+          AND NULLIF(BTRIM(destination_line_reference), '') IS NOT NULL
           AND customer_id IS NULL
           AND sender_reference IS NULL
           AND consent_record_id IS NULL
