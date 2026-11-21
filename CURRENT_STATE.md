@@ -1,3 +1,14 @@
+## PHASE 4 — Support and access recheck — 2026-11-21
+
+- Gmail search for new replies from `info@sms.ir` after 2026-11-20 returned no matches. Corrected draft remains UNSENT; no support ticket submitted.
+- Browser tab is at SMS.ir login/identify route; account line/template evidence unavailable in this pass.
+- Desktop Commander still reports no connected devices, so the read-only Windows backup preflight script remains unexecuted. No host-side key read and no backup/restore drill.
+- n8n connector is available for read-only graph/schema/validation work. Installed Crypto v2 HMAC parameter candidate passes node schema validation (1/1); missing Value negative probe fails as expected (1/1). Actual Credential/runtime HMAC still not tested; 0 crypto credentials.
+- No workflow changes, SQL migration, suppression table, provider API call, test SMS or customer send.
+- Details: [SMS.ir service-route evidence](PHASE4_SMSIR_SERVICE_ROUTE_EVIDENCE_AND_SUPPORT_FOLLOWUP_2026-11-20.md) and [HMAC design](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md).
+
+---
+
 ## PHASE 4 — Inbound HMAC handoff and operational processor audit — 2026-11-21
 
 - Inbound Resolver `KVcYjDlzmSp90ebx` currently recognizes unmatched exact `توقف` as `stop_unmatched_sender_suppression`, preserves the one installation's Business_ID, and keeps Customer_ID/Recipient_Reference null. Normalized mobile remains transient in this Resolver. Success/error/manual execution data and progress saving are all disabled.
