@@ -1,5 +1,7 @@
 -- PHASE 4 — PostgreSQL least-privilege roles
 -- STATUS: DESIGN DRAFT ONLY — DO NOT RUN.
+-- Review hardening (2026-11-21): preflight both roles and exact target first,
+-- then provision roles and grants atomically in a single transaction.
 --
 -- Live read-only privilege probe showed that the existing n8n credential
 -- "CRM PostgreSQL - Local" is SUPERUSER=true and BYPASSRLS=true, owns the
@@ -15,6 +17,30 @@
 --   3. Verify role names do not already exist and inspect memberships.
 --   4. Create separate n8n credentials after setting passwords out of band.
 --   5. Bind runtime credentials only to operational workflows.
+
+BEGIN;
+
+-- Pin execution to the live Phase 4 database, not the separate n8n stage DB.
+DO $target_preflight$
+BEGIN
+  IF current_database() <> 'crm_state' THEN
+    RAISE EXCEPTION 'Wrong database: expected crm_state, received %', current_database();
+  END IF;
+  IF to_regnamespace('phase4_smsir') IS NULL THEN
+    RAISE EXCEPTION 'Required schema phase4_smsir does not exist';
+  END IF;
+  IF to_regclass('phase4_smsir.inbound_receipt_ledger') IS NULL THEN
+    RAISE EXCEPTION 'Required table phase4_smsir.inbound_receipt_ledger does not exist';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM pg_roles
+    WHERE rolname IN ('phase4_smsir_runtime', 'phase4_smsir_audit')
+  ) THEN
+    RAISE EXCEPTION
+      'One or more proposed roles already exist; inspect manually before any role changes';
+  END IF;
+END
+$target_preflight$;
 
 -- A. Runtime role: only DML required by the operational inbound worker.
 DO $create_runtime$
@@ -123,3 +149,5 @@ GRANT SELECT ON TABLE phase4_smsir.inbound_receipt_ledger TO phase4_smsir_audit;
 -- Expected: runtime SELECT/INSERT/UPDATE=true; DELETE/TRUNCATE/CREATE=false.
 -- Audit SELECT=true; INSERT/UPDATE/DELETE/TRUNCATE/CREATE=false.
 -- Never select or display password/credential secret values.
+
+COMMIT;
