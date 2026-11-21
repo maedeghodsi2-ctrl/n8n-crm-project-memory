@@ -743,3 +743,53 @@ Do not create the table, credential, Crypto nodes, outbound lookup nodes or data
 5. **Release tests:** run the above synthetic suite and independent outbound pre-send suppression lookup acceptance before any customer dispatch.
 
 **Current decision:** keep customer sending blocked. Exact unknown-sender `توقف` classification = PASS; durable privacy-safe future-send suppression = NOT IMPLEMENTED / RELEASE BLOCKED.
+
+
+---
+
+## Single-Business installation identity guard — required before any HMAC wiring
+
+**Status:** design requirement confirmed by read-only source inspection on 2026-11-21. No workflow or line-registry data has been changed or read.
+
+The HMAC namespace is installation-scoped, not selected by the inbound line row. The deployment contract is one workflow installation per Business_ID. The inbound line registry validates which registered destination line received the message; it does not choose the Business_ID for that installation.
+
+### Fixed installation authority
+
+- Each installation must have exactly one immutable, trusted `Configured_Business_ID`, established through the protected deployment/setup process.
+- It must not be derived from SMS/provider input, the line-registry row, sender/customer matching, a request body, an LLM, or a caller-selected workflow input.
+- The mechanism that physically stores/protects this non-secret value is a deployment/configuration decision; until the value is provisioned and read back as one fixed ID, HMAC token generation is unavailable and remains blocked.
+- All line rows configured in this installation must belong to the same fixed Business_ID. More than one Business_ID in one installation is not supported by this V1 contract.
+
+### Mandatory inbound resolver comparison
+
+The current saved Resolver `KVcYjDlzmSp90ebx`, version `adb0f2e0-6d5a-4baf-943b-5d6d69875ccc`, was read-only inspected on 2026-11-21. Its `Resolve Unique Verified Inbound Business Line` node checks that the matching row has a non-empty Business_ID, then returns that row's value. It does **not** compare the value to an immutable installation Business_ID. `Evaluate Inbound Command Eligibility` then uses the line-row Business_ID to choose command configuration and to populate the Inbox scope.
+
+This is a design gap, not evidence that a mismatched row currently exists; the actual line-registry values were not read.
+
+Before a line can return `status=unique`, the Resolver must:
+1. Obtain the one trusted `Configured_Business_ID` from the protected installation configuration.
+2. Validate the exact SMS.ir provider/environment/channel/purpose, enabled/verified/effective/provenance rules already required for the line.
+3. Require the exact matching line row's `Business_ID === Configured_Business_ID`.
+4. Return `unique` only if the comparison passes. Missing configured ID, missing line Business_ID, mismatch, ambiguous line or unavailable trusted configuration returns a blocked/unavailable status. It must not produce a HMAC input/token or an actionable Inbox receipt.
+5. Use `Configured_Business_ID`—not a fresh value copied from the line row—to select the inbound command config and populate the eventual Inbox/ledger business scope after the equality check.
+6. Keep the exact opaque `destination_line_reference` from the verified line row as provenance only. It cannot override or widen the installation Business scope.
+
+The same immutable value must be used in the HMAC input, inbound suppression ledger key, Primary outbound check, JIT check and Sender Adapter validation. Each safe `suppression_check.business_id` must equal it. A missing or different Business_ID at any stage is not `clear` and must prevent raw destination release or dispatch.
+
+### Required additional synthetic acceptance cases
+
+These are specification-only additions; existing historical 27/27 resolver tests and 5/5 line-routing tests used one synthetic business and do not cover this new mismatch boundary. Do not rerun them unless implementation changes.
+
+| Case | Input condition | Required result |
+|---|---|---|
+| BS-01 | Exact verified line row Business_ID equals the fixed Configured_Business_ID | Line may resolve unique; HMAC scope uses the fixed ID |
+| BS-02 | Exact verified line row belongs to another Business_ID | Block before command config selection, HMAC, token creation or actionable Inbox receipt |
+| BS-03 | Configured_Business_ID is missing, blank or ambiguous | Block; no line can become unique and no token is produced |
+| BS-04 | Two different verified line references both belong to the same configured Business_ID | Both stay inside the same installation suppression scope; only line provenance differs |
+| BS-05 | Caller/provider/line-row/customer/LLM attempts to override Configured_Business_ID | Ignore untrusted value; mismatch or unavailable config blocks |
+| BS-06 | Primary or JIT suppression evidence returns a Business_ID different from Configured_Business_ID | Block; no raw recipient destination is released |
+| BS-07 | Inbox business scope or ledger write attempts to use the line-row value rather than the fixed installation ID | Reject before Inbox actionability or ledger persistence |
+
+A multi-Business installation would require a separate approved architecture with explicit tenant-key/domain separation, trusted routing and acceptance tests. Do not silently broaden this V1 single-business installation model.
+
+**Release condition:** do not wire or enable HMAC until the fixed installation Business_ID is provisioned, read back, compared at the inbound line resolver, and covered by the new synthetic mismatch cases. No line data, workflow, database, credential, host or provider operation is authorized by this design note.
