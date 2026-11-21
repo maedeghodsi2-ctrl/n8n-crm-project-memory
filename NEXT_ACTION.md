@@ -1,3 +1,13 @@
+## PHASE 4 — Next engineering task after backup/HMAC host gates — 2026-11-21
+
+- Dual-gate contract and 21-case static acceptance matrix have been written in `PHASE4_DUAL_SUPPRESSION_GATE_CONTRACT_AND_ACCEPTANCE_2026-11-21.md`.
+- Static matrix passed 21/21; no n8n, PostgreSQL, HMAC Credential, phone, or provider API used.
+- Do not yet update Contact Permission Resolver, main pre-Attempt gate, JIT Recipient Resolver logic, Resolver caller permissions, Intake allowlist, or Processor. They depend on actual Crypto v2 runtime/credential proof and migration/backup readiness.
+- Next workflow implementation after gates: (a) HMAC preflight in Resolver, (b) token-ready sanitizer, (c) Intake allowlist/field validation, (d) new operational Processor, (e) primary suppression lookup + pre-Attempt clear gate, (f) JIT lookup before recipient release.
+- Preserve the explicit concurrency note: a small race window remains between last JIT read and provider acceptance unless a shared serialization design is proved.
+
+---
+
 ## PHASE 4 — Additional checks recorded — 2026-11-21
 
 - Static E.164 normalization cases: 10/10.
