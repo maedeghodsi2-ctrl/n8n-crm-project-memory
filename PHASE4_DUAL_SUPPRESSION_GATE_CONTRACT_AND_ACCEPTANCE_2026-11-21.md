@@ -253,14 +253,45 @@ The dual HMAC logic above is currently a **design contract, not an implemented d
 
 No workflow was activated or edited, no node was executed, no database/credential/secret/provider request occurred, and no recipient destination was exposed by this audit.
 
+## Inbound unmatched internal STOP wiring audit — 2026-11-21
+
+**Classification:** READ-ONLY LIVE WORKFLOW CHECK. The Resolver and Intake workflow definitions were fetched only; neither workflow nor the manual GET trigger was executed.
+
+### Resolver behavior
+
+- Resolver: Phase 4 — SMS.ir Inbound Sender and Consent Resolver (KVcYjDlzmSp90ebx), version adb0f2e0-6d5a-4baf-943b-5d6d69875ccc, inactive.
+- It normalizes inbound Iranian mobile input to canonical +98 E.164 inside the Resolver, validates the exact destination line and resolves the line's Business_ID.
+- For the Persian STOP command from an unknown sender on one unique verified line, it returns status stop_unmatched_sender_suppression and action no_customer_mutation.
+- It preserves the Business_ID from the validated destination line and the opaque destination_line_reference, while customer_id, recipient_reference and permission references remain null. Its output flags raw mobile/message/line number as not exposed or persisted.
+- The internal command remains command_code=stop_internal_opt_out. Carrier 11/12 are classified separately and must not be merged into the internal_stop HMAC namespace.
+
+### Intake behavior
+
+- Intake: Phase 4 — SMS.ir Latest Inbound Intake (Manual / Locked) (pTxJ40js8cVlNUTb), version ff1398df-61f4-44ef-9b03-855d3aff1f62, inactive/manual-only.
+- The latest-receive GET node is explicitly disabled; this audit did not fetch provider messages.
+- Build PII-Minimized Idempotent Inbox Record treats stop_unmatched_sender_suppression as non-actionable: processing_status=blocked and last_error_code=stop_unmatched_sender_suppression. It still creates the idempotent Inbox receipt keyed by provider receive ID.
+- The stored Inbox record contains the verified Business_ID and opaque destination_line_reference; raw mobile, normalized mobile, raw message text, and numeric destination line are discarded.
+- The current Inbox INSERT does not supply suppression_scope, recipient_token or key_version and does not upsert the separate suppression ledger. Therefore no durable HMAC suppression token is created by the current intake path.
+- The current Postgres node uses the existing CRM PostgreSQL - Local credential, previously observed as a highly privileged SUPERUSER/BYPASSRLS principal. Do not reuse that credential for new HMAC/ledger writes; create and verify a dedicated least-privilege role only after owner-approved backup, role and retention gates.
+
+### Required future inbound persistence contract
+
+1. The PII-isolated Resolver must calculate the HMAC from the canonicalized number before it discards the raw mobile; the token must never be returned to a general parent or written to execution logs.
+2. It must return only the verified Business_ID, opaque line reference, fixed internal_stop scope, token, key_version and safe metadata. Unknown/ambiguous destination line must not generate a business-scoped suppression token.
+3. Inbox receipt persistence and active suppression-ledger upsert must be atomic/idempotent, or use an explicit recoverable pending state whose failure continues to block. A successful Inbox insert without the matching suppression record is not acceptance.
+4. The current blocked status must not be silently promoted to actionable until token creation, Ledger persistence and read-back are all proven.
+5. Repeated provider receive IDs are idempotent; a new receive ID for the same STOP must safely refresh retention only under an approved policy and must not leave an active record with a stale retain_until.
+6. Carrier/provider 11/12 remain separate from internal_stop and wait for provider-specific semantics.
+
+No workflow was edited or executed; no provider GET, database write, SQL, credential/role change, host/volume operation or send occurred.
+
 ## Outstanding gates
 
 1. **Still open:** prove a complete .n8n full-volume backup and isolated restore; host connectivity has been re-established, but no new backup/restore proof exists.
 2. Owner-approved HMAC key custody/recovery, retention/deletion, audit redaction/hold policy and key-version continuity.
 3. Only after gates 1–2, create the disposable synthetic-only Crypto v2 credential through UI and prove HMAC-SHA256 runtime against the established synthetic vectors.
-4. Only after the backup/restore, key and retention gates, apply the reviewed additive Inbox migration and create the Ledger with restricted roles/credentials.
-5. Build and test the PII-isolated suppression resolver; wire the Primary check into the parent before Attempt creation and the JIT check immediately before raw destination release; make the Sender Adapter require both.
-6. Run actual n8n/PostgreSQL synthetic acceptance, race/concurrency, failure, cleanup and read-back tests.
+4. Only after backup/restore, key and retention gates, apply the reviewed additive Inbox migration and create the Ledger with restricted roles/credentials; extend the Inbox insert for token metadata and perform an atomic/idempotent Inbox + Ledger persistence/read-back.
+5. Build and test the PII-isolated HMAC Resolver; persist unknown-sender internal STOP safely before raw mobile is discarded; wire the Primary check into the parent before Attempt creation and the JIT check immediately before raw destination release; make the Sender Adapter require both.
+6. Run actual n8n/PostgreSQL synthetic acceptance, race/concurrency, failure, partial-persistence recovery, cleanup and read-back tests.
 7. Separately verify SMS.ir account/line/message-purpose/template/recipient approval and operator 11/12 treatment.
-8. No workflow activation, customer messages, or provider POST until every backup, key, retention, suppression, sender, consent and provider release gate passes.
-
+8. No workflow activation, customer messages, or provider POST until every backup, key, retention, inbound persistence, primary/JIT suppression, sender, consent and provider release gate passes.
