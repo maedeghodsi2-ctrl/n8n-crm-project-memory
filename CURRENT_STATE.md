@@ -1,3 +1,14 @@
+## PHASE 4 — Read-only host recovery preflight script prepared — 2026-11-21
+
+- Added [tools/phase4-n8n-backup-preflight.ps1](tools/phase4-n8n-backup-preflight.ps1), a read-only Windows PowerShell script for the first host reconnection.
+- It checks the n8n container/version, .n8n mount and volume name, whether a non-empty N8N_ENCRYPTION_KEY container environment value exists (boolean only), whether config contains an encryptionKey (status only), and whether the recorded backup directory appears to contain config + database.sqlite in the same directory/archive.
+- It does not print/copy secret material, stop/restart n8n, mount volumes, create files, change settings, create credentials, or run workflow tests.
+- It deliberately reports backup consistency and isolated restore as NOT PERFORMED; archive inventory is only a candidate check, not proof of a consistent SQLite backup or recoverable credentials.
+- Script was read back from GitHub after creation but has **not** been executed or syntax-tested on the Windows host because no Desktop Commander device is connected.
+- Commit creating the script: `a1ba398f50e7c701821e452ba05dfe916e1e67c0`.
+
+---
+
 ## PHASE 4 — Exact SQLite backup/restore gate — 2026-11-21
 
 - Current n8n official Backup and Restore documentation confirms that for default SQLite, the complete instance backup is the full .n8n user folder containing both `config` (credential encryption key) and the SQLite DB. If filesystem binary/execution storage is used, that data is in the same folder.
