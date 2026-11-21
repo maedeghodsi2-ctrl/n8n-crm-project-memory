@@ -1,3 +1,27 @@
+## PHASE 4 — Live schema audit complete — next action gates — 2026-11-21
+
+Completed:
+- Built inactive two-node read-only PostgreSQL schema audit workflow `2kRpcbVnRpxO6ncD` in Eren work.
+- Manual execution `5633` succeeded using existing PostgreSQL credential. Query was SELECT-only against information_schema/catalogs; no receipt/customer records were read.
+- Confirmed live Inbox table has 22 columns, no suppression token fields, no suppression ledger table, and no named raw mobile/phone/message columns.
+- Confirmed the existing command vocabulary already supports the final START/STOP/provider 11/12 command names and six constraints are validated.
+- Saved detailed result in `PHASE4_POSTGRESQL_READ_ONLY_SCHEMA_AUDIT_2026-11-21.md`.
+
+Still blocked:
+1. Desktop Commander host connection to run backup preflight.
+2. Full `.n8n` backup and isolated restore proof.
+3. Disposable synthetic Crypto v2 Credential and real HMAC runtime proof.
+4. Owner-approved key custody/recovery and retention/deletion policy.
+
+After gates:
+- Apply the reviewed additive Inbox migration, create the suppression ledger, and re-run the read-only schema audit.
+- Build the separate operational Processor and dual outbound checks according to `PHASE4_DUAL_SUPPRESSION_GATE_CONTRACT_AND_ACCEPTANCE_2026-11-21.md`.
+- Do not modify synthetic-only processor, activate workflows, enable provider POSTs or send customer messages before release gates.
+
+No SQL was applied, no HMAC credential created, no SMS/provider call occurred, and all new audit workflow remains inactive.
+
+---
+
 ## PHASE 4 — Next engineering task after backup/HMAC host gates — 2026-11-21
 
 - Dual-gate contract and 21-case static acceptance matrix have been written in `PHASE4_DUAL_SUPPRESSION_GATE_CONTRACT_AND_ACCEPTANCE_2026-11-21.md`.
