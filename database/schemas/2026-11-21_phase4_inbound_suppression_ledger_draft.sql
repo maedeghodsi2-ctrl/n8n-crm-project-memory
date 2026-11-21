@@ -41,16 +41,23 @@ CREATE TABLE phase4_smsir.inbound_suppression_ledger (
 
   provider_name TEXT NOT NULL DEFAULT 'SMS.ir'
     CHECK (provider_name = 'SMS.ir'),
-  provider_environment TEXT NOT NULL
-    CHECK (provider_environment IN ('sandbox', 'production')),
+  first_provider_environment TEXT NOT NULL
+    CHECK (first_provider_environment IN ('sandbox', 'production')),
   first_provider_receive_id BIGINT NOT NULL
     CHECK (first_provider_receive_id > 0),
+  first_source_endpoint TEXT NOT NULL
+    CHECK (first_source_endpoint IN ('latest', 'live', 'archive', 'manual_test')),
+  first_destination_line_reference TEXT NOT NULL
+    CHECK (NULLIF(BTRIM(first_destination_line_reference), '') IS NOT NULL),
+
+  last_provider_environment TEXT NOT NULL
+    CHECK (last_provider_environment IN ('sandbox', 'production')),
   last_provider_receive_id BIGINT NOT NULL
     CHECK (last_provider_receive_id > 0),
-  source_endpoint TEXT NOT NULL
-    CHECK (source_endpoint IN ('latest', 'live', 'archive', 'manual_test')),
-  destination_line_reference TEXT NOT NULL
-    CHECK (NULLIF(BTRIM(destination_line_reference), '') IS NOT NULL),
+  last_source_endpoint TEXT NOT NULL
+    CHECK (last_source_endpoint IN ('latest', 'live', 'archive', 'manual_test')),
+  last_destination_line_reference TEXT NOT NULL
+    CHECK (NULLIF(BTRIM(last_destination_line_reference), '') IS NOT NULL),
 
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -76,10 +83,10 @@ CREATE INDEX inbound_suppression_ledger_active_lookup_idx
 --   (business_id, suppression_scope, channel, key_version, recipient_token)
 -- DO UPDATE SET
 --   status = 'active',
+--   last_provider_environment = EXCLUDED.last_provider_environment,
 --   last_provider_receive_id = EXCLUDED.last_provider_receive_id,
---   provider_environment = EXCLUDED.provider_environment,
---   source_endpoint = EXCLUDED.source_endpoint,
---   destination_line_reference = EXCLUDED.destination_line_reference,
+--   last_source_endpoint = EXCLUDED.last_source_endpoint,
+--   last_destination_line_reference = EXCLUDED.last_destination_line_reference,
 --   updated_at = now();
 --
 -- Keep first_provider_receive_id unchanged on duplicate STOP replay.
