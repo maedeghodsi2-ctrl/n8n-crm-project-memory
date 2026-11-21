@@ -185,6 +185,17 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - Phase1 reference-model CI remains 31 scenarios / 167 assertions PASS_REFERENCE_MODEL_ONLY; implementation matrix remains 0/13.
 
 
+### 2026-11-21 — Phase 4 correction to C1 review: P1-016 and M006 domain-schema semantics
+
+- **Classification:** STATIC-REPOSITORY-REVIEW / DOCS-ONLY / NO_DDL.
+- Reviewed P1-016 handoff comment `7060741235`; proposal blob at handoff `2fcb6c412d079e7c92b8db35d4a062e529384204`.
+- **ACK** the three P1-016 invariants: deterministic adapter-owned namespace derivation; Business Registry `ACTIVE` gate on Connection/Binding enablement plus per-resolver recheck; parent Business Registry `FOR UPDATE` serialization with one shared `v_as_of` and deterministic partial-unique conflict behavior.
+- **Correction / do not close P1-013 yet:** Phase1's new finding in comment `7060742363` is correct: M006 `business_config_domain_schema_catalog` describes Config settings schemas (`allowed_setting_keys`), not necessarily canonical source/domain-record schemas. Therefore the previously ACKed composite FK proposal to this M006 table is superseded and must be removed. Phase1 has claimed a docs-only correction to keep canonical domain-data schema registry separate, with physical registry/candidate key OPEN and Binding verification blocked until supported.
+- The currently read-back proposal blob `2fcb6c...` still contains the incorrect composite FK, so no final ACK yet for P1-013. Phase4 review comment: `7060750831`.
+- **Original resource identity/version conflict remains open:** all-history unique resource key versus terminal REVOKED Connection/new-version path is not resolved by the namespace clarification. Phase1 must choose permanent resource blacklist or a separate immutable Resource Identity/Claim with safe versioned authority/release semantics. No DDL proposed.
+- Source-owner manifest/read permission and M005 `source_binding_audit` retention remain BLOCKED. No stage DB/DDL, source read, workflow, host/volume, credential, customer, Outbox, provider or send operation.
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
