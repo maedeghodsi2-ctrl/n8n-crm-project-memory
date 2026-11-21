@@ -196,6 +196,29 @@ A separate versioned mapping artifact/catalogue is justified only if:
 
 If such an artifact is introduced, it needs exact same-Business candidate keys/FKs and a single authoritative writer. Do not store duplicate independently editable copies in Config JSON and another registry.
 
+### 4.3.1 Exact Config revision pin and derived field_map_version
+
+For V1, use the immutable Config revision as the only authoritative snapshot pin once Package B supports the dynamic sections:
+
+- The authoritative pin is the exact same-Business `(revision_id,business_id)` plus its `snapshot_hash`; never use Config_Version text, last row, timestamps or a mutable current pointer as the revision identity.
+- The trusted request/Response Batch resolves the current revision once at the request boundary and pins `revision_id + business_id + snapshot_hash` for the entire execution. Current M006 already gives Response Batches a same-Business Config Revision reference; later adapters/Binding-aware contexts must preserve the same exact pin.
+- The exact `field_map_version` is a **derived fingerprint**, not a second independently editable registry or source of truth.
+
+Recommended derivation:
+`field_map_version = SHA256(canonical_normalized({business_id, domain_key, mapping_contract_version, normalized_field_mappings}))`
+
+The platform must define one canonical normalization/serialization routine and one trusted hash producer. Data Analyzer or caller-supplied hashes are hints only and must be recomputed by the trusted Config Engine from the validated JSONB snapshot. The digest is scoped to the Business, domain and mapping-contract version; it does not include Config revision_id, so identical mapping content can retain the same map fingerprint across two different full Config revisions.
+
+Consequences:
+- A new Config revision always has its own revision_id/snapshot_hash even if the mapping is unchanged.
+- If normalized mapping content is unchanged, field_map_version may remain identical across revisions.
+- If a source field, logical destination, transform, record-ID map or mapping-contract format changes, field_map_version changes and the affected Binding must be revalidated/re-versioned before it is used.
+- If only unrelated response/business-profile data changes, the full Config revision hash changes but the field-map fingerprint need not.
+- A Binding/adapter must compare the exact field_map_version against the mapping section in the exact Config revision pinned for that execution. The map fingerprint is provenance/compatibility identity only; it never grants Read, Filter, External-AI, Qdrant or another capability.
+- If a later design deliberately moves mapping to a separate immutable artifact, that artifact becomes the single mapping authority and the Config revision pins its exact same-Business ID/version. Do not leave an editable JSON mapping copy beside an independently editable artifact.
+
+The exact physical C1 field/FK for the Config revision pin remains a Phase 4/C1 design decision. This section defines the semantic authority and hash identity only; it does not change the C1 proposal.
+
 ### 4.4 Domain settings schema extension
 
 The existing `allowed_setting_keys` model can remain the minimal Config-settings owner for simple scalar settings. For nested/typed settings, Package B must choose one explicit versioned representation, for example:
