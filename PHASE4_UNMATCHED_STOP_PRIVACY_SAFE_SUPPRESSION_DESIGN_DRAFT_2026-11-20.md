@@ -1,3 +1,39 @@
+## HMAC key-version continuity and rotation safety — 2026-11-21
+
+A token depends on the secret key. If a recipient was suppressed under key version k1 and the outbound workflow later computes only a k2 token, the old suppression row will not match. This is a direct bypass risk unless key-version continuity is explicit.
+
+### Initial release rule
+
+- Initial implementation is exactly one fixed HMAC key version per business workflow installation (for example `k1`), with a separate version label stored on every receipt and suppression row.
+- The token input domain string has its own format version, distinct from the secret-key version:
+  `PH4|SUPPRESSION|v1|installation|{Configured_Business_ID}|sms|{Canonical_E164}`.
+- Do not rotate the HMAC secret as part of the initial Phase 4 release. Rotation is a separate controlled change and requires new acceptance evidence.
+- The HMAC secret remains in the dedicated n8n Crypto credential; only the non-secret version label is stored in Inbox/Ledger.
+
+### Planned rotation compatibility
+
+If a future approved rotation adds k2 while suppression rows for k1 can still be active:
+1. Inbound STOP writes a token under the current write version (k2) and records `key_version=k2`.
+2. Every outbound check must derive the candidate token for the recipient under every retained key version (k1 and k2) and query each corresponding `(business_id, scope, channel, key_version, token)` key.
+3. The result may be `clear` only if every required retained credential was accessible, every HMAC calculation succeeded, every ledger query succeeded, and none of the candidate tokens matched an active row.
+4. If any retained key/credential is missing, locked, malformed, or cannot compute/read back, the entire dispatch is `unavailable` and blocked. Never fall back to only the newest key.
+5. Retire an old key only after no suppression rows depending on it remain within the owner-approved retention period, and after the deletion/retirement is readback-audited. With no approved retention policy, retain the old version; do not guess an expiry.
+6. If a key is suspected compromised or lost, block all customer dispatch for this workflow until a separately reviewed recovery/re-tokenization strategy is proven. Never silently drop old key versions or treat old-version rows as clear.
+
+### Key-version acceptance additions
+
+Before release, add synthetic cases:
+- k1 active row matches while k2 is current → blocked.
+- k2 active row matches → blocked.
+- no match under all retained versions, all credentials and queries succeed → clear.
+- any retained credential missing / HMAC failure → unavailable, blocked.
+- any versioned ledger read error or readback ambiguity → unavailable, blocked.
+- old key retirement attempted while any active/unexpired row depends on it → rejected.
+
+The initial release can pass only the single-version k1 path; it must still carry `key_version` explicitly so later changes cannot silently reinterpret token material.
+
+---
+
 ## Exact inbound unmatched-STOP hand-off and Processor boundary — live graph readback 2026-11-21
 
 This section records the verified gap between classification, Inbox insertion, claiming and the current synthetic Processor.
