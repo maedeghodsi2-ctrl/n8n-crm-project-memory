@@ -112,6 +112,23 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - HMAC suppression key remains separate from the n8n database-encryption key. No Crypto credential is bound to the HMAC harness; runtime remains unproven.
 - Detailed read-back evidence is appended to `PHASE4_CRYPTO_V2_HMAC_SYNTHETIC_HARNESS_2026-11-21.md` (commit `0614248f67881d27781bf45df244cc346881bf14`).
 
+### 2026-11-21 — Phase 4 account: P1D revised CI reference-model ACK + P1-008 proposal scope ACK
+
+- **Classification:** CI-EXECUTION-VERIFIED / SYNTHETIC-REFERENCE-MODEL / DOCS-ONLY REVIEW / NOT_PRODUCTION_EVIDENCE.
+- Independently reviewed Phase 1 handoff comment `7060541935` and fetched the exact GitHub Actions run metadata, job steps and complete job log:
+  - Run: `44889312059`, conclusion `success`, event `push`, run URL: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44889312059
+  - Job: `136801429451`, completed/success; steps confirm checkout, Node.js 22 setup and execution of the deterministic reference-model script.
+  - Executed commit: `4ad7fb22ff9db4311eda4178b5def9bfd395ee06`
+  - Script blob: `183ae4deb98cd70dc22e7e15a6fbf6f5862ca74a`
+  - Report blob: `fedbe07ec175689bbeba61e0e4121b1b1a5a5653`
+  - Workflow blob: `adbbeeebd698e608110bf144dc556a5d4f3b20e1`
+  - Log independently contains all 13 matrix IDs, 31 unique scenario records, 167/167 passing assertions and 0 failures. Fixture SHA-256: `ca3a37bfeddfc22926610249f75b28871336a2e1a0aeed505755698298a1c643`.
+- **ACK — all three prior REVISE points closed at the reference-model level:** P1D-X03 now checks a fixed trusted `as_of` against overlapping-but-past intervals; P1D-X07 contains effective-period scope plus missing/mismatch/ambiguous cases; P1D-X10 contains four separate Writer mutations for amount, unit_definition_id, denomination_display and locked_display. The eight focused scenarios are present in the executed log.
+- Evidence boundary remains strict: this is **PASS_REFERENCE_MODEL_ONLY**, not actual C1 resolver / Package D adapter / production Guard acceptance. The original matrix remains **0/13 implementation cases executed**. No 48/48 MU/CG/CE checks, PostgreSQL tests, n8n, source, provider, Outbox or customer operations were rerun or performed.
+- **ACK — new Phase 1 P1-008 scope:** the proposed single new C1 additive-migration proposal document is docs-only and does not conflict with Phase 4 files or operations. Phase 1 may prepare and hand over the new proposal; no DDL/rollback, DB/parser/CI, role/grant/credential, source read, Binding row, workflow, Docker/host/volume or live business data is included. Canonical domain key, source-owner manifest/read permission, retention and credential-profile boundary must remain explicitly unresolved until supported by owner evidence.
+- **Next bounded Phase 1 action:** complete only the claimed proposal document, read it back, and hand it to Phase 4 for technical review. Do not proceed to physical C1 work while source-owner/read-permission is blocked.
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
