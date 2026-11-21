@@ -1,3 +1,21 @@
+## Local n8n HMAC schema validation and release lock recheck — 2026-11-21
+
+- n8n connector access returned. Project preference lookup succeeded and reported no saved instance/user/project preferences; no workflow write was required.
+- Read the installed n8n node type definition for `n8n-nodes-base.crypto` v2. The generated TypeScript declaration shows `action`, `binaryData`, and the credential reference, but its visible displayOptions for `value`, `type`, `dataPropertyName`, and `encoding` are incomplete/inconsistent for HMAC compared with official docs.
+- Tested the complete candidate node configuration through the instance's read-only `validate_node_config`:
+  - HMAC + `binaryData=false` + expression-based `value` + SHA256 + output property + HEX: **1/1 VALID**.
+  - Negative control without `value`: **rejected as expected**, exact validation error `Required field "parameters.value" is missing. Expected string.`
+- This proves the installed node's configuration validator recognizes HMAC Value and accepts the proposed parameter shape. It does **not** prove Credential creation, editor rendering, actual cryptographic runtime output, or that the installed Crypto operation binds the dedicated Hmac Secret credential correctly.
+- Credential inventory: type `crypto` = **0** in the Phase 4 project and **0** across all accessible credentials. No create-credential action is exposed through the current n8n tool set. No credential was created.
+- Phase 4 workflow safety recheck: search returned **101** workflows matching "Phase 4"; all 101 are inactive. Main workflow `4WbjLyw6AWo229Ym` is inactive (504 nodes); Resolver `KVcYjDlzmSp90ebx` is inactive/unpublished (9 nodes, 0 triggers); Sender Adapter `zYwfMU6WC4HgqDc2` is inactive/unpublished (60 nodes), and both Sandbox and Production POST nodes remain disabled. HMAC suppression table search returned zero tables.
+- Desktop Commander still reports no connected devices. The host preflight script therefore remains unexecuted and no full-volume backup inspection or isolated restore drill occurred.
+- The read-only script was hardened: it no longer captures the full `docker inspect` environment (which could contain the encryption key). It requests only container status/mount metadata and evaluates environment-key presence inside the container, returning only a boolean token. Latest script content SHA: `4f5c88ea7036409dcdf8cdf50abb1da4546e7f55`. It has not been run or PowerShell-parser-tested on the Windows host.
+- No workflow execution/test, customer record write, provider API call, or real SMS occurred in this checkpoint.
+
+**Current gate:** HMAC parameter schema validation = PASS (static only); Crypto credential + runtime = NOT TESTED; durable unmatched STOP ledger = NOT IMPLEMENTED; customer dispatch remains BLOCKED.
+
+---
+
 ## Exact SQLite backup/restore requirements — verified against current official n8n docs — 2026-11-21
 
 This addendum refines the generic "back up .n8n plus deployment config" wording above.
