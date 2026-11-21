@@ -54,7 +54,10 @@ Exact input:
 - HMAC algorithm: HMAC-SHA256.
 - Output: lowercase 64-character HEX.
 - `v1` is the input/domain format version; `k1` is the secret-key version label. They are not interchangeable.
-- The business ID is fixed by the verified inbound destination line in that installation, never resolved from the sender phone number.
+- `Configured_Business_ID` is an immutable trusted installation setting established during owner-approved setup; it is not taken from inbound caller/provider input, the line registry, CRM customer lookup or an LLM.
+- The verified inbound destination-line row must have `Business_ID === Configured_Business_ID` before it can resolve as `unique`. A missing, ambiguous or mismatched Business_ID returns blocked/unavailable and must not produce an HMAC token or actionable Inbox receipt.
+- The line registry may identify the opaque line reference, but it does not choose or override the installation's Business_ID. Inbound command config, Inbox, suppression Ledger, Primary check, JIT check and Sender Adapter must all use the exact same fixed `Configured_Business_ID`.
+- The HMAC scope uses this fixed Business_ID, never a dynamic line-row Business_ID.
 - Both inbound and outbound paths must use the same canonical E.164 string before calculating HMAC.
 - Initial release uses exactly one fixed key version. No automatic key rotation in the initial release.
 
@@ -216,6 +219,19 @@ A local pure-logic acceptance function was checked against these cases. It is no
 | 21 | Ambiguous suppression ledger readback | Block |
 
 **Result:** 21/21 expected outcomes passed in a local static model. No real phone number, credential, database or provider was used.
+
+### Additional installation-scope acceptance cases — required, not yet implemented or executed
+
+| # | Scenario | Expected |
+|---:|---|---|
+| 22 | Verified line row Business_ID equals immutable Configured_Business_ID | Eligible for the later isolated HMAC path |
+| 23 | Verified line row belongs to a different Business_ID | Block before HMAC token generation; no actionable Inbox receipt |
+| 24 | Two different verified line references both belong to the same Configured_Business_ID | Same Business suppression scope; exact fixed ID preserved |
+| 25 | Caller/provider/line-row value attempts to override Configured_Business_ID | Ignore untrusted value and block on mismatch |
+| 26 | Primary or JIT suppression evidence carries a Business_ID different from Configured_Business_ID | Block; no recipient destination release |
+
+These five cases are specification-only additions. The existing 21/21 local static result does not cover them. No updated model/CI/implementation run is claimed.
+
 
 ## Live workflow wiring audit — 2026-11-21
 
