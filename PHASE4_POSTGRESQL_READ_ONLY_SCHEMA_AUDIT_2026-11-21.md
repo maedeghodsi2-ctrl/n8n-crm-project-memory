@@ -1,3 +1,14 @@
+## Additional live PostgreSQL CHECK logic rehearsal — execution 5637
+
+The same SELECT-only schema audit was extended with a PostgreSQL CTE evaluating the exact proposed Inbox CHECK expression against 15 synthetic values (no table writes, no row reads).
+
+- 15 cases covered: legacy all-null token tuple, valid unmatched STOP tuple, missing scope/token, invalid token length, wrong command, blank Business_ID, blank destination_line_reference, customer/sender/consent/source references incorrectly attached, blank key_version, uppercase HEX.
+- Actual PostgreSQL result: **15 passed, 0 failed, all_passed=true**.
+- This proves PostgreSQL itself evaluates the proposed boolean CHECK expression as intended for those cases. It does not apply or validate an actual table constraint, nor parse/run the DDL migration.
+- Execution mode manual, workflow remains inactive, no customer rows read and no database writes.
+
+---
+
 # Phase 4 — Live PostgreSQL Inbox Schema Audit
 
 **Date:** 2026-11-21  
