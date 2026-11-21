@@ -303,6 +303,11 @@ A field map cannot promote a denied source field. A domain being enabled does no
 | PB-DYN-14 | Config maps a field into a filter role, but Binding lacks FILTER_ONLY grant | Deny filter use |
 | PB-DYN-15 | Dynamic section contains SQL, JS, formula, endpoint, prompt or secret | Reject unsupported executable/authority content |
 | PB-DYN-16 | V2 draft create → edit → validate → approve/activate → rollback lifecycle | Persisted schema_version always matches the immutable payload version; V1 remains unchanged; unknown/mixed versions fail closed |
+| PB-DYN-17 | Two Config revisions contain identical normalized mappings but different unrelated profile/config data | Different revision_id/snapshot_hash; same derived field_map_version |
+| PB-DYN-18 | One physical source key, logical destination, transform, record-ID mapping or mapping-contract version changes | Different derived field_map_version; affected Binding is revalidated/re-versioned before use |
+| PB-DYN-19 | Caller/Data Analyzer supplies a forged field_map_version hash | Trusted Config Engine recomputes from validated normalized mapping and ignores/rejects the supplied hash |
+| PB-DYN-20 | Same mapping payload appears under a different Business_ID or domain_key | Different scoped hash; cross-Business/domain reuse is rejected |
+| PB-DYN-21 | A field-map version is unchanged but the exact physical source schema fingerprint changes | Binding provenance check blocks use/requires re-verification; map hash does not override physical-schema mismatch |
 
 These are design cases only. No runner, SQL, CI, database or source operation was created or executed.
 
@@ -316,7 +321,8 @@ Before any implementation claim:
 5. define Data Analyzer input/output provenance, permissions, draft/approval separation and compatibility/reverification behavior;
 6. assign a migration number only after reconciliation with candidate C1 migration sequencing; no Package B migration number is assigned here;
 7. produce additive migration/rollback, explicit runner/checksum/CI sequence and synthetic fixtures under a later separate implementation CLAIM;
-8. obtain all relevant owner/source/read, retention, role and stage approvals before runtime/source reads.
+8. obtain all relevant owner/source/read, retention, role and stage approvals before runtime/source reads;
+9. reconcile this recommendation against Phase 4's accessible Universal Data Contract v0.3 workbook and cite exact worksheet + row/cell evidence. Phase 1 did not inspect v0.1/v0.3 workbooks in the accessible GitHub tree or Library results; no claim is made about their actual contents.
 
 The existing 48/48 MU/CG/CE decisions and 13-case C1↔D reference suite are not repeated by this proposal.
 
