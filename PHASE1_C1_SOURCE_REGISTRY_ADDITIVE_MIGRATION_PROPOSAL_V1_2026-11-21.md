@@ -51,13 +51,16 @@ One row identifies one exact Business-owned source resource and its static crede
 | `business_id` | Required immutable FK to `business_registry.business_id` |
 | `source_system_key` | Exact platform source-system key; no caller-created provider names |
 | `external_resource_id` | Exact opaque resource identifier (for example, workbook ID), not a guessed URL and not a secret |
+| `credential_binding_mode` | Finite deployment contract. V1 allows only `STATIC_PER_BUSINESS_WORKFLOW_CREDENTIAL`; shared adapter/broker modes are deferred and require separate approval |
 | `credential_profile_ref` | Opaque administrative reference to the approved fixed credential profile; never an access token, secret or runtime-selectable n8n credential ID |
 | `source_owner_authority_ref` | Opaque evidence reference to the source owner/authority record |
 | `verified_source_account_principal_ref` | Opaque reference to the verified source account/principal that can access this resource; no OAuth token, n8n credential ID or incremental-event secret is stored here |
-| `verification_status` | Finite fail-closed state: PENDING_VERIFICATION, VERIFIED, REJECTED, REVIEW_REQUIRED or REVOKED |
-| `enabled` | Boolean, default false |
+| `verification_status` | Finite fail-closed state: PENDING_VERIFICATION, VERIFIED, REJECTED, REVIEW_REQUIRED, DISABLED or REVOKED |
+| `enabled` | Boolean, default false; separate from verification status |
 | `verified_by / verified_at` | Set only by the verifier capability after manifest and permission evidence pass |
-| `effective_from / effective_until` | Explicit valid-time window; no inferred default expiry |
+| `disabled_by / disabled_at / disable_reason / disable_evidence_ref` | Required when status becomes DISABLED; status DISABLED always implies enabled=false |
+| `revoked_by / revoked_at / revoked_reason / revocation_evidence_ref` | Required for REVOKED; revocation is terminal for this connection version and always implies enabled=false |
+| `effective_from / effective_until` | Explicit valid-time interval. `effective_from` is mandatory; `effective_until` may be NULL only when the owner-approved source contract explicitly states no end date. No TTL or expiry is inferred |
 | `created_at / updated_at` | Database-generated timestamps |
 
 Required relational keys and invariants:
@@ -65,8 +68,11 @@ Required relational keys and invariants:
 - `source_connection_id` is the primary key.
 - Add an explicit candidate key `UNIQUE(source_connection_id, business_id)`. This is intentionally redundant with the single-column primary key; PostgreSQL requires a unique constraint over the exact referenced column pair for the Binding's composite tenant FK.
 - The Business Source Binding FK must reference `source_connections(source_connection_id, business_id)`, not only source_connection_id.
-- A new connection is always PENDING_VERIFICATION and enabled=false.
-- enabled=true is legal only when verification_status=VERIFIED and the database time is inside the explicit effective interval.
+- A new connection is always PENDING_VERIFICATION and enabled=false; VERIFIED never auto-enables it. A separate enable action is required after verification and policy checks.
+- enabled=true is legal only when verification_status=VERIFIED and database time is inside the explicit effective interval.
+- `verification_status=DISABLED` or `REVOKED` always implies enabled=false. A revoked connection version can never be re-enabled; create a new connection version after new owner evidence.
+- Disabling a Source Connection makes every child Binding unusable at resolver time even if the child's stored status remains VERIFIED; revoking the Connection likewise blocks all child bindings. Child records are not silently rewritten.
+- `effective_from` is mandatory. A NULL `effective_until` is accepted only when the exact owner manifest/contract carries explicit no-expiry evidence; no default duration is invented.
 - Business_ID is immutable; deletion is RESTRICTed. Revocation/disablement is a state change, not a DELETE.
 - V1 resource ownership is exclusive: the same source_system_key + external_resource_id must not be silently registered to two businesses. A future shared-workbook model requires an explicit row-level tenant mapping and a separate acceptance contract; it is not inferred here.
 - Credential profile identity is deployment/admin metadata only. The per-business workflow/node keeps its credential statically attached. PostgreSQL does not ask n8n to switch credentials dynamically.
@@ -87,6 +93,7 @@ A Binding narrows one verified Source Connection to one exact tab/data resource,
 | `source_tab_id` / `source_tab_name` | Exactly one exact locator; stable ID preferred; no case-insensitive/fuzzy matching |
 | `schema_version` | Exact source schema contract version |
 | `schema_fingerprint_sha256` | Fresh 64-character lowercase SHA-256 of the approved schema/header contract |
+| `canonical_domain_schema_version` | Exact target/platform domain schema version from the approved domain/schema catalog; separate from the physical source `schema_version` |
 | `record_id_field_key` | Stable unique identifier field; must be present in the Binding Field Permissions as RECORD_ID |
 | `field_map_version` | Version reference for the exact allowlist/mapping set |
 | `ingestion_mode` | V1 allows only the canonical read-only snapshot/reconcile mode; incremental event mode remains disabled |
@@ -95,9 +102,11 @@ A Binding narrows one verified Source Connection to one exact tab/data resource,
 | `completeness_policy_key` | Exact platform-owned completeness rule used to decide whether a snapshot is complete |
 | `empty_source_policy_key` | Explicit empty-source policy; empty is not treated as success unless the approved policy explicitly allows it |
 | `verification_status` | Same fail-closed status vocabulary as Source Connection |
-| `enabled` | Boolean, default false |
+| `enabled` | Boolean, default false; separate from verification status |
 | `verified_by / verified_at` | Verifier-owned evidence |
-| `effective_from / effective_until` | Explicit valid-time window |
+| `disabled_by / disabled_at / disable_reason / disable_evidence_ref` | Required for DISABLED; DISABLED always implies enabled=false |
+| `revoked_by / revoked_at / revoked_reason / revocation_evidence_ref` | Required for REVOKED; terminal for this Binding version and enabled=false |
+| `effective_from / effective_until` | Explicit valid-time interval; NULL end requires explicit no-expiry owner evidence |
 | `created_at / updated_at` | Database-generated timestamps |
 
 Required constraints:
@@ -106,8 +115,10 @@ Required constraints:
 - Composite FK `(source_connection_id, business_id) → source_connections(source_connection_id, business_id)`. A Binding cannot point at another Business's Connection.
 - Unique candidate key `(source_binding_id, business_id)` for the later Package D Evidence composite FK.
 - Unique `(business_id, domain_key, binding_version)`.
-- At most one enabled + VERIFIED + currently effective Binding per Business_ID + domain.
-- Binding resource, tab, domain, schema and field-map identity become immutable once VERIFIED. A change is a new Binding version, not an in-place rewrite of trusted evidence.
+- At most one enabled + VERIFIED + currently effective Binding per Business_ID + domain. This is a deliberately narrow V1 simplification; multiple resources/operations/bindings per domain require a separately reviewed schema and must not be inferred from the general resolver contract.
+- `DISABLED` and `REVOKED` always imply enabled=false. A revoked Binding version is terminal and cannot return to VERIFIED; create a new version after new owner evidence. A disabled or REVIEW_REQUIRED Binding may return to PENDING_VERIFICATION only through an explicit verifier recheck; any later VERIFIED state remains disabled until a separate enable action.
+- A Binding is unusable whenever its parent Connection is not enabled, not VERIFIED, revoked or outside its effective interval.
+- Binding resource, tab, domain, source schema, canonical domain schema and field-map identity become immutable once VERIFIED. A change is a new Binding version, not an in-place rewrite of trusted evidence.
 - V1 has no write operation, no delete operation and no incremental event mode. A source snapshot is always read-only.
 
 The domain catalog is platform-owned and currently has no approved price/inventory key established by the C1/D gap review. This proposal deliberately inserts no domain key and does not infer one from old sheet tab names or the Config alias.
@@ -201,14 +212,16 @@ Candidate state transition policy:
 
 | Current state | Requested state | Allowed only when |
 |---|---|---|
-| PENDING_VERIFICATION | VERIFIED | exact owner manifest, source resource/tab, schema fingerprint, stable record ID, field allowlist, read-only permission, static credential boundary, effective interval and audit-retention policy are all present and checked |
+| PENDING_VERIFICATION | VERIFIED | exact owner manifest, source resource/tab, source + canonical schema versions/fingerprint, stable record ID, operation/field/filter allowlists, read-only permission, fixed credential binding mode, effective interval and active audit-retention policy are all present and checked |
 | PENDING_VERIFICATION | REJECTED | operator records an exact reason and evidence reference |
-| VERIFIED | REVIEW_REQUIRED | a material mismatch, schema drift, freshness or permission uncertainty is found |
-| VERIFIED | REVOKED | authorized verifier records source-owner revocation or resource/principal loss |
-| VERIFIED | DISABLED | authorized operator disables the exact Binding/Connection |
-| REJECTED / REVOKED | VERIFIED | prohibited as an in-place transition; create a fresh version after new evidence and approval |
+| PENDING_VERIFICATION | DISABLED | operator pauses the exact pending object with reason/evidence; enabled remains false |
+| VERIFIED | REVIEW_REQUIRED | a material mismatch, schema drift, freshness or permission uncertainty is found; enabled=false immediately |
+| VERIFIED | DISABLED | authorized operator disables the exact Connection/Binding, with disable reason/evidence; enabled=false |
+| VERIFIED | REVOKED | authorized verifier records source-owner revocation or resource/principal loss; revocation reason/evidence is mandatory and status is terminal for that version |
+| DISABLED / REVIEW_REQUIRED | PENDING_VERIFICATION | explicit re-verification is requested; exact authority/schema/permission evidence is rechecked; no auto-enable occurs |
+| REJECTED / REVOKED | VERIFIED | prohibited as an in-place transition; create a fresh version after new owner evidence and approval |
 
-Enablement is a separate action from verification. A verified Connection does not automatically verify or enable every Binding under it. A verified Binding does not create Source Reader permission or imply Qdrant projection, price evidence, customer persistence or outbound permission.
+`verification_status` and `enabled` are separate controls. A VERIFIED Connection does not automatically verify or enable every child Binding. A VERIFIED Binding does not create Source Reader permission or imply External-AI disclosure, Qdrant projection, price evidence, customer persistence or outbound permission.
 
 Reuse the existing `crm_source_verifier` capability only after its role membership/grants are rechecked in the approved target. Do not create login credentials or grant direct table DML to `crm_runtime`. New scheduler and reader capabilities require a separate least-privilege design and are not part of this first registry proposal.
 
