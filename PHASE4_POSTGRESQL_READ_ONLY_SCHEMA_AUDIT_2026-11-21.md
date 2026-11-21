@@ -1,0 +1,92 @@
+# Phase 4 — Live PostgreSQL Inbox Schema Audit
+
+**Date:** 2026-11-21  
+**Method:** n8n manual-only schema audit workflow, PostgreSQL SELECT metadata only  
+**Workflow:** `2kRpcbVnRpxO6ncD` — Phase 4 — Read-only PostgreSQL Inbox Schema Audit  
+**Execution:** `5633` — success  
+**Workflow active:** false  
+**Data rows read:** none; query reads PostgreSQL catalogs and information_schema only.
+
+## Verified state
+
+| Check | Live result |
+|---|---|
+| Schema `phase4_smsir` exists | Yes |
+| Table `phase4_smsir.inbound_receipt_ledger` exists | Yes |
+| Existing Inbox columns | 22 |
+| Suppression Ledger table exists | No |
+| Inbox token columns (suppression_scope, recipient_token, key_version) exist | No |
+| Named raw phone/mobile/message columns in Inbox | None |
+| Inbox primary key | Yes |
+| Existing command code constraint | Validated |
+| Existing processing status constraint | Validated |
+| Existing provider environment constraint | Validated |
+| Existing source endpoint constraint | Validated |
+| Claimable and pending indexes | Both exist |
+
+## Exact current Inbox columns
+
+| Position | Column | PostgreSQL type | Nullable |
+|---:|---|---|---|
+| 1 | provider_name | text | No |
+| 2 | provider_environment | text | No |
+| 3 | provider_receive_id | bigint | No |
+| 4 | source_endpoint | text | No |
+| 5 | received_at | timestamp with time zone | No |
+| 6 | sender_reference | text | Yes |
+| 7 | destination_line_reference | text | Yes |
+| 8 | command_code | text | No |
+| 9 | processing_status | text | No |
+| 10 | processing_attempt_count | integer | No |
+| 11 | last_error_code | text | Yes |
+| 12 | first_seen_at | timestamp with time zone | No |
+| 13 | last_updated_at | timestamp with time zone | No |
+| 14 | business_id | text | Yes |
+| 15 | customer_id | text | Yes |
+| 16 | consent_record_id | text | Yes |
+| 17 | permission_source_system | text | Yes |
+| 18 | permission_source_record_id | text | Yes |
+| 19 | claim_token | text | Yes |
+| 20 | claimed_by | text | Yes |
+| 21 | claim_expires_at | timestamp with time zone | Yes |
+| 22 | processed_at | timestamp with time zone | Yes |
+
+## Existing validated constraints
+
+- `inbound_receipt_ledger_command_code_check`: `start_opt_in`, `stop_internal_opt_out`, `carrier_stop_11`, `carrier_resubscribe_12`, `unrecognized`, `not_classified`.
+- `inbound_receipt_ledger_pkey`: composite key `(provider_name, provider_environment, provider_receive_id)`.
+- `inbound_receipt_ledger_processing_attempt_count_check`: count is non-negative.
+- `inbound_receipt_ledger_processing_status_check`: `received`, `classified`, `processed`, `blocked`, `failed_retryable`, `failed_terminal`.
+- `inbound_receipt_ledger_provider_environment_check`: `sandbox`, `production`.
+- `inbound_receipt_ledger_source_endpoint_check`: `latest`, `live`, `archive`, `manual_test`.
+
+All six constraints were reported as validated.
+
+## Existing indexes
+
+- `inbound_receipt_ledger_pkey` — unique primary-key index on provider name/environment/receive ID.
+- `idx_inbound_receipt_ledger_pending` — pending and failed-retryable work ordered by status/first-seen time.
+- `idx_inbound_receipt_ledger_claimable` — claimable and expired-claim recovery work.
+
+## Migration compatibility conclusions
+
+1. The draft Inbox migration targets the correct existing table and its real column names.
+2. `destination_line_reference` is an existing nullable text field and is the opaque line reference field; the proposed token-bearing row constraint can require it to be non-empty only for rows carrying a token without changing existing rows.
+3. The three new suppression fields are not present. The migration is an additive change.
+4. The proposed internal STOP branch must leave `customer_id`, `sender_reference`, `consent_record_id`, `permission_source_system`, and `permission_source_record_id` NULL.
+5. The current command CHECK already recognizes the final internal STOP code; no command-code migration is required for the HMAC handoff.
+
+## Explicit non-actions
+
+- No receipt rows were selected.
+- No raw phone or message values were accessed.
+- No DDL/DML was executed.
+- No migration or table was applied/created.
+- No HMAC credential was created and no HMAC runtime was executed.
+- No workflow was activated.
+- No SMS.ir API request or SMS send occurred.
+
+## Next gate
+
+The live schema now confirms the draft SQL's target contract. Do not apply the migration yet: full n8n backup + isolated restore and actual Crypto v2 HMAC credential/runtime proof remain mandatory. After those gates, use the additive Inbox migration and new Ledger draft, then independently verify the resulting constraints and indexes with this same read-only audit.
+
