@@ -62,8 +62,42 @@ BEGIN
         )
         OR
         (
-          suppression_scope = 'internal_stop'
-          AND recipient_token ~ '^[0-9a-f]{64}$'
+          suppression_scope IS NOT NULL
+          AND recipient_token IS NOT NULL
+          AND key_version IS NOT NULL
+          AND suppression_scope = 'internal_stop'
+          AND recipient_token ~ '^[0-9a-f]{64}
+          AND command_code = 'stop_internal_opt_out'
+          AND NULLIF(BTRIM(business_id), '') IS NOT NULL
+          AND customer_id IS NULL
+          AND sender_reference IS NULL
+          AND consent_record_id IS NULL
+          AND permission_source_system IS NULL
+          AND permission_source_record_id IS NULL
+        )
+      ) NOT VALID;
+  END IF;
+END
+$constraint$;
+
+ALTER TABLE phase4_smsir.inbound_receipt_ledger
+  VALIDATE CONSTRAINT inbound_receipt_ledger_suppression_token_shape_chk;
+
+COMMIT;
+
+-- Post-migration read-only verification:
+-- SELECT column_name, data_type
+-- FROM information_schema.columns
+-- WHERE table_schema='phase4_smsir'
+--   AND table_name='inbound_receipt_ledger'
+--   AND column_name IN ('suppression_scope','recipient_token','key_version')
+-- ORDER BY column_name;
+--
+-- SELECT conname, convalidated
+-- FROM pg_constraint
+-- WHERE conrelid='phase4_smsir.inbound_receipt_ledger'::regclass
+--   AND conname='inbound_receipt_ledger_suppression_token_shape_chk';
+
           AND NULLIF(BTRIM(key_version), '') IS NOT NULL
           AND command_code = 'stop_internal_opt_out'
           AND NULLIF(BTRIM(business_id), '') IS NOT NULL
