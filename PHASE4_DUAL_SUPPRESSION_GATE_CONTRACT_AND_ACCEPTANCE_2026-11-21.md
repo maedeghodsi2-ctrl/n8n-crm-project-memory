@@ -1,3 +1,12 @@
+## Current PostgreSQL privilege and Crypto v2 credential gates — 2026-11-21
+
+- Live privilege probe execution 5640 confirms current credential CRM PostgreSQL - Local has SUPERUSER and BYPASSRLS, owns Inbox, can CREATE ROLE/DB/SCHEMA, and has DELETE/TRUNCATE as well as SELECT/INSERT/UPDATE. At least 12 inspected Phase 4 workflows bind it; all inactive.
+- New operational workflows must use a least-privilege runtime role. A separate SELECT-only audit role is also specified. Drafts are linked in the current-state and next-action docs.
+- Official n8n documentation confirms Crypto v2 HMAC uses the dedicated Crypto credential's Hmac Secret; V2 runtime source reads the crypto credential and calls createHmac. Exact documented parameters use SHA256 and HEX. The local node type extractor is incomplete, but the feature is supported in recorded host version 2.28.7.
+- Inactive test workflow wnHmGQaXwn0Y2Lwp contains two synthetic reference vectors and is configured to save no execution data. It is not yet credential-bound or runtime-tested.
+
+---
+
 ## PostgreSQL-native Inbox CHECK expression test — 2026-11-21
 
 - Executed the exact proposed token CHECK expression in a SELECT-only PostgreSQL CTE against 15 synthetic rows.
