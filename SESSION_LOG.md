@@ -5405,3 +5405,13 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Restored CRM PostgreSQL Credential Smoke Test to a simple SELECT-only query; workflow stays 2 nodes, inactive/unpublished. Latest version cb5036ef-85c1-408d-b4e1-b8bf7cb14824.
 - Updated report: CRM_TAILSCALE_N8N_POSTGRES_ACCESS_CHECKPOINT_2026-11-21_FA.md, commit 69ae61b332c65d6a41c6aff2d0692978d6c40a7c.
 - Next: when Desktop Commander connects, inspect the effective database type/name of the running n8n container and its Compose/volume configuration. Determine whether live n8n is still on SQLite or has switched to n8n_migration_test. Do not import, restore, drop, truncate, or modify the target before that binding is proven.
+
+
+## 2026-11-21 — Live n8n_runtime sessions observed on migration target
+- Execution 5632 — SUCCESS. Read-only pg_stat_activity metadata from the diagnostic PostgreSQL connection found two idle client backends on database n8n_migration_test, role n8n_runtime, client address 172.18.0.5/32. No SQL query text or application rows were inspected.
+- Diagnostic DB remained crm_state / crm_app on PostgreSQL 17.11 at 172.18.0.4/32; dblink_installed=false.
+- This proves an n8n_runtime-role service is currently connected to the target PostgreSQL database. It does not prove that this is the exact n8n instance behind the MCP workflow API/Funnel, because the target SQL still lacks Answer Core Pilot ID SOCV6GS0ZXJKUJTj and the SQL diagnostic workflow row is stale relative to the live API draft.
+- Current interpretation: there may be multiple n8n runtimes, containers, or an API/database routing mismatch. Do not label n8n_migration_test unused or definitely the API's sole live database until Docker container IP 172.18.0.5 and the service behind localhost:5678 are mapped.
+- Diagnostic workflow was restored to a simple SELECT-only query and remains 2 nodes, inactive/unpublished. Read-back version: 44a7a866-d176-4722-8591-60cc3aece592.
+- Report: CRM_TAILSCALE_N8N_POSTGRES_ACCESS_CHECKPOINT_2026-11-21_FA.md (updated with execution 5632 and corrected version identifier; commits 3ca5d0837882ad2cad14def019dfb1f8a8701a6a and 6189d657c4eef8ea6c1d922bf2e84ac4ee4a9b21).
+- Next decisive action: reconnect Desktop Commander and identify the Docker container owning 172.18.0.5, then inspect the effective DB config of the container behind local port 5678. No SQL import, restore, DDL or workflow activation should occur until the mapping is proven.
