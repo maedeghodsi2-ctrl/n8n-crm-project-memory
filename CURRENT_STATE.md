@@ -1,3 +1,19 @@
+## PHASE 4 — Role preflight and HMAC vector verification — 2026-11-21
+
+- PostgreSQL read-only role preflight execution 5641:
+  - current_user=crm_app; current_database=crm_state.
+  - crm_app is superuser and database/schema owner.
+  - proposed roles phase4_smsir_runtime and phase4_smsir_audit do not exist.
+  - no memberships for either proposed role.
+  - PUBLIC CONNECT=true; PUBLIC USAGE/CREATE on phase4_smsir=false.
+  - role SQL updated to grant CONNECT directly to both roles.
+- Do not run role SQL before the host full backup/restore gate. No role/password/grant changes made.
+- The Read-only PostgreSQL Inbox Schema Audit workflow still uses the current superuser credential. Rebind to the read-only audit credential after it is created and validated.
+- Independently recomputed both synthetic HMAC-SHA256 reference vectors from the documented public test key; both expected digests match. This validates fixture constants only; the n8n runtime remains untested.
+- HMAC Harness wnHmGQaXwn0Y2Lwp remains inactive, manual-only, no execution retention, and not credential-bound.
+
+---
+
 ## PHASE 4 — Postgres superuser credential discovery and role split — 2026-11-21
 
 - Read-only execution 5640 (schema audit workflow 2kRpcbVnRpxO6ncD) confirms PostgreSQL 17.11 and the current credential "CRM PostgreSQL - Local" is a SUPERUSER, has BYPASSRLS, owns the Inbox table, can create roles/databases/schema objects, and has SELECT/INSERT/UPDATE/DELETE/TRUNCATE on Inbox.
