@@ -129,6 +129,22 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - **Next bounded Phase 1 action:** complete only the claimed proposal document, read it back, and hand it to Phase 4 for technical review. Do not proceed to physical C1 work while source-owner/read-permission is blocked.
 
 
+### 2026-11-21 — Phase 4 account: read-only backup preflight hardening
+
+- **Operation:** `PH4-BACKUP-PREFLIGHT-HARDEN-2026-11-21`, claimed in Issue #8 comment `7060590778`.
+- **Classification:** DOCS-ONLY / SCRIPT-ONLY / STATIC-SOURCE-REVIEW / NO_HOST_EXECUTION.
+- Updated `tools/phase4-n8n-backup-preflight.ps1`:
+  - Commit `4f275aacd9d999897881eecf69aa8f556b856e39`, final read-back blob `b82a3868b5f50451903fca0eeaa606220affae87`.
+  - Default inventory path now targets `D:\n8n_backups`, not the historical Nov-1 folder.
+  - Removed `PossibleFullN8nSnapshotFound`; only reports a same-parent `config` + `database.sqlite` pair as a candidate.
+  - Inventories `nodes/`, `storage/`, the two currently used custom node package names, and WAL/SHM sidecar entry names, scoped to the candidate's own tree.
+  - Always returns `FullVolumeSnapshotProven=false` and `RestoreReady=false`; key recovery and WAL consistency remain explicitly unproven by presence/entry-name checks.
+  - No archive extraction or filesystem write command is present; secret values are not emitted.
+- Static read-back checks: 12/12 passed. This is not a PowerShell runtime test and the script was not executed against the host.
+- No backup file was created/copied/deleted, no ACL or Docker/volume/database/workflow/credential/provider state changed, and no restore was attempted.
+- **Interpretation:** the preflight cannot approve a backup. A recovery point still requires a transactionally consistent full-volume capture and separately proven isolated restore + credential decryption.
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
