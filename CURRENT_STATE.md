@@ -1,3 +1,15 @@
+## PHASE 4 — Dual suppression gate contract — 2026-11-21
+
+- Created `PHASE4_DUAL_SUPPRESSION_GATE_CONTRACT_AND_ACCEPTANCE_2026-11-21.md`.
+- Static dual-gate model: 21/21 cases passed. Tests cover primary/JIT matches, DB unavailable, missing/unknown result, wrong Business_ID, old key version, wrong scope, missing timestamp, match count mismatch, synthetic bypass, missing historical key, PII/token/HMAC leakage, noncanonical destination and ambiguous readback.
+- Safe status contract: explicit `clear|blocked|unavailable`; exact business/scope/key_version; fresh timestamp; zero match count for clear; no token/raw phone/HMAC input in outputs.
+- Primary check belongs inside PII-isolated Contact Permission Resolver `UHA5Hf6qOV9zJMOO` and main pre-Attempt gate must require clear.
+- JIT check belongs inside `tMvw55ND8RGM1Uh2` before raw destination release.
+- Synthetic inline fallback is not clear. Canonical E.164 must match between inbound and outbound.
+- Static only. No actual n8n/PostgreSQL test, no credential, no SQL apply, no provider send.
+
+---
+
 ## PHASE 4 — Additional static checks and Sender Adapter privacy — 2026-11-21
 
 - Iranian mobile canonicalizer: 10 synthetic input forms, 10/10 expected E.164 +98 or rejection.
