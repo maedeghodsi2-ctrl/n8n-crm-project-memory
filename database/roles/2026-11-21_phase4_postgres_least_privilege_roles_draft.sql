@@ -38,8 +38,16 @@ $create_runtime$;
 --   psql interactive: \password phase4_smsir_runtime
 --   or pgAdmin: Login/Group Roles -> phase4_smsir_runtime -> Definition -> Password
 -- Never place the password in a workflow, SQL node, GitHub, or execution data.
--- CONNECT is granted to PUBLIC by default in PostgreSQL. If revoked on this DB,
--- an administrator must separately run GRANT CONNECT on the actual database.
+-- Grant CONNECT directly as well as relying on the current PUBLIC default.
+-- This survives a future REVOKE CONNECT FROM PUBLIC on this database.
+DO $grant_runtime_connect$
+BEGIN
+  EXECUTE format(
+    'GRANT CONNECT ON DATABASE %I TO phase4_smsir_runtime',
+    current_database()
+  );
+END
+$grant_runtime_connect$;
 
 GRANT USAGE ON SCHEMA phase4_smsir TO phase4_smsir_runtime;
 
@@ -79,6 +87,15 @@ END
 $create_audit$;
 
 -- Set its password out of band using the same secure method.
+DO $grant_audit_connect$
+BEGIN
+  EXECUTE format(
+    'GRANT CONNECT ON DATABASE %I TO phase4_smsir_audit',
+    current_database()
+  );
+END
+$grant_audit_connect$;
+
 GRANT USAGE ON SCHEMA phase4_smsir TO phase4_smsir_audit;
 GRANT SELECT ON TABLE phase4_smsir.inbound_receipt_ledger TO phase4_smsir_audit;
 
