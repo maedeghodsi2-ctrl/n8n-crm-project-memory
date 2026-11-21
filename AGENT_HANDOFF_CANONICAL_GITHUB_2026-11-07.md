@@ -16,10 +16,12 @@ Use only:
 - If the canonical GitHub connection is unavailable, stop writes and ask the owner to reconnect the `maedeghodsi2-ctrl` account. Never fall back to `emh7snew-boop`.
 
 ## Required reading order for every agent
-1. `README.md` — canonical account rule and start instructions.
-2. `AI_RULES.md` — mandatory collaboration and tool-use rules.
-3. `CURRENT_STATE.md`, `TEST_INDEX.md`, and `NEXT_ACTION.md` — live project checkpoint, test position and next action.
-4. `GITHUB_ACCOUNT_MIGRATION.md` and `ACCOUNT_BACKUP_MANIFEST_2026-11-07.md` — account migration and backup coverage.
+1. `AGENTS.md` — repository-wide entry instructions for all AI agents and project chats.
+2. `README.md` — canonical account rule and mandatory conversation protocol.
+3. `CHAT_RESPONSE_STATUS_PROTOCOL.md` — required final status tag for every response in every project chat.
+4. `AI_RULES.md` — mandatory collaboration, debugging, and tool-use rules.
+5. `SESSION_COORDINATION.md`, `CURRENT_STATE.md`, `TEST_INDEX.md`, and `NEXT_ACTION.md` — active operation, current checkpoint, test position, and next action.
+6. `GITHUB_ACCOUNT_MIGRATION.md` and `ACCOUNT_BACKUP_MANIFEST_2026-11-07.md` — account migration and backup coverage.
 
 ## Archived source-account metadata
 - Source GitHub repo: private `emh7snew-boop/8n-parallel-workflow-project`; one branch (`main`), 114 commit metadata records, two open Issues (Issue #2 has two comments), zero PRs, zero releases.
