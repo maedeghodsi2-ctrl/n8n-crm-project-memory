@@ -2,7 +2,7 @@
 
 - Live privilege probe execution 5640 confirms current credential CRM PostgreSQL - Local has SUPERUSER and BYPASSRLS, owns Inbox, can CREATE ROLE/DB/SCHEMA, and has DELETE/TRUNCATE as well as SELECT/INSERT/UPDATE. At least 12 inspected Phase 4 workflows bind it; all inactive.
 - New operational workflows must use a least-privilege runtime role. A separate SELECT-only audit role is also specified. Drafts are linked in the current-state and next-action docs.
-- Official n8n documentation confirms Crypto v2 HMAC uses the dedicated Crypto credential's Hmac Secret; V2 runtime source reads the crypto credential and calls createHmac. Exact documented parameters use SHA256 and HEX. The local node type extractor is incomplete, but the feature is supported in recorded host version 2.28.7.
+- Official n8n documentation confirms Crypto v2 HMAC uses the dedicated Crypto credential's Hmac Secret; V2 runtime source reads the crypto credential and calls createHmac. Exact documented parameters use SHA256 and HEX. The live operational `n8n_core` version was read-only rechecked as 2.45.7 on 2026-11-21; the local node type extractor is incomplete, so actual Crypto v2 credential binding and digest runtime remain unproven.
 - Inactive test workflow wnHmGQaXwn0Y2Lwp contains two synthetic reference vectors and is configured to save no execution data. It is not yet credential-bound or runtime-tested.
 
 ---
@@ -76,8 +76,8 @@ The only allowed outward check result is:
 ```
 
 Interpretation:
-- `clear`: HMAC computation succeeded, exact ledger query succeeded, all required keys are accessible, and zero active/unexpired rows matched.
-- `blocked`: one or more active/unexpired rows matched.
+- `clear`: HMAC computation succeeded, exact ledger query succeeded, all required keys are accessible, and zero active suppression rows matched. Data-retention deadlines are not used as consent or suppression expiry.
+- `blocked`: one or more active suppression rows matched, regardless of whether a data-retention deadline has passed.
 - `unavailable`: missing table, missing credential, malformed token/version, crypto error, query failure, ambiguous readback, missing required key version, or any uncertainty.
 - Only exact `clear` permits the corresponding stage to continue. Missing property, unknown state, `not_applicable`, synthetic fallback, or stale result is not clear.
 - For a `clear` result, `ledger_match_count` must be exactly zero.
@@ -126,7 +126,7 @@ Required internal order:
 1. Exactly one current Contact Permission row must be identified for the Business_ID, Customer_ID and SMS channel.
 2. Normalize `Recipient_Destination` to the same canonical Iranian E.164 format used inbound.
 3. Generate HMAC inside the PII-isolated resolver with the installation key.
-4. Query the business-local suppression ledger for exact (Business_ID, internal_stop, sms, key_version, token), active/effective/unexpired.
+4. Query the business-local suppression ledger for the exact (Business_ID, internal_stop, sms, key_version, token) where the suppression lifecycle is active and effective. Do not filter an active STOP out merely because `retain_until` has passed.
 5. Sanitize the response and return the safe `suppression_check` object only.
 
 The main workflow node `Verify Pre-Send Consent and Recipient` must require:
@@ -152,7 +152,7 @@ Required internal order:
 1. Re-read and verify exactly one current contact permission row.
 2. Canonicalize the destination to the exact E.164 format used inbound and at the primary gate. A local `09...` representation must not be hashed as a different identity; normalize it before HMAC or fail closed.
 3. Generate HMAC under the same fixed installation key/version.
-4. Query the exact active/unexpired suppression key.
+4. Query the exact active/effective suppression key. `retain_until` is a data-retention deadline, not an opt-out expiry.
 5. Return raw destination only when this JIT check is exactly `clear`; otherwise output no destination field at all.
 
 The Sender Adapter remains locked, inactive, and its Sandbox/Production POST nodes disabled. JIT clearance is not authorization to activate sending.
@@ -161,9 +161,27 @@ The Sender Adapter remains locked, inactive, and its Sandbox/Production POST nod
 
 - Initial release uses one fixed key version per installation; no rotation.
 - A future multi-version rotation must calculate and query every retained key version. Missing any retained key or an error at any version returns unavailable and blocks.
-- Do not retire a key while any active/unexpired suppression record requires it.
+- Do not retire a key while any active suppression record requires it, including a row whose data-retention deadline is under review.
 - Suspected key loss/compromise blocks dispatch until recovery/re-tokenization is separately proven.
 - Missing ledger, incomplete schema, missing readback, malformed HMAC, wrong business/scope, and ambiguous query all fail closed.
+
+## Suppression effectiveness versus data retention — required lifecycle gate
+
+The ledger's `retain_until` is a data-retention/purge deadline. It is **not** a consent grant, an opt-in event, or an automatic expiry of the user's STOP.
+
+- An active matching STOP remains blocking even when `retain_until` is at or before the current database time. A past retention deadline must never make the outbound lookup return `clear`.
+- If an active row is past its retention deadline but no approved reactivation/purge transition exists, return `unavailable` (and block dispatch) or `blocked`; do not ignore the row.
+- A future `expired` or `superseded` status must be set only by a separately approved lifecycle operation with authenticated actor, explicit evidence, idempotency and retention/hold checks. A timestamp alone cannot set these statuses.
+- A later `شروع`/opt-in may end suppression only through that approved reactivation process. It must not bypass, overwrite or delete the old STOP record merely because a new Contact Permission row appears.
+- A repeated STOP must not set `status='active'` while preserving a stale past `retain_until`. The upsert must atomically obtain the current approved retention rule and refresh the deadline, or fail closed if no active policy exists.
+- Until the owner approves a retention duration, clock start, legal/business basis, hold rules, reactivation semantics and deletion behavior, the physical ledger and purge lifecycle remain blocked. Do not invent an indefinite or finite period.
+
+Additional acceptance scenarios required before implementation (not yet executed):
+1. Active matching row with `retain_until <= database_now` never yields `clear`.
+2. A new STOP replay after a past retention deadline either refreshes `retain_until` from an approved policy atomically or fails closed; it cannot retain the stale deadline.
+3. Generic upsert cannot change `active` to `expired`/`superseded` or vice versa without the authorized lifecycle operation.
+4. A START/opt-in without the approved reactivation evidence leaves the previous STOP effective.
+5. Key retirement remains blocked while any active STOP row still depends on that version, irrespective of retention cleanup scheduling.
 
 ## Concurrency boundary
 
