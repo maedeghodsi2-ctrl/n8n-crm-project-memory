@@ -148,3 +148,31 @@ Reconnect Desktop Commander Remote Agent to the Windows host, then inspect the a
 - Current version after read-back: `44a7a866-d176-4722-8591-60cc3aece592`? (read-back exact version: `44a7a866-d176-4722-8591-60cc3aece592`).
 - Node count 2; active=false; activeVersionId=null.
 - No dblink extension is installed in `crm_state`; no target DB or application rows were modified.
+
+
+## 9. Definitive API-to-database version correlation — 2026-11-21
+
+### Execution 5635 — SUCCESS (read-only target lookup)
+
+- Immediately before the lookup, the live MCP n8n API reported diagnostic workflow draft version `10ec594e-1696-4168-968c-42a88598b00d`.
+- A read-only `dblink` query against `n8n_migration_test.public.workflow_entity`, filtered by exact diagnostic workflow ID `aZzUXoe9lZBk77sQ`, returned:
+  - `version_id = 591eeaf3-9c64-4271-b1da-e218605ab1b8`
+  - `updated_at = 2026-11-08T18:43:25.979Z`
+  - `active = false`
+- The database row did not contain the version just saved and read back through the live n8n API. This is direct version-level evidence that `n8n_migration_test` is **not the backing database currently used by the n8n API exposed in this session**.
+- This resolves the former ambiguity in section 8: the two live `n8n_runtime` sessions observed from `172.18.0.5` belong to a different runtime/service or otherwise separate persistence path. They must not be assumed to be the same instance as the MCP/Funnel API. The exact container mapping still requires host access.
+
+### Temporary diagnostic cleanup
+
+- Execution 5634: temporary `dblink` extension creation in `crm_state` — SUCCESS.
+- Execution 5635: one-row metadata lookup in `n8n_migration_test` — SUCCESS; no write to the target DB.
+- Execution 5636: `DROP EXTENSION IF EXISTS dblink` in `crm_state` — SUCCESS.
+- Execution 5638: final simple SELECT — SUCCESS; `dblink_installed=false`, `database_name=crm_state`, `database_user=crm_app`, PostgreSQL 17.11.
+- Diagnostic workflow final read-back: version `e60e3b28-3f30-49e2-9aba-aca4452faf49`, 2 nodes, `active=false`, `activeVersionId=null`, and query restored to simple SELECT-only connection metadata. No customer rows or target database rows were modified.
+
+### Remaining host identity check
+
+- Desktop Commander still reports no connected devices.
+- n8n credential search found no SSH credential. Node search returned no local Execute Command node; SSH node exists but no credential was found.
+- The remaining direct route is to connect Desktop Commander and map Docker IP `172.18.0.5` to its container, then inspect only non-secret DB type/database/host settings of the service behind local port 5678.
+- Do not migrate, restore, truncate or change either database until that runtime identity check and the backup/restore gate are complete.
