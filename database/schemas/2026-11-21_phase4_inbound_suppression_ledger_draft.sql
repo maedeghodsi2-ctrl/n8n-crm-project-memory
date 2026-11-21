@@ -1,17 +1,27 @@
 -- PHASE 4 — Business-local inbound suppression ledger
--- STATUS: DESIGN DRAFT ONLY. DO NOT RUN.
--- Creation is blocked until retention, key custody/recovery, and actual Crypto v2
--- HMAC runtime are approved and evidenced. This file contains no secret material.
+-- STATUS: DESIGN DRAFT ONLY — DO NOT RUN.
+-- Creation is blocked until full backup/restore, actual Crypto v2 HMAC runtime,
+-- key custody/recovery, and owner-approved retention/deletion policy are proven.
 --
--- One n8n workflow = one business installation. This table is local to that
--- installation's operational PostgreSQL database; it is NOT a multi-tenant
--- router or a cross-workflow/provider-wide suppression registry.
+-- One workflow installation = one business. This is not a multi-tenant router
+-- or a cross-business registry.
 --
--- Never add raw phone numbers, canonical mobile numbers, message text, or HMAC
--- input to this table. recipient_token is an HMAC-SHA256 HEX output only.
+-- recipient_token is HMAC-SHA256 HEX. Do not store raw phone, canonical mobile,
+-- provider line number, raw message text, or HMAC input in this table.
+-- destination_line_reference is the opaque Provider_Line_Reference from the
+-- unique verified inbound line row, never the provider's actual line number.
+
+DO $preflight$
+BEGIN
+  IF to_regnamespace('phase4_smsir') IS NULL THEN
+    RAISE EXCEPTION 'Required schema phase4_smsir does not exist';
+  END IF;
+END
+$preflight$;
 
 CREATE TABLE phase4_smsir.inbound_suppression_ledger (
-  business_id TEXT NOT NULL,
+  business_id TEXT NOT NULL
+    CHECK (NULLIF(BTRIM(business_id), '') IS NOT NULL),
   suppression_scope TEXT NOT NULL
     CHECK (suppression_scope = 'internal_stop'),
   channel TEXT NOT NULL
@@ -25,16 +35,18 @@ CREATE TABLE phase4_smsir.inbound_suppression_ledger (
     CHECK (status IN ('active', 'expired', 'superseded')),
   effective_at TIMESTAMPTZ NOT NULL DEFAULT now(),
 
-  -- Retention policy is not yet approved.
-  -- NULL means do not auto-expire; never interpret NULL as permission to send.
+  -- NULL = do not auto-expire. It never means that a send is permitted.
+  -- Do not populate this until retention has been explicitly approved.
   retain_until TIMESTAMPTZ,
 
-  source_provider TEXT NOT NULL DEFAULT 'SMS.ir'
-    CHECK (source_provider = 'SMS.ir'),
-  source_environment TEXT NOT NULL
-    CHECK (source_environment IN ('sandbox', 'production')),
-  first_provider_receive_id BIGINT NOT NULL CHECK (first_provider_receive_id > 0),
-  last_provider_receive_id BIGINT NOT NULL CHECK (last_provider_receive_id > 0),
+  provider_name TEXT NOT NULL DEFAULT 'SMS.ir'
+    CHECK (provider_name = 'SMS.ir'),
+  provider_environment TEXT NOT NULL
+    CHECK (provider_environment IN ('sandbox', 'production')),
+  first_provider_receive_id BIGINT NOT NULL
+    CHECK (first_provider_receive_id > 0),
+  last_provider_receive_id BIGINT NOT NULL
+    CHECK (last_provider_receive_id > 0),
   source_endpoint TEXT NOT NULL
     CHECK (source_endpoint IN ('latest', 'live', 'archive', 'manual_test')),
   destination_line_reference TEXT NOT NULL
@@ -51,7 +63,6 @@ CREATE TABLE phase4_smsir.inbound_suppression_ledger (
     recipient_token
   ),
 
-  CHECK (NULLIF(BTRIM(business_id), '') IS NOT NULL),
   CHECK (retain_until IS NULL OR retain_until > effective_at)
 );
 
@@ -60,23 +71,27 @@ CREATE INDEX inbound_suppression_ledger_active_lookup_idx
     (business_id, suppression_scope, channel, key_version, recipient_token)
   WHERE status = 'active';
 
--- Required write semantics (application-side design, NOT executed here):
--- INSERT ... ON CONFLICT (business_id, suppression_scope, channel, key_version, recipient_token)
+-- Application write semantics — design only, not executed here:
+-- INSERT ... ON CONFLICT
+--   (business_id, suppression_scope, channel, key_version, recipient_token)
 -- DO UPDATE SET
 --   status = 'active',
 --   last_provider_receive_id = EXCLUDED.last_provider_receive_id,
---   source_environment = EXCLUDED.source_environment,
+--   provider_environment = EXCLUDED.provider_environment,
+--   source_endpoint = EXCLUDED.source_endpoint,
 --   destination_line_reference = EXCLUDED.destination_line_reference,
 --   updated_at = now();
 --
--- The Processor must then SELECT the exact composite key and verify exactly
--- one active row before finalizing the claimed Inbox receipt as processed.
+-- Keep first_provider_receive_id unchanged on duplicate STOP replay.
+-- The Processor must read back the exact composite key and verify one active
+-- row before finalizing the claimed Inbox receipt as processed.
 --
--- Outbound lookup must fail closed:
---   active + effective_at <= now()
---   and (retain_until IS NULL OR retain_until > now())
--- => blocked. Missing table, missing row-readback certainty, key-version mismatch,
--- Crypto error, or lookup error => unavailable/blocked, NEVER "clear".
+-- Outbound lookup:
+--   active AND effective_at <= now()
+--   AND (retain_until IS NULL OR retain_until > now())
+-- means blocked. A missing table/row certainty, key mismatch, Crypto error,
+-- missing retained key, DB error, or ambiguous readback means unavailable
+-- and blocked — NEVER "clear".
 --
--- This table must not be created until the retention period and deletion/legal
--- policy have an explicit owner decision.
+-- Do not create this table until the retention period and deletion/legal
+-- policy has an explicit owner decision.
