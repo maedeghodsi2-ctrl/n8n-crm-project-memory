@@ -88,13 +88,27 @@ Candidate responsibilities below are logical intent only; exact JSON shapes and 
 
 | Section | Owner / purpose | Must not grant |
 |---|---|---|
+| `response_style_json` | Narrow conversational presentation settings; current V1 only supports optional Boolean `greeting_enabled`, `emoji_enabled`, `offer_help` | Arbitrary prompt/tone text, provider/channel permission, consent, template or send eligibility |
+| `enabled_domains_json` | Selection of up to 16 unique active platform capability-domain keys | Source existence, Connection/Binding, read permission, credential, workflow activation or Qdrant provisioning |
 | `domain_configs_json` | Business-specific domain behavior and bounded settings for supported capability domains | Workbook/tab selection, source permission, SQL/JS/formula execution |
+| `data_sources_json` | Optional stable logical aliases for backward compatibility/display; current V1 permits up to 16 aliases | Physical workbook/document/tab IDs, URL, principal, credential, access mode, columns, filters or authorization |
+
 | `field_mappings_json` | Logical Business field/concept → exact physical source field mapping for a verified source schema | Read permission, filters, External-AI, Qdrant, credentials |
 | `relation_rules_json` | Explicit Business-specific relation/join semantics between declared logical records/fields | Inferred joins, arbitrary query code, cross-tenant reads |
-| `business_policies_json` | Business-provided operational/answer policies after bounded validation | Contact consent, provider eligibility, SMS purpose/line permission, Outbox or dispatch authority |
+| `business_policies_json` | Narrow business contact windows/quiet hours and bounded frequency caps, only after their own nested schema and counter/time semantics are approved | Consent/START/STOP, legal or marketing permission, sender-line/recipient/provider eligibility, purpose/template approval, delivery entitlement, API credentials, source access, External-AI, Outbox or dispatch authority |
 | `indexer_configs_json` | Business/domain-specific projection/indexing configuration for a separately approved indexing consumer | Qdrant collection/URL/credential selection or Qdrant write permission |
 
-### 3.1 Domain Config
+### 3.1 Response Style, Enabled Domains and Data Sources — compatibility boundaries
+
+These three existing V1 sections must not be absorbed into the dynamic Data Analyzer feature set:
+
+- **Response Style:** M006 currently accepts only `schema_version='1.0'` plus optional Boolean `greeting_enabled`, `emoji_enabled` and `offer_help`. Omission is distinct from explicit false. The earlier Phase 4 boundary document leaves even these nested fields in DRAFT/OPEN pending approval; no free-form prompt, unrestricted tone instruction or provider permission may be added.
+- **Enabled Domains:** M006 currently accepts a `schema_version='1.0'` object with exactly `enabled_domains`; the array is capped at 16, duplicates are rejected, and each value must match the platform key format and an active row in `business_config_domain_catalog`. This remains feature selection only. It does not grant a source read, Connection/Binding, credential, deployment/activation, Qdrant or data-transfer permission.
+- **Data Sources:** M006 currently accepts a `schema_version='1.0'` alias object capped at 16. Each alias has exactly `source_type` and `source_name` strings, with length bounds; URL-like source names are rejected. These values are logical aliases only, never operational locators or authorizations. The earlier contract leaves whether this compatibility field remains needed OPEN; remove it only after legacy consumers are migrated and the owner approves.
+
+The Phase 4 JSON-boundary document is a **design draft, not owner approval**. It identifies Response Style, Domain Config, Data Sources, Business Policies, Field Mappings and Relation Rules as optional/open nested schemas until separately versioned, validated and approved. A parent Data_Dictionary `ACTIVE` or Crosswalk `MAPPED` label does not approve the nested schema. No respondent or LLM may create/write these control-plane sections.
+
+### 3.2 Domain Config
 
 Preserve the distinction:
 - M006 Config-settings schema: validates the *shape of configuration values*.
@@ -104,7 +118,7 @@ Preserve the distinction:
 
 A future version must support the nested/object/array shapes actually required by approved domain configs; it must not simply disable the current nested-value check globally. Each field/setting needs an exact type/length/depth/cardinality/enum/extension contract.
 
-### 3.2 Field Mappings
+### 3.3 Field Mappings
 
 The field-map section should describe:
 - exact logical domain/source alias from the pinned Business Config;
@@ -124,7 +138,7 @@ Rules:
 - new mapping/schema changes create a new immutable Config revision or immutable mapping artifact;
 - if only the mapping changes while physical schema is stable, re-verification/new Binding semantics must be defined by the C1/Data Analyzer contract rather than silently mutating the old Binding.
 
-### 3.3 Relation Rules
+### 3.4 Relation Rules
 
 Relations must be declarative and bounded:
 - identify the source and target logical domain/record type;
@@ -134,7 +148,7 @@ Relations must be declarative and bounded:
 - no SQL/JS/formula/custom executable predicates;
 - every physical source field used by a relation is still separately authorized by the Binding before read.
 
-### 3.4 Business Policies
+### 3.5 Business Policies
 
 Business policies may guide business-facing response behavior only after approval. They cannot override:
 - user/customer opt-out or provider-side suppression;
@@ -145,7 +159,7 @@ Business policies may guide business-facing response behavior only after approva
 
 Any policy key whose meaning belongs to a different authority plane must be rejected or kept outside this section.
 
-### 3.5 Indexer Config
+### 3.6 Indexer Config
 
 The canonical shared runtime contract says `indexer_configs` remains separate from `domain_configs` until its target ownership/schema is approved. Preserve that separation.
 
@@ -155,6 +169,19 @@ An indexer config may eventually identify approved logical/physical fields and p
 - read permission, External-AI disclosure and Qdrant projection/write permission are separate;
 - a field map or indexer config does not itself authorize source read or vector write;
 - C1 V1 creates no indexing worker or Qdrant permission.
+
+### 3.7 Intake, operator and Policy Admin ownership
+
+The V3 questionnaire mapping is conservative and does not grant technical/config authority:
+- Respondent answers remain business statements/preferences; the respondent cannot choose Business_ID, Config_Version, status, verifier, timestamp, workbook/tab/resource ID, credential or permission.
+- Q02/Q05 may inform an operator-reviewed open-text Business_Category; no fixed industry taxonomy/enum is inferred.
+- Q06 is input to operator capability recommendations, not direct `enabled_domains_json`, channel permission or workflow activation.
+- Q09 is only a preferred cap; if used, Policy Admin proposes the narrow Business_Policies value under an approved schema and the effective cap is the minimum across the business preference, platform policy, recipient consent and country/provider limits. The preference itself is not send permission.
+- Q10 is only a readiness statement; no file/link/source/credential or read permission is inferred.
+- `domain_configs_json`, `field_mappings_json` and `relation_rules_json` are operator/platform-owned and schema-gated; `business_policies_json` is Policy Admin-owned, not overwritten directly by respondent preferences.
+- `Price_Currency_Unit` remains an internal verified inventory/price-master fact and is not collected from respondent; it stays subject to the separate Package D evidence gate.
+
+The above source documents are design/mapping drafts and historical permission snapshots; they do not activate fields or grant Crosswalk access. Refresh Data_Dictionary/permission evidence before any future implementation.
 
 ## 4. Candidate additive contract strategy (no migration number assigned)
 
