@@ -364,6 +364,20 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 
 
 
+### 2026-11-21 — Phase 4 synthetic CI: HMAC key-version continuity model PASS
+
+- Claim: \`PH4-HMAC-KEY-VERSION-CONTINUITY-MODEL-2026-11-21\`, Issue #8 comment \`7061967146\`; completion evidence comment \`7062161379\`.
+- Added isolated files:
+  - \`tests/phase4_hmac_key_version_continuity_reference_model_v1.js\`, final blob \`11696d7623dee97f88b2e9c6d6b8616412da7cb0\`, commit \`5569d2669a27899e4282669496526c7f6f87dab6\`.
+  - \`.github/workflows/phase4-hmac-key-version-continuity-reference-model.yml\`, final blob \`936a54d2b7fd34cf459b136791a6c61023be57e6\`, correction commit \`c2b1c5fd5cb07d83eb021ed577f1e21582e41fb9\`.
+- GitHub Actions Run \`44899789715\` — success; Job \`136833077034\` — success; Node.js 22. The decoded log proves **11/11 scenarios, 26/26 assertions, zero failures**. Run: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44899789715
+- KV-01..KV-11 cover existing synthetic known-answer vectors, v1 input-format vs k1 key-label separation, k1 inbound/outbound matching, old active k1 blocking during k2 overlap, current k2 match, all-retained-key clear conditions, missing retained key, ledger read error, active STOP past retain_until, key retirement blocked while dependent rows exist, and policy/audit-gated retirement.
+- The accepted final run occurred after workflow concurrency-expression and assertion-count corrections. Log says synthetic keys/recipient strings only; secret/input/token values omitted; no n8n Crypto/runtime/workflow, database, provider or production evidence.
+- **Evidence limit:** PASS_SYNTHETIC_REFERENCE_MODEL_ONLY. It uses Node built-in crypto and public fixture keys; it does not validate n8n Crypto credential binding, production key custody, actual ledger SQL/query/upsert/readback, retention implementation or send gate. Actual Crypto harness remains inactive/uncredentialed/unexecuted.
+- No production key, real phone, credential, live workflow, DB, host/volume, provider, recipient or send state changed.
+
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
