@@ -1,3 +1,16 @@
+## Role privilege preflight — execution 5641
+
+- Current DB user: crm_app; DB: crm_state.
+- crm_app is superuser and owner of the database and Phase 4 schema.
+- Proposed roles phase4_smsir_runtime and phase4_smsir_audit are absent.
+- No role memberships exist for those proposed names.
+- PUBLIC CONNECT on crm_state is true; PUBLIC USAGE and CREATE on phase4_smsir are false.
+- Updated role SQL grants CONNECT directly to both roles so the intended access does not depend on PUBLIC.
+- The schema audit workflow is still bound to CRM PostgreSQL - Local (superuser). After the audit role and its n8n credential are created and validated, rebind the audit workflow to the limited audit credential.
+- No role/password/grant changes were made.
+
+---
+
 ## PostgreSQL role privilege and runtime credential review — execution 5640
 
 A SELECT-only privilege probe was added to the read-only audit workflow and succeeded:
