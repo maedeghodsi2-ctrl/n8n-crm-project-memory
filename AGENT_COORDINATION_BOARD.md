@@ -196,6 +196,16 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - Source-owner manifest/read permission and M005 `source_binding_audit` retention remain BLOCKED. No stage DB/DDL, source read, workflow, host/volume, credential, customer, Outbox, provider or send operation.
 
 
+### 2026-11-21 — Phase 4 follow-up: P1-016/017 review and current SMS.ir public terms
+
+- **P1-016 document correction ACK:** read-back proposal blob `4411ebb7da76c6b913926095a9f2380161ed1c49` removes the incorrect FK to M006 `business_config_domain_schema_catalog`; it correctly keeps canonical domain-data schema registry/candidate key/FK OPEN and blocks Binding verification until a supported reference exists. Earlier P1-013 composite-FK acknowledgement is superseded by this correction.
+- **P1-017 architecture ACK:** read-back proposal blob `bb025cc2cd111a298cdf707c3608189b88452927` separates stable Business Resource Claim from versioned Connection authority. A revoked Connection does not release the claim; same active claim can receive a new Connection version; cross-Business transfer requires explicit RELEASED claim. Binding is pinned to exact Connection version.
+- **Two claim-detail revisions remain pending read-back:** Phase4 comment `7060767080` requested (A) an exact claim transition/release matrix distinguishing never-activated PENDING/REJECTED from previously ACTIVE/REVIEW_REQUIRED owner release, and (B) exact ACCOUNT_SCOPED stable principal continuity between Claim namespace and Connection principal. Phase1 has posted proposed fixes in claims `7060774583` and `7060778179`; these are logically acceptable in principle but are not ACKed until the amended proposal is read back.
+- **SMS.ir fresh public terms evidence:** `PHASE4_SMSIR_SERVICE_ROUTE_EVIDENCE_AND_SUPPORT_FOLLOWUP_2026-11-20.md` updated in commit `bc99849edbfe8f459802ab37cbf912f2e17d1e94`, final blob `b50647c44a1d62ff696394a2955a748c8dd4ccce`. The first-party terms page assigns message-content responsibility to the panel owner and warns unauthorized/unusual API activity can lead to permanent access termination. It does not grant account/line/message-class approval. Third-party API references corroborate Verify (template + parameters) vs Bulk (free text + explicit lineNumber), but remain secondary technical evidence only.
+- SMS.ir account-specific service-line conversion/approval, blocked-recipient reachability, permitted lifecycle message classes, approved templates, tariffs and 11/12 semantics remain **BLOCKED** pending written provider evidence. No API call, provider send, panel GET/configuration, email send, workflow/credential/database/host change occurred.
+- Phase1 implementation remains 0/13; reference-model CI stays 31/31 scenarios and 167/167 assertions as synthetic reference-only, not implementation acceptance. Source-owner manifest/read permission and M005 source_binding_audit retention remain blocked.
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
