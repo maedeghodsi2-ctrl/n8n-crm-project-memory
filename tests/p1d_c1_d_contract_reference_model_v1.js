@@ -21,6 +21,12 @@ function intervalOverlaps(a, b) {
   return af <= bt && bf <= at;
 }
 
+function intervalContains(window, asOf) {
+  if (!window?.from || !window?.to || !asOf) return false;
+  const from = Date.parse(window.from), to = Date.parse(window.to), at = Date.parse(asOf);
+  return [from, to, at].every(Number.isFinite) && from <= at && at <= to;
+}
+
 function amountProblem(value, maxFractionDigits) {
   if (value === null || value === undefined || value === '') return 'price_missing';
   if (typeof value !== 'string' || !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value)) return 'invalid_amount';
@@ -37,8 +43,9 @@ function baseFixture() {
   return {
     context: {
       trusted_business_id: 'BIZ-A',
+      trusted_as_of: '2026-11-21T09:00:00.000Z',
       approved_price_domain: CANONICAL_PRICE_DOMAIN_FIXTURE,
-      requested_scope: { sku: 'SYNTH-SKU-1', variant: 'SYNTH-V1', location: 'SYNTH-LOC-1' }
+      requested_scope: { sku: 'SYNTH-SKU-1', variant: 'SYNTH-V1', location: 'SYNTH-LOC-1', effective_period: 'SYNTH-2026-H2' }
     },
     config: {
       revision_id: 'SYNTH-CONFIG-R1',
@@ -74,7 +81,7 @@ function baseFixture() {
       effective: evidenceInterval,
       freshness_valid: true,
       record_reference: 'SYNTH-RECORD-0001',
-      scope: { sku: 'SYNTH-SKU-1', variant: 'SYNTH-V1', location: 'SYNTH-LOC-1' },
+      scope: { sku: 'SYNTH-SKU-1', variant: 'SYNTH-V1', location: 'SYNTH-LOC-1', effective_period: 'SYNTH-2026-H2' },
       amount
     },
     caller: {},
@@ -135,7 +142,8 @@ function evaluateContract(f) {
   const evidenceWindow = { from: evidence.effective?.from, to: evidence.effective?.to };
   if (binding.status !== 'VERIFIED' || binding.enabled !== true ||
       !intervalOverlaps(bindingWindow, configWindow) || !intervalOverlaps(bindingWindow, evidenceWindow) ||
-      !intervalOverlaps(configWindow, evidenceWindow)) {
+      !intervalOverlaps(configWindow, evidenceWindow) ||
+      !intervalContains(bindingWindow, context.trusted_as_of)) {
     return reject('binding_not_usable');
   }
   if (evidence.unit_definition_id !== config.unit_definition_id || evidence.profile_hash !== config.profile_hash) {
@@ -211,7 +219,12 @@ for (const [suffix, mutate] of [
   ['pending', f => { f.binding.status = 'PENDING_VERIFICATION'; }],
   ['disabled', f => { f.binding.enabled = false; }],
   ['revoked', f => { f.binding.status = 'REVOKED'; }],
-  ['expired', f => { f.binding.effective = { from: '2024-01-01T00:00:00.000Z', to: '2024-12-31T00:00:00.000Z' }; }]
+  ['expired_with_overlapping_past_windows', f => {
+    const past = { from: '2024-01-01T00:00:00.000Z', to: '2024-12-31T23:59:59.999Z' };
+    f.binding.effective = { ...past };
+    f.config.effective = { ...past };
+    f.evidence.effective = { ...past };
+  }]
 ]) add('P1D-X03', 'binding_' + suffix, mutate, { fact: false, error: 'binding_not_usable' });
 // P1D-X04: immutable unit identity is derived from the pinned Config revision.
 add('P1D-X04', 'evidence_unit_definition_mismatch', f => { f.evidence.unit_definition_id = 'SYNTH-UNIT-OTHER'; }, { fact: false, error: 'unit_or_profile_mismatch' });
@@ -227,6 +240,9 @@ add('P1D-X06', 'config_binding_evidence_intervals_do_not_overlap', f => {
 add('P1D-X07', 'freshness_proof_missing', f => { delete f.evidence.freshness_valid; }, { fact: false, error: 'scope_or_freshness_unverified' });
 add('P1D-X07', 'item_sku_scope_missing', f => { delete f.evidence.scope.sku; }, { fact: false, error: 'scope_or_freshness_unverified' });
 add('P1D-X07', 'ambiguous_variant_scope', f => { f.evidence.scope.variant = ['SYNTH-V1', 'SYNTH-V2']; }, { fact: false, error: 'scope_or_freshness_unverified' });
+add('P1D-X07', 'effective_period_scope_missing', f => { delete f.evidence.scope.effective_period; }, { fact: false, error: 'scope_or_freshness_unverified' });
+add('P1D-X07', 'effective_period_scope_mismatch', f => { f.evidence.scope.effective_period = 'SYNTH-2026-H1'; }, { fact: false, error: 'scope_or_freshness_unverified' });
+add('P1D-X07', 'effective_period_scope_ambiguous', f => { f.evidence.scope.effective_period = ['SYNTH-2026-H1', 'SYNTH-2026-H2']; }, { fact: false, error: 'scope_or_freshness_unverified' });
 // P1D-X08: numeric zero differs from null/missing.
 add('P1D-X08', 'explicit_zero_is_preserved', f => {
   f.evidence.amount = '0.00';
@@ -241,7 +257,13 @@ add('P1D-X09', 'ambiguous_grouping_separator', f => { f.evidence.amount = '1,250
 add('P1D-X09', 'negative_ordinary_sale_amount', f => { f.evidence.amount = '-1.00'; }, { fact: false, error: 'invalid_amount' });
 add('P1D-X09', 'non_decimal_amount_syntax', f => { f.evidence.amount = '1e3'; }, { fact: false, error: 'invalid_amount' });
 // P1D-X10: writer cannot mutate the verified amount or denomination display.
-add('P1D-X10', 'writer_changes_locked_price_display', f => { f.writer.amount = '1299.00'; f.writer.locked_display = '1299.00 واحد-نمونه'; },
+add('P1D-X10', 'writer_changes_amount_only', f => { f.writer.amount = '1299.00'; },
+  { fact: true, error: 'writer_projection_mismatch', claimAllowed: false });
+add('P1D-X10', 'writer_changes_unit_definition_id_only', f => { f.writer.unit_definition_id = 'SYNTH-UNIT-OTHER'; },
+  { fact: true, error: 'writer_projection_mismatch', claimAllowed: false });
+add('P1D-X10', 'writer_changes_denomination_display_only', f => { f.writer.denomination_display = 'واحد-دیگر'; },
+  { fact: true, error: 'writer_projection_mismatch', claimAllowed: false });
+add('P1D-X10', 'writer_changes_locked_display_only', f => { f.writer.locked_display = 'مبلغ-دستکاری-شده'; },
   { fact: true, error: 'writer_projection_mismatch', claimAllowed: false });
 // P1D-X11: price and inventory/availability are independent facts.
 add('P1D-X11', 'valid_price_with_explicit_out_of_stock', f => { f.stock.status = 'out_of_stock'; },
