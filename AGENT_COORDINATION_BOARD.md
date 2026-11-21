@@ -335,6 +335,21 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 
 
 
+### 2026-11-21 — Phase 4 synthetic CI: fixed installation Business scope model PASS
+
+- **Claim:** \`PH4-BUSINESS-INSTALLATION-SCOPE-MODEL-2026-11-21\`, Issue #8 comments \`7061799036\` / completion \`7061901543\`.
+- Added isolated reference-model files:
+  - \`tests/phase4_business_installation_scope_reference_model_v1.js\`, final blob \`0914a1e611f6341c1bc72f3dc718be8140c469e2\`, commit \`367c675d4d2fc95929ba6672bbf82023c5ea4b84\`.
+  - \`.github/workflows/phase4-business-installation-scope-reference-model.yml\`, final blob \`c0e202369823fb54db305f59d239b93facabcfcc\`; concurrency-expression correction commit \`8dc397417741c5a523bfc4f7a6fe0cd3b770ab21\`.
+- **GitHub Actions:** Run \`44898923462\` (success), Job \`136830439026\` (success), Node.js 22. Log confirms **8/8 scenarios, 42/42 assertions, 0 failures**. Run: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44898923462
+- Coverage: BS-01..BS-07 plus BS-DEF-01 duplicate exact line-reference ambiguity. Cases cover exact line→installation Business match, cross-Business block, missing/blank/ambiguous fixed ID, multi-line same Business scope, untrusted override attempts, wrong Primary/JIT suppression Business ID/non-clear result, Inbox/Ledger wrong-scope rejection, and duplicate line ambiguity.
+- The first successful run exposed a one-assertion reporting-count issue; the report was fixed and the **final run** above is the accepted evidence.
+- Log flags: no I/O, no HMAC, no n8n workflow invocation, no database, no provider call, no raw phone/secret, no production evidence.
+- **Evidence limit:** PASS_SYNTHETIC_REFERENCE_MODEL_ONLY. This does not prove live Resolver implementation, protected Configured_Business_ID storage, actual line-registry contents, Crypto, Inbox/Ledger SQL, Primary/JIT/Adapter wiring or provider behavior. The live resolver still lacks the installation-ID comparison. Historic 27/27 resolver, 5/5 line-routing, 21/21 HMAC static model and earlier Phase1 test suites were not rerun.
+- No live workflow/node, line/config data, credentials, DB, host/volume, provider, recipient or send state changed.
+
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
