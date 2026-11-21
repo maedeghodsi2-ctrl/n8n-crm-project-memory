@@ -1,0 +1,270 @@
+# Phase 1 — Package B Dynamic Config Extension Gap and Versioned Artifact Design
+
+**Date:** 2026-11-21  
+**Operation:** P1-027  
+**Classification:** DOCS-ONLY / STATIC-M006-IMPLEMENTATION-READ / DESIGN RECOMMENDATION / NO_DDL  
+**Status:** TARGET CONTRACT PROPOSAL — PHASE 4 / OWNER REVIEW REQUIRED
+
+## 1. Executive result
+
+Package B already provides a sound immutable, tenant-scoped Config revision lifecycle. It does **not yet implement the full owner-directed Data Analyzer target**.
+
+The current M006 validator:
+- accepts only the bounded `business-config/v1` snapshot shape;
+- recognizes `business_policies_json`, `field_mappings_json`, and `relation_rules_json` as top-level keys but returns `unsupported_feature` when any is non-null;
+- does not include `indexer_configs_json` in the allowed top-level key list;
+- accepts `domain_configs_json` only as a shallow settings object whose keys must be listed in M006's Config-settings schema catalogue, and rejects nested object/array values.
+
+The historical owner-directed target is broader: one stable Config format, with Business-specific `domain_configs`, `field_mappings`, `relation_rules` and `indexer_configs` generated from the actual Business sources by a future Data Analyzer. CRM remains fully variable per Business; raw sources are not rewritten.
+
+**Recommendation:** keep M006 V1 behavior unchanged. Define an additive, explicitly versioned Config contract (candidate `business-config/v2`) with strict section-specific validators and a single immutable Config revision/hash as the source of truth. Data Analyzer output is only a proposal until deterministic validation and independent owner approval. Field mappings must remain separate from Source Binding permissions: a mapping never grants Read, Filter, External-AI, Qdrant or provider authority.
+
+This is a design recommendation only. It does not create a new Package B migration, alter M006, change the C1 proposal, or authorize actual source reads.
+
+## 2. Exact M006 facts (read-only source review)
+
+Source: `database/migrations/006_phase1_business_config_revision_engine.sql`  
+Blob SHA: `1fe94257d184a43d57248e64a00d302bbb67d17f`
+
+### 2.1 Existing immutable revision anchor
+
+`crm_control.business_config_revisions` already provides:
+- `business_id TEXT NOT NULL`;
+- immutable `revision_id`;
+- per-Business `revision_sequence` and `config_version`;
+- `schema_version='business-config/v1'`;
+- `config_snapshot JSONB` and database-generated SHA-256 `snapshot_hash`;
+- exact candidate key `UNIQUE(revision_id,business_id)`;
+- same-Business `previous_revision_id` / rollback-source references;
+- DRAFT → VALIDATED → APPROVED → ACTIVE → SUPERSEDED lifecycle, with CANCELLED/REJECTED terminal paths;
+- independent validator, approver and activator capabilities;
+- independent approval and activation actors;
+- one current ACTIVE revision pointer per Business and CAS-style pointer update;
+- audit and retention assignment.
+
+This is a strong existing anchor for one immutable Business-specific Config/mapping snapshot. A future response/Binding may pin the exact `(revision_id,business_id)` and `snapshot_hash`; a mutable current pointer must not change the snapshot halfway through an execution. The exact Binding FK/linkage must be separately reviewed against C1 before any DDL.
+
+### 2.2 Current validator envelope and bounds
+
+`validate_business_config_snapshot(jsonb)`:
+- requires an object;
+- rejects a serialized payload above 65,536 bytes;
+- rejects unknown top-level keys;
+- accepts only `schema_version='business-config/v1'`;
+- bounds enabled domains and Data Source aliases to 16;
+- requires domain keys to exist and be active in the platform-owned Domain Catalog;
+- limits response-style keys and their types;
+- treats Data Sources as logical aliases only and disallows URI-like locators.
+
+### 2.3 Domain Config is currently settings-only
+
+M006 `business_config_domain_schema_catalog` is keyed by `(domain_key,schema_version)`, but its payload is only `allowed_setting_keys text[]`. It validates the keys inside a Config `settings` object. It is not a source-record schema, source-field catalogue or permission registry.
+
+For `domain_configs_json`, the current validator:
+- expects `schema_version='1.0'`, a `domains` object, and per-domain `config_schema_version` + `settings`;
+- checks every settings key against `allowed_setting_keys`;
+- rejects nested JSON objects and arrays as `domain_setting_nested_value_not_allowed`.
+
+### 2.4 Other dynamic sections are currently closed
+
+The top-level key allowlist contains `business_policies_json`, `field_mappings_json` and `relation_rules_json`, but an explicit validator loop returns `unsupported_feature` for any non-null value in these sections.
+
+`indexer_configs_json` is not in the top-level allowlist and would currently fail as an unknown snapshot key.
+
+**Do not represent these sections as currently supported.** The current Config Engine is a validated V1 subset, not the completed Data Analyzer contract.
+
+## 3. Owner-directed target and section ownership
+
+The historical owner design (2026-08-29) states:
+- Core Workflow and Config format remain stable;
+- Business logic and Domain schema vary by Business;
+- CRM schema is fully variable by Business;
+- raw Product/Service/CRM sources remain unchanged;
+- Data Analyzer inspects each Business's actual sources and proposes Business-specific Config;
+- `domain_configs`, `field_mappings`, `relation_rules` and `indexer_configs` are Business-specific;
+- adapters map Business-specific raw structures into shared consumers.
+
+Candidate responsibilities below are logical intent only; exact JSON shapes and version identifiers still require approval.
+
+| Section | Owner / purpose | Must not grant |
+|---|---|---|
+| `domain_configs_json` | Business-specific domain behavior and bounded settings for supported capability domains | Workbook/tab selection, source permission, SQL/JS/formula execution |
+| `field_mappings_json` | Logical Business field/concept → exact physical source field mapping for a verified source schema | Read permission, filters, External-AI, Qdrant, credentials |
+| `relation_rules_json` | Explicit Business-specific relation/join semantics between declared logical records/fields | Inferred joins, arbitrary query code, cross-tenant reads |
+| `business_policies_json` | Business-provided operational/answer policies after bounded validation | Contact consent, provider eligibility, SMS purpose/line permission, Outbox or dispatch authority |
+| `indexer_configs_json` | Business/domain-specific projection/indexing configuration for a separately approved indexing consumer | Qdrant collection/URL/credential selection or Qdrant write permission |
+
+### 3.1 Domain Config
+
+Preserve the distinction:
+- M006 Config-settings schema: validates the *shape of configuration values*.
+- Physical Source Schema: exact workbook/tab columns and fingerprint for one Binding.
+- Canonical domain/interface meaning: shared consumer contract or Business-specific logical schema, still being reconciled in P1-026.
+- Business `domain_configs`: Business-specific behavior settings, not a source-row schema or read grant.
+
+A future version must support the nested/object/array shapes actually required by approved domain configs; it must not simply disable the current nested-value check globally. Each field/setting needs an exact type/length/depth/cardinality/enum/extension contract.
+
+### 3.2 Field Mappings
+
+The field-map section should describe:
+- exact logical domain/source alias from the pinned Business Config;
+- stable logical field/concept key;
+- exact physical source field key;
+- expected source type and canonical logical type;
+- null/missing/empty/zero/false semantics;
+- optional explicitly approved deterministic transform identifier (finite code-owned vocabulary only, not executable user text);
+- schema/mapping version and evidence from Data Analyzer/owner approval.
+
+Rules:
+- no fuzzy/case-insensitive/display-name mapping;
+- no LLM-created mapping authority;
+- no SQL, JavaScript, formula, prompt, arbitrary expression, endpoint, secret or credential selector;
+- source field must exist in the exact verified physical source schema/fingerprint;
+- requested field must separately be in the exact Binding VALUE/RECORD_ID permission; filter use also requires FILTER_ONLY/filter permission;
+- new mapping/schema changes create a new immutable Config revision or immutable mapping artifact;
+- if only the mapping changes while physical schema is stable, re-verification/new Binding semantics must be defined by the C1/Data Analyzer contract rather than silently mutating the old Binding.
+
+### 3.3 Relation Rules
+
+Relations must be declarative and bounded:
+- identify the source and target logical domain/record type;
+- use exact logical field keys and an explicitly supported relation type/cardinality;
+- validate both endpoints exist in the same Business's pinned mappings/schema artifacts;
+- no implicit join inference from similar labels;
+- no SQL/JS/formula/custom executable predicates;
+- every physical source field used by a relation is still separately authorized by the Binding before read.
+
+### 3.4 Business Policies
+
+Business policies may guide business-facing response behavior only after approval. They cannot override:
+- user/customer opt-out or provider-side suppression;
+- sender-line or recipient eligibility;
+- channel purpose or legal/provider restrictions;
+- Source Binding permissions;
+- response Guard, transaction/outbox gates or dispatch authorization.
+
+Any policy key whose meaning belongs to a different authority plane must be rejected or kept outside this section.
+
+### 3.5 Indexer Config
+
+The canonical shared runtime contract says `indexer_configs` remains separate from `domain_configs` until its target ownership/schema is approved. Preserve that separation.
+
+An indexer config may eventually identify approved logical/physical fields and projection behavior, but:
+- the exact tenant and Binding must be resolved server-side;
+- it cannot choose a Qdrant URL, collection, credential or tenant predicate;
+- read permission, External-AI disclosure and Qdrant projection/write permission are separate;
+- a field map or indexer config does not itself authorize source read or vector write;
+- C1 V1 creates no indexing worker or Qdrant permission.
+
+## 4. Candidate additive contract strategy (no migration number assigned)
+
+### 4.1 Preserve V1 exactly
+
+Do not relax or reinterpret `business-config/v1`. Its strict allowed keys, 64 KiB cap and current feature behavior remain stable for existing revisions/consumers.
+
+### 4.2 Add an explicitly versioned successor
+
+A future additive Package B change may support a new top-level schema contract such as `business-config/v2` (illustrative candidate, not approved). The validator dispatches by exact supported version:
+- V1 continues through the frozen V1 validator path;
+- V2 uses a distinct strict validator with explicit section schemas/version identifiers;
+- unknown versions fail closed;
+- no silent V1-to-V2 coercion or automatic migration of active revisions;
+- consumers declare supported versions and reject unsupported snapshots.
+
+Do not merely add new keys to the V1 allowlist while keeping the V1 version string if their nested semantics and required consumers change. Exact successor identifier (v2 versus a separately versioned envelope) remains an approval decision.
+
+### 4.3 Keep one immutable Config revision as the source of truth
+
+The recommended first implementation stores validated dynamic sections inside the same Business Config snapshot, provided the total size/depth/field counts remain bounded. The existing M006 revision/hash/approval lifecycle then protects the entire set as one immutable version.
+
+A separate versioned mapping artifact/catalogue is justified only if:
+- schema/field maps must have an independent lifecycle from Config revisions;
+- multiple Config revisions legitimately share the same immutable mapping artifact;
+- field-level version reuse, audit or compatibility needs cannot be met by pinning Config revision_id.
+
+If such an artifact is introduced, it needs exact same-Business candidate keys/FKs and a single authoritative writer. Do not store duplicate independently editable copies in Config JSON and another registry.
+
+### 4.4 Domain settings schema extension
+
+The existing `allowed_setting_keys` model can remain the minimal Config-settings owner for simple scalar settings. For nested/typed settings, Package B must choose one explicit versioned representation, for example:
+- extend the existing Config-settings catalogue additively with typed setting-definition metadata and bounded nested object rules; or
+- add a separate immutable Config-section/domain-settings schema document and deterministic validator.
+
+The current table must not be repurposed as a source-record data schema or a Source Binding permission registry. Option and physical key must be chosen with Phase 4 before DDL.
+
+### 4.5 Data Analyzer lifecycle
+
+The future workflow must be:
+1. start only after an exact owner-approved source manifest and explicit read permission exist for the exact Business/source/Binding;
+2. read only the approved source fields under the exact Source Reader capability; no broad worksheet/customer read;
+3. derive a candidate physical schema fingerprint and Business-specific mapping/config proposal;
+4. keep the Analyzer output DRAFT/proposal-only, bounded and provenance-linked; it has no authority to publish/activate;
+5. deterministic validator checks physical source, logical type/nullability, record IDs, mapping targets and relation endpoints;
+6. authorized human/platform review approves exact candidate/revision;
+7. immutable Config revision is validated, approved and pinned by hash;
+8. only an independently activated revision may be consumed; no Data Analyzer auto-activation.
+
+The Data Analyzer is not authorized or operationalized by this document. No source read is allowed under P1-027.
+
+## 5. Authority and resolver invariants
+
+Every consuming adapter must independently enforce:
+1. trusted Business_ID from accepted server/deployment context;
+2. exact active Config revision pinned for the execution;
+3. exact logical domain in the Platform Domain Catalog;
+4. exact Source Resource Claim / Connection / Binding state and same-Business relationship;
+5. exact physical source schema version/fingerprint;
+6. exact Business-specific mapping artifact/version;
+7. each requested physical field/operation/filter is explicitly granted by the Binding;
+8. finite row/page/size/depth/count limits and complete snapshot semantics;
+9. downstream disclosure/indexing permissions are independently checked by their respective consumers.
+
+A field map cannot promote a denied source field. A domain being enabled does not prove a source is connected. A relation rule cannot trigger an unapproved second-domain read. Indexer config cannot enable Qdrant. Business policy cannot grant provider/recipient consent. LLM output is never schema, mapping, tenant or permission authority.
+
+## 6. Synthetic acceptance outline (not executed)
+
+| ID | Condition | Expected result |
+|---|---|---|
+| PB-DYN-01 | Existing `business-config/v1` valid snapshot | Existing V1 behavior unchanged |
+| PB-DYN-02 | Unknown Config schema version | Reject as unsupported; no fallback |
+| PB-DYN-03 | V2 field_mappings section has unknown key/type/shape | Reject before approval |
+| PB-DYN-04 | Data Analyzer proposes field map for a source field absent from verified fingerprint | Reject/review_required; no source use |
+| PB-DYN-05 | Mapping contains a physical field lacking Binding Read permission | Deny; map does not grant Read |
+| PB-DYN-06 | Mapping is from another Business or another immutable revision | Reject exact same-Business/pinned revision mismatch |
+| PB-DYN-07 | Relation endpoint references undeclared logical field/domain | Reject; no inferred join/read |
+| PB-DYN-08 | Business policy tries to encode recipient/SMS consent or sender eligibility | Reject/separate authority; no messaging permission |
+| PB-DYN-09 | Indexer config selects arbitrary Qdrant collection/URL/credential | Reject before any Qdrant operation |
+| PB-DYN-10 | CRM Business A and Business B have different field sets | Accept each only under its own approved revision/mapping; no forced common field list |
+| PB-DYN-11 | Nested Domain Config contains unknown key or unbounded structure | Reject using exact section schema/limits |
+| PB-DYN-12 | Active revision is edited in place or mapping version changes without a new immutable revision | Reject lifecycle mutation |
+| PB-DYN-13 | Data Analyzer output lacks source fingerprint / authority provenance / owner approval | Keep DRAFT; no validation/activation/consumption |
+| PB-DYN-14 | Config maps a field into a filter role, but Binding lacks FILTER_ONLY grant | Deny filter use |
+| PB-DYN-15 | Dynamic section contains SQL, JS, formula, endpoint, prompt or secret | Reject unsupported executable/authority content |
+
+These are design cases only. No runner, SQL, CI, database or source operation was created or executed.
+
+## 7. Sequencing and unresolved decisions
+
+Before any implementation claim:
+1. Phase 4 / owner confirms exact semantics and allowed ownership for each dynamic section;
+2. agree V1 preservation + new schema-version compatibility behavior;
+3. decide typed nested Config-schema representation and whether M006 settings catalog is extended or a separate Config-schema contract is needed;
+4. define exact Business Config revision and Mapping artifact pin used by the Binding/response context;
+5. define Data Analyzer input/output provenance, permissions, draft/approval separation and compatibility/reverification behavior;
+6. assign a migration number only after reconciliation with candidate C1 migration sequencing; no Package B migration number is assigned here;
+7. produce additive migration/rollback, explicit runner/checksum/CI sequence and synthetic fixtures under a later separate implementation CLAIM;
+8. obtain all relevant owner/source/read, retention, role and stage approvals before runtime/source reads.
+
+The existing 48/48 MU/CG/CE decisions and 13-case C1↔D reference suite are not repeated by this proposal.
+
+## 8. Non-actions / evidence boundary
+
+This is a GitHub documentation/design review only.
+- No M006/M007/M008 or other migration/rollback was changed.
+- No C1 proposal or shared runtime baseline was changed.
+- No SQL, parser/CI, PostgreSQL connection, policy/role/grant or credential was created or used.
+- No Data Analyzer/source/Sheets/customer/price row was read.
+- No field-mapping/Config row, Source Binding, Qdrant point, n8n workflow, Docker/host/volume, Outbox or provider state was changed.
+- No live tenant or business data was used.
+
+**Status:** recommendation only. Package B V1 is unchanged; dynamic Data Analyzer sections remain unsupported by current M006 and require Phase 4 / owner approval before a separately claimed additive implementation.
