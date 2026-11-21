@@ -5425,3 +5425,14 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Host access: Desktop Commander still has no connected device; n8n credential search found no SSH credential; n8n node search did not expose local Execute Command (SSH node is present but no SSH credential).
 - No target DB writes, application row access, workflow activation, publishing, migrations, restore, customer reads, or provider sends.
 - Updated report: CRM_TAILSCALE_N8N_POSTGRES_ACCESS_CHECKPOINT_2026-11-21_FA.md.
+
+
+## 2026-11-21 — Host access alternatives rechecked
+
+- Rechecked Desktop Commander device inventory: **no connected devices**. No Windows host process, filesystem or Docker access is available through that connector in this session.
+- Searched the connected n8n node catalog for `Execute Command`: no `n8n-nodes-base.executeCommand` node was returned. This connector therefore does not provide an in-container shell route for inspecting the Docker host.
+- The n8n SSH node is available, but a read-only credential inventory found **zero SSH credentials**; no host address/credential was guessed or created.
+- Credential inventory: 41 credentials accessible overall, **0 Crypto credentials**. The connector exposes no credential-create operation, so the required disposable Crypto v2 credential cannot be provisioned through the current API tools.
+- Re-read the live PostgreSQL diagnostic workflow `aZzUXoe9lZBk77sQ`: inactive, 2 nodes, SELECT-only, version `e60e3b28-3f30-49e2-9aba-aca4452faf49`; its query confirms `dblink(text,text)` is absent. Phase 4 schema/truth-table audit `2kRpcbVnRpxO6ncD` remains inactive, 2 nodes, SELECT-only, version `69299fa8-0278-4cab-b446-27c0505be8ea`; existing PostgreSQL expression rehearsal remains 15/15.
+- No workflow graph, credential, database, host file, provider setting or send path was changed. No backup/restore, HMAC runtime, migration or provider request was run.
+- Next action remains: connect the Windows Desktop Commander agent (run `npx @wonderwhy-er/desktop-commander@latest remote` and complete device registration at `https://mcp.desktopcommander.app/`), then execute the existing read-only backup preflight and plan the consistent backup/isolated restore. Do not apply the HMAC migration or create the ledger before the backup/restore, Crypto runtime, key custody and retention gates pass.
