@@ -8,7 +8,7 @@ This addendum supersedes the earlier uncertainty about whether HMAC exposes a Va
 - HMAC Type supports SHA256; Property Name selects the output JSON property; Encoding supports HEX.
 - Official Crypto credential documentation identifies Hmac Secret as the credential field used by the HMAC action.
 - n8n 2.22.5 release notes explicitly state Crypto v2 moved Hmac Secret out of node parameters into a dedicated Crypto credential. The legacy V1 text parameter named secret is not the V2 design.
-- Expected test-node shape once UI/runtime access returns: Action=HMAC; Binary File=false; Value = {{$json.hmac_input}}; Type=SHA256; Property Name=recipient_token; Encoding=HEX; credential type=Crypto. The exact UI label/name and serialized parameter values must be read back from the installed instance before accepting the node.
+- Expected test-node shape once UI/runtime access returns: Action=HMAC; Binary File=false; Value = expression referencing the temporary hmac_input field (for example, the n8n expression form ={{$json.hmac_input}}); Type=SHA256; Property Name=recipient_token; Encoding=HEX; credential type=Crypto. The exact UI label/name and serialized parameter values must be read back from the installed instance before accepting the node.
 - The prior MCP-generated schema omission of HMAC value is a metadata/schema-extraction gap relative to the official docs, not evidence that the actual v2 node lacks the field. Runtime and credential binding remain unproven locally.
 
 Official sources:
