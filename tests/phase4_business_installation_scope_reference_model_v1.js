@@ -289,4 +289,5 @@ const report = {
 };
 
 same(report.scenarios_passed, report.scenarios_total, 'all scenarios must pass');
+report.assertions_total = assertionCount;
 console.log(JSON.stringify(report, null, 2));
