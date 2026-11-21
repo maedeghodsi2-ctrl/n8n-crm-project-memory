@@ -6,7 +6,7 @@ param(
 )
 
 # Read-only Phase 4 n8n recovery preflight.
-# This script never prints or copies N8N_ENCRYPTION_KEY or config.encryptionKey.
+# Secret values are inspected only inside the container for presence checks; they are never emitted, exported, or copied to host output.
 # It does not stop/restart containers, mount volumes, create files, or change settings.
 $ErrorActionPreference = "Stop"
 
@@ -65,7 +65,7 @@ $mountName = if ($inspectParts.Count -ge 3 -and $inspectParts[2]) { $inspectPart
 $mountDestination = if ($inspectParts.Count -ge 4 -and $inspectParts[3]) { $inspectParts[3] } else { "UNAVAILABLE" }
 
 # Evaluate the environment variable only inside the container and return a boolean token.
-# The secret is never returned to PowerShell.
+# Only a fixed presence token is returned to PowerShell; the secret value is never returned.
 $envCheck = 'if [ -n "${N8N_ENCRYPTION_KEY:-}" ]; then printf "ENV_KEY_PRESENT"; else printf "ENV_KEY_ABSENT"; fi'
 $envCheckOutput = & $docker.Source exec $ContainerName sh -lc $envCheck 2>$null
 $envKeyPresent = ($LASTEXITCODE -eq 0 -and $envCheckOutput -eq "ENV_KEY_PRESENT")
