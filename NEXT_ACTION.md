@@ -1,3 +1,23 @@
+## PHASE 4 — Role preflight and HMAC harness fixture confirmed — 2026-11-21
+
+Completed:
+- Read-only role preflight execution 5641: proposed runtime/audit roles absent, current crm_app is superuser/database/schema owner, PUBLIC CONNECT true but PUBLIC schema usage/create false.
+- Updated role SQL draft to grant CONNECT directly to both proposed roles.
+- Independently recomputed both public synthetic HMAC-SHA256 vectors; both expected digests match exactly. Actual n8n HMAC still untested.
+- No role, grant, password, DB schema or credential changed.
+
+Remaining:
+1. Full host backup + isolated restore.
+2. Create runtime and audit roles with secure out-of-band passwords; create n8n credentials; validate least privilege.
+3. Rebind schema audit to the read-only audit credential (currently it uses the superuser credential).
+4. Create disposable Crypto credential from harness document, attach to wnHmGQaXwn0Y2Lwp, execute once, delete the disposable credential.
+5. Owner-approved key custody/recovery and retention policy.
+6. Then implement migration/ledger/operational processor and two outbound suppression checks.
+
+Do not activate workflows or enable provider POSTs.
+
+---
+
 ## PHASE 4 — Immediate next security gates — 2026-11-21
 
 1. Host gate: connect Desktop Commander to the Windows host; run backup preflight and prove full .n8n volume backup + isolated restore.
