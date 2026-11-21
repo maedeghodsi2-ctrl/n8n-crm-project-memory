@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: phase4-business-installation-scope-reference-model-\${{ github.ref }}
+  group: phase4-business-installation-scope-reference-model-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
