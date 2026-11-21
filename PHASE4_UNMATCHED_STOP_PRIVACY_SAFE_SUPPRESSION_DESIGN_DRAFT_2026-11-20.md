@@ -519,13 +519,23 @@ The current Resolver normalization is accepted for the synthetic contract. Do no
 # Phase 4 — Privacy-safe unmatched STOP suppression design draft
 
 ## Architecture clarification — one workflow per business (supersedes any multi-business interpretation)
+### Single-Business installation identity guard
+
+The design is strictly one workflow installation per Business. The immutable trusted Configured_Business_ID comes from owner-approved installation configuration; it is not discovered from the sender, provider payload, line registry, customer match or model output.
+
+The current read-only Resolver source does not yet enforce this equality: Resolve Unique Verified Inbound Business Line accepts any single verified line row with a non-empty Business_ID and returns that value. Therefore the current source does not prove the single-Business invariant even though the architecture document states it.
+
+Before an inbound line can resolve as unique, require the line row's Business_ID to equal the immutable Configured_Business_ID. A mismatch, missing setting or ambiguous config must fail closed before HMAC generation and before an actionable Inbox receipt. The fixed ID must then be used consistently by command config, Inbox, Ledger, Primary, JIT and Sender Adapter. The line row may supply only its validated opaque line reference, not authority to override the installation tenant.
+
+This guard is not implemented in the current workflow and no line-registry data was inspected during the audit.
+
 
 Each deployed Phase 4 workflow belongs to **one business only**. The business has its own workflow, its own Google Drive account/storage connection, and its own manual initial setup. During that setup, one fixed `Business_ID` and that installation's SMS.ir line/configuration are recorded.
 
 Runtime behavior must therefore be simple:
 - The workflow never searches across businesses, selects a tenant, or asks which business a customer belongs to.
 - A customer is handled only inside the one business workflow and storage account in which the workflow was deployed.
-- The fixed `Business_ID` is installation configuration, not a per-message discovery result. Inbound line validation checks the message against that installation's registered line; it is not a cross-business routing mechanism.
+- The fixed `Business_ID` is immutable installation configuration, not a per-message discovery result. Inbound line validation must explicitly require every eligible line row's `Business_ID` to equal that fixed setting; merely returning the line row's own `Business_ID` does not enforce the one-Business boundary.
 - Internal STOP suppression is scoped to this one deployment/business. Outbound lookup uses the same fixed installation identity.
 - Do not build cross-business token comparison, multi-tenant routing, a provider-wide suppression namespace, or extra tenant-resolution layers unless the owner explicitly changes this architecture.
 
@@ -686,6 +696,9 @@ The exact retention duration, who can read/manage the credential, and global-vs-
 - Exact `شروع` cannot clear suppression without the approved reactivation process.
 - Missing/invalid line mapping does not guess a business.
 - Missing HMAC credential, missing key-version support, Crypto node failure and suppression-table read error all fail closed.
+- A verified inbound line whose Business_ID differs from the fixed installation Business_ID is blocked before HMAC generation and does not create an actionable Inbox receipt.
+- Two different lines with the same fixed Business_ID share that Business suppression scope; a line row or caller cannot override the configured ID.
+- Primary/JIT suppression evidence for a different Business_ID blocks before Attempt creation or destination release.
 - Raw phone, raw message text, HMAC secret and destination-line number are absent from persisted rows, workflow outputs and test execution evidence.
 - Rotation test proves lookups remain effective for every non-expired key version.
 
