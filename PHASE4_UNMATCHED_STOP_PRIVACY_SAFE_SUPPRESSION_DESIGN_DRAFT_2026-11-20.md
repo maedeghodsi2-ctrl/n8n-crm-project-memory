@@ -1,3 +1,63 @@
+## Exact inbound unmatched-STOP hand-off and Processor boundary — live graph readback 2026-11-21
+
+This section records the verified gap between classification, Inbox insertion, claiming and the current synthetic Processor.
+
+### Resolver output and HMAC insertion point
+
+The inactive Resolver `KVcYjDlzmSp90ebx` currently strictly normalizes the inbound mobile, validates this installation's own destination line, resolves any Contact Permission match, and classifies exact unmatched `توقف` as:
+- `status=stop_unmatched_sender_suppression`
+- `action=no_customer_mutation`
+- `command_code=stop_internal_opt_out`
+- fixed installation `business_id` retained from the unique verified inbound line
+- `customer_id=null`, `recipient_reference=null`.
+
+No token/scope/key version is currently emitted. Add temporary HMAC input only in the final Resolver eligibility Code node, where `normalized_mobile` is still available in memory, and only when sender format, Receive ID, destination line and fixed Business_ID are valid. Then Crypto v2 HMAC SHA256/HEX with this workflow's dedicated credential, immediately followed by an allowlist sanitizer. Only `recipient_token`, `suppression_scope`, `key_version` and safe opaque metadata leave the Resolver; no phone, destination line number or HMAC input. Preserve current no-execution-data settings: success/error saving none, progress false, manual execution false.
+
+### Inbox Builder currently blocks unmatched STOP
+
+The inactive Intake `pTxJ40js8cVlNUTb` executes Resolver, then `Build PII-Minimized Idempotent Inbox Record`, then an atomic PostgreSQL insert. The Builder's allowed command set already includes `stop_internal_opt_out`, but its actionable status set excludes `stop_unmatched_sender_suppression`. Consequently it writes this receipt with `processing_status=blocked`, not `received`.
+
+The Atomic Claim workflow only claims `received`, `failed_retryable`, or expired `classified` leases; it cannot claim `blocked`. This is currently fail-closed, but means token creation alone would not make unmatched STOP durable.
+
+After the token handoff exists, the Builder may set unmatched STOP to `received` only if every condition is true:
+- exact `stop_unmatched_sender_suppression` status and command `stop_internal_opt_out`;
+- fixed installation Business_ID present;
+- Customer_ID and sender_reference both NULL;
+- `suppression_scope=internal_stop`;
+- `recipient_token` is lowercase 64-character SHA256 HEX;
+- `key_version` non-empty;
+- destination line is uniquely verified and represented only by opaque line reference.
+Otherwise retain `blocked` with a specific error such as `unmatched_stop_suppression_token_missing_or_invalid`.
+
+### PostgreSQL Inbox schema extension
+
+The existing `phase4_smsir.inbound_receipt_ledger` contract has a primary key on provider + environment + receive ID, nullable sender reference, fixed Business_ID/customer evidence columns, claim-token/lease columns, command vocabulary already updated to START/STOP/11/12, and statuses `received/classified/processed/blocked/failed_retryable/failed_terminal`. Its setup verification asserts there are no raw message-body or phone-number columns.
+
+Add explicit columns `suppression_scope`, `recipient_token`, `key_version`; update the Intake insert SQL and the claimed-row readback SQL. Never overload `sender_reference`; for an unknown sender it remains NULL. Do not persist raw phone, message body, destination-line number, HMAC input or secret.
+
+### Current Processor is not an operational worker
+
+`FBj2RpyGHzu9bnmT` is explicitly named **Synthetic Acceptance Only — Not Live**. Its request validator accepts only five fixed synthetic Receive IDs and its caller policy only allows the acceptance harness `aU3vPUFBROQ6hmuY`. After claiming, it proceeds directly to `Read Current Contact Permission`, which cannot process a row with null Customer_ID / sender_reference.
+
+Do not relax that synthetic allowlist or its identity checks. A separately controlled operational Processor is required. Its unmatched-stop branch must execute after a valid active claim and before Contact Permission read; verify null customer/reference plus fixed Business_ID and token fields; upsert the business-local suppression ledger idempotently; read back the exact row and verify token/scope/version/source Receive ID; then finalize the receipt under the same active claim. Persistence/readback failure must not finalize as processed. The known-contact path remains unchanged.
+
+### Current privacy settings
+
+Resolver, Intake, Atomic Claim, Synthetic Processor and Contact Permission Resolver currently have progress saving disabled and success/error execution-data saving set to none. Preserve those settings around Crypto nodes. Ephemeral Recipient Resolver has success/error data saving none and progress false; manual execution saving is enabled, so keep its tests on synthetic non-phone fixtures only.
+
+### Current state
+
+- Unknown STOP recognition: PASS.
+- HMAC token creation: NOT IMPLEMENTED.
+- Inbox handoff/claimability: CURRENTLY BLOCKED BY DESIGN.
+- Operational no-customer Processor: NOT IMPLEMENTED.
+- Durable ledger and two outbound checks: NOT IMPLEMENTED.
+- Customer dispatch: BLOCKED.
+
+No workflow, table, SQL object or credential changed during this graph inspection.
+
+---
+
 ## Inbound HMAC data path and operational processor boundary — verified graph readback 2026-11-21
 
 ### Current inbound Resolver behavior
