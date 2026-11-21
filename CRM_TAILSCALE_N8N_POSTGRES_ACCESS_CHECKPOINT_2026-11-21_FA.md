@@ -124,3 +124,27 @@ This section supersedes the earlier "NOT_TESTED" statement in sections 4–5 abo
 ### Next action
 
 Reconnect Desktop Commander Remote Agent to the Windows host, then inspect the active n8n container's effective database type/database name and Compose/volume configuration without printing passwords or encryption-key values. This is now the only reliable way to establish whether the live n8n process is still on SQLite or has switched to `n8n_migration_test`. Do not import, restore, drop, truncate or modify `n8n_migration_test` until that runtime binding is confirmed.
+
+
+## 8. Live PostgreSQL runtime-session evidence — 2026-11-21
+
+### Execution 5632 — SUCCESS
+
+- The diagnostic workflow queried only metadata from `pg_stat_activity` (no SQL text or application rows).
+- It observed **two idle PostgreSQL client sessions** connected to database `n8n_migration_test` under role `n8n_runtime`.
+- Both sessions originated from Docker address `172.18.0.5/32`; backend type was `client backend`.
+- The diagnostic connection itself was `crm_state` / `crm_app` on server `172.18.0.4/32`, PostgreSQL 17.11. dblink was false/not installed.
+- This is direct evidence that an n8n-named runtime role has live connections to `n8n_migration_test` on this PostgreSQL server. It upgrades the earlier evidence from "database populated" to "a running service is connected to the target database".
+
+### Reconciliation remains open
+
+- This does **not yet prove** that the two `n8n_runtime` sessions belong to the exact same n8n instance exposed by the MCP API/Funnel. The MCP-visible instance still shows Answer Core Pilot ID `SOCV6GS0ZXJKUJTj`, which is absent from the target `workflow_entity` query; the diagnostic workflow version in SQL also remains behind the live MCP version.
+- Therefore there may be two n8n instances/containers, a second runtime, a connection pool for a separate service, or an API/database routing mismatch. Do not conclude either that the target is unused or that it is the only live database until the Docker container/IP and runtime endpoint are mapped.
+- The decisive remaining check is to identify which container owns `172.18.0.5`, inspect the effective database settings of the container behind local port 5678, and compare its base URL/API identity with the MCP connection. Desktop Commander remains disconnected, so host-level mapping is not yet available.
+
+### Diagnostic workflow restored
+
+- Workflow `CRM PostgreSQL Credential Smoke Test` was returned to a simple SELECT-only connection query.
+- Current version after read-back: `44a7a866-d176-4722-8591-60cc3ae592`? (read-back exact version: `44a7a866-d176-4722-8591-60cc3ae592`).
+- Node count 2; active=false; activeVersionId=null.
+- No dblink extension is installed in `crm_state`; no target DB or application rows were modified.
