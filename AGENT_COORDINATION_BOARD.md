@@ -298,6 +298,16 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - **No mutation:** no M006/M007/M008/C1, SQL/migration/rollback, DB/parser/CI, roles/grants/credentials, Source/Sheets/Qdrant, n8n/workflow, Docker/host/volume, customer/price, Outbox, SMS/provider or dispatch state changed. No source reads, Data Analyzer runtime, Config V2 or live business data used.
 
 
+### 2026-11-21 — Phase 4 read-only SMS.ir public terms / Pattern audit
+
+- Official SMS.ir terms page read: https://sms.ir/terms-and-conditions/. It assigns responsibility for message content to the panel owner, identifies SMS.ir as technical intermediary, prohibits specified content and warns that abnormal/unauthorized API activity can result in permanent API access termination.
+- Official REST API / programmer / OTP pages linked from SMS.ir timed out in this review environment; do not claim they were reviewed or infer account-specific policy from them.
+- Independent, explicitly unofficial GitHub mirrors describe POST /v1/send/verify with numeric templateId + named #NAME# parameters; one mirror states a 25-character parameter value maximum and that Verify line selection is template-owned. A separate SDK describes bulk free-text as a different route using lineNumber. These are integration clues only, not provider approval.
+- Provider account/line-specific facts remain OPEN: whether Pattern/Verify is OTP-only or eligible for approved service/lifecycle reminders, content/marketing classification, exact template/parameter count and lengths, line binding, blacklist eligibility, opt-out rules, tariff/segment, sandbox-vs-production, and template approval lifecycle.
+- Phase4 release boundary: never treat Pattern approval as a blanket transactional/service classification or blacklist bypass. No runtime free-form/LLM body may be substituted into an approved pattern. Exact internal commands remain Persian شروع (opt-in) and توقف (internal opt-out); external carrier 11/12 remain separate.
+- Issue #8 audit comment: 7061546822. No portal/API request, template creation, credential access, test send, workflow run, provider config change, recipient lookup or POST activation occurred. All Phase4 flows remain inactive and sender POST nodes disabled.
+
+
 
 ## Open cross-phase questions
 
