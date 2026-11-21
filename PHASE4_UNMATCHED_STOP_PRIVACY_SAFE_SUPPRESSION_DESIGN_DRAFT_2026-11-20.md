@@ -1,3 +1,15 @@
+## Follow-up static checks and Sender Adapter privacy confirmation — 2026-11-21
+
+- Rechecked the saved E.164 normalizer with 10 synthetic inputs: canonical +98, 00-prefixed international, country code without plus, national 09, national 9, Persian digits, Arabic digits, and three invalid forms. 10/10 returned the expected canonical +98 output or rejection.
+- Rechecked the Inbox token-row invariant with 10 synthetic rows: all-NULL legacy tuple, valid unmatched STOP, missing token, missing key version, malformed token, wrong command, missing business, missing opaque line reference, attached customer identity, and attached sender reference. 10/10 expected outcomes.
+- These are local logical checks, not n8n executions or PostgreSQL parse/application tests.
+- Sender Adapter zYwfMU6WC4HgqDc2 was inspected read-only: inactive; saveExecutionProgress=false, saveManualExecutions=false, saveDataErrorExecution=none, saveDataSuccessExecution=none; Sandbox and Production HTTP POST nodes are both disabled; caller allowlist is restricted to main workflow 4WbjLyw6AWo229Ym. No adapter changes required.
+- After the privacy settings update, the Ephemeral SMS Recipient Resolver tMvw55ND8RGM1Uh2 was confirmed inactive with manual, success, error and progress execution-data retention disabled. No tests rerun because the change affected settings only.
+- The main flow's Operational Message Attempt contains Consent_Record_ID and Recipient_Reference, but no raw destination; the raw destination is resolved only inside the locked sender/ephemeral boundary immediately before dispatch. The JIT suppression lookup must remain inside that boundary before the raw destination leaves the ephemeral resolver.
+- No SQL execution, credential creation, activation, or SMS/provider API call occurred.
+
+---
+
 ## Live graph / PostgreSQL contract verification — 2026-11-21
 
 ### Actual Inbox schema verified from the existing setup workflow
