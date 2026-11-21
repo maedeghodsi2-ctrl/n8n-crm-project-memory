@@ -1,3 +1,15 @@
+## PHASE 4 — Exact SQLite backup/restore gate — 2026-11-21
+
+- Current n8n official Backup and Restore documentation confirms that for default SQLite, the complete instance backup is the full .n8n user folder containing both `config` (credential encryption key) and the SQLite DB. If filesystem binary/execution storage is used, that data is in the same folder.
+- For Docker, .n8n is the named volume mounted at `/home/node/.n8n`. The current recorded volume is `automation_project_n8n_storage`, container `n8n_core`, last confirmed n8n version 2.28.7, SQLite.
+- n8n must be stopped before copying the SQLite .n8n folder, unless a consistent SQLite snapshot method is used. Do not stop the live instance without a planned maintenance window.
+- CLI `--backup` workflow/credential exports omit users/roles, executions/logs, variables and instance settings including the encryption key. They are not a full instance backup.
+- Prior backup folder `D:\\n8n_backups\\n8n_20261101_214814` is recorded as containing an image archive and rollback image tag. A complete, consistent snapshot of the named n8n volume including `config` and `database.sqlite` has not been evidenced; full restore remains UNVERIFIED.
+- No host access is currently available to inspect the backup or run an isolated restore test. No key value has been read. No HMAC credential was created.
+- Source: https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore/
+
+---
+
 ## PHASE 4 — Official Crypto v2 contract and n8n backup-recovery requirements — 2026-11-20
 
 - Official n8n docs confirm Crypto v2 HMAC has a Value input (when Binary File is off), Type SHA256, Property Name output, and HEX encoding; its credential uses the dedicated Hmac Secret field. n8n 2.22.5 release notes confirm secret moved out of node parameters into Crypto credentials. The prior local generated-schema omission of HMAC value is not authoritative against the official docs.
