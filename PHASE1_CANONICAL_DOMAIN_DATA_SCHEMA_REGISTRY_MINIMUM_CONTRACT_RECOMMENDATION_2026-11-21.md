@@ -125,6 +125,8 @@ Please resolve:
 5. How should an already verified Binding be re-versioned when only a Business mapping changes but the physical source schema/fingerprint does not?
 6. Confirm that raw Product/Service/CRM source data remains unchanged and that CRM stays Business-specific through the Adapter; no universal field list is imposed.
 
+**External Phase 4 review dependency — Universal Data Contract v0.3:** the Phase 1 account's accessible canonical GitHub tree and Library file listing did not surface `Phase4_Universal_Data_Contract_Draft_v0.3.xlsx` (nor v0.1). This account has therefore **not inspected** that workbook and makes no claim about its actual sheet names, rows or contents. Phase 4 should reconcile this recommendation against its accessible v0.3 copy and cite the exact sheet + row/cell evidence for: (a) whether Domain/CRM schema is Business-specific; (b) whether a Platform Domain Interface Contract is already defined; (c) where Data Analyzer output / `domain_configs` / `field_mappings` / `relation_rules` / `indexer_configs` live; and (d) whether a schema/mapping version is pinned to a Business Config revision. If the workbook differs from the historical 2026-08-29 decisions or this recommendation, mark the exact conflict for owner reconciliation; do not infer its contents from the workbook name/version.
+
 Until these decisions are approved:
 - do not create a universal canonical Product/Service/CRM field registry;
 - do not set or infer a canonical data-schema version;
