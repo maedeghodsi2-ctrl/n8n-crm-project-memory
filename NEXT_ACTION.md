@@ -1,3 +1,21 @@
+## PHASE 4 — Immediate next security gates — 2026-11-21
+
+1. Host gate: connect Desktop Commander to the Windows host; run backup preflight and prove full .n8n volume backup + isolated restore.
+2. PostgreSQL role separation: current "CRM PostgreSQL - Local" is SUPERUSER and BYPASSRLS, owns Inbox and can CREATE ROLE/DB/SCHEMA and DELETE/TRUNCATE. At least 12 Phase 4 workflows bind it, all inspected inactive. Do not use it in a new operational worker.
+3. After backup/restore, create phase4_smsir_runtime and phase4_smsir_audit roles with separate out-of-band passwords; create matching n8n credentials and verify least-privilege behavior. Use role plan file database/roles/2026-11-21_phase4_postgres_least_privilege_roles_draft.sql. Rebind only after inspection.
+4. Crypto gate: official n8n docs confirm Crypto v2 HMAC uses Crypto credential field Hmac Secret; local TypeScript extractor is incomplete. Create the disposable synthetic credential specified in PHASE4_CRYPTO_V2_HMAC_SYNTHETIC_HARNESS_2026-11-21.md, attach to workflow wnHmGQaXwn0Y2Lwp, run two exact HMAC vectors, then delete the test credential. Harness saves no execution data and remains inactive.
+5. Owner-approved key custody/recovery and suppression retention/deletion decisions.
+6. Only after these gates, apply Inbox migration, create suppression ledger, build new operational Processor and implement primary/JIT gates. Do not modify the synthetic-only Processor.
+7. No workflow activation, provider POST enablement, or customer message until all gates are evidenced.
+
+Completed this turn:
+- PostgreSQL 17.11 privilege probe execution 5640: current credential is superuser + bypass RLS, table owner and has full Inbox DML/truncate + schema/database/role creation.
+- Identified at least 12 inactive workflows bound to this credential.
+- Created role separation SQL/design drafts; not executed.
+- Confirmed official Crypto v2 dedicated credential semantics and created a 4-node synthetic HMAC harness, not yet credential-bound or executed.
+
+---
+
 ## PHASE 4 — PostgreSQL expression rehearsal complete — 2026-11-21
 
 - Live read-only schema audit succeeded (execution 5633).
