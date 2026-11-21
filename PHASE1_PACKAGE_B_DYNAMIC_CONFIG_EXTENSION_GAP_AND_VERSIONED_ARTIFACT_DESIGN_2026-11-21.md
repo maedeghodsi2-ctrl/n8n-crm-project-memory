@@ -315,6 +315,30 @@ A field map cannot promote a denied source field. A domain being enabled does no
 | PB-DYN-20 | Same mapping payload appears under a different Business_ID or domain_key | Different scoped hash; cross-Business/domain reuse is rejected |
 | PB-DYN-21 | A field-map version is unchanged but the exact physical source schema fingerprint changes | Binding provenance check blocks use/requires re-verification; map hash does not override physical-schema mismatch |
 
+
+### 6.1 Synthetic profile capacity and exact snapshot-boundary group (proposed; not executed)
+
+Phase 4 review 7061409818 requires a representative high-cardinality Business CRM profile before treating Config-snapshot-first as implementation-ready. The following cases extend the proposal only; they are **not** executed, are not additions to the frozen project acceptance register, and do not establish that the profile fits.
+
+**Metric distinction is mandatory.** The reviewed M006 validator's current size predicate is `pg_column_size(p_snapshot)>65536` for the JSONB argument and returns `snapshot_too_large` above that threshold. The current hash function separately hashes UTF-8 bytes of `p_snapshot::text`. These are different measurements. Any capacity fixture must record both:
+- canonical normalized JSON serialization size as UTF-8 bytes (the exact deterministic canonical serializer used by the candidate V2 contract); and
+- PostgreSQL JSONB datum size from `pg_column_size(snapshot)`, which is the metric used by the current M006 size predicate.
+
+Do not substitute the UTF-8 serialization length for the current validator's JSONB size check, or vice versa. If a future V2 intentionally changes the size metric or maximum, that is a separately approved contract change with new evidence; do not silently assume it here.
+
+| ID | Synthetic condition | Required evidence / expected result |
+|---|---|---|
+| PB-DYN-22 | One high-cardinality synthetic Business CRM profile uses the maximum approved field-definition, source-mapping, relation-rule and indexer-setting counts, plus representative types, nullability, record identity, relations, transforms and bounded metadata. | Record per-section element counts, canonical normalized UTF-8 byte length, PostgreSQL `pg_column_size(jsonb)`, hash and validation outcome. The profile must remain one coherent immutable Business-scoped revision/artifact; no real CRM rows. PASS only if every section is within its separately approved schema/count limits and the complete candidate V2 validator accepts it under the selected snapshot maximum. |
+| PB-DYN-23 | A schema-valid synthetic candidate is constructed at the exact current threshold, `pg_column_size(snapshot)=65,536` bytes. | Demonstrate deterministic size measurement and that the size predicate itself does not reject the exact boundary; overall validation passes only if every unrelated V2 schema/authority check also passes. If an exact-boundary fixture cannot be represented using valid, approved bounded fields, mark this case BLOCKED and explain why—do not add a production padding key or weaken schema validation. |
+| PB-DYN-24 | A valid bounded synthetic candidate is increased by one ASCII byte in an already-approved synthetic text field so `pg_column_size(snapshot)=65,537`, or, if JSONB's next representable increment is larger, the first measured value above 65,536 is recorded. | Candidate validator rejects fail-closed with the over-size outcome (current M006 code: `snapshot_too_large`); no truncation, partial validation/activation, fallback to V1, silent section dropping or mutable sidecar. Record actual size increment; never claim a one-byte step if the PostgreSQL representation does not produce it. |
+| PB-DYN-25 | A synthetic profile adds one field/element beyond a particular approved section's maximum while the complete JSONB datum remains below 65,536 bytes. | Reject the exact section/count violation before approval. Per-section maxima must come from an approved typed section contract; if a maximum is not yet defined, this case remains BLOCKED rather than inventing a count. |
+| PB-DYN-26 | A realistic representative high-cardinality CRM profile exceeds the 65,536-byte limit or cannot fit without exceeding an approved section bound. | Do not increase the limit, truncate, split mutable definitions across Config and normalized tables, or partially activate. Return measured evidence to the Owner and request a single-authority choice: retain Config-snapshot-first only with an explicitly approved sufficient bound, or select one normalized immutable schema/mapping artifact model that Config pins by exact same-Business IDs. |
+
+**V1/V2 execution boundary:** the dynamic-profile positive cases above cannot PASS against frozen current `business-config/v1` / M006 because its validator rejects the dynamic profile sections and excludes Indexer Config. Keep the existing V1 regression case separate and unchanged. Run the positive capacity group only against a separately reviewed V2 candidate validator in an authorized disposable PostgreSQL 17 sandbox/CI after its section schemas and count limits are approved. No current M006 production behavior is changed or bypassed by this test outline.
+
+The profile fixture must be synthetic and reproducible from a fixed seed/specification; the report must retain only counts, sizes, hashes and outcome codes, not customer data. A failure at any section or total-size boundary blocks Config-snapshot-first for that profile. It must never trigger a second editable copy, implicit schema normalization, unreviewed maximum increase or partial activation.
+
+
 These are design cases only. No runner, SQL, CI, database or source operation was created or executed.
 
 ## 7. Sequencing and unresolved decisions
