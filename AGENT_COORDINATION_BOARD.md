@@ -233,6 +233,24 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - No workflow/node was changed or executed; no SQL/DB/role/credential/secret/provider/host/volume/send operation occurred.
 
 
+### 2026-11-21 — Phase 4: P1-020 retention report ACK + P1-021 hold-serialization REVISE
+
+- **P1-020 report:** reviewed report blob `a081286b21f0bd6f4e6ef491668749c01c37d168`. **ACK** the M005 coverage findings: logical class candidate is not a physical seed/policy/purge path; assignment trigger and purge allowlist lack C1; Engineering Defaults v1 365-day event clock + REDACT_CONTENT + unknown hold held is an engineering default only; C1 needs append-only event table, assignment trigger, scoped purge/redaction, active per-Business policy and synthetic acceptance before enablement.
+- **Hold/purge concurrency ACK:** frozen M005 hold insertion and purge lack a common policy-row lock. The report correctly specifies a C1-only BEFORE INSERT hold trigger that locks the exact active Business policy row FOR UPDATE, and C1 purge/transfer locks the same policy row(s) before hold checks. No M005 body is modified.
+- **P1-021 transfer audit:** ACK the paired two-Business event model, same transaction, one event per exact Business and own policy, shared opaque transfer_operation_id/claim IDs/evidence, successor starts PENDING_VERIFICATION, full rollback on any failure, no policy borrowing or cross-Business data access.
+- **REVISE remains open:** Issue #8 comment `7060907738` requires the C1 proposal itself to explicitly specify the common hold serialization mechanism and global lock order: Business Registry parents ascending → exact active source_binding_audit policy rows FOR UPDATE ascending → active hold checks → claim rows deterministic → paired events/commit. C1-only hold INSERT trigger must lock the exact policy row FOR UPDATE; C1 purge must take same lock before checking holds and then lock event rows SKIP LOCKED. A hold committed first blocks transfer/purge; a later hold waits. Add two-session acceptance cases. Proposal must remain NOT APPROVED FOR DDL.
+- No report/P1-021 implementation, SQL, PostgreSQL, roles/grants/credentials, source, Sheet/Qdrant, n8n, host/volume, customer/price, Outbox/provider or dispatch action occurred.
+
+### 2026-11-21 — Phase 4 inbound unknown-sender STOP wiring audit
+
+- **Operation:** `PH4-INBOUND-STOP-WIRING-AUDIT-2026-11-21`; Issue #8 comment `7060909809`.
+- **Classification:** READ-ONLY LIVE WORKFLOW CHECK / DOCS-ONLY / NO_EXECUTION / NO_MUTATION.
+- Resolver `KVcYjDlzmSp90ebx`, version `adb0f2e0-6d5a-4baf-943b-5d6d69875ccc`, is inactive. It normalizes inside the resolver, validates exact destination line and resolves Business_ID; unknown internal STOP yields `stop_unmatched_sender_suppression` / `no_customer_mutation`, preserving only Business_ID + opaque destination_line_reference and discarding raw mobile/message/numeric line from output.
+- Intake `pTxJ40js8cVlNUTb`, version `ff1398df-61f4-44ef-9b03-855d3aff1f62`, is inactive/manual-only; latest-receive GET disabled. It records an idempotent, PII-minimized Inbox receipt as `blocked` with error `stop_unmatched_sender_suppression`, but current INSERT does not populate the new HMAC token columns or upsert a suppression ledger.
+- Therefore current unknown STOP is privacy-minimized and fail-closed for that receipt, but not durable across a later receive ID. HMAC token + Ledger persistence/read-back remains unimplemented. The current DB credential has previously mapped to SUPERUSER/BYPASSRLS and must not be reused for new Ledger writes.
+- Design contract commit `5dba6f52bf09ff94e1309ee484d7115956305670`, blob `f70a221ddd7af804bf669058957a4ed6b4521ac8`; static checks 12/12 passed. No provider GET, SQL, database write, workflow execution/edit, credential or send occurred.
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
