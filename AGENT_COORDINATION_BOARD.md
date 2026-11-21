@@ -251,6 +251,15 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - Design contract commit `5dba6f52bf09ff94e1309ee484d7115956305670`, blob `f70a221ddd7af804bf669058957a4ed6b4521ac8`; static checks 12/12 passed. No provider GET, SQL, database write, workflow execution/edit, credential or send occurred.
 
 
+### 2026-11-21 — Phase 4: final P1-020 retention report ACK; P1-021 file read-back pending
+
+- **P1-020 report ACK:** exact latest report blob `d84165980275039efbaf43b5528ccf6cc32edd5e`, Issue #8 comment `7060924419`. Report accurately states M005 lacks physical `source_binding_audit` class/assignment/purge capability, engineering default is 365 days from durable event time + REDACT_CONTENT (not legal compliance), and C1 must deliver event relation, assignment/clock trigger, fixed redaction path, per-Business policy, hold behavior and read-back together before enabling.
+- It correctly identifies the M005 hold-vs-purge race: existing hold insertion does not lock the policy row; generic purge checks holds with plain EXISTS, no shared lock. Proposed C1-only BEFORE INSERT hold trigger takes exact active policy row FOR UPDATE; C1 purge and transfer use the same lock before checking holds. 14 C1 acceptance scenarios are proposed, not executed.
+- **P1-021 content ACKed in principle:** Phase1 supplement comment `7060916216` defines Business parent locks ascending → exact active `source_binding_audit` policy rows `SELECT ... FOR UPDATE` ascending → hold checks → claim locks/insertion → paired events → one commit; C1-only hold insert trigger and C1 purge share the policy-row lock; hold-first blocks later operations and any failure rolls back fully.
+- **P1-021 review remains OPEN:** actual canonical C1 proposal re-read after the supplement is still blob `28e98f997b8a258cbc36c025867fe6d8a7d71755`; §3.1.1 still lacks the explicit FOR UPDATE policy lock/trigger/purge detail. Wait for the single claimed file update and read-back. No further edits requested to P1-020 report.
+- No PostgreSQL/SQL/DDL, role/grant/credential, source/Sheet/Qdrant, n8n workflow, Docker/host/volume, customer/price, Outbox, provider/SMS or dispatch operation occurred.
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
