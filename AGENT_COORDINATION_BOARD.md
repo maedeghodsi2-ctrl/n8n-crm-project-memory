@@ -219,6 +219,20 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - No SQL/DDL/rollback, PostgreSQL/CI, source read, role/grant/credential, n8n workflow, host/volume, customer/price, Outbox, SMS/provider or dispatch operation occurred.
 
 
+### 2026-11-21 — Phase 4 live wiring audit: dual HMAC suppression gates are not implemented yet
+
+- **Operation:** `PH4-DUAL-HMAC-WIRING-AUDIT-2026-11-21`; Issue #8 comment `7060873546`.
+- **Classification:** READ-ONLY LIVE WORKFLOW CHECK / DOCS-ONLY / NO_EXECUTION / NO_MUTATION.
+- Live parent `n8n crm phase 4` (`4WbjLyw6AWo229Ym`, version `a5de0ada-11c6-4f27-9a95-6a3b7179e244`) is inactive. Its `Verify Pre-Send Consent and Recipient` node checks Contact Permission/consent/route opt-out and freshness, but has no `suppression_check` requirement or HMAC ledger query. Parent recheck calls only Contact Permission Resolver `UHA5Hf6qOV9zJMOO`.
+- JIT resolver `tMvw55ND8RGM1Uh2` is inactive and only re-reads Contact Permission before ephemeral destination return; no HMAC/ledger query is present.
+- Outbound Adapter `zYwfMU6WC4HgqDc2`, version `bfb8bb9b-27cd-4bb6-bb72-fd74fdaeeeb5`, is inactive. Its validator checks consent and `opt_out_active=false`, not primary/JIT HMAC evidence. Hard Lock forces `manual_send_authorized=false`; both Sandbox and Production POST nodes remain explicitly disabled.
+- Workflow name search for `suppression` / `recipient token` returned no operational workflow; HMAC search returned only inactive synthetic harness `wnHmGQaXwn0Y2Lwp`, with no Crypto credential and no successful runtime proof.
+- **Conclusion:** dual HMAC primary/JIT gates remain a documented design contract only. Contact Permission `suppressed` is not a substitute for the global unknown-sender STOP ledger. Current system remains locked, but suppression implementation is not complete.
+- Contract updated commit `8255d1d94909f689fb7dc95b892e9c998746961e`, blob `3cfc71617a345f20f9bf4acf7df92772f7bbf993`; read-back static checks 12/12 passed.
+- Next gates: prove full backup + isolated restore; approve HMAC key custody/recovery and retention/audit policy; only then create/test the Crypto credential + Ledger, implement PII-isolated resolver and wire Primary before Attempt creation + JIT immediately before raw destination release, make Adapter require both, run isolated synthetic acceptance, and obtain separate provider approval.
+- No workflow/node was changed or executed; no SQL/DB/role/credential/secret/provider/host/volume/send operation occurred.
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
