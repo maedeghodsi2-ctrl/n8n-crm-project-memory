@@ -1,3 +1,13 @@
+## PHASE 4 — PostgreSQL expression rehearsal complete — 2026-11-21
+
+- Live read-only schema audit succeeded (execution 5633).
+- PostgreSQL-native synthetic test of the proposed Inbox CHECK expression succeeded **15/15** (execution 5637); the query is SELECT-only and no table/data was changed.
+- This does not prove the full DDL migration parses/applies; do not apply migration until full backup/restore and Crypto runtime gates pass.
+- Revised Ledger draft to retain both first and last provider event provenance separately across Sandbox/Production (each with environment, receive ID, source endpoint, opaque line reference), so repeated cross-environment STOP events cannot overwrite or misrepresent the first event.
+- No SQL changes to live DB, no HMAC credential, no provider call/SMS.
+
+---
+
 ## PHASE 4 — Live schema audit complete — next action gates — 2026-11-21
 
 Completed:
