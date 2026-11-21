@@ -1,3 +1,27 @@
+## PHASE 4 — After n8n connector recovery: validated HMAC config, runtime still gated — 2026-11-21
+
+Completed:
+- n8n project preference lookup succeeded (no saved preferences).
+- Installed Crypto v2 parameter candidate passed read-only node validation: HMAC, Binary File off, dynamic Value, SHA256, output property, HEX = **1/1 valid**.
+- Negative control without Value was rejected with the expected required-field error = **1/1 expected rejection**.
+- Verified 0 Crypto credentials globally/project-scoped; no create-credential action exposed.
+- Rechecked 101 Phase 4 workflows: all inactive. Main 504-node workflow inactive; Resolver inactive/unpublished; Sender Adapter inactive/unpublished, both POST nodes disabled. Suppression table absent.
+- Hardened the host recovery script to avoid reading the full Docker environment into host PowerShell while checking key presence.
+
+Next:
+1. Reconnect Desktop Commander; run the read-only preflight script `tools/phase4-n8n-backup-preflight.ps1` and inspect its metadata-only output. It has not been executed or host-parser-tested.
+2. Verify full SQLite recovery: a consistent backup of the complete `.n8n` named volume including `config` and `database.sqlite`, plus deployment configuration. Perform any copy with n8n stopped or via a consistent SQLite snapshot. Validate restore on a separate isolated volume and decrypt a harmless existing credential without revealing its value.
+3. Only after backup/restore and key-custody approval, create a disposable Crypto credential through the n8n UI. The positive node-parameter validator is not runtime proof. Run a synthetic HMAC vector with execution saving disabled and inspect only a safe token result.
+4. Only after runtime proof, implement the business-scoped unmatched STOP ledger and Sender Adapter pre-Attempt check. Add an acceptance test showing a later imported contact with the same canonical number remains blocked.
+5. Continue waiting for written account-specific SMS.ir service-route, message-class, blocked-recipient, template, tariff and provider 11/12 confirmation.
+
+Safety:
+- Do not activate workflows, enable either POST, create customer permission/line/template approvals, or send customer SMS.
+- Do not repeat the accepted inbound 31/31, 10/10, 27/27, 5/5 suites without relevant code changes.
+- Do not create a production HMAC secret or suppression table before the backup/restore and runtime gates pass.
+
+---
+
 ## PHASE 4 — Read-only host preflight script is ready — 2026-11-21
 
 A Windows PowerShell diagnostic script has been added:
