@@ -33,9 +33,12 @@ CREATE TABLE phase4_smsir.inbound_suppression_ledger (
     CHECK (source_provider = 'SMS.ir'),
   source_environment TEXT NOT NULL
     CHECK (source_environment IN ('sandbox', 'production')),
-  first_source_receive_id BIGINT NOT NULL CHECK (first_source_receive_id > 0),
-  last_source_receive_id BIGINT NOT NULL CHECK (last_source_receive_id > 0),
-  source_line_reference TEXT NOT NULL CHECK (NULLIF(BTRIM(source_line_reference), '') IS NOT NULL),
+  first_provider_receive_id BIGINT NOT NULL CHECK (first_provider_receive_id > 0),
+  last_provider_receive_id BIGINT NOT NULL CHECK (last_provider_receive_id > 0),
+  source_endpoint TEXT NOT NULL
+    CHECK (source_endpoint IN ('latest', 'live', 'archive', 'manual_test')),
+  destination_line_reference TEXT NOT NULL
+    CHECK (NULLIF(BTRIM(destination_line_reference), '') IS NOT NULL),
 
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -61,9 +64,9 @@ CREATE INDEX inbound_suppression_ledger_active_lookup_idx
 -- INSERT ... ON CONFLICT (business_id, suppression_scope, channel, key_version, recipient_token)
 -- DO UPDATE SET
 --   status = 'active',
---   last_source_receive_id = EXCLUDED.last_source_receive_id,
+--   last_provider_receive_id = EXCLUDED.last_provider_receive_id,
 --   source_environment = EXCLUDED.source_environment,
---   source_line_reference = EXCLUDED.source_line_reference,
+--   destination_line_reference = EXCLUDED.destination_line_reference,
 --   updated_at = now();
 --
 -- The Processor must then SELECT the exact composite key and verify exactly
