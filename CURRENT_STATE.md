@@ -1,3 +1,15 @@
+## PHASE 4 — Official Crypto v2 contract and n8n backup-recovery requirements — 2026-11-20
+
+- Official n8n docs confirm Crypto v2 HMAC has a Value input (when Binary File is off), Type SHA256, Property Name output, and HEX encoding; its credential uses the dedicated Hmac Secret field. n8n 2.22.5 release notes confirm secret moved out of node parameters into Crypto credentials. The prior local generated-schema omission of HMAC value is not authoritative against the official docs.
+- Live local verification remains pending: no Credential has been created, and the installed editor/runtime binding still needs a synthetic test.
+- This deployment is Docker + SQLite. The automation_project_n8n_storage named volume is mounted at /home/node/.n8n. n8n docs state the default generated encryption key is stored under ~/.n8n; credential and database recovery requires the matching key and a full .n8n / DB restore. CLI workflow/credential exports alone are not a full instance backup.
+- The existing backup folder must be checked for a consistent full volume snapshot plus deployment configuration. Its key/config recoverability is UNVERIFIED. Never print or copy the key.
+- Keep the HMAC secret separate from the instance encryption key. Do not enable N8N_ENV_FEAT_ENCRYPTION_KEY_ROTATION on the recorded local n8n 2.28.7 instance as part of this task; official docs warn the pre-2.40.3 disable path can make newly encrypted records inaccessible.
+- Desktop Commander still reports no connected device; n8n preferences lookup failed twice including one 5-second retry. No workflow/credential/table changes or tests were made.
+- Detailed operational gate: [HMAC design and recovery preflight](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md).
+
+---
+
 ## PHASE 4 — SMS.ir public-source recheck and tool-access checkpoint — 2026-11-20
 
 - Fresh first-party review: SMS.ir's official n8n integration article (https://sms.ir/lab/n8n/) distinguishes free-text Bulk from templated Verify and describes Verify as a priority route using service lines. The official homepage (https://sms.ir/) says service lines are intended for customers who block promotional SMS and gives invoice, installment-due and important-notification examples.
