@@ -112,7 +112,7 @@ This section supersedes the earlier "NOT_TESTED" statement in sections 4–5 abo
 - The live diagnostic workflow `aZzUXoe9lZBk77sQ` has been changed during this session. Its current live version is `cb5036ef-85c1-408d-b4e1-b8bf7cb14824`; the target database still stores its old version `591eeaf3-9c64-4271-b1da-e218605ab1b8`.
 - `bale_crm 2` exists in the target as version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive and unarchived; this matches the version seen live in the current connector.
 - The live MCP workflow search reported 224 visible workflows, while target SQL contains 260 `workflow_entity` rows. The difference may involve archived/visibility/project scope; it is not yet reconciled.
-- **Conclusion (strong inference):** `n8n_migration_test` is a populated migration snapshot/database, but it is not the current live database behind the connected n8n API, or its writes are not being synchronized. The missing live Answer Core Pilot and stale diagnostic workflow version prove the two views are not currently identical. Do not cut over or treat the target as live until the runtime's actual database configuration is read from the host/container.
+- **Conclusion (directly verified by version correlation in section 9):** `n8n_migration_test` is not the backing database currently used by the connected MCP/Funnel n8n API. The live API saved a new version of the diagnostic workflow, while this target database retained the 2026-11-08 version. The target does have a separate live `n8n_runtime` service connected from `172.18.0.5`; its exact container/instance identity remains unverified. Do not cut over or modify the target as if it were the API's current database.
 
 ### Final diagnostic workflow state
 
@@ -138,14 +138,14 @@ Reconnect Desktop Commander Remote Agent to the Windows host, then inspect the a
 
 ### Reconciliation remains open
 
-- This does **not yet prove** that the two `n8n_runtime` sessions belong to the exact same n8n instance exposed by the MCP API/Funnel. The MCP-visible instance still shows Answer Core Pilot ID `SOCV6GS0ZXJKUJTj`, which is absent from the target `workflow_entity` query; the diagnostic workflow version in SQL also remains behind the live MCP version.
-- Therefore there may be two n8n instances/containers, a second runtime, a connection pool for a separate service, or an API/database routing mismatch. Do not conclude either that the target is unused or that it is the only live database until the Docker container/IP and runtime endpoint are mapped.
+- At the time of execution 5632, version-level identity was still being reconciled. Section 9 subsequently performed an exact read-only version correlation and **confirmed** that `n8n_migration_test` is not the database backing the MCP/Funnel API. The `n8n_runtime` sessions are a different runtime/service or separate persistence path; mapping their Docker container remains open.
+- Do not label `n8n_migration_test` unused: a live `n8n_runtime` service is connected to it. Equally, do not treat it as the API's current database.
 - The decisive remaining check is to identify which container owns `172.18.0.5`, inspect the effective database settings of the container behind local port 5678, and compare its base URL/API identity with the MCP connection. Desktop Commander remains disconnected, so host-level mapping is not yet available.
 
 ### Diagnostic workflow restored
 
 - Workflow `CRM PostgreSQL Credential Smoke Test` was returned to a simple SELECT-only connection query.
-- Current version after read-back: `44a7a866-d176-4722-8591-60cc3aece592`? (read-back exact version: `44a7a866-d176-4722-8591-60cc3aece592`).
+- Version after the 5632 restoration read-back was recorded as `44a7a866-d176-4722-8591-60cc3ae592`; section 9 records the final post-correlation version after extension cleanup.
 - Node count 2; active=false; activeVersionId=null.
 - No dblink extension is installed in `crm_state`; no target DB or application rows were modified.
 
