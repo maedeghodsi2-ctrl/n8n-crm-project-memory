@@ -309,6 +309,22 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 
 
 
+### 2026-11-21 — Phase 4: dual-HMAC fixed installation scope case sync completed
+
+- Claim: \`PH4-DUAL-HMAC-BUSINESS-SCOPE-CASE-SYNC-2026-11-21\`, Issue #8 comment \`7061713852\`.
+- Updated canonical contract \`PHASE4_DUAL_SUPPRESSION_GATE_CONTRACT_AND_ACCEPTANCE_2026-11-21.md\`:
+  - Commit \`12cccc6b371cac62240c312bdad22051e9d553b2\`
+  - Final Git read-back blob \`af7a662cd479eb0fb77e06f256ca06d73a3813f8\`
+  - Static assertions 6/6 PASS.
+- The contract's additional installation-scope acceptance matrix now contains cases 22–28 mapped to BS-01..BS-07. In particular:
+  - 27/BS-03: missing, blank or ambiguous immutable Configured_Business_ID blocks before line uniqueness, HMAC input/token or actionable Inbox receipt.
+  - 28/BS-07: Inbox/Ledger cannot use a Business_ID copied from the line row instead of the fixed installation ID.
+- Historical 21/21 local static outcome is unchanged and explicitly does not cover the new seven cases. No HMAC implementation, model/CI or live test is claimed.
+- Completion handoff: Issue #8 comment \`7061733957\`.
+- No workflow/node, installation setting, line registry, credential, database, provider, host or send state changed.
+
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
