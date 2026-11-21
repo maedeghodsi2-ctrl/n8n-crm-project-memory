@@ -74,10 +74,10 @@ $mountType = if ($mountParts.Count -ge 1 -and $mountParts[0]) { $mountParts[0] }
 $mountName = if ($mountParts.Count -ge 2 -and $mountParts[1]) { $mountParts[1] } else { "UNAVAILABLE" }
 $mountDestination = if ($mountParts.Count -ge 3 -and $mountParts[2]) { $mountParts[2] } else { "UNAVAILABLE" }
 
-# Evaluate the environment variable only inside the container and return a boolean token.
-# Only a fixed presence token is returned to PowerShell; the secret value is never returned.
-$envCheck = 'if [ -n "${N8N_ENCRYPTION_KEY:-}" ]; then printf "ENV_KEY_PRESENT"; else printf "ENV_KEY_ABSENT"; fi'
-$envCheckOutput = & $docker.Source exec $ContainerName sh -lc $envCheck 2>$null
+# Inspect the environment variable through Node and return only a fixed boolean token.
+# The secret value itself is never returned to PowerShell.
+$envCheck = "console.log(process.env.N8N_ENCRYPTION_KEY ? 'ENV_KEY_PRESENT' : 'ENV_KEY_ABSENT')"
+$envCheckOutput = & $docker.Source exec $ContainerName node -e $envCheck 2>$null
 $envKeyPresent = ($LASTEXITCODE -eq 0 -and $envCheckOutput -eq "ENV_KEY_PRESENT")
 
 $versionOutput = & $docker.Source exec $ContainerName n8n --version 2>$null
