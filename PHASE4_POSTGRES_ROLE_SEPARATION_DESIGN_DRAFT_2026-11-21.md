@@ -1,0 +1,94 @@
+# Phase 4 — PostgreSQL role separation and least-privilege design
+
+**Status:** Design draft only. No role, credential, grant, or live database setting was changed.
+
+## Live privilege finding
+
+Read-only execution 5640 of the schema audit workflow returned:
+- PostgreSQL 17.11.
+- transaction_read_only=off for the current session.
+- The current n8n credential has SUPERUSER=true and BYPASSRLS=true.
+- It owns the Phase 4 Inbox table.
+- It can create roles, databases and schema objects.
+- It has SELECT, INSERT, UPDATE, DELETE and TRUNCATE on the Inbox table.
+
+The audit query used none of those write permissions; it only read schema/catalog metadata. No DDL/DML ran.
+
+## Workflows found using CRM PostgreSQL - Local
+
+At least these 12 inactive Phase 4/CRM workflows bind the same credential:
+- Phase 4 — PostgreSQL Atomic Inbox Ledger Setup (knOCl0GN6NsZSKzU)
+- Phase 4 — Blue Opt-Out Confirmation Ledger Setup (ruxQWDmdP9bsx6rN)
+- Phase 4 — Atomic Inbound Receipt Claim (Lease) (uTt310wBfXonVoVc)
+- Phase 4 — Inbound Receipt Processor (Synthetic Acceptance Only — Not Live) (FBj2RpyGHzu9bnmT)
+- Phase 4 — Inbound Processor Diagnostic (Read Only) (2dAXFgXQF32mH4Ed)
+- Phase 4 — PostgreSQL Inbox Final Audit (PDeBgsING5jMK1KJ)
+- Phase 4 — PostgreSQL Claim Lease Acceptance (VAAtDFBor10Wf69L)
+- Phase 4 — PostgreSQL Inbound Atomic Idempotency Acceptance (4zrqHBbUTuewsQiA)
+- Phase 4 — PostgreSQL Inbox Ledger Fixture Cleanup (s8h6dc2LWMVQj173)
+- Phase 4 — PostgreSQL Read-only Capability Check (3AEW43jzap3P4GtM)
+- CRM PostgreSQL Credential Smoke Test (aZzUXoe9lZBk77sQ)
+- Phase 4 — Read-only PostgreSQL Inbox Schema Audit (2kRpcbVnRpxO6ncD)
+
+All 12 inspected workflows are inactive. The atomic claim is allowlisted to the synthetic-only Processor. The only Processor found is itself synthetic-only. Keep it unchanged. No production Phase 4 workflow is currently published to use this database route. Do not activate any of them during credential hardening.
+
+## Required split
+
+### Runtime role
+
+Proposed PostgreSQL login role: phase4_smsir_runtime.
+
+Allowed:
+- CONNECT to the Phase 4 database.
+- USAGE on schema phase4_smsir.
+- SELECT, INSERT, UPDATE on inbound_receipt_ledger.
+- After it exists, SELECT, INSERT, UPDATE on inbound_suppression_ledger.
+
+Not allowed:
+- SUPERUSER, BYPASSRLS, CREATEDB, CREATEROLE, REPLICATION.
+- CREATE on schema/database.
+- DELETE or TRUNCATE on operational tables.
+- ALTER/DROP, table ownership, or membership that restores elevated rights.
+
+Do not grant access to inbound_action_confirmation yet. The only Processor found using that table is synthetic-only. Add permissions only after the future operational worker is reviewed and proves it needs that table.
+
+### Read-only audit role
+
+Proposed login role: phase4_smsir_audit.
+
+Allowed:
+- CONNECT to the database.
+- USAGE on schema phase4_smsir.
+- SELECT on Inbox and suppression ledger for schema audit visibility (the audit query itself reads metadata only).
+
+Not allowed:
+- INSERT, UPDATE, DELETE, TRUNCATE, CREATE, DDL, role management, SUPERUSER or BYPASSRLS.
+
+### Migration/admin credential
+
+Keep elevated administration separate and used only for explicit, reviewed setup/migrations after backup + restore evidence. Never bind the admin credential to the operational Processor, Intake or sender path.
+
+## Password handling
+
+The SQL draft intentionally creates roles without passwords. Set passwords through pgAdmin's secure role UI or psql's interactive \password command. Never paste a role password into GitHub, a Code node, a Postgres query string, execution data, or chat.
+
+Then create separate n8n PostgreSQL credentials:
+- Phase4 PostgreSQL Runtime
+- Phase4 PostgreSQL Read Only Audit
+
+The connector does not expose credential creation here; attach credentials by their real IDs after they are created. Do not invent credential IDs.
+
+## Verification gates
+
+1. Prove complete n8n volume/DB backup and isolated restore.
+2. Create both roles and set passwords out of band.
+3. Verify the runtime role can SELECT/INSERT/UPDATE only on intended tables and cannot DELETE/TRUNCATE/CREATE or bypass RLS.
+4. Verify audit role SELECT succeeds but all write privileges are false.
+5. Create n8n credentials and test a connection with each.
+6. Rebind runtime Processor/Intake/claim paths to Runtime; read-only audit uses Audit; setup/migrations stay on the reviewed admin path.
+7. Re-run acceptance and verify no operational branch retains an admin credential.
+8. Keep all workflows inactive and provider POST nodes disabled until the full Phase 4 release gate passes.
+
+## SQL draft
+
+See database/roles/2026-11-21_phase4_postgres_least_privilege_roles_draft.sql.
