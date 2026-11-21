@@ -1,3 +1,18 @@
+## Dual suppression gate contract and static acceptance — 2026-11-21
+
+A separate contract has been saved at `PHASE4_DUAL_SUPPRESSION_GATE_CONTRACT_AND_ACCEPTANCE_2026-11-21.md`.
+
+- Defines one safe outward result only: `status=clear|blocked|unavailable`, fixed business ID, scope, key_version, checked_at, and zero/nonzero match count. No raw phone, HMAC input, token or message leaves the PII-isolated resolver.
+- Primary check lives inside `UHA5Hf6qOV9zJMOO`; main `Verify Pre-Send Consent and Recipient` must require explicit clear before Attempt creation.
+- JIT check lives inside `tMvw55ND8RGM1Uh2`; raw destination is returned only after exact JIT clear.
+- Synthetic inline fallback is never a clear result.
+- Canonical E.164 must be the same for inbound/outbound HMAC. Local 09 must be normalized before HMAC or rejected.
+- Static acceptance matrix: 21/21 expected cases passed. This is pure local logic only, not n8n/PostgreSQL.
+- Document explicitly records the remaining race window between the final JIT read and provider acceptance; no absolute zero-race claim.
+- Provider 11/12 remain separate from internal STOP scope.
+
+---
+
 ## Follow-up static checks and Sender Adapter privacy confirmation — 2026-11-21
 
 - Rechecked the saved E.164 normalizer with 10 synthetic inputs: canonical +98, 00-prefixed international, country code without plus, national 09, national 9, Persian digits, Arabic digits, and three invalid forms. 10/10 returned the expected canonical +98 output or rejection.
