@@ -130,11 +130,12 @@ function Get-SnapshotEntryAudit {
             $_ -eq $storageRoot -or $_.StartsWith($storageRoot + "/")
         } | Select-Object -First 1)
 
+        $nodesPrefix = $nodesRoot + "/"
         $llmlayerPresent = [bool]($normalized | Where-Object {
-            $_ -match '(^|/)n8n-nodes-llmlayer(/|$)'
+            $_.StartsWith($nodesPrefix) -and $_ -match '(^|/)n8n-nodes-llmlayer(/|$)'
         } | Select-Object -First 1)
         $qdrantPresent = [bool]($normalized | Where-Object {
-            $_ -match '(^|/)n8n-nodes-qdrant(/|$)'
+            $_.StartsWith($nodesPrefix) -and $_ -match '(^|/)n8n-nodes-qdrant(/|$)'
         } | Select-Object -First 1)
 
         $walPresent = $normalized -contains ($prefix + "database.sqlite-wal")
