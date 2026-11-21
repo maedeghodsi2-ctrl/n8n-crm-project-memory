@@ -1,3 +1,18 @@
+## PHASE 4 — Corrected HMAC suppression implementation order — 2026-11-21
+
+Live graph inspection identified the exact safe integration points. The Sender Adapter receives a Parent Attempt **after** Main has created it, so an Adapter-only check is insufficient.
+
+1. **Inbound creation:** add HMAC for exact unmatched `توقف` inside Inbound Resolver `KVcYjDlzmSp90ebx` before raw mobile is discarded. Pass only token/scope/key-version into the minimized inbox receipt. In Processor `FBj2RpyGHzu9bnmT`, branch after active claim and before Contact Permission read; persist/readback idempotently, then finalize.
+2. **Primary outbound pre-Attempt check:** in Contact Permission Resolver `UHA5Hf6qOV9zJMOO`, after exact single current Permission row read and before its Code node removes `Recipient_Destination`, calculate same canonical token and read the same business-local ledger. Return only decision metadata. Update Main `Verify Pre-Send Consent and Recipient` so only explicit `suppression_check.status=clear` can pass. Any other state blocks before `Build/Insert Operational Message Attempt`.
+3. **Just-in-time outbound recheck:** add the same token+ledger verification inside Ephemeral SMS Recipient Resolver `tMvw55ND8RGM1Uh2`, before it returns the transient destination to Sender Adapter. This catches STOP received after Main's check but before provider POST. Adapter contract must require explicit clear and block the send if absent/unknown/blocked/unavailable.
+4. Do not place the primary check only in Sender Adapter: it receives an already-persisted Parent Attempt. If the just-in-time check fails after Attempt creation, finalize as blocked-before-provider and do not retry.
+5. Use the fixed Business_ID and Crypto key of this one workflow installation; no per-customer business resolution, no multi-business scope.
+6. Do not begin steps 1–3 until host full-backup/restore, key custody, and disposable Crypto runtime pass. Do not create the suppression table yet; a missing ledger is not "clear".
+
+Current graph references and rationale are in [the HMAC design draft](PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md). No workflow was modified during graph inspection.
+
+---
+
 ## PHASE 4 — After n8n connector recovery: validated HMAC config, runtime still gated — 2026-11-21
 
 Completed:
