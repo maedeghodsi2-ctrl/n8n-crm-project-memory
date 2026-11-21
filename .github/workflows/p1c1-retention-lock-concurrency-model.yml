@@ -1,0 +1,32 @@
+name: P1 C1 Retention Lock Concurrency Model (No I/O)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/p1c1-retention-lock-concurrency-model.yml"
+      - "tests/p1c1_retention_lock_concurrency_model_v1.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p1c1-retention-lock-concurrency-model-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic-lock-model:
+    name: In-memory retention lock and transfer assertions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout canonical repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run synthetic concurrency reference model
+        run: node tests/p1c1_retention_lock_concurrency_model_v1.js
