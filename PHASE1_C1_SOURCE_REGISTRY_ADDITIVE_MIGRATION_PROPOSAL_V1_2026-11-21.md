@@ -59,8 +59,11 @@ One row identifies one exact Business-owned source resource and its static crede
 | `effective_from / effective_until` | Explicit valid-time window; no inferred default expiry |
 | `created_at / updated_at` | Database-generated timestamps |
 
-Required invariants:
+Required relational keys and invariants:
 
+- `source_connection_id` is the primary key.
+- Add an explicit candidate key `UNIQUE(source_connection_id, business_id)`. This is intentionally redundant with the single-column primary key; PostgreSQL requires a unique constraint over the exact referenced column pair for the Binding's composite tenant FK.
+- The Business Source Binding FK must reference `source_connections(source_connection_id, business_id)`, not only source_connection_id.
 - A new connection is always PENDING_VERIFICATION and enabled=false.
 - enabled=true is legal only when verification_status=VERIFIED and the database time is inside the explicit effective interval.
 - Business_ID is immutable; deletion is RESTRICTed. Revocation/disablement is a state change, not a DELETE.
@@ -123,7 +126,8 @@ Required constraints:
 
 - Unique source_field_key + field_role per Binding.
 - At most one RECORD_ID field per Binding.
-- A valid Binding must have exactly one RECORD_ID field and at least one allowlisted VALUE field.
+- A valid Binding must have exactly one RECORD_ID field and at least one allowlisted VALUE field. The verifier must check these cross-row cardinalities before marking the Binding VERIFIED; a partial unique index alone can enforce "at most one" but cannot enforce "at least one".
+- The Binding's `record_id_field_key` must exactly equal the single child permission row marked RECORD_ID for that same (source_binding_id, business_id, field_map_version). The final DDL must enforce this by an exact composite FK/constraint design or by a verifier-only transition guard; do not rely on a free-standing text field.
 - FILTER_ONLY may only narrow a query; it cannot add another tenant, resource, workbook, tab or credential.
 - No WRITE, UPDATE, DELETE, UPSERT or arbitrary operation permissions exist in V1.
 - No field is readable merely because it appears in a source header or a Config mapping. It needs an explicit row in this allowlist.
