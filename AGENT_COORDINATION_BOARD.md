@@ -378,6 +378,21 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 
 
 
+### 2026-11-21 — Phase 4 synthetic CI: inbound/outbound mobile canonicalization parity PASS
+
+- Claim: \`PH4-MOBILE-CANONICALIZATION-PARITY-MODEL-2026-11-21\`, Issue #8 comments \`7062210115\` / completion \`7062260597\`.
+- Read-only live source review identified a mismatch: inbound Resolver normalizes Iranian mobiles to one \`+98…\` canonical representation; Primary accepts broad E.164 without using the same canonicalizer; JIT accepts both \`+E.164\` and local \`09…\` and returns the stored representation. Thus equivalent recipient representations could produce different HMAC input bytes unless normalized identically before token generation.
+- New isolated model \`tests/phase4_mobile_canonicalization_parity_reference_model_v1.js\`, final blob \`583e9b5575ab716b8c325a0db626673d0591bb2d\`, latest correction commit \`2c25227bfd1569abf0c780cf34128f5d371b8a11\`.
+- Workflow \`.github/workflows/phase4-mobile-canonicalization-parity-reference-model.yml\`, final blob \`dedc506a006b651345f4a33c887b27b854494324\`.
+- GitHub Actions Run \`44901435722\` — success; Job \`136837976565\` — success, Node.js 22. Log proves **10/10 scenarios, 54/54 assertions, zero failures**. Run: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44901435722
+- NORM-01..NORM-10 include national 09, +98, 0098, 98, national-9 forms; Persian/Arabic and NFKC digits; spaces/brackets/hyphens; inbound/outbound identical canonical bytes; HMAC-input identity across equivalent forms; idempotence; foreign E.164/malformed punctuation/plus/length reject; non-string input fail closed.
+- The first run exposed that an array-shaped input was coerced into a mobile string. The model was corrected with a primitive-string type guard; final run is after that correction.
+- Evidence is PASS_SYNTHETIC_REFERENCE_MODEL_ONLY. No raw input/secret/token output, n8n workflow, database or provider call, or production evidence.
+- **Live implementation remains open:** no inbound/Primary/JIT workflow has been modified or executed to use the shared canonicalizer; do not connect HMAC or enable send until parity is implemented and actual isolated resolver tests pass.
+- No live workflow, recipient/line data, credential, DB, host/volume, provider or send state changed.
+
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
