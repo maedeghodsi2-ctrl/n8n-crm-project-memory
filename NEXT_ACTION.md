@@ -1,3 +1,18 @@
+## PHASE 4 — Full SQLite instance backup must be proven before any Credential creation — 2026-11-21
+
+The exact n8n recovery contract is now confirmed from the official Backup and Restore documentation.
+
+- Default SQLite full backup = entire .n8n folder, including `config` (credential encryption key) and SQLite DB. For Docker this is the named volume mounted at `/home/node/.n8n`; here: `automation_project_n8n_storage`.
+- n8n should be stopped before copying the SQLite folder, or a consistent SQLite snapshot method must be used. Do not stop the user's live instance without a coordinated maintenance window.
+- CLI workflow/credential `--backup` exports do not include users/roles, execution history/logs, variables or instance settings/key. They are not disaster-recovery backups.
+- The known prior backup path `D:\\n8n_backups\\n8n_20261101_214814` has image/rollback notes, but no evidence yet that it includes a consistent full .n8n volume snapshot. Inspect, do not assume.
+- Required checks when host access returns: (1) backup has config + database.sqlite and relevant filesystem data; (2) whether custom N8N_ENCRYPTION_KEY is supplied, source only; (3) isolated restore to a separate volume; (4) DB opens and harmless existing credential decrypts; (5) no secret value is printed or copied.
+- No plaintext credential export and no enabling encryption-key rotation. Keep production HMAC credential blocked until backup/recovery and key custody are verified.
+
+Source: https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore/
+
+---
+
 ## PHASE 4 — Updated HMAC implementation prerequisites — 2026-11-20
 
 A fresh official n8n documentation review resolves the Crypto v2 field question but tightens the host-backup prerequisite.
