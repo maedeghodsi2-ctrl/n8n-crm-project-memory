@@ -1,3 +1,61 @@
+## Official n8n Crypto v2 contract and key-recovery clarification — 2026-11-20
+
+This addendum supersedes the earlier uncertainty about whether HMAC exposes a Value parameter in Crypto v2. It does not replace the required live UI/runtime check.
+
+### Documented Crypto v2 configuration
+
+- Official n8n Crypto node documentation explicitly defines HMAC Value when Binary File is off; if binary mode is on, use Binary Property Name.
+- HMAC Type supports SHA256; Property Name selects the output JSON property; Encoding supports HEX.
+- Official Crypto credential documentation identifies Hmac Secret as the credential field used by the HMAC action.
+- n8n 2.22.5 release notes explicitly state Crypto v2 moved Hmac Secret out of node parameters into a dedicated Crypto credential. The legacy V1 text parameter named secret is not the V2 design.
+- Expected test-node shape once UI/runtime access returns: Action=HMAC; Binary File=false; Value = {{$json.hmac_input}}; Type=SHA256; Property Name=recipient_token; Encoding=HEX; credential type=Crypto. The exact UI label/name and serialized parameter values must be read back from the installed instance before accepting the node.
+- The prior MCP-generated schema omission of HMAC value is a metadata/schema-extraction gap relative to the official docs, not evidence that the actual v2 node lacks the field. Runtime and credential binding remain unproven locally.
+
+Official sources:
+- https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.crypto/
+- https://docs.n8n.io/integrations/builtin/credentials/crypto/
+- https://github.com/n8n-io/n8n-docs/blob/main/docs/changelog/release-notes.md (Crypto v2 credential change, n8n 2.22.5)
+
+### Instance encryption key and recoverable backup
+
+- n8n's official setup guide states that, unless a custom N8N_ENCRYPTION_KEY is supplied, n8n generates a random instance key on first launch and saves it in ~/.n8n; credentials are encrypted using this key before database storage.
+- The deployment context for this instance is Docker with the named volume automation_project_n8n_storage mounted at /home/node/.n8n, with SQLite stored in that directory. Therefore the next host audit must inspect metadata only from the mounted .n8n directory/config and the deployment environment; it must not print or copy key material.
+- n8n's backup/restore guidance says a restored database or credential export cannot decrypt without the matching key. Workflow/credential CLI exports do not include instance settings/key material; a full SQLite restore needs the original .n8n folder (including its config and database) and the deployment configuration. A custom environment-supplied key must be preserved separately in a protected secret store/backup.
+- A container image archive alone is not an instance backup. The previous host backup folder must be inspected to confirm whether it contains a consistent snapshot of the full named volume and deployment configuration; that has not been verified.
+- Keep the HMAC secret independent from the n8n instance encryption key. Never reuse one as the other.
+
+Official sources:
+- https://docs.n8n.io/deploy/host-n8n/configure-n8n/basic-configuration/configuration-examples/set-a-custom-encryption-key
+- https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore
+
+### Version-specific caution
+
+- The recorded local n8n version is 2.28.7. Current official rotation documentation says that before n8n 2.40.3, disabling the encryption-key-rotation feature after writing data in the new format makes that data permanently inaccessible. Do not enable N8N_ENV_FEAT_ENCRYPTION_KEY_ROTATION as part of this Phase 4 HMAC task. No encryption-key rotation is needed to create or use the dedicated Crypto credential.
+- Do not change the instance encryption key or replace the existing .n8n config. First verify the current source, full backup, and isolated restore capability.
+
+Official source:
+- https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/rotate-encryption-keys/
+
+### Safe preflight acceptance list
+
+Before creating even a disposable credential:
+1. Verify the local instance version and identify whether the key comes from the .n8n/config file or a deployment environment/secret store; record only presence and source, never the value.
+2. Confirm a recent, consistent backup includes the full named .n8n volume (automation_project_n8n_storage) and Compose/deployment configuration.
+3. Confirm a restore drill can start an isolated copy and decrypt a harmless existing credential without modifying production or revealing its value.
+4. Obtain owner agreement on custody, access, backup and retention for a separate HMAC secret.
+5. Only then create a disposable synthetic Crypto credential through the UI, verify the HMAC Value field and crypto binding, and run synthetic reference vectors with execution data saving disabled.
+6. Keep production HMAC secret, suppression ledger and outbound gate implementation blocked until the synthetic runtime and later-contact suppression acceptance both pass.
+
+### Resolver normalization status correction
+
+The earlier §5.2 paragraph describing the then-current replace(/\D/g,"") normalizer as still needing replacement is historical and is superseded by the final implementation dated 2026-11-20:
+- strict canonicalizer accepts only explicit Iranian mobile forms, Persian/Arabic digits and permitted separators;
+- arbitrary letters/junk, multiple plus signs, extensions, foreign/short forms are rejected;
+- final single-business Resolver execution 5589 passed 27/27; post-change line routing execution 5583 passed 5/5.
+The current Resolver normalization is accepted for the synthetic contract. Do not repeat those suites without relevant code changes. The HMAC Crypto integration, credential recoverability and durable suppression remain unimplemented.
+
+---
+
 ## Latest single-business architecture and test evidence — 2026-11-20
 
 - The owner clarified the deployment model: **one workflow per business**, each with its own Google Drive/storage connection and manual setup. One fixed Business_ID is entered during that setup. There is no runtime customer-to-business lookup, tenant selection, or search across another business workflow.
