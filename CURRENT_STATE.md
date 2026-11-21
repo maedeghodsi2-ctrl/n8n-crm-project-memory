@@ -1,3 +1,17 @@
+## PHASE 4 — PostgreSQL-native CHECK truth table — 2026-11-21
+
+- Extended the inactive SELECT-only audit workflow `2kRpcbVnRpxO6ncD` with a CTE evaluating the exact proposed Inbox CHECK expression against 15 synthetic rows.
+- PostgreSQL manual execution `5637`: **15/15 passed**, 0 failed, all_passed=true.
+- Cases included legacy all-null token tuple, valid unmatched STOP, partial token tuple, wrong command/HEX/length, blank Business_ID/line reference/key version, and forbidden customer/sender/consent/source-permission references.
+- This is a PostgreSQL expression truth-table test only. It does not apply DDL or prove full migration parser/application.
+- No customer/receipt rows read; no database writes.
+
+Ledger schema design correction:
+- A single suppression row may receive repeated STOPs through Sandbox and Production while the HMAC token is intentionally environment-independent. The ledger draft now preserves first and last provider receive provenance separately (environment, receive ID, endpoint and opaque line reference), rather than one environment/endpoint/line tuple that could overwrite/mislabel the earlier event.
+- Updated draft commit is 483a9c88cd097262ca1f2fe188952240d5f208ba.
+
+---
+
 ## PHASE 4 — Live PostgreSQL Inbox schema verified — 2026-11-21
 
 - Created inactive manual-only audit workflow `2kRpcbVnRpxO6ncD` in project Eren work. It uses existing `CRM PostgreSQL - Local` credential; one Manual Trigger and one SELECT-only Postgres node.
