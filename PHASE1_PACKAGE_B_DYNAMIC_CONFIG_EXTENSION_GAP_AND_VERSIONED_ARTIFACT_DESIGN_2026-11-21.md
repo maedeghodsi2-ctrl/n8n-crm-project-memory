@@ -173,6 +173,18 @@ A future additive Package B change may support a new top-level schema contract s
 
 Do not merely add new keys to the V1 allowlist while keeping the V1 version string if their nested semantics and required consumers change. Exact successor identifier (v2 versus a separately versioned envelope) remains an approval decision.
 
+#### 4.2.1 Persisted schema-version lifecycle is part of the V2 change
+
+A read of the actual M006 persistence path exposes an additional implementation requirement that cannot be solved in the validator alone:
+
+- `business_config_revisions.schema_version` is physically constrained to exactly `business-config/v1` by a table CHECK.
+- `create_business_config_draft` currently inserts the literal `business-config/v1`, independently of any future V2 payload.
+- `update_business_config_draft` updates `config_snapshot` but does not update the separate `schema_version` column. A draft therefore needs a same-version invariant: the payload's version must equal the row's pinned `schema_version`; changing format requires a new revision, not an in-place format switch.
+- `create_business_config_rollback_draft` copies both the source revision's `schema_version` and its snapshot. A V2 rollback must preserve that pair and pass the matching version-specific validator.
+- The common validator is called from later revision lifecycle paths, including validation/activation. Those consumers must continue to revalidate the exact stored version and hash rather than silently interpreting V2 as V1.
+
+Consequently, a later additive Package B implementation must update the persisted version allowlist/constraint, draft-creation version selection, same-version update invariant, version-dispatched validation and rollback/lifecycle acceptance as one coherent migration/contract slice. It must preserve the existing V1 path and fail closed for unknown versions. This is a design requirement only; no M006 source, migration, rollback, runner, manifest or CI file was changed.
+
 ### 4.3 Keep one immutable Config revision as the source of truth
 
 The recommended first implementation stores validated dynamic sections inside the same Business Config snapshot, provided the total size/depth/field counts remain bounded. The existing M006 revision/hash/approval lifecycle then protects the entire set as one immutable version.
@@ -240,6 +252,7 @@ A field map cannot promote a denied source field. A domain being enabled does no
 | PB-DYN-13 | Data Analyzer output lacks source fingerprint / authority provenance / owner approval | Keep DRAFT; no validation/activation/consumption |
 | PB-DYN-14 | Config maps a field into a filter role, but Binding lacks FILTER_ONLY grant | Deny filter use |
 | PB-DYN-15 | Dynamic section contains SQL, JS, formula, endpoint, prompt or secret | Reject unsupported executable/authority content |
+| PB-DYN-16 | V2 draft create → edit → validate → approve/activate → rollback lifecycle | Persisted schema_version always matches the immutable payload version; V1 remains unchanged; unknown/mixed versions fail closed |
 
 These are design cases only. No runner, SQL, CI, database or source operation was created or executed.
 
