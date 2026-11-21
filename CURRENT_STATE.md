@@ -1,3 +1,14 @@
+## PHASE 4 — Inbound unmatched STOP hand-off gap verified — 2026-11-21
+
+- Resolver classifies exact unmatched `توقف` as `stop_unmatched_sender_suppression` / `stop_internal_opt_out`, preserves the fixed installation Business_ID, and keeps Customer_ID/Recipient_Reference null. It currently emits no token, scope or key version.
+- Intake Inbox Builder allows the STOP command code but excludes the unmatched-STOP status from its actionable list; it therefore inserts `processing_status=blocked`, not claimable `received`. Atomic Claim cannot claim blocked rows.
+- Existing PostgreSQL Inbox has provider/environment/receive-ID primary key, claim lease, fixed Business_ID/customer evidence fields, allowed START/STOP/11/12 command values and statuses received/classified/processed/blocked/retryable. Setup verification asserts no raw phone/message columns. Add explicit `suppression_scope`, `recipient_token`, `key_version` columns; never overload sender_reference.
+- Existing Processor `FBj2RpyGHzu9bnmT` is synthetic acceptance only, accepts five fixed synthetic Receive IDs and can only be called by its acceptance harness. It reads Contact Permission immediately after claim, so it cannot process an unmatched sender. Do not relax it; a separately controlled operational Processor needs a no-customer suppression branch before Contact Permission read.
+- Preserve existing no-execution-data settings for Resolver/Intake/Claim/Processor and Contact Permission Resolver.
+- No workflow, table, SQL object or Credential changed. HMAC token, claimable Inbox handoff, operational Processor branch and outbound guards remain unimplemented.
+
+---
+
 ## PHASE 4 — Support and access recheck — 2026-11-21
 
 - Gmail search for new replies from `info@sms.ir` after 2026-11-20 returned no matches. Corrected draft remains UNSENT; no support ticket submitted.
