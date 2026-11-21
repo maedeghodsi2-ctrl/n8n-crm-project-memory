@@ -1,0 +1,32 @@
+name: Phase 4 Mobile Canonicalization Parity Reference Model (No I/O)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/phase4-mobile-canonicalization-parity-reference-model.yml"
+      - "tests/phase4_mobile_canonicalization_parity_reference_model_v1.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase4-mobile-canonicalization-parity-reference-model-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic-mobile-canonicalization-model:
+    name: Inbound/outbound mobile canonicalization assertions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout canonical repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run mobile canonicalization parity model
+        run: node tests/phase4_mobile_canonicalization_parity_reference_model_v1.js
