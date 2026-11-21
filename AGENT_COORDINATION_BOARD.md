@@ -350,6 +350,20 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 
 
 
+### 2026-11-21 — Phase 4 synthetic CI: HMAC key-version continuity reference model PASS
+
+- **Claim:** \`PH4-HMAC-KEY-VERSION-CONTINUITY-MODEL-2026-11-21\`, Issue #8 comments \`7061967146\` / completion \`7062024223\`.
+- Added:
+  - \`tests/phase4_hmac_key_version_continuity_reference_model_v1.js\`, final blob \`11696d7623dee97f88b2e9c6d6b8616412da7cb0\`, commit \`5569d2669a27899e4282669496526c7f6f87dab6\`.
+  - \`.github/workflows/phase4-hmac-key-version-continuity-reference-model.yml\`, final blob \`936a54d2b7fd34cf459b136791a6c61023be57e6\`, concurrency expression correction commit \`c2b1c5fd5cb07d83eb021ed577f1e21582e41fb9\`.
+- GitHub Actions Run \`44899789715\` success, Job \`136833077034\` success, Node.js 22: **11/11 scenarios, 26/26 assertions, 0 failures**. Run: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44899789715
+- Coverage: KV-01..KV-11 include the two exact test HMAC known-answer vectors, separate input-format v1 from key-version k1, same-version lookup, old active k1 STOP while k2 is current, k2 match, clear only after all retained-key queries pass, missing old key and query-error unavailable, active STOP past retain_until remains blocking, and key-retirement guard.
+- Fixtures use only the public deterministic synthetic test keys and +999 test strings. The run log confirms no key/input/token output, no n8n Crypto/workflow runtime, no DB, provider or production evidence.
+- **Evidence limit:** PASS_SYNTHETIC_REFERENCE_MODEL_ONLY. It does not validate deployed n8n Crypto v2 credential binding, actual key custody/recovery, physical Ledger/Processor, Primary/JIT/Adapter or rotation operations. The existing Crypto harness remains inactive, uncredentialed and unexecuted.
+- No workflow, credential, database, role/grant, host/volume, provider, recipient or send state changed.
+
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
