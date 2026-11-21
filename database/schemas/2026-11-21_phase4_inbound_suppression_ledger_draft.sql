@@ -33,9 +33,9 @@ CREATE TABLE phase4_smsir.inbound_suppression_ledger (
     CHECK (source_provider = 'SMS.ir'),
   source_environment TEXT NOT NULL
     CHECK (source_environment IN ('sandbox', 'production')),
-  first_source_receive_id BIGINT NOT NULL,
-  last_source_receive_id BIGINT NOT NULL,
-  source_line_reference TEXT,
+  first_source_receive_id BIGINT NOT NULL CHECK (first_source_receive_id > 0),
+  last_source_receive_id BIGINT NOT NULL CHECK (last_source_receive_id > 0),
+  source_line_reference TEXT NOT NULL CHECK (NULLIF(BTRIM(source_line_reference), '') IS NOT NULL),
 
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
