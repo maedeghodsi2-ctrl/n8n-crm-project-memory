@@ -1,3 +1,13 @@
+## Follow-up status recheck — 2026-11-21
+
+- Gmail search for new messages from `info@sms.ir` after 2026-11-20 returned no matching reply thread.
+- The corrected support draft to `info@sms.ir` remains a draft; it was not sent. No ticket was submitted.
+- SMS.ir browser tab is currently at the account identify/login route, so no authenticated line/template/account details could be reviewed in this pass.
+- Do not infer provider acceptance or operator behavior from absence of a reply. Account-specific service-line, blocked-recipient reachability, approved message classes, Verify template policy, tariffs and provider 11/12 handling remain unconfirmed.
+- No provider API request, no test SMS and no customer message was sent.
+
+---
+
 ## Fresh first-party SMS.ir public-source cross-check — 2026-11-20
 
 This addendum records a second pass over SMS.ir's currently public website. It does not replace the account-specific support gate.
