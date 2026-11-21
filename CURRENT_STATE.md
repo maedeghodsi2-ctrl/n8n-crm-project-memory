@@ -1,3 +1,14 @@
+## ARCHITECTURE RULE — Two parallel n8n tracks, no migration — 2026-11-21
+- Owner clarified: maintain two parallel paths; the currently used instance must not be taken down or migrated.
+- Operational `n8n_core` remains on its existing SQLite database and volume; preserve it unchanged.
+- `n8n_pg_stage` remains a separate PostgreSQL-backed development/test lane using `n8n_migration_test` and its own volume.
+- PostgreSQL `crm_state` remains a separate CRM state database.
+- No cutover, SQLite-to-PostgreSQL migration, volume swap, import/restore, or change to the live operational instance is authorized or planned.
+- Exact verified host layout and guardrails: `N8N_PARALLEL_RUNTIME_TRACKS_DECISION_2026-11-21.md`.
+- Docker/n8n host inspection and SQL temporary-table smoke test were diagnostic only; no persistent database or workflow changes were made.
+
+---
+
 ## PHASE 4 — Role preflight and HMAC vector verification — 2026-11-21
 
 - PostgreSQL read-only role preflight execution 5641:
