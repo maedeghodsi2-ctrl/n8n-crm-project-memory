@@ -163,3 +163,44 @@ No API key, full destination number, or message body was added to the draft.
 - Customer data and production registries: no reads or writes were performed during this documentation review.
 
 **Decision:** the public method split is now clearer; the exact line/account service approval and message-class permission remain **BLOCKED pending written SMS.ir confirmation**.
+
+
+## 8. Fresh public-source cross-check — 2026-11-21
+
+### First-party SMS.ir terms page
+
+The publicly accessible SMS.ir Terms and Conditions page was read on 2026-11-21:
+https://sms.ir/terms-and-conditions/
+
+The page states that:
+- the panel owner bears full legal responsibility for the content of sent messages; SMS.ir acts as the technical intermediary (public terms, ضوابط عمومی و مالی);
+- prohibited content can lead to panel blocking and disclosure of user information to competent authorities when requested;
+- unusual/unauthorized API activity, including unauthorized sending attempts, may lead to permanent access termination;
+- the public terms discuss content and account-use restrictions, but the accessible text does **not** state the exact service-line eligibility or approval for this Business's post-purchase reminders, nor whether this specific Advertising line is convertible/approved, nor the recipient/consent/purpose policy for each message class.
+
+This strengthens the reason to keep the customer send gate locked. It is not a positive service-line approval.
+
+### Secondary technical corroboration — not provider authorization
+
+Two independent, non-first-party SDK/API references were checked:
+- \`github.com/marsxx2/sms-ir-api\` API notes: \`POST /v1/send/verify\` uses \`mobile\`, numeric \`templateId\`, and named \`parameters\`; \`POST /v1/send/bulk\` uses an explicit \`lineNumber\` and free-text \`messageText\`. The source itself labels its guide unofficial and says the panel's original Postman collection is not included.
+- \`github.com/aliashahi/go-sms-ir\` / pkg.go.dev package version published 2026-11-16: documents Verify as a high-priority template method using service lines, and says only templates with approved status are usable. This is a third-party SDK description, not an account-specific provider decision.
+
+These sources corroborate the method separation already supported by SMS.ir's own public feature/SDK materials, but they do not turn a technical API contract into permission to send:
+- Verify remains template/parameter-driven and does not provide a caller-selected numeric \`lineNumber\` in its request body.
+- Bulk remains free-text and explicitly requires a \`lineNumber\`.
+- Never silently fallback from one to the other. The API route must be selected only after the exact account/line/message-purpose approval is documented.
+
+References:
+- Unofficial API mapping: https://github.com/marsxx2/sms-ir-api/blob/main/docs/smsir-full.md
+- Third-party SDK docs (published 2026-11-16): https://pkg.go.dev/github.com/aliashahi/go-sms-ir
+
+### Decision after this cross-check
+
+No newly located public text authorizes this account's current Advertising line for messages to blocked/promotional-opt-out recipients, confirms the precise approved message classes for the proposed post-purchase lifecycle, or defines exact account-specific \`11\`/\`12\` handling. Public API and terms review cannot replace a written SMS.ir answer or authenticated panel evidence. Keep:
+- customer SMS and provider POSTs disabled;
+- the current \`Verify\`/\`Bulk\` separation fixed, with no automatic route fallback;
+- template ID/approved status and exact parameter schema unpopulated until account evidence exists;
+- service-line, recipient reachability, content-purpose, tariff, and \`11\`/\`12\` questions **BLOCKED** pending written provider confirmation.
+
+No API request, send, line/template inventory GET, panel change, email send, credential change or workflow execution occurred in this cross-check.
