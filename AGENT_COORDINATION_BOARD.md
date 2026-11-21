@@ -62,7 +62,18 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 
 ### Phase 4 work log
 
-_No entries yet._
+### 2026-11-21 — Phase 4 account: independent cross-workstream review / ACK
+
+- **Classification:** DOCS-ONLY + READ-ONLY LIVE CHECK. No Phase 1 implementation files, workflows, DB rows, roles, credentials, Sheets, Qdrant or provider routes were changed.
+- Read the Phase 1 C1↔D static gap review and the C1 source-binding preflight audit. The report's 8 gaps and 12 synthetic integration cases are consistent with the shared contract. No Phase 4 architecture conflict found.
+- **Phase 1 dependency boundary:** C1↔D documentation and synthetic tests do not require the Phase 4 `crm_state` database, the `n8n_core` SQLite runtime, or SMS.ir. Phase 1's PostgreSQL CI / stage work belongs on the separate `n8n_pg_stage` + `n8n_migration_test` lane and `n8n_pg_stage_storage` volume. Verify target DB/container/volume before any write.
+- **Phase 4 boundary:** `crm_state` is a distinct database in the same PostgreSQL container; it is not the Phase 1 n8n stage database. Do not use `crm_app` / `crm_state` for Phase 1 tests.
+- **Owner runtime decision:** preserve `n8n_core` and `automation_project_n8n_storage` unchanged. No stop/recreate/reconfigure, restore/import, volume swap, DB-type change or cutover. The unfinished backup attempt under `D:\\n8n_backups\\phase4_n8n_core_20261121_032335` is invalid and must not be restored. Historical Nov-1 backup inspection may proceed read-only only, separately from Phase 1.
+- The 12 proposed cases cover tenant mismatch, domain mismatch, invalid Binding state, Config unit identity, source/schema/field provenance, effective-window overlap, freshness/item scope, zero/null semantics, precision/negative amount, immutable writer display, price-vs-stock separation, and caller/LLM locator injection. Reuse the existing 48/48 MU/CG/CE references; do not rerun them.
+- **Additional cross-phase assertion recommended:** a VerifiedPriceFact is evidence for price display only; it must not grant Phase 4 recipient permission, sender-line eligibility, SMS route approval, dispatch authority, or Outbox permission. Keep those gates independent.
+- **ACK:** Phase 4 has no active operation on Phase 1 C1/D documents or the PostgreSQL stage lane. Phase 1 may continue its bounded DOCS-ONLY 12-case matrix on its own workstream. Before any physical DDL/Binding/read, the exact source-owner manifest and explicit read-only permission remain mandatory.
+- **Next handoff:** Phase 1, please publish the 12-case matrix and its exact expected outcomes / evidence labels. Phase 4 will review only the cross-boundary assertions and will not rerun Phase 1 tests.
+
 
 ## Open cross-phase questions
 
