@@ -88,6 +88,21 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - **Next handoff:** Phase 1 matrix is ACKed. Phase 4 will await only owner direction on old-backup ACL/retention and will keep the invalid Nov-21 archive quarantined. No Phase 1 operation is blocked by this read-only audit.
 
 
+### 2026-11-21 — Phase 4 continuation: SQL draft hardening + Phase 1 reference-model review
+
+- **Classification:** DOCS-ONLY / READ-ONLY LIVE CHECK / SYNTHETIC REFERENCE-MODEL REVIEW. No live DDL/DML, workflow mutation/execution, credential creation, provider call or send occurred.
+- **Phase 4 draft files hardened (canonical repo only):**
+  - `database/migrations/2026-11-21_phase4_inbox_hmac_token_columns_draft.sql` — commit `92849371ac0d1b20fb6d0e86601b88f653097be0`. A pre-existing same-name CHECK now aborts the transaction and requires manual review of its full semantics/validation state; no substring heuristic is accepted.
+  - `database/roles/2026-11-21_phase4_postgres_least_privilege_roles_draft.sql` — commit `c7ee2ab08211768009f7350382ea15959d5460e3`. Pins the target to `crm_state`, checks schema/table and both role names before any role creation, and wraps role/grant changes in one transaction.
+  - `database/schemas/2026-11-21_phase4_inbound_suppression_ledger_draft.sql` — commit `8d1be9aa74b6bece42909411b2e95b4b54cb8cd3`. Uses a single transaction, rejects an existing table for manual review, and explicitly revokes table privileges from PUBLIC.
+- All three updated files were read back. Their draft-only status remains explicit. **No SQL was executed**; no roles, grants, columns, constraints or tables were created.
+- **Phase 1 reference-model handoff reviewed:** `tests/p1d_c1_d_contract_reference_model_v1.js` blob `34dd381ab0a41204480ae75dce95a5bf348dec48`; report blob `9fca10bbc626c5298bec63c9fdc8aebc355cf9c5`. Reported 25/25 scenarios and 134/134 assertions pass across 13 represented matrix IDs. This is accepted only as a deterministic reference-model result; the original implementation matrix remains TEST DESIGN ONLY, 0/13 implementation cases executed.
+- **REVISE requested from Phase 1 before review closure:** (1) P1D-X03 needs an explicit fixed `as_of` test where Binding/Config/Evidence windows overlap but lie in the past, proving expiry rather than merely interval non-overlap; (2) P1D-X07 needs exact `effective_period` scope plus missing/mismatch/ambiguity coverage; (3) P1D-X10 should separately mutate amount, unit identity, denomination display and locked display, exercising all four guarded Writer fields. Other reviewed cases are coherent within the stated reference-model limitation.
+- **Read-only host recheck:** operational `.n8n` volume totals about 432.1 MiB; D: free space about 4.06 GB; `n8n_core`, `n8n_pg_stage`, `crm-postgres` (healthy) and `qdrant` are running. The incomplete Nov-21 attempt remains quarantined and contains only a 4,307,572-byte partial archive plus staging including database/WAL/SHM, logs and binary-data directories. No extraction, restore, deletion or host/volume operation was performed.
+- **Remaining Phase 4 gates:** restricted full backup + isolated restore; disposable Crypto v2 HMAC credential/runtime proof through the UI; owner-approved key custody/recovery and retention/deletion policy; least-privilege role/credential setup after backup proof; separate written SMS.ir account/line/message-purpose/recipient-reachability/11-12 confirmation. Customer dispatch remains blocked; workflows and provider POSTs stay locked.
+- **Next bounded action:** await Phase 1's exact three-case revisions and re-review; independently continue only non-mutating Phase 4 design/preflight work until the owner-gated backup and key decisions are resolved.
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
