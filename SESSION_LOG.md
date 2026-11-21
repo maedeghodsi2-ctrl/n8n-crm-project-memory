@@ -5415,3 +5415,13 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Diagnostic workflow was restored to a simple SELECT-only query and remains 2 nodes, inactive/unpublished. Read-back version: 44a7a866-d176-4722-8591-60cc3aece592.
 - Report: CRM_TAILSCALE_N8N_POSTGRES_ACCESS_CHECKPOINT_2026-11-21_FA.md (updated with execution 5632 and corrected version identifier; commits 3ca5d0837882ad2cad14def019dfb1f8a8701a6a and 6189d657c4eef8ea6c1d922bf2e84ac4ee4a9b21).
 - Next decisive action: reconnect Desktop Commander and identify the Docker container owning 172.18.0.5, then inspect the effective DB config of the container behind local port 5678. No SQL import, restore, DDL or workflow activation should occur until the mapping is proven.
+
+
+## 2026-11-21 — Definitive n8n API vs migration DB correlation
+- Execution 5635 SUCCESS: after the live MCP API saved diagnostic workflow draft version 10ec594e-1696-4168-968c-42a88598b00d, a read-only dblink lookup of the exact workflow ID in n8n_migration_test returned old version 591eeaf3-9c64-4271-b1da-e218605ab1b8 with updated_at 2026-11-08T18:43:25.979Z. Therefore n8n_migration_test is not the current backing database of the n8n API exposed through the MCP/Funnel session.
+- The two n8n_runtime sessions from 172.18.0.5 belong to another runtime/service or separate persistence path; container identity remains unproven. Do not treat migration DB as current API store.
+- Cleanup: 5634 created temporary dblink in crm_state; 5635 read only one workflow metadata row from target; 5636 successfully dropped dblink; 5638 verified dblink_installed=false and simple SELECT-only connection metadata.
+- Diagnostic workflow final read-back: version e60e3b28-3f30-49e2-9aba-aca4452faf49, 2 nodes, inactive/unpublished, simple SELECT restored.
+- Host access: Desktop Commander still has no connected device; n8n credential search found no SSH credential; n8n node search did not expose local Execute Command (SSH node is present but no SSH credential).
+- No target DB writes, application row access, workflow activation, publishing, migrations, restore, customer reads, or provider sends.
+- Updated report: CRM_TAILSCALE_N8N_POSTGRES_ACCESS_CHECKPOINT_2026-11-21_FA.md.
