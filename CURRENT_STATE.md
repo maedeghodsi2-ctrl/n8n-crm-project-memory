@@ -1,3 +1,14 @@
+## PHASE 4 — SMS.ir public-source recheck and tool-access checkpoint — 2026-11-20
+
+- Fresh first-party review: SMS.ir's official n8n integration article (https://sms.ir/lab/n8n/) distinguishes free-text Bulk from templated Verify and describes Verify as a priority route using service lines. The official homepage (https://sms.ir/) says service lines are intended for customers who block promotional SMS and gives invoice, installment-due and important-notification examples.
+- The same homepage also contains marketing copy for customer-club campaigns, discounts, birthdays and occasions. That marketing copy is not operator approval. No message-class scope has been broadened; no line or template registry is approved from public copy.
+- Public reporting attributed to the regulator describes the service-information suffix `لغو ۱۱` and provider controls 11/12. This remains secondary reporting, not account-specific SMS.ir/operator confirmation. The internal commands remain unchanged: `شروع` = CRM consent flow; `توقف` = internal STOP; `11` = provider stop; `12` = provider reactivation only, never CRM consent.
+- The owner-only Bulk handset test still proves only that single test delivery. Current account line is still evidenced as Advertising and the inspected Verify template inventory is zero. Customer service-message eligibility and blocked-recipient reachability remain BLOCKED.
+- n8n project-preference lookup failed twice (one retry after five seconds); Desktop Commander inventory reported no connected devices. No workflow, credential, table, activation, test, provider call or SMS was changed in this checkpoint.
+- Host-side `N8N_ENCRYPTION_KEY` recovery and Crypto v2 runtime/UI field mapping remain unverified. Detailed source boundaries and access failures: [SMS.ir service-route evidence](PHASE4_SMSIR_SERVICE_ROUTE_EVIDENCE_AND_SUPPORT_FOLLOWUP_2026-11-20.md).
+
+---
+
 ## PHASE 4 — One-business-per-workflow model and latest inbound verification — 2026-11-20
 
 - Architecture explicitly confirmed by owner: **one workflow per business**, each with its own Google Drive/storage connection and manual initial setup. One fixed `Business_ID` and that workflow's SMS.ir line/config are set during setup. No runtime customer-to-business matching, tenant selection, or cross-workflow business search.
