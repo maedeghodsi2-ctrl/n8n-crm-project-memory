@@ -53,6 +53,7 @@ One row identifies one exact Business-owned source resource and its static crede
 | `external_resource_id` | Exact opaque resource identifier (for example, workbook ID), not a guessed URL and not a secret |
 | `credential_profile_ref` | Opaque administrative reference to the approved fixed credential profile; never an access token, secret or runtime-selectable n8n credential ID |
 | `source_owner_authority_ref` | Opaque evidence reference to the source owner/authority record |
+| `verified_source_account_principal_ref` | Opaque reference to the verified source account/principal that can access this resource; no OAuth token, n8n credential ID or incremental-event secret is stored here |
 | `verification_status` | Finite fail-closed state: PENDING_VERIFICATION, VERIFIED, REJECTED, REVIEW_REQUIRED or REVOKED |
 | `enabled` | Boolean, default false |
 | `verified_by / verified_at` | Set only by the verifier capability after manifest and permission evidence pass |
@@ -88,7 +89,11 @@ A Binding narrows one verified Source Connection to one exact tab/data resource,
 | `schema_fingerprint_sha256` | Fresh 64-character lowercase SHA-256 of the approved schema/header contract |
 | `record_id_field_key` | Stable unique identifier field; must be present in the Binding Field Permissions as RECORD_ID |
 | `field_map_version` | Version reference for the exact allowlist/mapping set |
-| `ingestion_mode` | V1 allows only READ_ONLY_SNAPSHOT_RECONCILE |
+| `ingestion_mode` | V1 allows only the canonical read-only snapshot/reconcile mode; incremental event mode remains disabled |
+| `max_rows` / `max_pages` | Explicit positive upper bounds for one snapshot; no implicit/unbounded read |
+| `pagination_mode` | Exact fixed pagination strategy supported by the approved source adapter |
+| `completeness_policy_key` | Exact platform-owned completeness rule used to decide whether a snapshot is complete |
+| `empty_source_policy_key` | Explicit empty-source policy; empty is not treated as success unless the approved policy explicitly allows it |
 | `verification_status` | Same fail-closed status vocabulary as Source Connection |
 | `enabled` | Boolean, default false |
 | `verified_by / verified_at` | Verifier-owned evidence |
@@ -107,33 +112,58 @@ Required constraints:
 
 The domain catalog is platform-owned and currently has no approved price/inventory key established by the C1/D gap review. This proposal deliberately inserts no domain key and does not infer one from old sheet tab names or the Config alias.
 
-### 3.3 Binding Field Permissions
+### 3.3 Separate operation, value-field and filter-field permissions
+
+The canonical Resource Binding baseline requires operation keys, field keys and filter keys to be separately maintained. They must not collapse into one caller-controlled JSON allowlist.
+
+#### Binding operations
+
+Candidate table: `crm_control.business_source_binding_operations`.
+
+- `business_id`, `source_binding_id`: composite FK to the exact Binding.
+- `operation_key`: exact key from a platform-owned finite operation vocabulary.
+- `operation_version`: contract/catalogue version.
+- V1 may grant only approved read-only record/snapshot operations. No create/update/delete/upsert, arbitrary SQL, formula or endpoint operation is permitted.
+- The exact machine keys and whether snapshot-read and record-search are one or separate operation keys remain a schema-freeze item; do not invent or fuzzy-map them in this proposal.
+
+#### Readable source fields
 
 Candidate table: `crm_control.business_source_binding_fields`.
 
-A separate child table provides exact default-deny field allowlists. A JSON object supplied by a caller, LLM or business Config cannot add fields or operations.
-
-Candidate fields:
-
 - `business_id`, `source_binding_id`: composite FK to the exact Binding.
 - `source_field_key`: exact source column/property key.
-- `field_role`: one of VALUE, FILTER_ONLY or RECORD_ID.
-- `canonical_field_key`: required for VALUE; absent for FILTER_ONLY and RECORD_ID unless the final Domain Schema requires an explicit canonical ID mapping.
+- `field_role`: VALUE or RECORD_ID only.
+- `canonical_field_key`: required for VALUE; RECORD_ID must match the Binding's stable record-id field.
 - `transform_key`: fixed deterministic transform catalogue key only; never executable SQL/JavaScript/expression text.
 - `field_map_version`: exact map revision.
 
-Required constraints:
+#### Filter-only fields
 
-- Unique source_field_key + field_role per Binding.
-- At most one RECORD_ID field per Binding.
-- A valid Binding must have exactly one RECORD_ID field and at least one allowlisted VALUE field. The verifier must check these cross-row cardinalities before marking the Binding VERIFIED; a partial unique index alone can enforce "at most one" but cannot enforce "at least one".
-- The Binding's `record_id_field_key` must exactly equal the single child permission row marked RECORD_ID for that same (source_binding_id, business_id, field_map_version). The final DDL must enforce this by an exact composite FK/constraint design or by a verifier-only transition guard; do not rely on a free-standing text field.
-- FILTER_ONLY may only narrow a query; it cannot add another tenant, resource, workbook, tab or credential.
+Candidate table: `crm_control.business_source_binding_filter_fields`.
+
+- `business_id`, `source_binding_id`: composite FK to the exact Binding.
+- `source_field_key`: exact source column/property key.
+- `canonical_filter_key`: exact canonical filter key where the platform contract defines one.
+- `allowed_operator_keys`: bounded set from a fixed operator vocabulary; no arbitrary SQL/JSONPath/expression input.
+- `field_map_version`: exact map revision.
+
+A filter-only field is not automatically a readable/model-visible field. A readable field is not automatically allowed as a filter. A source field may be listed in both permissions only through two explicit records and independent policy approval.
+
+#### Cross-row invariants
+
+- Unique source_field_key per Binding/permission role; no duplicate permission rows.
+- At most one RECORD_ID field per Binding; a valid Binding must have exactly one RECORD_ID field and at least one VALUE field. The verifier must check these cross-row cardinalities before VERIFIED; a partial unique index alone cannot enforce "at least one".
+- The Binding's `record_id_field_key` must exactly equal the child row marked RECORD_ID for the same (source_binding_id, business_id, field_map_version). The final DDL must enforce this by an exact composite FK/constraint design or verifier-only transition guard; never rely on a free-standing text field.
+- Every requested field/filter/operator must be present in the exact Binding/version permissions before any source I/O. Missing permission means denied, not an empty result.
 - No WRITE, UPDATE, DELETE, UPSERT or arbitrary operation permissions exist in V1.
-- No field is readable merely because it appears in a source header or a Config mapping. It needs an explicit row in this allowlist.
-- After Binding verification, the field permission set is immutable; change it by creating a new Binding version.
+- No field is readable merely because it appears in a source header, Config mapping or source-schema catalog.
+- Once verified, Binding permission sets are immutable; a change creates a new Binding version.
 
-The final physical schema may split VALUE mappings and FILTER_ONLY permissions into separate child tables if that yields simpler integrity constraints. The acceptance requirements above are the invariant; the final DDL must not weaken them.
+#### Exact alias resolution
+
+The resolver must map each legacy/logical Config alias to exactly one canonical domain key and then to one active Source Binding under trusted Business_ID. This mapping must be explicit, versioned and auditable; no case-insensitive/fuzzy matching or fallback by tab/display name is allowed. The mapping may be carried by a versioned Config/schema alias contract or a separately normalized alias relation, but the exact physical choice is OPEN until the Config schema and Platform Domain Catalog contract are frozen. A Config alias is never itself a permission or resource locator.
+
+The final physical schema may use a different normalized table split if it preserves these separate grants and integrity checks. Do not merge operation, value-field and filter-field permissions into one broad JSON object.
 
 ## 4. Credential, tenant and resource authority boundary
 
