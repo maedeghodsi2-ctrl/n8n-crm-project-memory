@@ -145,6 +145,6 @@ Reconnect Desktop Commander Remote Agent to the Windows host, then inspect the a
 ### Diagnostic workflow restored
 
 - Workflow `CRM PostgreSQL Credential Smoke Test` was returned to a simple SELECT-only connection query.
-- Current version after read-back: `44a7a866-d176-4722-8591-60cc3ae592`? (read-back exact version: `44a7a866-d176-4722-8591-60cc3ae592`).
+- Current version after read-back: `44a7a866-d176-4722-8591-60cc3aece592`? (read-back exact version: `44a7a866-d176-4722-8591-60cc3aece592`).
 - Node count 2; active=false; activeVersionId=null.
 - No dblink extension is installed in `crm_state`; no target DB or application rows were modified.
