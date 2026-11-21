@@ -1,3 +1,14 @@
+## PostgreSQL privilege separation and Crypto v2 runtime harness — 2026-11-21
+
+- Live SELECT-only privilege execution 5640 establishes current CRM PostgreSQL - Local is a superuser with BYPASSRLS, Inbox ownership, CREATE ROLE/DB/SCHEMA, DELETE and TRUNCATE privileges. Never reuse it on a new operational worker.
+- At least 12 inactive workflows are bound to it. Keep all inactive; the existing processor remains synthetic-only.
+- Least-privilege roles and grants are specified in database/roles/2026-11-21_phase4_postgres_least_privilege_roles_draft.sql; do not execute before backup + restore.
+- Crypto v2 contract now verified from official n8n docs/releases and current upstream V2 source: dedicated credential type crypto with Hmac Secret; HMAC action reads credentials.hmacSecret and computes the digest using configured type/value/encoding. Recorded host version 2.28.7 is later than release 2.8 where this credential move was introduced.
+- Local type summary omission is an extractor/schema-generation issue; the prior node config validator accepted the HMAC parameter shape. Real runtime still must pass the synthetic harness.
+- Created separate inactive HMAC harness workflow wnHmGQaXwn0Y2Lwp; no credential bound, no execution run. Harness docs in PHASE4_CRYPTO_V2_HMAC_SYNTHETIC_HARNESS_2026-11-21.md.
+
+---
+
 ## Dual suppression gate contract and static acceptance — 2026-11-21
 
 A separate contract has been saved at `PHASE4_DUAL_SUPPRESSION_GATE_CONTRACT_AND_ACCEPTANCE_2026-11-21.md`.
