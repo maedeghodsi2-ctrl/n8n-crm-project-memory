@@ -1,3 +1,18 @@
+## PHASE 4 — Live graph review and privacy hardening — 2026-11-21
+
+- Inspected real Inbox setup workflow knOCl0GN6NsZSKzU. Actual route fields include destination_line_reference (opaque Provider_Line_Reference), business_id, customer_id, consent_record_id, permission_source_system, permission_source_record_id, sender_reference, plus provider receive metadata and claim fields. Setup checks no raw phone/message columns.
+- Rebuilt the two SQL drafts against these exact schema names. Inbox token-bearing constraint now requires destination_line_reference nonblank, all token fields present, exact internal STOP command, business present, and no Customer/sender/consent/source-permission references. Ledger provenance uses provider_name, provider_environment, source_endpoint, and opaque destination_line_reference.
+- Current Resolver version adb0f2e0-6d5a-4baf-943b-5d6d69875ccc already places verified line business_id under nested inbound_resolution.business_id for unmatched internal STOP; Intake reads this nested object. The current missing gate is not the fallback field: Intake's actionable allowlist still excludes stop_unmatched_sender_suppression and token-ready status, so the event is deliberately recorded as blocked until HMAC is implemented.
+- Inbound Resolver caller policy remains none; eventual operational release must authorize only locked Intake pTxJ40js8cVlNUTb, not broaden access.
+- Only Processor found is synthetic-only FBj2RpyGHzu9bnmT; keep immutable. A separate operational worker is required.
+- Primary suppression must be added inside PII-isolated Contact Permission Resolver UHA5Hf6qOV9zJMOO, and the main Verify Pre-Send Consent and Recipient gate must explicitly require suppression_check.status='clear' before Attempt creation. JIT check belongs in tMvw55ND8RGM1Uh2 before returning recipient_destination.
+- Inbound normalizer canonicalizes Iranian mobiles to E.164 +98.... JIT resolver still accepts 09... local format. Canonicalize identically or reject non-canonical values before HMAC, otherwise inbound/outbound tokens could differ.
+- Local Crypto v2 type docs omit the HMAC-specific field/credential properties, though the earlier config validator accepted candidate shape. This does not prove credential/runtime behavior.
+- Rebuilt SQL files and re-read them. 9 file-integrity checks passed. Not a PostgreSQL parse/apply test; no SQL run.
+- Privacy change: ephemeral resolver tMvw55ND8RGM1Uh2 remains inactive; saveManualExecutions=false is now set in addition to progress/success/error retention disabled. Settings-only, no logic/credential/activation/provider change, no tests rerun.
+
+---
+
 ## PHASE 4 — Inbox HMAC DDL draft review and static invariant check — 2026-11-21
 
 - Hardened the draft Inbox CHECK so a token-bearing row explicitly requires all three fields non-NULL before checking `internal_stop`, 64-char lowercase HEX, key version and unmatched-STOP no-customer invariants. This avoids PostgreSQL CHECK tri-state NULL behavior.
