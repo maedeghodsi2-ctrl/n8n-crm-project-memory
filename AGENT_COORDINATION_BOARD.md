@@ -325,6 +325,16 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 
 
 
+### 2026-11-21 — Phase 4: SMS.ir support correspondence remains unanswered
+
+- Read-only Gmail review of the provider inquiry thread \`1a195a4cb75892a4\` found four messages, all sent from the user's account to \`info@sms.ir\`; no incoming provider reply exists in the thread.
+- Last recorded outbound email in the thread: \`2026-11-08T18:48:21Z\`. Broader SMS.ir inbox search returned no support response.
+- This is not evidence of provider approval. Service-line eligibility, Pattern/Verify purpose, delivery to promotional-blocked recipients, template parameter constraints, line binding, required opt-out, tariffs/quota and sandbox-vs-production remain provider/account-specific OPEN gates.
+- Issue #8 status comment: \`7061771568\`.
+- No email, portal/API request, credential read, template creation, test send or provider configuration change was made.
+
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
