@@ -5436,3 +5436,16 @@ Current readiness check: zero queue rows with `queued_pending_scheduler`, zero B
 - Re-read the live PostgreSQL diagnostic workflow `aZzUXoe9lZBk77sQ`: inactive, 2 nodes, SELECT-only, version `e60e3b28-3f30-49e2-9aba-aca4452faf49`; its query confirms `dblink(text,text)` is absent. Phase 4 schema/truth-table audit `2kRpcbVnRpxO6ncD` remains inactive, 2 nodes, SELECT-only, version `69299fa8-0278-4cab-b446-27c0505be8ea`; existing PostgreSQL expression rehearsal remains 15/15.
 - No workflow graph, credential, database, host file, provider setting or send path was changed. No backup/restore, HMAC runtime, migration or provider request was run.
 - Next action remains: connect the Windows Desktop Commander agent (run `npx @wonderwhy-er/desktop-commander@latest remote` and complete device registration at `https://mcp.desktopcommander.app/`), then execute the existing read-only backup preflight and plan the consistent backup/isolated restore. Do not apply the HMAC migration or create the ledger before the backup/restore, Crypto runtime, key custody and retention gates pass.
+
+
+## 2026-11-21 — Owner confirms parallel n8n tracks; no migration
+- Owner clarified that the currently used n8n version must not be disrupted; the architecture is two parallel tracks, not a migration.
+- Verified on Windows host via Desktop Commander:
+  - `n8n_core` is the operational instance on SQLite, port 5678, volume `automation_project_n8n_storage`; its `.n8n/database.sqlite` file exists.
+  - `n8n_pg_stage` is a separate PostgreSQL-backed stage instance on port 5679, database `n8n_migration_test`, role `n8n_runtime`, volume `n8n_pg_stage_storage`.
+  - `crm-postgres` is PostgreSQL 17.11, healthy, restart policy `unless-stopped`, persistent volume `automation_project_crm_postgres_data`.
+  - `crm_state` is a separate CRM state database. Local `crm_app` role has SUPERUSER privileges; temporary-table read/write smoke test was rolled back.
+  - Docker Desktop autostart setting and Windows Startup entry are enabled.
+- No migration/cutover, container restart, live n8n configuration change, workflow activation, persistent SQL DDL/DML, or port 5432 public exposure was performed.
+- Decision and guardrails: `N8N_PARALLEL_RUNTIME_TRACKS_DECISION_2026-11-21.md`; pointer added to CURRENT_STATE.md and NEXT_ACTION.md.
+- This was a docs-only project checkpoint plus read-only host diagnostics/rolled-back temporary SQL test. No persistent n8n/database state changed.
