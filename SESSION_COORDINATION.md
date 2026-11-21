@@ -1,3 +1,15 @@
+## N8N API ↔ PostgreSQL runtime identity — verified 2026-11-21
+
+- Definitive correlation: live n8n MCP API saved diagnostic workflow `aZzUXoe9lZBk77sQ` at version `10ec594e-1696-4168-968c-42a88598b00d`; a read-only lookup of the same ID in `n8n_migration_test.public.workflow_entity` returned old version `591eeaf3-9c64-4271-b1da-e218605ab1b8` and `updated_at=2026-11-08T18:43:25.979Z`. Therefore `n8n_migration_test` is NOT the backing DB currently used by the MCP/Funnel n8n API.
+- Earlier two live `n8n_runtime` sessions to `n8n_migration_test` from `172.18.0.5` are from another runtime/service or separate persistence path. Container identity not yet mapped. Do not assume it is the same instance as the API; do not treat it as current backend.
+- Cross-DB lookup cleanup completed: temporary dblink extension created (execution 5634), used for read-only one-row metadata query (5635), dropped (5636), and final connection check (5638) confirmed `dblink_installed=false`.
+- Diagnostic workflow restored/read back at version `e60e3b28-3f30-49e2-9aba-aca4452faf49`, 2 nodes, `active=false`, `activeVersionId=null`, simple SELECT-only query. Main `bale_crm 2` remains 79 nodes/inactive; Answer Core Pilot remains 27 nodes/inactive.
+- SSH credential search returned none. Node search did not expose local Execute Command; SSH node exists but no credential. Desktop Commander currently reports no connected devices.
+- Next decisive task: once Desktop Commander device is connected, map Docker IP `172.18.0.5` to a container and inspect only non-secret effective DB settings for the service behind local port 5678. Until then, no DB migration/restore/cutover, workflow activation or provider send.
+- Full report: `CRM_TAILSCALE_N8N_POSTGRES_ACCESS_CHECKPOINT_2026-11-21_FA.md`; latest report commit `4453170e2f8e12d9fcc1f62708722713e12528a6`; session log commit `b2bae1d758631afae9625b1417ac53d2d0954471`.
+
+---
+
 ## CURRENT DRAFT REVALIDATION — execution 5320 — 2026-11-20
 
 - Revalidated the current 7-node isolated harness draft `f379f47e-3b47-448b-90ce-b36c65b33218` (workflow `t96SgIGIbTQutYC1`) with execution 5320: SUCCESS. Workflow remains inactive/unpublished; every node has no credential.
