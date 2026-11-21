@@ -29,7 +29,7 @@ The following schema lineage is already present in the canonical migration chain
 |---|---|---|
 | `crm_control.business_registry` (004a) | Canonical immutable Business_ID root | Every connection and binding references this tenant root |
 | `crm_control.retention_policies` and `retention_record_class_catalog` (M005) | Business-scoped retention policy assignment | Source-binding audit needs its own policy class before verification transitions are enabled |
-| `crm_control.business_config_domain_catalog` / `business_config_domain_schema_catalog` (M006) | Platform-owned domain/schema catalog | Binding domain must reference a catalog key, not a user alias |
+| `crm_control.business_config_domain_catalog` / `business_config_domain_schema_catalog` (M006) | Platform-owned domain capability catalog plus a Config-settings schema catalogue (`allowed_setting_keys`) | C1 references the exact domain key only. M006's `business_config_domain_schema_catalog` validates Config settings; it is not the canonical source/domain-record data-schema registry |
 | `crm_control.business_config_revisions` (M006) | Immutable, tenant-scoped Config snapshots | Config remains separate; it does not supply a workbook locator or grant |
 | `crm_control.business_config_activation_evidence` (M006/M007/M008) | Tenant-scoped evidence tied to Config revision and Money Unit profile hash | Existing `source_binding_id` is UUID-only today; Package D needs a later composite FK to the C1 Binding |
 
@@ -124,10 +124,12 @@ Required constraints:
 
 - FK `business_id → business_registry.business_id`.
 - Composite FK `(source_connection_id, business_id) → source_connections(source_connection_id, business_id)`. A Binding cannot point at another Business's Connection.
-- Composite FK `(domain_key, canonical_domain_schema_version) → crm_control.business_config_domain_schema_catalog(domain_key, schema_version)`. This uses Migration 006's exact composite candidate key; domain key and canonical target schema version cannot drift apart.
-- The verifier must reject a Binding when the referenced domain schema is missing, inactive or unsupported. A valid FK to an inactive schema row does not itself make that schema eligible.
+- Exact domain FK: `domain_key → crm_control.business_config_domain_catalog(domain_key)`. The FK prevents caller aliases or unregistered domain names from becoming Binding.
+- `canonical_domain_schema_version` is a separate platform-owned canonical domain-data schema version. It is not M006's Config-settings schema version (`business-config/v1` or `business_config_domain_schema_catalog.schema_version`). Migration 006's `business_config_domain_schema_catalog` stores `allowed_setting_keys` for Config validation and is **not** the canonical Product/Service/CRM source-record data-schema registry; C1 must not FK this field to that table.
+- The canonical domain-data schema must be validated against its own platform-owned versioned contract/registry. Its exact physical registry, candidate key and FK are OPEN and must be reviewed before DDL; do not invent/populate domain keys or canonical schema rows in C1. Until an exact active/supported canonical data-schema version is available, Binding verification and enablement are blocked.
+- The verifier must reject a Binding when its canonical domain-data schema reference is missing, inactive or unsupported. A valid domain-key FK alone does not make an unregistered canonical data schema eligible.
 - Setting Connection or Binding enabled=true additionally requires the linked business_registry row to be ACTIVE; a registered-but-not-active or suspended/offboarding/terminated Business cannot have operational source access. Business lifecycle is checked again at every resolver call.
-- The physical source `schema_version` and `schema_fingerprint_sha256` remain independent source-provenance values; neither substitutes for the canonical target schema key.
+- The physical source `schema_version` and `schema_fingerprint_sha256`, canonical domain-data schema version, and `field_map_version` remain three distinct provenance/version dimensions. None substitutes for another.
 - Unique candidate key `(source_binding_id, business_id)` for the later Package D Evidence composite FK.
 - Unique `(business_id, domain_key, binding_version)`.
 - At most one enabled + VERIFIED Binding per Business_ID + domain. Enforce with a partial unique index over the immutable row predicate `(business_id, domain_key) WHERE enabled AND verification_status='VERIFIED'`; do not include time expressions or `now()`/`clock_timestamp()` in CHECK or index predicates. This is a deliberately narrow V1 simplification; multiple resources/operations/bindings per domain require a separately reviewed schema and must not be inferred from the general resolver contract.
