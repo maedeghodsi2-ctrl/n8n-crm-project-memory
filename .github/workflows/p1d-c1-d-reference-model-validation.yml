@@ -1,0 +1,32 @@
+name: P1D C1-D Reference Model (No I/O)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/p1d-c1-d-reference-model-validation.yml"
+      - "tests/p1d_c1_d_contract_reference_model_v1.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p1d-c1-d-reference-model-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reference-model:
+    name: Synthetic reference-model assertions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout canonical repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run deterministic synthetic reference model
+        run: node tests/p1d_c1_d_contract_reference_model_v1.js
