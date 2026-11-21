@@ -145,6 +145,27 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - **Interpretation:** the preflight cannot approve a backup. A recovery point still requires a transactionally consistent full-volume capture and separately proven isolated restore + credential decryption.
 
 
+### 2026-11-21 — Phase 4 review of Phase 1 C1 proposal P1-010
+
+- **Operation:** `PH4-REVIEW-P1-010-C1-PROPOSAL-2026-11-21`, Issue #8 comment `7060658163`.
+- **Classification:** STATIC-REPOSITORY-REVIEW / DOCS-ONLY / NO_DDL / NO_SOURCE_IO.
+- Reviewed final proposal blob `a8ce83ac4e9ec91f8796eb70f082dcbe404601d1`, canonical Resource Binding baseline `7184230bec119573a62cfa7014cbae438befc5d6`, 004a Business Registry, M005 retention, M006 Config, M007/M008 evidence lineage.
+- **ACK architecture:** Source Connection / Business Source Binding / operation + VALUE/RECORD_ID + FILTER_ONLY authority separation; same-Business composite FK candidate key; positive RECORD_ID/VALUE verifier cardinality; opaque account principal vs future event Principal; exact alias mapping without fuzzy fallback; snapshot/reconcile-only scope; later Package D Evidence FK; source-owner and retention gates.
+- **REVISE requested in the same proposal only (nine specific details in Issue #8):**
+  1. reconcile `DISABLED` transition with the finite status enum and `enabled` Boolean; define REVIEW_REQUIRED/rejected/revoked recovery;
+  2. define interval endpoints/null-until and trusted-time resolver enforcement; no wall-clock-dependent CHECK/partial-index predicates (PostgreSQL requires immutable predicates/expressions);
+  3. enforce one active Binding safely with a static uniqueness/serialized guard rather than time-dependent uniqueness;
+  4. add concrete uniqueness for claimed exclusive `source_system_key + external_resource_id` (or explicit account namespace);
+  5. set C1 `business_id` FKs to exact `TEXT NOT NULL` matching 004a;
+  6. explicitly disposition the unmanifested legacy `005_phase1_provider_update_poll_state.sql` prototype (separate ledger ID/checksum, conflict with M006) outside executable manifests pending migration-owner decision; re-read canonical 001–008 checksums before candidate 009 and coordinate apply/checksum/verify/rollback/CI tooling;
+  7. enforce platform-owned hard ceilings for `max_rows/max_pages`;
+  8. derive verifier/lifecycle actor from authenticated database principal, never caller-supplied actor text;
+  9. name Phase1 stage tuple exactly: `n8n_pg_stage` / `n8n_migration_test` / `n8n_pg_stage_storage` / `n8n_runtime`; never `crm_state`, `crm_app` or operational `n8n_core`.
+- Existing 004a/005/006 sources and the canonical migration-order/preflight documents were read back. Current M005 retention catalog lacks `source_binding_audit`; existing `crm_source_verifier` role membership/grants need recheck in approved stage. Source owner manifest/read permission remain blocked; Crosswalk Read/Write are false and the M006 domain catalog is not populated by production approval.
+- Official PostgreSQL references supporting the time-index constraint review: https://www.postgresql.org/docs/17/sql-createindex.html and https://www.postgresql.org/docs/18/ddl-constraints.html.
+- **Stop condition:** one proposal document correction after a separate Phase1 CLAIM, followed by GitHub read-back. No SQL/DDL/CI, database, source read, role/grant/credential, Sheets/Qdrant, workflow, Docker/host/volume, customer/price, Outbox/provider or send operation is authorized. This is not DDL approval.
+
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
