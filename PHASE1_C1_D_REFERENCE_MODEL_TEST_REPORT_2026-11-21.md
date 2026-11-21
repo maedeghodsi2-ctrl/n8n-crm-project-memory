@@ -1,27 +1,42 @@
 # Phase 1 — C1↔D Contract Reference-Model Test Report
 
 **Date:** 2026-11-21  
-**Operation ID:** COORD-2026-11-21-P1-004  
-**Evidence classification:** SYNTHETIC-REFERENCE-MODEL / LOCAL-NODE-EXECUTION / NOT_PRODUCTION_EVIDENCE  
+**Operation IDs:** COORD-2026-11-21-P1-004 / P1-005 / P1-006  
+**Evidence classification:** CI-EXECUTION-VERIFIED / SYNTHETIC-REFERENCE-MODEL / NOT_PRODUCTION_EVIDENCE  
 **Status:** PASS_REFERENCE_MODEL_ONLY
 
-## 1. Result
+## 1. Verified execution result
 
-The deterministic local Node.js reference model completed successfully:
+The checked-in Node.js reference-model script was executed by the dedicated GitHub Actions workflow:
 
-| Measure | Result |
+- Workflow: **P1D C1-D Reference Model (No I/O)**
+- Run ID: **44889161324**
+- Run URL: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/44889161324
+- Job ID: **136800967983** — Synthetic reference-model assertions
+- Commit: `514ea62a25f43c4dc4a78c733f0c46f9c13ee68f`
+- Runtime setup: Node.js 22
+- Run conclusion: **success**
+- The fetched job log contains all 13 matrix case IDs and the aggregate values below.
+
+| Measure | Verified result |
 |---|---:|
 | Matrix case IDs represented | 13 / 13 |
 | Synthetic scenarios | 25 / 25 passed |
 | Assertions | 134 / 134 passed |
 | Failed scenarios | 0 |
 | Failed assertions | 0 |
+| Provider / Outbox actions | 0 |
+
+Fixture payload SHA-256 emitted by the executed script:
+`a4188953e8078b4d708384ac8e448060b43974320536807d4fbfff655276c455`
+
+## 2. Test classification — important limitation
 
 This is a **reference-model result only**. The script encodes the intended contract decisions using synthetic fixtures. It does not import, call or verify an implemented C1 resolver, Package D evidence adapter, n8n workflow or final production Guard.
 
-The original acceptance matrix therefore remains **TEST DESIGN ONLY — 0/13 implementation cases executed**. This report does not change that status.
+The original acceptance matrix therefore remains **TEST DESIGN ONLY — 0/13 implementation cases executed**. Do not interpret this reference-model CI run as implementation acceptance or a production-readiness result.
 
-## 2. Case coverage
+## 3. Case coverage
 
 | Matrix case | Synthetic scenarios | Assertions | Result |
 |---|---:|---:|---|
@@ -39,7 +54,7 @@ The original acceptance matrix therefore remains **TEST DESIGN ONLY — 0/13 imp
 | P1D-X12 — caller/model attempts to supply resource authority | 1 | 5/5 | PASS (reference model) |
 | P1D-X13 — price fact does not grant SMS / Outbox / dispatch authority | 1 | 9/9 | PASS (reference model) |
 
-## 3. Key negative assertions
+## 4. Key negative assertions
 
 - Invalid or mismatched tenant, Binding, domain, source provenance, Money Unit identity, effective interval, freshness or item scope creates no quoteable price fact in the tested model.
 - Null or missing amount is not coerced to zero; explicit textual zero is preserved.
@@ -49,21 +64,20 @@ The original acceptance matrix therefore remains **TEST DESIGN ONLY — 0/13 imp
 - Caller/model-provided tenant, Binding, workbook, tab, credential, source-principal or Qdrant locators are rejected as untrusted authority inputs.
 - P1D-X13 preserves the valid price fact while all messaging permissions remain unknown/blocked; the model creates no Outbox intent and attempts no provider dispatch.
 
-## 4. Reproducibility and hashes
+## 5. Reproducibility
 
 Run from repository root:
 
     node tests/p1d_c1_d_contract_reference_model_v1.js
 
-SHA-256 values from the local run:
+The same command is executed by the dedicated GitHub Actions workflow. The CI job uses only repository checkout and Node.js 22; it has no PostgreSQL service and contains no n8n, source, Sheets, Qdrant, credential, Outbox or provider step.
 
-- Harness file: 5624a093c7330c18b6649a24a2507505f1d46ef5d402e5605093df69bf4002b8
-- Synthetic fixture payload: a4188953e8078b4d708384ac8e448060b43974320536807d4fbfff655276c455
-- Local JSON execution report: e576b30bc3e8e00abe10330ce9a0ff8f506534bd5670f0623ecfa02f20b2c9f1
+The workflow is defined in:
+`.github/workflows/p1d-c1-d-reference-model-validation.yml`
 
-## 5. Evidence boundary and limitations
+## 6. Evidence boundary and limitations
 
-All fixtures use synthetic tenant identifiers (BIZ-A, BIZ-B), synthetic Binding/Config/source references and synthetic amounts. The test is deterministic and local; no real business source or customer data was used.
+All fixtures use synthetic tenant identifiers (BIZ-A, BIZ-B), synthetic Binding/Config/source references and synthetic amounts. No real business source or customer data was used.
 
 Explicitly not performed:
 
@@ -76,4 +90,4 @@ Explicitly not performed:
 
 Production canonical domain key and source-field mapping remain dependent on the Platform Domain Catalog and the owner-approved source manifest. Freshness thresholds and production item-scope fields are also still open. This reference model does not close the C1 source-owner/read-permission gate, does not prove any live adapter implementation and does not authorize PostgreSQL integration. Any later PostgreSQL test requires a new explicit CLAIM and the separate Phase 1 stage lane only: n8n_pg_stage / n8n_migration_test / n8n_pg_stage_storage.
 
-**Conclusion:** the pure contract model is internally consistent for the tested fixtures (25 scenarios / 134 assertions). The implementation acceptance suite remains 0/13 until the actual deterministic adapter/Guard exists and is separately tested.
+**Conclusion:** the pure reference model passed its dedicated CI execution (25 scenarios / 134 assertions). The implementation acceptance suite remains 0/13 until the actual deterministic adapter/Guard exists and is separately tested.
