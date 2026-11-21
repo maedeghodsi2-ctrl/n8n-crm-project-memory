@@ -1,3 +1,12 @@
+## Independent reference-vector verification — 2026-11-21
+
+The two harness reference digests were independently recomputed using HMAC-SHA256 with the public synthetic fixture secret documented above. Both embedded expected digests matched exactly:
+
+- Synthetic vector A: exact digest match.
+- Synthetic vector B: exact digest match.
+
+The computation was performed locally only; no n8n Crypto credential, production key, phone number, or database was used. This validates the test fixture itself, not the n8n runtime. The actual harness still awaits the disposable Crypto credential and a manual execution.
+
 # Phase 4 — Crypto v2 HMAC synthetic acceptance harness
 
 **Workflow:** wnHmGQaXwn0Y2Lwp  
