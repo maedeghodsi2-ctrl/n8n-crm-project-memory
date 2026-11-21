@@ -61,6 +61,45 @@ Exact input:
 - Both inbound and outbound paths must use the same canonical E.164 string before calculating HMAC.
 - Initial release uses exactly one fixed key version. No automatic key rotation in the initial release.
 
+## Live canonicalization parity gate — source audit 2026-11-21
+
+**Classification:** READ-ONLY LIVE WORKFLOW SOURCE REVIEW + SYNTHETIC REFERENCE MODEL. This section records a current implementation gap; it is not a workflow acceptance result.
+
+### Observed source mismatch
+
+The saved workflows were read directly, without execution or mutation:
+
+- Inbound Resolver KVcYjDlzmSp90ebx, node Normalize Inbound SMS and Command, version adb0f2e0-6d5a-4baf-943b-5d6d69875ccc: converts Persian/Arabic digits and accepted Iranian forms (+98, 0098, 98, 09, national 9) into canonical +98 plus ten national digits.
+- Primary Contact Permission Resolver UHA5Hf6qOV9zJMOO, node Resolve and Minimize Contact Permission: currently validates SMS destination with a broad +E.164 regex and does not materialize the same canonical Iranian value before the future HMAC operation.
+- JIT Recipient Resolver tMvw55ND8RGM1Uh2, node Resolve and Release Recipient Ephemerally: currently accepts either broad +E.164 or local 09xxxxxxxxx and returns the stored representation unchanged. It does not canonicalize it to the same +98 string as inbound.
+
+**Status: PARITY_GAP_NOT_IMPLEMENTED.** Equivalent local/international representations of one SMS recipient can therefore produce different future HMAC input bytes unless Primary and JIT use the same canonicalizer as inbound. The canonical HMAC input contract is unchanged:
+PH4|SUPPRESSION|v1|installation|{Configured_Business_ID}|sms|{Canonical_E164}.
+
+### Required shared canonicalization semantics
+
+Before any HMAC wiring, inbound, Primary and JIT must use the same deterministic function semantics and acceptance set:
+
+1. Input must be a primitive string. Do not coerce arrays, objects or numbers into a plausible mobile.
+2. Apply NFKC, then convert Persian and Arabic-Indic digits to ASCII.
+3. Accept only the reviewed Iranian mobile representations: +989xxxxxxxxx, 00989xxxxxxxxx, 989xxxxxxxxx, 09xxxxxxxxx, or national 9xxxxxxxxx; optional spaces, one balanced parenthesis pair and hyphens are handled identically on all three paths.
+4. Return exactly +98 plus the ten-digit national mobile beginning with 9. This exact canonical string is the only mobile value that may enter the HMAC input.
+5. Reject foreign E.164, malformed plus/parentheses, unsupported punctuation, empty, invalid-length or otherwise ambiguous values. A rejection blocks the operation; no fallback to hashing the raw value.
+6. Primary may use the canonical value only inside its PII-isolated resolver to calculate the suppression token. JIT may release a destination only after an exact same-Business suppression_check.status === 'clear'; the released representation must be the same canonical form, and must remain ephemeral.
+7. No raw mobile, normalized mobile, HMAC input or token may be persisted or copied into durable execution logs.
+
+### Synthetic parity model evidence
+
+The isolated model file tests/phase4_mobile_canonicalization_parity_reference_model_v1.js was added and read back at blob 583e9b5575ab716b8c325a0db626673d0591bb2d.
+
+GitHub Actions Run 44901435722, Job 136837976565: 10/10 scenarios, 54/54 assertions, zero failures. It covers accepted equivalent forms, inbound/outbound byte equality, token-input equality, idempotence, Persian/Arabic/NFKC digits, foreign E.164 rejection, malformed punctuation/plus/parentheses, invalid length/prefix and non-string rejection.
+
+Evidence boundary: PASS_SYNTHETIC_REFERENCE_MODEL_ONLY. This proves the pure model, not the deployed inbound/Primary/JIT functions. The live workflow mismatch remains open; no HMAC Crypto node or actual suppression ledger lookup is currently wired into those paths.
+
+### Implementation stop gate
+
+The live resolver changes are not authorized in this documentation claim. The owner-approved runtime preservation rule for operational n8n_core remains in force, and a complete current n8n volume backup plus isolated restore is not yet proven. After those gates are closed, a separate Phase4 CLAIM must implement the shared canonicalizer in the three PII-isolated paths and run isolated no-send resolver tests covering the same NORM-01..NORM-10 cases. Only after that implementation evidence may HMAC wiring be considered. No workflow activation, POST, recipient dispatch or production send is permitted by a canonicalization pass.
+
 ## Safe resolver result contract
 
 A resolver must never return the HMAC input, raw/canonical mobile, raw provider line number, message text, or recipient token to its parent workflow.
