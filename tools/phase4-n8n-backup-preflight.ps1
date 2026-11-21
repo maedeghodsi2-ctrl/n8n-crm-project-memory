@@ -46,8 +46,9 @@ if (-not $docker) {
     return
 }
 
-$rawInspect = & $docker.Source inspect $ContainerName 2>$null
-if ($LASTEXITCODE -ne 0 -or -not $rawInspect) {
+$inspectFormat = '{{.State.Status}}|{{range .Mounts}}{{if eq .Destination "/home/node/.n8n"}}{{.Type}}|{{.Name}}|{{.Destination}}{{end}}{{end}}'
+$inspectOutput = & $docker.Source inspect --format $inspectFormat $ContainerName 2>$null
+if ($LASTEXITCODE -ne 0 -or -not $inspectOutput) {
     [pscustomobject]@{
         Check = "n8n container"
         Status = "NOT_FOUND_OR_DOCKER_UNAVAILABLE"
@@ -57,25 +58,24 @@ if ($LASTEXITCODE -ne 0 -or -not $rawInspect) {
     return
 }
 
-$container = @($rawInspect | ConvertFrom-Json)[0]
-$mount = @($container.Mounts | Where-Object { $_.Destination -eq "/home/node/.n8n" } | Select-Object -First 1)
-$mount = if ($mount.Count -gt 0) { $mount[0] } else { $null }
+$inspectParts = $inspectOutput.ToString().Trim() -split '\|', 4
+$containerStatus = $inspectParts[0]
+$mountType = if ($inspectParts.Count -ge 2 -and $inspectParts[1]) { $inspectParts[1] } else { "NOT_MOUNTED_AT_EXPECTED_PATH" }
+$mountName = if ($inspectParts.Count -ge 3 -and $inspectParts[2]) { $inspectParts[2] } else { "UNAVAILABLE" }
+$mountDestination = if ($inspectParts.Count -ge 4 -and $inspectParts[3]) { $inspectParts[3] } else { "UNAVAILABLE" }
 
-$envKeyPresent = $false
-$envPrefix = "N8N_ENCRYPTION_KEY="
-foreach ($entry in @($container.Config.Env)) {
-    if ($entry.StartsWith($envPrefix, [System.StringComparison]::Ordinal)) {
-        # Inspect only whether a non-empty value follows the name; never output it.
-        if ($entry.Length -gt $envPrefix.Length) { $envKeyPresent = $true }
-    }
-}
+# Evaluate the environment variable only inside the container and return a boolean token.
+# The secret is never returned to PowerShell.
+$envCheck = 'if [ -n "${N8N_ENCRYPTION_KEY:-}" ]; then printf "ENV_KEY_PRESENT"; else printf "ENV_KEY_ABSENT"; fi'
+$envCheckOutput = & $docker.Source exec $ContainerName sh -lc $envCheck 2>$null
+$envKeyPresent = ($LASTEXITCODE -eq 0 -and $envCheckOutput -eq "ENV_KEY_PRESENT")
 
 $versionOutput = & $docker.Source exec $ContainerName n8n --version 2>$null
 $version = if ($LASTEXITCODE -eq 0) { (@($versionOutput)[0]).ToString().Trim() } else { "UNAVAILABLE" }
 
 $nodeCheck = "try { const fs=require('fs'); const c=JSON.parse(fs.readFileSync('/home/node/.n8n/config','utf8')); console.log(c && typeof c.encryptionKey==='string' && c.encryptionKey.length>0 ? 'CONFIG_KEY_PRESENT' : 'CONFIG_KEY_MISSING'); } catch(e) { console.log('CONFIG_UNAVAILABLE'); }"
-$configKeyState = & $docker.Source exec $ContainerName node -e $nodeCheck 2>$null
-$configKeyState = if ($LASTEXITCODE -eq 0 -and $configKeyState) { (@($configKeyState)[0]).ToString().Trim() } else { "CHECK_UNAVAILABLE" }
+$configKeyStateOutput = & $docker.Source exec $ContainerName node -e $nodeCheck 2>$null
+$configKeyState = if ($LASTEXITCODE -eq 0 -and $configKeyStateOutput) { (@($configKeyStateOutput)[0]).ToString().Trim() } else { "CHECK_UNAVAILABLE" }
 
 $keySource = if ($envKeyPresent) {
     "CONTAINER_ENVIRONMENT_VARIABLE_PRESENT (host-side source not determined)"
@@ -135,11 +135,11 @@ $composeExists = Test-Path -LiteralPath $ComposeFile -PathType Leaf
     RunMode = "READ_ONLY"
     SecretsPrintedOrCopied = $false
     ContainerName = $ContainerName
-    ContainerStatus = $container.State.Status
+    ContainerStatus = $containerStatus
     N8nVersion = $version
-    UserFolderMountType = if ($mount) { $mount.Type } else { "NOT_MOUNTED_AT_EXPECTED_PATH" }
-    UserFolderVolumeName = if ($mount -and $mount.Name) { $mount.Name } else { "UNAVAILABLE" }
-    UserFolderMountDestination = if ($mount) { $mount.Destination } else { "UNAVAILABLE" }
+    UserFolderMountType = $mountType
+    UserFolderVolumeName = $mountName
+    UserFolderMountDestination = $mountDestination
     CustomEncryptionKeyEnvironmentVariablePresent = $envKeyPresent
     ConfigFileEncryptionKeyStatus = $configKeyState
     KeySourceIndicator = $keySource
