@@ -98,6 +98,18 @@ After expiry preserve only the approved minimum proof metadata: Business/event/s
 
 Retention redaction must never change Resource Claim status, Connection/Binding status, an active unique reservation or prior/new transfer references needed to prove ownership ordering. Purging audit content is not a source-claim release or lifecycle transition.
 
+### Cross-Business transfer audit scope
+
+The cross-Business `OWNER_RELEASE_TRANSFER` must produce two distinct rows in the same atomic transaction, not one dual-tenant row:
+
+1. The predecessor-release event has exactly the predecessor Business_ID and its own active `source_binding_audit` retention_policy_id.
+2. The successor-assignment/`PENDING_VERIFICATION` event has exactly the successor Business_ID and its own active `source_binding_audit` retention_policy_id. Transfer alone must not activate the successor claim.
+3. Both rows carry the same opaque `transfer_operation_id`, paired predecessor/successor Resource_Claim_ID references, and the same validated transfer-evidence reference. Each row retains exactly one Business_ID and its own policy assignment; neither Business may borrow the other's retention policy.
+4. Both Business policies and their holds are validated independently. For the lock protocol, after locking the two Business Registry parents in ascending Business_ID order, lock both exact active `source_binding_audit` policy rows in the same ascending Business_ID order, then check each Business's hold state and perform the claim/event changes. Missing, inactive, ambiguous, held or unavailable policy/hold state on either side aborts the entire transaction.
+5. Any failure rolls back predecessor release, successor insertion, both audit rows and the transfer linkage. The old claim remains reserved and no orphan successor/event can remain.
+
+The paired rows preserve each Business's retention boundary while retaining a common, opaque Control Plane transfer proof. They do not expose predecessor/successor Business data to either tenant's runtime.
+
 ## 5. Required C1 retention acceptance cases
 
 Before class activation/verifier enablement, the C1 disposable PostgreSQL 17.11 CI package should cover:
