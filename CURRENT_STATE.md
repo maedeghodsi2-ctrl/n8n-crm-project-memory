@@ -1,3 +1,17 @@
+## PHASE 4 — Live PostgreSQL Inbox schema verified — 2026-11-21
+
+- Created inactive manual-only audit workflow `2kRpcbVnRpxO6ncD` in project Eren work. It uses existing `CRM PostgreSQL - Local` credential; one Manual Trigger and one SELECT-only Postgres node.
+- Execution `5633` succeeded. It queried information_schema, pg_constraint and pg_indexes only; no receipt/customer rows were read.
+- Live database facts: schema/table exist; Inbox has 22 columns; suppression_scope/recipient_token/key_version are absent; suppression ledger table is absent; named raw mobile/phone/message fields are absent.
+- Actual nullable fields include sender_reference, destination_line_reference, business_id, customer_id, consent_record_id, permission_source_system, permission_source_record_id, claim_token, claimed_by, claim_expires_at, processed_at.
+- Existing destination_line_reference is a nullable text field; proposed token-bearing rows require it to be nonblank. This does not affect legacy rows with no token.
+- Six existing constraints are validated: command_code, composite PK, processing_attempt_count, processing_status, provider_environment, source_endpoint. Existing three indexes: composite PK, pending queue, claimable recovery.
+- Existing command vocabulary already contains start_opt_in, stop_internal_opt_out, carrier_stop_11, carrier_resubscribe_12, unrecognized, not_classified; no command migration needed for suppression handoff.
+- Detailed snapshot: `PHASE4_POSTGRESQL_READ_ONLY_SCHEMA_AUDIT_2026-11-21.md`.
+- No DDL/DML, migration, HMAC credential/runtime, activation or SMS/API call occurred.
+
+---
+
 ## PHASE 4 — Dual suppression gate contract — 2026-11-21
 
 - Created `PHASE4_DUAL_SUPPRESSION_GATE_CONTRACT_AND_ACCEPTANCE_2026-11-21.md`.
