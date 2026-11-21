@@ -186,20 +186,34 @@ function gatePause(gate) {
 }
 
 async function placeHold(h, businessId, options = {}) {
+  // Mirror frozen M005: the generic function performs a non-locking
+  // duplicate pre-read BEFORE the C1 BEFORE INSERT trigger can acquire locks.
+  // Sequential duplicates return duplicate_noop here. Concurrent calls may
+  // both pass this read, then serialize at the trigger and one may receive
+  // the active-hold unique-index conflict instead of duplicate_noop.
+  if (h.state.holds.get(businessId)?.active) {
+    h.state.operationLog.push('hold:duplicate_noop_pre_read:' + businessId);
+    return { outcome: 'duplicate_noop', business_id: businessId };
+  }
+  if (typeof options.pauseAfterPreRead === 'function') {
+    await options.pauseAfterPreRead();
+  }
+
   return withTransaction(h, 'hold-' + businessId, async tx => {
-    // BEFORE INSERT trigger model: Business parent FOR UPDATE, then exact policy FOR UPDATE.
+    // C1 BEFORE INSERT trigger: Business parent FOR UPDATE, then exact policy FOR UPDATE.
     await lockBusinessRows(tx, h, [businessId]);
     await lockPolicyRows(tx, h, [businessId]);
     const { policy } = requireBusinessAndPolicy(h, businessId);
     await gatePause(options.pauseAfterLocks);
 
-    const current = h.state.holds.get(businessId);
-    if (current?.active) {
-      h.state.operationLog.push('hold:duplicate_noop:' + businessId);
-      return { outcome: 'duplicate_noop', business_id: businessId };
+    // The existing active-hold unique index is the final insert-time guard.
+    // It may report a bounded conflict for a concurrent loser; it must never
+    // create a second active hold row or claim the generic API returned noop.
+    if (h.state.holds.get(businessId)?.active) {
+      h.state.operationLog.push('hold:unique_conflict:' + businessId);
+      return { outcome: 'unique_conflict', business_id: businessId };
     }
 
-    // State is committed only after both serialization locks are held.
     h.state.holds.set(businessId, {
       business_id: businessId,
       record_class: 'source_binding_audit',
@@ -478,15 +492,36 @@ async function run() {
     );
   });
 
-  await recordResult(results, 'P1C1-L05', 'duplicate_holds_serialize_to_one_active_row', async () => {
+  await recordResult(results, 'P1C1-L05', 'concurrent_m005_pre_reads_yield_one_hold_and_one_unique_conflict', async () => {
     const h = makeHarness();
-    const [first, second] = await Promise.all([placeHold(h, 'BIZ-A'), placeHold(h, 'BIZ-A')]);
+    const bothPreReads = deferred();
+    const releasePreReads = deferred();
+    let preReadCount = 0;
+    const pauseAfterPreRead = async () => {
+      preReadCount++;
+      if (preReadCount === 2) bothPreReads.resolve();
+      await releasePreReads.promise;
+    };
+
+    // Both calls pass M005's non-locking pre-read before either reaches INSERT.
+    const firstPromise = placeHold(h, 'BIZ-A', { pauseAfterPreRead });
+    const secondPromise = placeHold(h, 'BIZ-A', { pauseAfterPreRead });
+    await withTimeout(bothPreReads.promise, 'both M005 pre-reads');
+    releasePreReads.resolve();
+
+    const [first, second] = await Promise.all([firstPromise, secondPromise]);
     const active = [...h.state.holds.values()].filter(x => x.business_id === 'BIZ-A' && x.active);
+    const outcomes = [first.outcome, second.outcome];
+    const sequentialDuplicate = await placeHold(h, 'BIZ-A');
+
     return checksOf(
-      ['one_hold_inserted', [first.outcome, second.outcome].filter(x => x === 'hold_placed').length === 1, 1, [first.outcome, second.outcome]],
-      ['one_duplicate_noop', [first.outcome, second.outcome].filter(x => x === 'duplicate_noop').length === 1, 1, [first.outcome, second.outcome]],
+      ['both_nonlocking_pre_reads_passed', preReadCount === 2, 2, preReadCount],
+      ['one_hold_inserted', outcomes.filter(x => x === 'hold_placed').length === 1, 1, outcomes],
+      ['one_unique_conflict_for_concurrent_loser', outcomes.filter(x => x === 'unique_conflict').length === 1, 1, outcomes],
+      ['no_false_duplicate_noop_claim_for_concurrent_loser', outcomes.every(x => x !== 'duplicate_noop'), true, outcomes],
       ['exactly_one_active_hold', active.length === 1, 1, active.length],
-      ['policy_scope_exact', active.length === 1 && active[0].policy_id === 'POL-A-SOURCE-AUDIT', 'POL-A-SOURCE-AUDIT', active[0]?.policy_id]
+      ['policy_scope_exact', active.length === 1 && active[0].policy_id === 'POL-A-SOURCE-AUDIT', 'POL-A-SOURCE-AUDIT', active[0]?.policy_id],
+      ['later_sequential_duplicate_is_noop', sequentialDuplicate.outcome === 'duplicate_noop', 'duplicate_noop', sequentialDuplicate.outcome]
     );
   });
 
