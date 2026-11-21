@@ -29,6 +29,19 @@ The Crypto credential type is crypto; its UI field is Hmac Secret. The current u
 
 The local get_node_types extractor omits some HMAC-specific parameter/credential detail in its TypeScript summary. This is a metadata extraction discrepancy, not evidence that Crypto v2 lacks HMAC. The prior local validator also accepted the candidate HMAC parameter shape. Actual runtime remains unproven until this harness passes.
 
+## Live operational runtime and encryption-key source recheck — 2026-11-21
+
+**Classification:** READ-ONLY LIVE CHECK. No credential, workflow, DB, volume, backup or provider changes.
+
+- The operational container `n8n_core` is running **n8n 2.45.7** on Docker volume `automation_project_n8n_storage`, mounted at `/home/node/.n8n`. This supersedes earlier host-version notes of 2.28.7 for the current runtime.
+- `N8N_ENCRYPTION_KEY` is **absent** from the running container environment. The `/home/node/.n8n/config` file contains a non-empty `encryptionKey` field; its file mode is `600` and size is 56 bytes. The file contents and key value were never read or emitted.
+- The host `docker-compose.yml` exists and has no literal `N8N_ENCRYPTION_KEY` reference. A host `.env` file exists, but its contents were not read; no claim is made about values stored there. The active container's effective key is present in its persistent `config` file.
+- Read-only top-level inventory at this check: `database.sqlite` about 407.2 MiB, WAL about 4.9 MiB, SHM 32 KiB, `config` 56 bytes, event logs about 17.7 MiB total, custom node directory about 2.2 MiB (`n8n-nodes-llmlayer` and `n8n-nodes-qdrant`), and `storage` about 92 KiB. Whole `.n8n` directory is about 432 MiB. Sizes are point-in-time and may change while the service runs.
+- Recovery must preserve the complete volume contents, especially `config`, a transactionally consistent SQLite snapshot (including correct handling of WAL state), custom nodes and relevant storage. A raw live file copy of only `database.sqlite` is not accepted as a proven backup.
+- The historical Nov-1 archive is still not a current recovery point. The incomplete Nov-21 archive remains invalid and must not be restored. Full backup completeness and isolated restore remain unproven.
+- The HMAC harness still has no bound Crypto credential and has not been run against the n8n Crypto runtime. The n8n database encryption key is not the HMAC suppression key and must never be reused as one.
+
+
 ## Disposable credential
 
 Create a credential in the n8n UI:
