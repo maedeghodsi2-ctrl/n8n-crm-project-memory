@@ -3,7 +3,7 @@
 - Live SELECT-only privilege execution 5640 establishes current CRM PostgreSQL - Local is a superuser with BYPASSRLS, Inbox ownership, CREATE ROLE/DB/SCHEMA, DELETE and TRUNCATE privileges. Never reuse it on a new operational worker.
 - At least 12 inactive workflows are bound to it. Keep all inactive; the existing processor remains synthetic-only.
 - Least-privilege roles and grants are specified in database/roles/2026-11-21_phase4_postgres_least_privilege_roles_draft.sql; do not execute before backup + restore.
-- Crypto v2 contract now verified from official n8n docs/releases and current upstream V2 source: dedicated credential type crypto with Hmac Secret; HMAC action reads credentials.hmacSecret and computes the digest using configured type/value/encoding. Recorded host version 2.28.7 is later than release 2.8 where this credential move was introduced.
+- Crypto v2 contract verified from official n8n docs/releases and current upstream V2 source: dedicated credential type crypto with Hmac Secret; HMAC action reads credentials.hmacSecret and computes the digest using configured type/value/encoding. The earlier local version record was 2.28.7; the live operational `n8n_core` runtime was read-only rechecked as 2.45.7 on 2026-11-21.
 - Local type summary omission is an extractor/schema-generation issue; the prior node config validator accepted the HMAC parameter shape. Real runtime still must pass the synthetic harness.
 - Created separate inactive HMAC harness workflow wnHmGQaXwn0Y2Lwp; no credential bound, no execution run. Harness docs in PHASE4_CRYPTO_V2_HMAC_SYNTHETIC_HARNESS_2026-11-21.md.
 
@@ -133,7 +133,7 @@ Before release, add synthetic cases:
 - no match under all retained versions, all credentials and queries succeed → clear.
 - any retained credential missing / HMAC failure → unavailable, blocked.
 - any versioned ledger read error or readback ambiguity → unavailable, blocked.
-- old key retirement attempted while any active/unexpired row depends on it → rejected.
+- old key retirement attempted while any active suppression row depends on it, regardless of `Retain_Until` → rejected.
 
 The initial release can pass only the single-version k1 path; it must still carry `key_version` explicitly so later changes cannot silently reinterpret token material.
 
@@ -264,7 +264,7 @@ The existing `phase4_smsir.inbound_receipt_ledger` was created by workflow `knOC
 
 Add only explicit token handoff columns:
 - `suppression_scope TEXT`
-- `recipient_token CHAR(64)`
+- `recipient_token TEXT` (with an exact lowercase 64-hex CHECK constraint).
 - `key_version TEXT`.
 
 Add a check constraint so either all three are null, or scope is exactly `internal_stop`, token matches lowercase 64-char HEX, and key version is non-empty. For a token-bearing unmatched STOP receipt, also require:
@@ -383,7 +383,7 @@ The primary guard prevents the system from creating an operational Attempt for a
 - This proves the installed node's configuration validator recognizes HMAC Value and accepts the proposed parameter shape. It does **not** prove Credential creation, editor rendering, actual cryptographic runtime output, or that the installed Crypto operation binds the dedicated Hmac Secret credential correctly.
 - Credential inventory: type `crypto` = **0** in the Phase 4 project and **0** across all accessible credentials. No create-credential action is exposed through the current n8n tool set. No credential was created.
 - Phase 4 workflow safety recheck: search returned **101** workflows matching "Phase 4"; all 101 are inactive. Main workflow `4WbjLyw6AWo229Ym` is inactive (504 nodes); Resolver `KVcYjDlzmSp90ebx` is inactive/unpublished (9 nodes, 0 triggers); Sender Adapter `zYwfMU6WC4HgqDc2` is inactive/unpublished (60 nodes), and both Sandbox and Production POST nodes remain disabled. HMAC suppression table search returned zero tables.
-- Desktop Commander still reports no connected devices. The host preflight script therefore remains unexecuted and no full-volume backup inspection or isolated restore drill occurred.
+- The host preflight script remains unexecuted, but a read-only host inventory was subsequently completed on 2026-11-21 after Desktop Commander connected. It confirmed n8n 2.45.7, the live `.n8n` volume inventory and the historical/incomplete backup status; no full backup was created and no isolated restore was performed.
 - The read-only script was hardened: it no longer captures the full `docker inspect` environment (which could contain the encryption key). It requests only container status/mount metadata and evaluates environment-key presence inside the container, returning only a boolean token. Latest script content SHA: `4f5c88ea7036409dcdf8cdf50abb1da4546e7f55`. It has not been run or PowerShell-parser-tested on the Windows host.
 - No workflow execution/test, customer record write, provider API call, or real SMS occurred in this checkpoint.
 
@@ -411,7 +411,7 @@ https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore/
 
 Recorded deployment facts:
 - Container: `n8n_core`
-- n8n version last confirmed: `2.28.7`
+- Historical n8n version note: `2.28.7`; superseded by read-only live check `2.45.7` on 2026-11-21
 - Named volume: `automation_project_n8n_storage`
 - Mount target: `/home/node/.n8n`
 - Database: SQLite
@@ -427,7 +427,7 @@ Before creating any Crypto credential:
 4. Restore the full .n8n data into an isolated, disconnected test container on a separate volume and verify the DB opens and a harmless existing credential can be decrypted without exposing its value. Never mount the production volume into the test container read/write.
 5. Confirm the rollback image and Compose config match the restore plan. Keep custom environment settings separate and protected.
 
-No such inspection or restore test has been performed because Desktop Commander has no connected device. The recovery gate remains open.
+A read-only host and archive inventory has since been performed on 2026-11-21. It did not create a full backup or prove an isolated restore; the recovery gate remains open.
 
 ### CLI backup limitation
 
@@ -467,7 +467,7 @@ Official sources:
 
 ### Version-specific caution
 
-- The recorded local n8n version is 2.28.7. Current official rotation documentation says that before n8n 2.40.3, disabling the encryption-key-rotation feature after writing data in the new format makes that data permanently inaccessible. Do not enable N8N_ENV_FEAT_ENCRYPTION_KEY_ROTATION as part of this Phase 4 HMAC task. No encryption-key rotation is needed to create or use the dedicated Crypto credential.
+- The earlier recorded local version was 2.28.7; the current operational runtime was read-only rechecked as n8n 2.45.7 on 2026-11-21. The version-specific caution in the official rotation documentation concerns earlier releases before 2.40.3. Do not enable N8N_ENV_FEAT_ENCRYPTION_KEY_ROTATION as part of this Phase 4 HMAC task. No instance-encryption-key rotation is needed to create or use the dedicated Crypto credential.
 - Do not change the instance encryption key or replace the existing .n8n config. First verify the current source, full backup, and isolated restore capability.
 
 Official source:
@@ -510,7 +510,7 @@ The current Resolver normalization is accepted for the synthetic contract. Do no
 
 - The HMAC design relies on the n8n Crypto credential being recoverable after restoring the n8n database.
 - The official n8n docs describe credentials encrypted at rest using `N8N_ENCRYPTION_KEY`; they do not prove that this particular local deployment has a persistent configured value or that its backup bundle contains a recoverable copy.
-- A local inspection was attempted through the connected Desktop Commander route, but **no device was connected**. Therefore the Compose environment, secret injection method, backup location and recovery copy of `N8N_ENCRYPTION_KEY` are **not verified**.
+- A subsequent read-only inspection through the connected Desktop Commander confirmed the running container has no `N8N_ENCRYPTION_KEY` environment variable and the persistent `/home/node/.n8n/config` contains a non-empty `encryptionKey` (value never read or exposed). The Compose file exists without a literal `N8N_ENCRYPTION_KEY` reference; `.env` exists but was not read. Backup recovery of that config key and an isolated restore remain **UNVERIFIED**.
 - Do not create a production HMAC credential or any token/ledger until a read-only host-side check confirms key presence without revealing the key value, and the owner confirms where the matching value is backed up securely.
 - Required future check should return booleans/metadata only: key configured (yes/no), configured source (compose env / env-file / secret store), backup reference available (yes/no), and backup/restore verification status. Never output the key itself or write it to GitHub.
 
@@ -575,7 +575,7 @@ The configured Business_ID is not discovered from the customer, and no other bus
 - Read-only credential inventory returns **0** credentials of type `crypto` both when scoped to the Phase 4 project and when listing all accessible credentials. No Crypto credential has been created, and no key has been generated.
 - Never put an HMAC secret in Code node source, workflow parameters, expressions, pinned data, execution output, Sheets or GitHub. In V2 the node must use the dedicated Crypto credential reference; never use an old V1 `secret` parameter or pass the raw key through workflow input.
 - n8n encrypts stored credentials using the instance encryption key. Before creating any credential, confirm that this deployment's `N8N_ENCRYPTION_KEY` is supplied persistently and that the exact matching value is recoverable under the protected backup policy. A database restore without the matching key can make encrypted credentials unusable.
-- The local Windows host check could not be performed because no Desktop Commander device was connected. Compose/env-file/secret-store source, backup inclusion and restore test remain **UNVERIFIED**.
+- The Windows host was later reached for a read-only check: n8n 2.45.7 runs from `automation_project_n8n_storage`; `.n8n/config` contains the instance encryption key and has mode 600. The matching key is not in the active container environment. No new full backup or isolated restore was performed; recovery remains **UNVERIFIED**.
 - Generate/store the HMAC secret only through the owner's approved secret-management path. Define custodian, access policy, rotation/versioning, recovery and retention before creating the credential.
 
 References:
@@ -599,9 +599,11 @@ Candidate table: `Phase4_Inbound_Suppression_Ledger`.
 | `Key_Version` | Identifies which HMAC credential/version produced the token |
 | `Source_Receive_ID` | Opaque provider receive ID for audit/idempotency |
 | `Source_Line_Reference` | Opaque registered line reference, never raw line number |
-| `Command_Code` | `stop_internal_opt_out` or `carrier_stop_11` |
+| `Command_Code` | `stop_internal_opt_out` only; provider/operator `11`/`12` are outside `internal_stop` and require their separately approved provider-policy path |
 | `Effective_At` | Effective timestamp |
-| `Retain_Until` | Retention expiry/renewal boundary, subject to policy approval |
+| `Retain_Until` | Data-retention/purge deadline only; it is not a STOP expiry, opt-in, or send-permission signal |
+
+Lifecycle clarification: an active matching internal STOP remains blocking even after its retention deadline. A past `Retain_Until` must not make an outbound resolver return `clear`. If an active row is due for retention but no approved reactivation/purge transition exists, return blocked/unavailable. A later `شروع` may end suppression only through an explicit approved reactivation with authenticated actor and evidence. A repeated STOP must refresh its retention deadline atomically from an approved policy or fail closed; it must not reactivate while carrying a stale past deadline. The `expired`/`superseded` statuses require explicit authorized lifecycle transitions, not a timestamp-only or generic upsert.
 | `Status` | Active / expired / superseded |
 | `Source_System` / `Source_Record_ID` | Provenance |
 
