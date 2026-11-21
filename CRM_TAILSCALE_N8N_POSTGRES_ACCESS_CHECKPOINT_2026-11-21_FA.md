@@ -84,3 +84,43 @@
 - `crm_state` از `n8n_migration_test` جدا بماند؛ این دو database را با هم ادغام یا جایگزین فرض نکن.
 - Credential سوپریوزر `crm_app` به Main یا Customer State runtime متصل نشود.
 - هیچ اطلاعات واقعی مشتری خوانده یا نوشته نشد و هیچ پیام بیرونی ارسال نشد.
+
+
+## 7. Follow-up — direct inventory of n8n_migration_test via temporary dblink — 2026-11-21
+
+This section supersedes the earlier "NOT_TESTED" statement in sections 4–5 about the contents of `n8n_migration_test`.
+
+### Direct target database inventory — EXECUTION_VERIFIED
+
+- The database was reached locally through PostgreSQL's Unix socket using the existing `crm_app` role. `pg_hba_file_rules` showed local authentication = `trust`; the cluster does not have a `postgres` role, so the existing `crm_app` role was used.
+- The `dblink` extension was available but not installed initially. It was installed temporarily in `crm_state`, used for read-only queries against `n8n_migration_test`, then dropped. Execution 5630 = SUCCESS for removal; Execution 5631 = SUCCESS and returned `dblink_installed=false`.
+- No persistent extension remains in `crm_state`. No target schema, table, row, credential or migration was written.
+
+### Target database facts
+
+- `n8n_migration_test` size: **138 MB**.
+- PostgreSQL version: **17.11**.
+- Non-system schema: `public`.
+- Catalog inventory lists the n8n internal tables, including `workflow_entity`, `credentials_entity`, `execution_entity`, `user`, `migrations`, `settings`, `webhook_entity`, and other n8n runtime relations.
+- Exact core row counts: workflows **260**, credentials **41**, executions **406**, users **1**, migrations **315**. Counts were obtained with read-only `COUNT(*)`; the earlier `pg_stat_user_tables.n_live_tup` estimate returned zero for many tables and must not be treated as actual row counts.
+- Migration ledger: IDs **1–315**. Latest recorded migration is `CreatePromotionRunAndReviewTables1792139680417`, timestamp `2026-10-16T08:34:40.417Z`.
+- `instance_version_history` latest record: **n8n 2.45.7**, created `2026-11-02T04:21:44.836Z`. Earlier records show 2.28.7, 2.28.5 and 2.22.5.
+
+### Reconciliation against the connected live n8n instance
+
+- The live n8n connector still sees the 27-node Answer Core Pilot at version `ca7c454f-a54a-483d-879d-0117b0e09732`; the target database query found **no row** with ID `SOCV6GS0ZXJKUJTj`.
+- The live diagnostic workflow `aZzUXoe9lZBk77sQ` has been changed during this session. Its current live version is `cb5036ef-85c1-408d-b4e1-b8bf7cb14824`; the target database still stores its old version `591eeaf3-9c64-4271-b1da-e218605ab1b8`.
+- `bale_crm 2` exists in the target as version `29891f5a-6702-43e5-a485-e6567da7a465`, inactive and unarchived; this matches the version seen live in the current connector.
+- The live MCP workflow search reported 224 visible workflows, while target SQL contains 260 `workflow_entity` rows. The difference may involve archived/visibility/project scope; it is not yet reconciled.
+- **Conclusion (strong inference):** `n8n_migration_test` is a populated migration snapshot/database, but it is not the current live database behind the connected n8n API, or its writes are not being synchronized. The missing live Answer Core Pilot and stale diagnostic workflow version prove the two views are not currently identical. Do not cut over or treat the target as live until the runtime's actual database configuration is read from the host/container.
+
+### Final diagnostic workflow state
+
+- Workflow `CRM PostgreSQL Credential Smoke Test` remains 2 nodes, inactive/unpublished.
+- Its latest live version is `cb5036ef-85c1-408d-b4e1-b8bf7cb14824`.
+- Its PostgreSQL node has been restored to a simple read-only `SELECT` that reports database name, role, PostgreSQL version, database size and whether dblink is installed.
+- Final verification execution 5631: SUCCESS; `database_name=crm_state`, `database_user=crm_app`, `server_version=17.11`, `dblink_installed=false`.
+
+### Next action
+
+Reconnect Desktop Commander Remote Agent to the Windows host, then inspect the active n8n container's effective database type/database name and Compose/volume configuration without printing passwords or encryption-key values. This is now the only reliable way to establish whether the live n8n process is still on SQLite or has switched to `n8n_migration_test`. Do not import, restore, drop, truncate or modify `n8n_migration_test` until that runtime binding is confirmed.
