@@ -43,8 +43,10 @@ CREATE TABLE phase4_smsir.inbound_suppression_ledger (
     CHECK (status IN ('active', 'expired', 'superseded')),
   effective_at TIMESTAMPTZ NOT NULL DEFAULT now(),
 
-  -- NULL = do not auto-expire. It never means that a send is permitted.
-  -- Do not populate this until retention has been explicitly approved.
+  -- Data-retention/purge deadline, not suppression expiry.
+  -- NULL is not a send grant. Do not populate until retention is approved.
+  -- An active row remains blocking after this deadline until an audited
+  -- reactivation/supersession lifecycle permits otherwise.
   retain_until TIMESTAMPTZ,
 
   provider_name TEXT NOT NULL DEFAULT 'SMS.ir'
@@ -103,16 +105,27 @@ REVOKE ALL PRIVILEGES
 --   last_destination_line_reference = EXCLUDED.last_destination_line_reference,
 --   updated_at = now();
 --
+-- This is intentionally incomplete until retention is approved: the final
+-- upsert must atomically derive/refresh retain_until from the exact active
+-- policy. It must never set status='active' while carrying a past retain_until.
+-- If the current policy/clock/hold lookup is missing or ambiguous, do not
+-- finalize the Inbox receipt; return blocked/unavailable.
+--
 -- Keep first_provider_receive_id unchanged on duplicate STOP replay.
 -- The Processor must read back the exact composite key and verify one active
 -- row before finalizing the claimed Inbox receipt as processed.
 --
 -- Outbound lookup:
---   active AND effective_at <= now()
---   AND (retain_until IS NULL OR retain_until > now())
--- means blocked. A missing table/row certainty, key mismatch, Crypto error,
--- missing retained key, DB error, or ambiguous readback means unavailable
--- and blocked — NEVER "clear".
+--   status = 'active' AND effective_at <= trusted_database_now
+-- means blocked, regardless of retain_until.
+-- retain_until is a DATA RETENTION / PURGE deadline, NOT a STOP expiry or
+-- consent event. An active row past retain_until is blocked/unavailable, never
+-- clear. Do not purge an active token until a separately approved lifecycle
+-- proves that the old STOP was explicitly superseded/reactivated and all
+-- retention/hold conditions are satisfied.
+-- A missing table/row certainty, key mismatch, Crypto error, missing retained
+-- key, DB error, retention-policy uncertainty, or ambiguous readback means
+-- unavailable and blocked — NEVER "clear".
 --
 -- Do not create this table until the retention period and deletion/legal
 -- policy has an explicit owner decision.
