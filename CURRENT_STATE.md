@@ -1,3 +1,16 @@
+## PHASE 4 — Exact HMAC suppression integration points corrected from live graph — 2026-11-21
+
+- Read actual Main Phase 4 graph (504 nodes, inactive). The outbound sequence is:
+  `IF Live Dispatch Claim Verified?` → `Recheck Contact Permission Before Dispatch (PII-Isolated)` → Contact Permission Resolver (`UHA5Hf6qOV9zJMOO`) → `Verify Pre-Send Consent and Recipient` → `IF Pre-Send Gate Passed?` → `Build Operational Message Attempt Before Send` → Attempt insert/readback → Sender Adapter.
+- Contact Permission Resolver is a 3-node child. Its final Code node reads and validates the single current Contact Permission row, then removes `recipient_destination` / `Recipient_Destination` / `destination` before returning to Main. The **primary HMAC ledger check must happen inside this PII-isolated child before that sanitization**, and Main's pre-send gate must require `suppression_check.status === "clear"`. Blocked/unavailable/unknown must prevent Attempt creation.
+- Sender Adapter (`zYwfMU6WC4HgqDc2`) receives the Parent Attempt after it has already been created; it cannot be the only pre-Attempt check.
+- Adapter uses Ephemeral SMS Recipient Resolver (`tMvw55ND8RGM1Uh2`) immediately before dispatch. This is the appropriate **second just-in-time check** using the current destination, to catch an unmatched STOP arriving after the primary pre-Attempt check. It must fail closed and return no sendable destination on any suppression/Crypto/ledger failure.
+- Inbound unmatched STOP still computes HMAC in Inbound Resolver before PII discard; Processor's unmatched STOP branch remains before Contact Permission read and must persist/readback ledger before receipt finalization.
+- All three lookups use the single fixed Business_ID/key version for the one-business workflow. No cross-business search.
+- No workflow changes were made. Main, Processor, Resolver, Contact Permission Resolver, Ephemeral Resolver and Adapter remain inactive; Adapter Sandbox/Production POST nodes remain disabled. No Crypto credential or suppression table exists.
+
+---
+
 ## PHASE 4 — Local HMAC node validation and current live-lock audit — 2026-11-21
 
 - n8n project preference read succeeded and returned no saved preferences. Desktop Commander still has no connected host device.
