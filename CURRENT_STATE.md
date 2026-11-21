@@ -1,3 +1,16 @@
+## PHASE 4 — Inbound HMAC handoff and operational processor audit — 2026-11-21
+
+- Inbound Resolver `KVcYjDlzmSp90ebx` currently recognizes unmatched exact `توقف` as `stop_unmatched_sender_suppression`, preserves the one installation's Business_ID, and keeps Customer_ID/Recipient_Reference null. Normalized mobile remains transient in this Resolver. Success/error/manual execution data and progress saving are all disabled.
+- Intake `pTxJ40js8cVlNUTb` calls the Resolver then builds the PII-minimized inbox row. Its actionability allowlist does **not** include `stop_unmatched_sender_suppression`; such receipts currently enter as `blocked`. No token/scope/key-version columns are handed off today.
+- Current Inbox PostgreSQL setup is workflow `knOCl0GN6NsZSKzU`. The table has no raw message/phone columns; it has a composite PK on provider/environment/receive ID, customer/business references, status and claim lease fields.
+- HMAC handoff design adds only `suppression_scope`, `recipient_token`, `key_version` to the inbox. A token-bearing unmatched STOP must have Business_ID, null Customer_ID/sender_reference/consent refs, and valid 64-char lowercase HEX token. Do not store raw number, message text, HMAC input or secret.
+- Candidate suppression ledger: `phase4_smsir.inbound_suppression_ledger`, scoped to this one workflow/business, unique on Business_ID + internal_stop + sms + key_version + recipient_token. Retention remains unapproved; table not created.
+- Critical correction: `FBj2RpyGHzu9bnmT` is only an acceptance processor. It hardcodes five synthetic ReceiveReturnIds and caller policy allows only `aU3vPUFBROQ6hmuY` (the synthetic test harness). It must not be extended or opened for operations. No separate operational inbound receipt worker was found in Phase 4 search.
+- A new locked operational processor is required after HMAC and backup gates pass. It must branch on unmatched STOP before Contact Permission lookup, upsert/readback the token ledger, then finalize the inbox claim; known sender path remains separate.
+- No tables/columns/workflows changed in this audit. All relevant workflows remain inactive; no provider calls or sends.
+
+---
+
 ## PHASE 4 — Exact HMAC suppression integration points corrected from live graph — 2026-11-21
 
 - Read actual Main Phase 4 graph (504 nodes, inactive). The outbound sequence is:
