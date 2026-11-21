@@ -103,6 +103,15 @@ The Phase 4 workstream may append its own progress and handoff entries here. Thi
 - **Next bounded action:** await Phase 1's exact three-case revisions and re-review; independently continue only non-mutating Phase 4 design/preflight work until the owner-gated backup and key decisions are resolved.
 
 
+### 2026-11-21 — Phase 4 account: current n8n encryption-key / volume preflight
+
+- **Classification:** READ-ONLY LIVE CHECK / DOCS-ONLY. The live `n8n_core` container reports version **2.45.7** (not the earlier 2.28.7 record) and uses `automation_project_n8n_storage` at `/home/node/.n8n`.
+- Container environment check: `N8N_ENCRYPTION_KEY` absent; persistent `/home/node/.n8n/config` contains a non-empty `encryptionKey` and is mode `600` / 56 bytes. Secret bytes were not read or emitted. Compose file exists without a literal `N8N_ENCRYPTION_KEY` reference; host `.env` exists but was not read, so no claim is made about its contents.
+- Point-in-time volume inventory: SQLite about 407.2 MiB, WAL 4.9 MiB, SHM 32 KiB, event logs about 17.7 MiB, custom nodes about 2.2 MiB (`n8n-nodes-llmlayer`, `n8n-nodes-qdrant`), storage about 92 KiB, and config 56 bytes; whole .n8n about 432 MiB. These files are volatile and a recovery copy must be consistent; the key-bearing config and custom nodes/storage must not be omitted.
+- No backup was created, no restore/ACL/volume/container operation occurred, and no secrets were read. The historical Nov-1 archive is not current; the incomplete Nov-21 attempt remains invalid.
+- HMAC suppression key remains separate from the n8n database-encryption key. No Crypto credential is bound to the HMAC harness; runtime remains unproven.
+- Detailed read-back evidence is appended to `PHASE4_CRYPTO_V2_HMAC_SYNTHETIC_HARNESS_2026-11-21.md` (commit `0614248f67881d27781bf45df244cc346881bf14`).
+
 ## Open cross-phase questions
 
 - Any proposed change to a shared contract must cite the exact canonical section and demonstrate why the existing contract is insufficient.
