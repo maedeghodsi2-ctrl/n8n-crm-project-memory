@@ -1,13 +1,14 @@
 [CmdletBinding()]
 param(
     [string]$ContainerName = "n8n_core",
-    [string]$BackupRoot = "D:\n8n_backups\n8n_20261101_214814",
+    [string]$BackupRoot = "D:\n8n_backups",
     [string]$ComposeFile = "D:\automation_project\docker-compose.yml"
 )
 
-# Read-only Phase 4 n8n recovery preflight.
+# Read-only Phase 4 n8n backup inventory preflight.
+# Entry-name checks are not proof of a complete volume backup, SQLite consistency, key recovery, or restore readiness.
 # Secret values are inspected only inside the container for presence checks; they are never emitted, exported, or copied to host output.
-# It does not stop/restart containers, mount volumes, create files, or change settings.
+# It does not stop/restart containers, mount volumes, create files, extract archives, or change settings.
 $ErrorActionPreference = "Stop"
 
 function Get-ArchiveEntryList {
@@ -97,10 +98,77 @@ else {
     "UNDETERMINED"
 }
 
+function Get-SnapshotEntryAudit {
+    param(
+        [string[]]$Entries,
+        [string]$Candidate
+    )
+
+    $normalized = @($Entries | ForEach-Object {
+        $entry = $_ -replace '\\', '/'
+        $entry = $entry -replace '^\./', ''
+        $entry.TrimStart('/')
+    } | Where-Object { $_ })
+
+    $results = @()
+    $configEntries = @($normalized | Where-Object { $_ -match '(^|/)config$' })
+
+    foreach ($configEntry in $configEntries) {
+        $parent = if ($configEntry -match '^(.*)/config$') { $Matches[1] } else { "" }
+        $prefix = if ($parent) { $parent.TrimEnd('/') + '/' } else { "" }
+        $databaseEntry = $prefix + "database.sqlite"
+
+        # Only count sibling pairs, not unrelated files elsewhere in one archive/tree.
+        if ($normalized -notcontains $databaseEntry) { continue }
+
+        $nodesRoot = $prefix + "nodes"
+        $storageRoot = $prefix + "storage"
+        $nodesPresent = [bool]($normalized | Where-Object {
+            $_ -eq $nodesRoot -or $_.StartsWith($nodesRoot + "/")
+        } | Select-Object -First 1)
+        $storagePresent = [bool]($normalized | Where-Object {
+            $_ -eq $storageRoot -or $_.StartsWith($storageRoot + "/")
+        } | Select-Object -First 1)
+
+        $llmlayerPresent = [bool]($normalized | Where-Object {
+            $_ -match '(^|/)n8n-nodes-llmlayer(/|$)'
+        } | Select-Object -First 1)
+        $qdrantPresent = [bool]($normalized | Where-Object {
+            $_ -match '(^|/)n8n-nodes-qdrant(/|$)'
+        } | Select-Object -First 1)
+
+        $walPresent = $normalized -contains ($prefix + "database.sqlite-wal")
+        $shmPresent = $normalized -contains ($prefix + "database.sqlite-shm")
+        $missing = @()
+        if (-not $nodesPresent) { $missing += "nodes/" }
+        if (-not $storagePresent) { $missing += "storage/" }
+        if (-not $llmlayerPresent) { $missing += "n8n-nodes-llmlayer" }
+        if (-not $qdrantPresent) { $missing += "n8n-nodes-qdrant" }
+
+        $results += [pscustomobject]@{
+            Candidate = $Candidate
+            ConfigAndDatabaseSiblingPair = $true
+            NodesRootPresent = $nodesPresent
+            StorageRootPresent = $storagePresent
+            LlmlayerCustomNodePresent = $llmlayerPresent
+            QdrantCustomNodePresent = $qdrantPresent
+            SqliteWalEntryPresent = $walPresent
+            SqliteShmEntryPresent = $shmPresent
+            MissingInventoryEntries = @($missing)
+            EntryNameCoverage = if ($missing.Count -eq 0) { "EXPECTED_NAMES_PRESENT_ONLY" } else { "INCOMPLETE_EXPECTED_NAME_SET" }
+            FullVolumeSnapshotProven = $false
+            RestoreReady = $false
+        }
+    }
+
+    return @($results)
+}
+
 $backupExists = Test-Path -LiteralPath $BackupRoot -PathType Container
 $fileCount = 0
 $totalBytes = 0
-$possibleSnapshots = @()
+$corePairCandidates = @()
+$entryAudits = @()
 $archiveCount = 0
 
 if ($backupExists) {
@@ -110,16 +178,23 @@ if ($backupExists) {
         $totalBytes = [int64](($files | Measure-Object -Property Length -Sum).Sum)
     }
 
-    # Raw directory snapshot: config and database.sqlite must be siblings.
+    # Directory candidates: audit paths relative to each config file's directory.
     $configFiles = @($files | Where-Object { $_.Name -eq "config" })
     foreach ($configFile in $configFiles) {
-        $databasePath = Join-Path $configFile.DirectoryName "database.sqlite"
-        if (Test-Path -LiteralPath $databasePath -PathType Leaf) {
-            $possibleSnapshots += "DIRECTORY_PAIR:" + $configFile.DirectoryName
+        $candidateRoot = $configFile.DirectoryName
+        $allItems = @(Get-ChildItem -LiteralPath $candidateRoot -Force -Recurse -ErrorAction SilentlyContinue)
+        $relativeEntries = @($allItems | ForEach-Object {
+            $_.FullName.Substring($candidateRoot.Length).TrimStart([char[]]@('\', '/')) -replace '\\', '/'
+        })
+        $relativeEntries += @("config")
+        $audit = @(Get-SnapshotEntryAudit -Entries $relativeEntries -Candidate ("DIRECTORY:" + $candidateRoot))
+        foreach ($item in $audit) {
+            $entryAudits += $item
+            $corePairCandidates += $item.Candidate
         }
     }
 
-    # Archive snapshot: both config and database.sqlite must be listed in the same archive.
+    # Archive candidates: list names only; never extract or modify archive contents.
     $archives = @($files | Where-Object {
         $_.Extension.ToLowerInvariant() -in @(".tar", ".tgz", ".gz", ".zip")
     })
@@ -128,17 +203,14 @@ if ($backupExists) {
     foreach ($archive in $archives) {
         $entries = @(Get-ArchiveEntryList -Archive $archive)
         if ($entries.Count -eq 0) { continue }
-
-        $hasConfig = [bool]($entries | Where-Object { $_ -match "(^|/)config$" } | Select-Object -First 1)
-        $hasDatabase = [bool]($entries | Where-Object { $_ -match "(^|/)database\.sqlite$" } | Select-Object -First 1)
-
-        if ($hasConfig -and $hasDatabase) {
-            $possibleSnapshots += "ARCHIVE_PAIR:" + $archive.Name
+        $audit = @(Get-SnapshotEntryAudit -Entries $entries -Candidate ("ARCHIVE:" + $archive.Name))
+        foreach ($item in $audit) {
+            $entryAudits += $item
+            $corePairCandidates += $item.Candidate
         }
     }
 }
 
-$possibleFullSnapshot = $possibleSnapshots.Count -gt 0
 $composeExists = Test-Path -LiteralPath $ComposeFile -PathType Leaf
 
 [pscustomobject]@{
@@ -158,12 +230,17 @@ $composeExists = Test-Path -LiteralPath $ComposeFile -PathType Leaf
     BackupFileCount = $fileCount
     BackupTotalBytes = $totalBytes
     ArchiveCount = $archiveCount
-    PossibleFullN8nSnapshotFound = $possibleFullSnapshot
-    PossibleSnapshotCandidates = @($possibleSnapshots)
+    CoreConfigAndDatabasePairCandidateCount = $corePairCandidates.Count
+    CorePairCandidates = @($corePairCandidates)
+    SnapshotEntryAudits = @($entryAudits)
+    FullVolumeSnapshotProven = $false
+    RestoreReady = $false
     ComposeFile = $ComposeFile
     ComposeFileExists = $composeExists
     BackupConsistency = "NOT_PROVABLE_FROM_THIS_READ_ONLY_INVENTORY"
+    EncryptionKeyRecovery = "NOT_PROVEN_BY_PRESENCE_CHECK"
+    SQLiteWalConsistency = "NOT_PROVEN_BY_ENTRY_NAME"
     IsolatedRestoreDrill = "NOT_PERFORMED"
     ExistingCredentialDecryptionTest = "NOT_PERFORMED"
-    RequiredNextStep = "Review this metadata, then perform a planned consistent SQLite backup and isolated restore; do not create Crypto credentials before that passes."
+    RequiredNextStep = "Treat every candidate as inventory evidence only. Plan a transactionally consistent full-volume snapshot preserving config, SQLite/WAL state, custom nodes and storage, then prove isolated restore and credential decryption before declaring recovery-ready."
 }
