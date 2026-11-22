@@ -1,3 +1,24 @@
+## PHASE 4 — P4-0002 canonicalizer + installation Business scope acceptance — 2026-11-22
+
+Owner reassignment effective 2026-11-22: **this ChatGPT account/session owns Phase 4; the owner's other ChatGPT account/session owns Phase 1.** This supersedes the original 2026-11-21 account mapping.
+
+Completed in the valid Phase 4 turn P4-0002:
+- Created inactive, manual-only no-send acceptance harness Rxk3l4VhU99UpLTY in the personal project Eren work; 5 nodes, active=false, activeVersionId=null.
+- Harness has independent Code-node candidate paths for Inbound, Primary pre-Attempt and JIT. All use the same strict Iranian mobile canonicalization contract and test-only immutable TEST-BIZ-ONLY installation ID. The actual production Business_ID was not guessed or changed.
+- Execution 5664: 39/39 PASS — 13/13 Inbound, 13/13 Primary, 13/13 JIT. Covers NORM-01..NORM-10 plus three Business-scope negatives per path (mismatch, missing configured ID, missing row ID).
+- Acceptance summary verified primary_attempt_allowed=false, jit_destination_released=false, suppression unavailable_fail_closed, no raw mobile/destination in output, no provider calls, no real send and no customer data.
+- Evidence scope: LIVE_READ_ONLY of existing Phase 4 workflow metadata/code; WORKFLOW_CHANGE for the new inactive synthetic harness; EXECUTION_VERIFIED for execution 5664. This does NOT modify or prove the production resolver subworkflow paths end-to-end.
+- Existing Inbound Resolver KVcYjDlzmSp90ebx, Contact Permission Resolver UHA5Hf6qOV9zJMOO, JIT Resolver tMvw55ND8RGM1Uh2, Main 4WbjLyw6AWo229Ym and Sender Adapter zYwfMU6WC4HgqDc2 remain unchanged/inactive. Caller policies were not relaxed.
+
+Recovery gate remains OPEN:
+- n8n_core remains on SQLite, operational and was not stopped/reconfigured. Its container config file contains a non-empty encryption-key field; the key value was never read or displayed. N8N_ENCRYPTION_KEY environment variable was absent.
+- Existing Nov 1 and Nov 11 archives are historical; the Nov 21 partial archive with a zero-byte database.sqlite member is NOT restore-ready.
+- A read-only online SQLite backup probe using Node 24 node:sqlite was attempted in container /tmp, but the call stalled for more than 60 seconds. Desktop Commander shell sessions were terminated; no valid archive or isolated restore was produced. Cleanup/read-back of the temporary /tmp probe file could not be confirmed after Docker CLI calls stopped responding promptly. No intentional write was made to the live .n8n database or WAL; no container was stopped/restarted.
+- Do not run Crypto v2 HMAC, apply Inbox/Ledger DDL, change roles/credentials or enable dispatch before a complete backup + isolated restore + harmless credential-decryption check, and key custody/retention decisions.
+
+Next bounded action: safely complete the full consistent .n8n backup and isolated restore without interrupting n8n_core. Preserve n8n_pg_stage as the separate Phase 1 lane; do not repurpose it for Phase 4.
+
+---
 ## ARCHITECTURE RULE — Two parallel n8n tracks, no migration — 2026-11-21
 - Owner clarified: maintain two parallel paths; the currently used instance must not be taken down or migrated.
 - Operational `n8n_core` remains on its existing SQLite database and volume; preserve it unchanged.
