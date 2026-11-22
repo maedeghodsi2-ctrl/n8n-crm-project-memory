@@ -1,3 +1,12 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0002 — 2026-11-22
+- Current owner assignment: this ChatGPT account/session owns Phase 4; the owner's other account/session owns Phase 1. This supersedes the older role assignment in historical entries.
+- Latest valid Phase 4 checkpoint: P4-0002 in Issue #7. Isolated no-send canonicalizer + installation Business scope harness Rxk3l4VhU99UpLTY, execution 5664, 39/39 PASS (Inbound 13/13, Primary 13/13, JIT 13/13). This does not modify production resolver graphs.
+- Keep n8n_core operational on SQLite; no stop, restart, reconfigure, migration or cutover. Keep n8n_pg_stage isolated as the Phase 1 Stage lane.
+- NEXT Phase 4 action: establish a complete, consistent full .n8n backup and isolated restore without interrupting n8n_core. The Nov 21 partial archive with a zero-byte database.sqlite member is not restore-ready. The Node 24 online backup probe stalled; no new valid backup or restore is proven.
+- Do not create/execute Crypto v2 HMAC credentials, apply Inbox/Ledger DDL, create roles/grants, or alter production resolver/sender workflows until backup/restore and harmless credential-decryption proof pass. Key custody and retention/deletion remain owner policy gates.
+- Keep Phase 4 Main, Inbound Resolver, Contact Permission Resolver, JIT Resolver and Sender Adapter inactive/unpublished; no POST, SMS, customer dispatch, or public provider ingress.
+
+---
 ## ACTIVE EXECUTION RULE — Preserve parallel n8n tracks — 2026-11-21
 - Do not plan or perform a migration of the currently used `n8n_core` instance. Owner explicitly wants two parallel paths for now.
 - Track A: preserve operational `n8n_core` on SQLite, port 5678, volume `automation_project_n8n_storage`; no restart/reconfigure/repoint/volume swap.
