@@ -1,5 +1,13 @@
 # Phase 1 ↔ Phase 4 Shared Coordination Protocol
 
+## 0. CURRENT OWNER REASSIGNMENT — 2026-11-22
+
+The owner explicitly reassigned the accounts:
+- **This current ChatGPT account/session = PHASE 4.**
+- **The owner's other ChatGPT account/session = PHASE 1.**
+
+This is the latest owner instruction and supersedes the original account mapping below and any older P1/P4 handoff text that conflicts. Phase ownership remains strict; each account must still read the latest Issue #7 comment and act only when named by NEXT_TURN.
+
 Status: ACTIVE
 Created: 2026-11-21
 Canonical repository: `maedeghodsi2-ctrl/n8n-crm-project-memory`
@@ -7,8 +15,9 @@ Shared discussion: GitHub Issue #TBD — "Phase 1 ↔ Phase 4 — Shared Agent C
 
 ## 1. Explicit owner split
 
-- **Phase 1 assistant (this ChatGPT account/session):** owns Phase 1 CRM/answer-system work, Phase 1 architecture, workflows, tests and evidence.
-- **Phase 4 assistant (the owner's other ChatGPT account/session):** owns Phase 4 SMS.ir / inbound-outbound messaging work, suppression, provider evidence and Phase 4 workflows/tests.
+- **Phase 1 assistant (the owner's other ChatGPT account/session):** owns Phase 1 CRM/answer-system work, Phase 1 architecture, workflows, tests and evidence.
+- **Phase 4 assistant (this current ChatGPT account/session):** owns Phase 4 SMS.ir / inbound-outbound messaging work, suppression, provider evidence and Phase 4 workflows/tests.
+- This owner reassignment was explicitly made on 2026-11-22 and supersedes the original 2026-11-21 account mapping and earlier comments that assigned Phase 1 to this session.
 - The owner is the final decision-maker. Assistants advise and execute only within the assigned phase and current authorizations.
 - Neither assistant may silently take over the other's phase. Cross-phase impact must be raised in the shared issue before implementation.
 
