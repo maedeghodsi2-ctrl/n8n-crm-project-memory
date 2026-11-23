@@ -1,3 +1,23 @@
+## PHASE 4 — P4-0012 PostgreSQL least-privilege roles provisioned — 2026-11-23
+
+**Classification:** CONTROLLED LIVE ROLE/GRANT DDL + READ-ONLY PRIVILEGE VERIFICATION + READ-ONLY n8n INVENTORY.
+
+- Fresh preflight on `crm_state` confirmed the existing `crm_app` credential is SUPERUSER/CREATEDB/CREATEROLE/REPLICATION/BYPASSRLS and owns the Phase 4 schema/tables. Neither proposed role existed; no role memberships existed. PUBLIC had no direct Phase 4 schema/table grants.
+- Created `phase4_smsir_runtime` and `phase4_smsir_audit` in one transaction, following the reviewed least-privilege SQL draft. No password was set.
+- Read-only verification after commit:
+  - Both LOGIN=true; SUPERUSER/CREATEDB/CREATEROLE/REPLICATION/BYPASSRLS=false; NOINHERIT; no memberships; password_not_set=true.
+  - Both have CONNECT on `crm_state`, USAGE on `phase4_smsir`, and no schema CREATE.
+  - Runtime: Inbox SELECT/INSERT/UPDATE=true; DELETE/TRUNCATE=false; no privileges on `inbound_action_confirmation`.
+  - Audit: Inbox SELECT=true; INSERT/UPDATE/DELETE/TRUNCATE=false.
+- A fresh n8n_core SQLite scan found the existing `CRM PostgreSQL - Local` credential (ID `38xkogcNOEmMgzxQ`) bound to **38 Postgres nodes across 19 workflows**. All 19 workflows were inactive. No node was rebound.
+- The 19-workflow inventory identifies distinct admin DDL, runtime candidates, read-only audit, synthetic seed/cleanup, and deprecated Intake paths. Do not bulk-rebind. The synthetic Processor also touches `inbound_action_confirmation`, which is deliberately not granted to runtime.
+- n8n credential search for `Phase4 PostgreSQL` returned no new Postgres credentials. Passwords and n8n credentials remain unconfigured; the two roles cannot yet be used by n8n. No secret was generated, viewed, or shared.
+- Host read-back after role provisioning: n8n_core and n8n_pg_stage HTTP 200; n8n_core, n8n_pg_stage, crm-postgres (healthy), and qdrant remained Up.
+- Report: `PHASE4_POSTGRES_LEAST_PRIVILEGE_ROLES_PROVISIONING_2026-11-23.md`.
+- No workflow, credential, table/schema/index/function, Inbox/customer row, provider route, SMS, Phase 1 or Stage resource changed. Only the two role definitions and explicit CONNECT/schema USAGE/Inbox grants were created.
+
+---
+
 ## PHASE 4 — P4-0011 final active-workflow inventory — 2026-11-23
 
 **Classification:** READ-ONLY LIVE n8n metadata + READ-ONLY SQLite workflow-definition inventory.
