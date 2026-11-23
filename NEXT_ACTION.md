@@ -1,3 +1,22 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0008 — 2026-11-23
+
+- Phase 4 Main `4WbjLyw6AWo229Ym` had `saveManualExecutions=true` while success/error payload retention were already none and progress saving was false. Changed only `saveManualExecutions=false`.
+- Read-back confirms Main remains inactive/unpublished, activeVersionId=null, 504 nodes unchanged; manual/success/error/progress data retention all disabled.
+- Metadata-only execution listing still returns 41 prior records, all manual. Existing executions were not deleted; no past payload purge is claimed. Report: `PHASE4_MAIN_EXECUTION_RETENTION_MINIMIZATION_2026-11-23.md`.
+- n8n_core and n8n_pg_stage both returned HTTP 200 after the change; all four expected containers remained Up. No container restart/reconfiguration.
+- Current caller-policy state:
+  - Main inactive.
+  - Primary Contact Resolver is allowlisted only to Main via workflowsFromAList.
+  - JIT Resolver allowlisted only to Sender Adapter.
+  - Sender Adapter allowlisted only to Main; both provider POST nodes disabled.
+  - Inbound Resolver callerPolicy=none and remains blocked until exact Intake caller path is re-read/approved.
+- Continue to prefer the verified Online Backup API archive; do not repeat backup/restore absent a changed dependency.
+- The disposable Crypto v2 HMAC credential is still absent (latest `list_credentials(type=crypto)` returned 0). HMAC harness remains inactive and all retention disabled. Create the exact public synthetic credential only through n8n UI; no undocumented API/SQL/production credential/Code-node bypass.
+- Lifecycle/retention static review remains open. Do not apply Ledger or Inbox DDL until owner-approved retention duration/clock/refresh, lifecycle reactivation evidence/audit, hold/deletion and key custody/recovery are specified. First release is one fixed per-installation k1, no automatic rotation.
+- No provider POST, customer SMS, workflow activation, SQL DDL/DML, role/grant/key/credential changes, migration or cutover.
+  
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0007 — 2026-11-23
 
 - Primary Contact Permission Resolver `UHA5Hf6qOV9zJMOO` was found with `callerPolicy=workflowsFromSameOwner` while `callerIds` contained Main. Since callerIds is only enforced under `workflowsFromAList`, the previous same-owner policy was broader than the intended Main-only restriction.
