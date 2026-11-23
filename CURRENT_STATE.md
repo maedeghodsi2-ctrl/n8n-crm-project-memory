@@ -1,3 +1,22 @@
+## PHASE 4 — P4-0016 Audit-role read-only workflow compatibility matrix — 2026-11-23
+
+**Classification:** EXACT SAVED POSTGRES SQL REHEARSAL UNDER `SET ROLE phase4_smsir_audit` + `BEGIN READ ONLY`; NO WORKFLOW/CREDENTIAL/GRANT CHANGE.
+
+- Three further exact saved workflow SELECT queries were exercised under `phase4_smsir_audit`:
+  - Credential Smoke Test `aZzUXoe9lZBk77sQ`: PASS.
+  - Read-only Capability Check `3AEW43jzap3P4GtM`: PASS.
+  - Inbox Final Audit `PDeBgsING5jMK1KJ`: PASS; Inbox row count=0, PK/index exist, named message/phone columns absent, synthetic fixture count=0.
+- Full Schema Audit `2kRpcbVnRpxO6ncD` had separately passed under Audit role in P4-0015, with its embedded 15/15 CHECK-expression CTE.
+- Expected-denial boundary: Diagnostic workflow `2dAXFgXQF32mH4Ed` also reads `phase4_smsir.inbound_action_confirmation`. Its exact saved SELECT was tested under Audit in a read-only transaction and returned `permission denied for table inbound_action_confirmation`, as intended because Audit has no grant on that table. Do not widen Audit simply to make this diagnostic pass.
+- All these workflow definitions remain inactive and still bound to `CRM PostgreSQL - Local`; no n8n credential/binding was changed. These were `SET ROLE` rehearsals on an admin-established connection, not actual n8n credential authentication.
+- Report: `PHASE4_AUDIT_ROLE_READONLY_WORKFLOW_COMPATIBILITY_2026-11-23.md`.
+- Safe Audit candidates after real credential setup: schema audit `2kRpcbVnRpxO6ncD`, credential smoke `aZzUXoe9lZBk77sQ`, capability check `3AEW43jzap3P4GtM`, Inbox final audit `PDeBgsING5jMK1KJ`, subject to fresh pre-bind query review.
+- Diagnostic `2dAXFgXQF32mH4Ed` excluded due to its action-confirmation table dependency. DDL/setup remains admin-only; cleanup needing DELETE excluded from Runtime; Processor requires separate action-confirmation review.
+- Both DB roles remain NOLOGIN/passwordless pending owner-set out-of-band passwords; n8n Runtime/Audit credentials do not exist. HMAC Crypto v2 disposable credential remains absent. Retention/lifecycle/key custody decisions remain open before Inbox/Ledger DDL and real Intake release.
+- No workflow execution/activation, credential creation/rebind, table DDL/DML, provider request, SMS, customer data access, Phase 1 or Stage change occurred.
+
+---
+
 ## PHASE 4 — P4-0015 exact schema-audit query passed under Audit role — 2026-11-23
 
 **Classification:** EXACT LIVE WORKFLOW SQL REHEARSAL UNDER `SET ROLE` + `BEGIN READ ONLY`; NO n8n WORKFLOW/ CREDENTIAL MUTATION.
