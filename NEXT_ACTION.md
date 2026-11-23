@@ -5188,3 +5188,25 @@ Recovery gate completed; do not repeat the backup, restore extraction, row-count
 3. Continue provider/account evidence work independently: service-line purpose approval, blocked-recipient reachability, approved templates/content classes, tariff/cost, prior permission, and external لغو ۱۱ / 11/12 compatibility. No customer POST or automated dispatch.
 4. Preserve the two-track layout: operational `n8n_core` on SQLite and the separate Phase 1 `n8n_pg_stage` lane. No migration/cutover. Do not boot the extracted restore copy because it could start workflows; use it only as an isolated file/database restore artifact unless a separately isolated no-send boot plan is approved.
 5. Do not repeat previously passed Phase 4 suites. Run only tests directly affected by new HMAC implementation or provider evidence.
+
+
+# NEXT ACTION ADDENDUM — create the disposable Crypto test credential via n8n UI (2026-11-23)
+
+The HMAC harness is ready but blocked only because no Crypto credential exists and the connected credential-management tool has no create/delete endpoint.
+
+Owner action required:
+1. Open the operational n8n UI at `http://127.0.0.1:5678` on the host (or its already-configured private Tailscale editor URL).
+2. Go to **Credentials → Add credential → Crypto**.
+3. Save it in the same personal project as workflow `wnHmGQaXwn0Y2Lwp`, named exactly `Phase4 HMAC Synthetic Test Only`.
+4. Fill **only** `Hmac Secret` with the public synthetic test fixture `PHASE4-SYNTHETIC-HMAC-TEST-ONLY-KEY-2026-11-21`. Leave Private Key, Encryption Passphrase, Encryption Public Key and Encryption Private Key empty. This fixture must never be reused for production.
+
+Then tell the assistant the credential was created. It will:
+- confirm only the new synthetic credential exists;
+- bind it to the existing Crypto node without changing its HMAC input/output contract;
+- execute the inactive manual harness once (two synthetic vectors only);
+- verify only sanitized PASS/FAIL metadata and no retained execution payloads;
+- remove the credential binding and verify the harness remains inactive.
+
+Finally, delete the disposable credential in the n8n UI and confirm its removal; no real credential or production key is involved.
+
+After the HMAC runtime result, stop at owner policy gates for production HMAC key custody, versioning, retention, rotation and deletion. Do not apply Inbox/Ledger DDL, alter roles/grants, activate workflows, or enable provider/customer dispatch.
