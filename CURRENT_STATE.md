@@ -1,3 +1,27 @@
+## PHASE 4 — P4-0006 suppression ledger lifecycle static gap review — 2026-11-23
+
+**Classification:** DOCS-ONLY / STATIC DESIGN REVIEW. No workflow, database, credential, role, key, retention policy, provider or customer state changed.
+
+- Re-read the dual suppression contract, unmatched-STOP privacy design, Inbox token-column migration draft, suppression-ledger DDL draft and the existing HMAC key-version reference model.
+- Reused existing green evidence; no tests were repeated:
+  - Key-version continuity CI run 44899789715 / job 136833077034: 11/11 scenarios and 26/26 assertions PASS, synthetic reference model only.
+  - Earlier dual suppression static matrix: 21/21 PASS, pure logic only. The newer 39/39 installation-scope canonicalizer harness remains separate.
+  - The second Online Backup API archive and offline restore remain the preferred recovery artifact; they were independently revalidated during P4-0005.
+- New static review report: `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`.
+- Main findings:
+  1. The contract correctly says `retain_until` is a data-retention deadline and never automatically expires STOP; the upsert draft is intentionally incomplete until an approved policy supplies/refreshes the deadline.
+  2. The ledger DDL has lifecycle statuses but no physical audit/authorization mechanism for transitions to expired/superseded (or reactivation). Actor, evidence, operation idempotency, prior/new state, retention-policy version and hold checks are not durably represented.
+  3. The meaning of `expired` must not be conflated with retention-deadline elapsed; only a separately authorized lifecycle event can change suppression effectiveness.
+  4. START/opt-in cannot supersede a STOP by itself or merely because a Contact Permission row appears; the authenticated evidence and authorized reactivation flow remain undefined.
+  5. The synthetic k1/k2 continuity model is future-rotation reference evidence, not authorization to rotate. Initial release remains one fixed per-installation k1, no automatic rotation.
+- No duration, clock start, legal basis, retention policy, hold rule or reactivation authority was invented or approved by this review.
+- HMAC Crypto v2 harness `wnHmGQaXwn0Y2Lwp` remains inactive/unpublished and uncredentialed. The live credential inventory last returned `type=crypto count=0`; the available MCP surface has no credential create/delete operation. HMAC-node runtime test remains pending the separate disposable UI credential step.
+- Current live n8n runtime and DB state were not mutated in this review. All Phase 4 production flows remain inactive and provider POST nodes disabled.
+
+Next: keep the disposable synthetic Crypto credential test separate from the owner-only retention/lifecycle decisions. Before DDL, resolve policy duration/clock start/refresh, lifecycle authority/evidence/audit, key recovery/rotation/compromise and least-privilege role grants.
+
+---
+
 ## PHASE 4 — P4-0005 independent backup revalidation + Crypto v2 HMAC harness preflight — 2026-11-23
 
 **Classification:** READ-ONLY HOST REVALIDATION + LIVE NODE-SCHEMA VALIDATION + DOCS-ONLY CHECKPOINT.
