@@ -25,7 +25,7 @@ Executed the exact role/grant statements from `database/roles/2026-11-21_phase4_
 Created:
 
 ### `phase4_smsir_runtime`
-- LOGIN, NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOINHERIT, NOREPLICATION, NOBYPASSRLS.
+- NOLOGIN (temporary until a password is set out of band), NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOINHERIT, NOREPLICATION, NOBYPASSRLS.
 - Explicit CONNECT on `crm_state`.
 - USAGE on schema `phase4_smsir`.
 - SELECT, INSERT, UPDATE only on `phase4_smsir.inbound_receipt_ledger`.
@@ -41,7 +41,7 @@ Created:
 - No INSERT, UPDATE, DELETE, TRUNCATE, schema CREATE, ownership, or membership.
 - No grant yet on the not-yet-created `inbound_suppression_ledger`.
 
-No password was set for either login role. `rolpassword IS NULL` was verified as true for both; password values were never generated, read, printed or stored. Until a password is set out of band and a matching n8n Postgres credential is created, these roles must not be bound to any workflow.
+Initially the draft created both roles with LOGIN, but a follow-up review of `pg_hba_file_rules` found local socket and loopback rules use `trust`, while non-loopback TCP uses `scram-sha-256`. Because no password exists yet, both roles were immediately hardened to `NOLOGIN` in a separate transaction. Read-back confirms `rolcanlogin=false` for both; `rolpassword IS NULL` remains true. Password values were never generated, read, printed or stored. After the owner sets each password out of band, enable LOGIN in a separate controlled step, then create and test the matching n8n credential. Until then, do not bind either role to a workflow.
 
 ## 3. Read-only verification results
 
@@ -49,7 +49,7 @@ Verification ran inside `BEGIN READ ONLY` and ended with `ROLLBACK`.
 
 | Check | Runtime | Audit |
 |---|---:|---:|
-| LOGIN | true | true |
+| LOGIN | false (temporary NOLOGIN) | false (temporary NOLOGIN) |
 | SUPERUSER | false | false |
 | CREATEDB | false | false |
 | CREATEROLE | false | false |
