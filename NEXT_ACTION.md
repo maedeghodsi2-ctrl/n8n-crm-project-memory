@@ -1,3 +1,17 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0011 — 2026-11-23
+
+- Final read-only active-workflow inventory across 277 `n8n_core` workflow definitions found only two active workflows globally: `Product Indexer` (Phase 1) and `aliagha` (not one of the reviewed Phase 4 workflows). Both were left untouched.
+- All seven reviewed Phase 4 workflows are inactive/unpublished: Main, Inbound Resolver, Primary Resolver, JIT Resolver, Sender Adapter, Inbound Sender Resolver Acceptance, Inbound Destination Line Routing Acceptance.
+- Execution-data retention is disabled for manual/success/error/progress on all seven.
+- Current strict caller boundaries: Primary Resolver = Main only; JIT = Sender Adapter only; Sender Adapter = Main only; Inbound Resolver = only the two reviewed synthetic acceptance harnesses. Real Intake and deprecated Intake duplicate remain excluded.
+- Both SMS.ir Sandbox and Production HTTP POST nodes in Sender Adapter remain disabled.
+- n8n_core and n8n_pg_stage health endpoints both HTTP 200; core, Stage, CRM Postgres and Qdrant remain Up.
+- HMAC Crypto v2 credential inventory remains zero; the real credential-binding test is still blocked on the disposable UI credential. Do not bypass via undocumented API/SQL/real credentials or a Code-node replacement.
+- Owner-policy gates remain open: HMAC key custody/recovery/compromise; suppression retention period/clock/refresh; authorized STOP lifecycle reactivation and audit; least-privilege runtime/audit Postgres roles. Keep Inbox/Ledger DDL and real Intake blocked.
+- No active Phase 4 workflow, provider POST, customer dispatch, migration or cutover. No Phase 1 resource was changed.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0010 — 2026-11-23
 
 - Inbound Resolver `KVcYjDlzmSp90ebx` now has a list-only caller policy for exactly two reviewed synthetic acceptance harnesses. This setting was re-read before manual acceptance.
