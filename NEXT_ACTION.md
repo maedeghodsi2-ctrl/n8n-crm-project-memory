@@ -1,3 +1,31 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0012 — 2026-11-23
+
+- PostgreSQL least-privilege roles were provisioned in `crm_state` according to the reviewed draft:
+  - `phase4_smsir_runtime`: SELECT/INSERT/UPDATE only on Inbox; no DELETE/TRUNCATE/CREATE, no `inbound_action_confirmation`.
+  - `phase4_smsir_audit`: SELECT only on Inbox.
+  - Both have LOGIN but no password set, no SUPERUSER/CREATEDB/CREATEROLE/REPLICATION/BYPASSRLS, NOINHERIT, no role memberships.
+- Post-commit read-only verification confirms exact grants and deny flags. Do not use either role from n8n until out-of-band passwords are set and n8n credentials are created.
+- Next owner/UI prerequisite: set unique passwords for each role via pgAdmin secure role UI or interactive psql `\\password`; never put passwords in chat/GitHub/SQL nodes/execution data. Then create n8n Postgres credentials named:
+  - `Phase4 PostgreSQL Runtime`
+  - `Phase4 PostgreSQL Read Only Audit`
+  Use the same endpoint/database/SSL settings as the existing connection but the separate role username/password. Do not send passwords to ChatGPT.
+- After credentials exist:
+  1. list them by metadata and bind only read-only schema audit workflow `2kRpcbVnRpxO6ncD` to the Audit credential;
+  2. verify a SELECT-only audit works and writes are denied;
+  3. bind other read-only audits/capability probes to Audit after per-workflow query review;
+  4. plan the Intake and atomic claim runtime bindings only after HMAC/Inbox+Ledger gates pass.
+- Latest existing credential blast-radius scan: `CRM PostgreSQL - Local` (ID `38xkogcNOEmMgzxQ`) is attached to 38 Postgres nodes across 19 inactive workflows. Do not bulk-rebind:
+  - DDL/setup remains admin-only.
+  - Runtime candidates require per-query/caller review.
+  - Synthetic seed/cleanup workflows requiring DELETE must not receive runtime.
+  - Synthetic Processor remains on hold because it uses `inbound_action_confirmation`, excluded from runtime privileges.
+  - Deprecated duplicate Intake remains blocked.
+- Report: `PHASE4_POSTGRES_LEAST_PRIVILEGE_ROLES_PROVISIONING_2026-11-23.md`.
+- Existing safety gates remain: HMAC Crypto v2 disposable test credential absent; retention/lifecycle/key custody decisions open; no Inbox HMAC migration or suppression Ledger DDL; production Intake remains excluded; all Phase 4 workflows inactive and Sender Adapter POSTs disabled.
+- No provider POST, SMS/customer dispatch, workflow activation, migration/cutover, or Phase 1/Stage change.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0011 — 2026-11-23
 
 - Final read-only active-workflow inventory across 277 `n8n_core` workflow definitions found only two active workflows globally: `Product Indexer` (Phase 1) and `aliagha` (not one of the reviewed Phase 4 workflows). Both were left untouched.
