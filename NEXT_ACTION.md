@@ -1,3 +1,18 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0015 — 2026-11-23
+
+- The exact saved read-only schema audit SQL from workflow `2kRpcbVnRpxO6ncD` was run under `BEGIN READ ONLY; SET LOCAL ROLE phase4_smsir_audit; ...; ROLLBACK;` on PostgreSQL 17.11 / `crm_state`.
+- It completed successfully with `current_user=phase4_smsir_audit` and `transaction_read_only=on`; SELECT on Inbox succeeded while INSERT/UPDATE/DELETE/TRUNCATE/schema CREATE/database CREATE/role creation/BYPASSRLS were all false. No membership, not owner, not superuser.
+- The embedded proposed CHECK expression returned 15/15 synthetic CTE cases PASS. This does not apply the table constraint or create the Ledger.
+- Report: `PHASE4_AUDIT_ROLE_QUERY_PRIVILEGE_REHEARSAL_2026-11-23.md`.
+- Evidence limit: this proves the exact query fits the Audit role's current grant set under SET ROLE, not an actual n8n credential login test. The n8n schema-audit workflow remains inactive and still uses `CRM PostgreSQL - Local`; it has not been rebound or executed.
+- Both `phase4_smsir_runtime` and `phase4_smsir_audit` are provisioned, but remain NOLOGIN/passwordless because local/loopback pg_hba entries use trust. Owner must set unique passwords out of band, then say only that this is done; do not send passwords. After confirmation, enable LOGIN in a controlled step and verify flags without reading secret values.
+- Then create n8n Postgres credentials in UI: `Phase4 PostgreSQL Runtime` and `Phase4 PostgreSQL Read Only Audit`. Bind only the read-only schema audit workflow to Audit first; test actual credential connection and write denial before any further rebind.
+- Existing `CRM PostgreSQL - Local` remains attached to 38 nodes across 19 inactive workflows. Do not bulk-rebind. Admin DDL stays on controlled admin path; runtime only after HMAC/Inbox+Ledger gates; cleanup requiring DELETE not runtime; synthetic Processor still needs review for `inbound_action_confirmation`; deprecated Intake stays blocked.
+- HMAC Crypto v2 synthetic credential remains absent. Actual HMAC runtime test still needs the disposable Crypto credential created in n8n UI. No undocumented API/SQL/production key/code-node bypass.
+- Retention/lifecycle/key custody and recovery decisions remain open before Inbox HMAC migration, suppression Ledger DDL or real Intake release. No provider GET/POST, SMS/customer dispatch, workflow activation, migration/cutover or Phase 1/Stage change.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0014 — 2026-11-23
 
 - Fixed duplicate test evidence IDs in both synthetic inbound acceptance harnesses:
