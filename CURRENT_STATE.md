@@ -1743,3 +1743,13 @@ This classification is based on an unofficial transcription of SMS.ir's API refe
 - No operational container stop/restart/reconfiguration, volume switch, migration/cutover, SQL write, workflow activation, provider call, or customer send occurred.
 - Detailed evidence: `PHASE4_N8N_CORE_ONLINE_BACKUP_AND_RESTORE_2026-11-23.md`.
 - Recovery file/SQLite gate is complete. Next bounded task: test Crypto v2 HMAC only with the disposable synthetic credential and existing inactive synthetic harness; then stop for owner decisions on key custody/retention/deletion before production HMAC, DDL, role changes, or dispatch.
+
+# CURRENT STATE ADDENDUM — HMAC credential prerequisite checked (2026-11-23)
+
+- Re-read the existing inactive Crypto v2 HMAC harness `wnHmGQaXwn0Y2Lwp`. It remains a 4-node manual-only draft, `active=false`, `activeVersionId=null`, and has zero executions. Settings still show `saveManualExecutions=false`, `saveExecutionProgress=false`, and success/error execution-data retention `none`.
+- The Crypto node is configured for `action=hmac`, `type=SHA256`, hex output, writing only to the transient `recipient_token` property. The final Code node returns sanitized PASS/FAIL metadata and throws without revealing digest/input/secret values.
+- Read-only credential inventory returned zero credentials of type `crypto` and zero synthetic-named credentials. No existing credential was reused or modified.
+- Local n8n 2.45.7 credential schema confirms type `Crypto`, display field `Hmac Secret`, underlying property `hmacSecret`. It also contains unrelated Private Key and Encrypt/Decrypt fields; these must remain empty for this test.
+- The connected n8n MCP exposes credential listing and workflow credential binding, but no credential create/delete operation. No direct DB manipulation or browser-session extraction was attempted.
+- Required owner UI step: create one credential named `Phase4 HMAC Synthetic Test Only` in the same personal project as the harness, with only Hmac Secret set to the public synthetic fixture `PHASE4-SYNTHETIC-HMAC-TEST-ONLY-KEY-2026-11-21`. Do not use a production/real key or fill any other field. After the owner confirms creation, bind it to the existing Crypto node, run one manual two-vector acceptance, read only the sanitized final result, then remove the node binding; the owner must delete the disposable credential in the UI because the connector has no delete action.
+- No workflow version, credential, database, Docker resource, provider route, or customer data was changed during this prerequisite check. No HMAC execution was run.
