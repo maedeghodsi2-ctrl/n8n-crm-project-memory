@@ -1,3 +1,21 @@
+## PHASE 4 — P4-0007 Primary Contact Resolver caller allowlist correction — 2026-11-23
+
+**Classification:** READ-ONLY LIVE AUDIT + SINGLE WORKFLOW-SETTING MUTATION + READ-BACK.
+
+- Fresh live read found Primary Contact Permission Resolver `UHA5Hf6qOV9zJMOO` configured as `callerPolicy=workflowsFromSameOwner` with `callerIds=4WbjLyw6AWo229Ym`. In n8n, callerIds is only enforced with `workflowsFromAList`; same-owner policy allowed other workflows in the same project and did not implement the recorded Main-only restriction.
+- Changed only this resolver's workflow settings to `callerPolicy=workflowsFromAList`, retaining exactly `callerIds=4WbjLyw6AWo229Ym`.
+- Read-back confirms the exact allowlist, nodeCount=3 unchanged, `active=false`, `activeVersionId=null`; execution retention remains disabled. No node or graph changed and no workflow call/execute test was run.
+- Other caller policies were read-only checked and left unchanged:
+  - JIT `tMvw55ND8RGM1Uh2`: list-only, caller = Sender Adapter `zYwfMU6WC4HgqDc2`.
+  - Sender Adapter `zYwfMU6WC4HgqDc2`: list-only, caller = Main `4WbjLyw6AWo229Ym`; both provider POST nodes remain disabled.
+  - Inbound Resolver `KVcYjDlzmSp90ebx`: `callerPolicy=none`; kept blocked pending its exact Intake caller allowlist and reviewed invocation path.
+- Report: `PHASE4_PRIMARY_CONTACT_RESOLVER_CALLER_ALLOWLIST_FIX_2026-11-23.md`.
+- This correction does not implement HMAC or suppression lookup. Primary/Main/JIT HMAC gates remain absent, Inbox HMAC columns and suppression ledger are still design-only, and no production workflow was activated.
+- HMAC harness remains uncredentialed; no Crypto credential was created, no HMAC runtime execution occurred. Owner retention/lifecycle and key custody/recovery decisions remain open.
+- No DB, credential, key, role, grant, Docker, provider, customer or Phase 1 state changed. No workflow execution, SMS.ir call or customer send occurred.
+
+---
+
 ## PHASE 4 — P4-0006 suppression ledger lifecycle static gap review — 2026-11-23
 
 **Classification:** DOCS-ONLY / STATIC DESIGN REVIEW. No workflow, database, credential, role, key, retention policy, provider or customer state changed.
