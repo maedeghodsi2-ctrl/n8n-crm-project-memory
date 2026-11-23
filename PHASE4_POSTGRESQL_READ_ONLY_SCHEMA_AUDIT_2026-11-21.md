@@ -1,3 +1,16 @@
+## Latest role status — 2026-11-23 (P4-0012/P4-0013)
+
+The proposed runtime/audit roles that were absent during the 2026-11-21 audit are now provisioned in `crm_state`:
+- `phase4_smsir_runtime`: current state NOLOGIN/password unset; planned Inbox SELECT/INSERT/UPDATE only.
+- `phase4_smsir_audit`: current state NOLOGIN/password unset; planned Inbox SELECT only.
+- Both have no elevated flags or memberships; read-only privilege recheck confirms the expected allow/deny table.
+- They were deliberately set to NOLOGIN because local and loopback PostgreSQL HBA entries use `trust`; enable LOGIN only after independent passwords are set out of band.
+- No n8n credentials have been created and no existing workflow was rebound.
+
+The original 2026-11-21 audit details below remain historical evidence for the pre-provisioning state. Latest report: `PHASE4_POSTGRES_LEAST_PRIVILEGE_ROLES_PROVISIONING_2026-11-23.md`.
+
+---
+
 ## Role privilege preflight — execution 5641
 
 - Current DB user: crm_app; DB: crm_state.
