@@ -1,3 +1,18 @@
+## PHASE 4 — P4-0013 PostgreSQL roles held at NOLOGIN pending passwords — 2026-11-23
+
+**Classification:** LIVE POSTGRES ROLE-ATTRIBUTE HARDENING + READ-ONLY VERIFICATION.
+
+- After role creation, read-only `pg_hba_file_rules` inspection found local socket and loopback authentication use `trust`; non-loopback TCP uses `scram-sha-256`.
+- Because both new roles still had no password, a controlled transaction changed `phase4_smsir_runtime` and `phase4_smsir_audit` from LOGIN to NOLOGIN. This prevents passwordless local/loopback authentication until the owner sets independent passwords out of band.
+- Read-only verification confirms both currently have `rolcanlogin=false`, `rolpassword IS NULL`, no elevated role attributes and no memberships. The exact least-privilege table grants remain unchanged:
+  - Runtime: Inbox SELECT/INSERT/UPDATE only.
+  - Audit: Inbox SELECT only.
+- Neither role can currently authenticate, and no n8n credential has been created or bound. After the owner confirms both passwords are set, enable LOGIN in a separate controlled step, then create/test n8n credentials.
+- Full report updated: `PHASE4_POSTGRES_LEAST_PRIVILEGE_ROLES_PROVISIONING_2026-11-23.md`.
+- No workflow/credential binding, table/schema DDL, Inbox row, provider, SMS, Phase 1, Docker or n8n Stage state changed by this hardening. Host health was HTTP 200 on both core/stage and all four expected containers remained Up.
+
+---
+
 ## PHASE 4 — P4-0012 PostgreSQL least-privilege roles provisioned — 2026-11-23
 
 **Classification:** CONTROLLED LIVE ROLE/GRANT DDL + READ-ONLY PRIVILEGE VERIFICATION + READ-ONLY n8n INVENTORY.
