@@ -1,3 +1,23 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0005 — 2026-11-23
+
+- Latest recovery artifact to prefer: `D:\n8n_backups\phase4_n8n_core_verified_20261123\n8n_core_consistent_20261123.tar.gz`; SHA-256 `efbbb3390e35280178ce31ecc56b75854a3b324dbf380f331d6445165313532a`. It was built with SQLite Online Backup API while the n8n_core source volume was read-only in a network-isolated helper. Offline restore and all five recorded row counts revalidated; quick_check=ok.
+- The first P4-0004 archive and its local deployment companion remain separate verified artifacts; do not overwrite or delete either backup.
+- Synthetic n8n AES-256-CBC and AES-256-GCM crypto-class round trips were independently reported PASS using the restored config key in memory. This is not a persisted credential decryption test and no real credential rows were decrypted.
+- Latest live host check: n8n_core and n8n_pg_stage /healthz both HTTP 200; core, Stage, CRM Postgres and Qdrant Up. Do not stop/restart/reconfigure/migrate/cut over either n8n track.
+- HMAC node configuration was validated against the live n8n Crypto v2 schema: PASS. HMAC harness `wnHmGQaXwn0Y2Lwp` remains inactive/unpublished with all execution-retention settings disabled.
+- Current `list_credentials(type=crypto)` count=0. The connected n8n MCP surface has no create/delete credential operations.
+- **NEXT:** owner/UI operator must create the disposable public synthetic Crypto credential in n8n UI exactly as documented in `PHASE4_CRYPTO_V2_HMAC_SYNTHETIC_HARNESS_2026-11-21.md`:
+  - Name: `Phase4 HMAC Synthetic Test Only`
+  - Type: `Crypto`
+  - Hmac Secret: `PHASE4-SYNTHETIC-HMAC-TEST-ONLY-KEY-2026-11-21`
+  This is a public deterministic test fixture only, never a production/business/customer key. Do not send the secret in chat.
+- After it exists, re-read it by name/type, bind it to `Crypto — HMAC SHA256 (Synthetic Credential)`, run the existing inactive manual harness once, and inspect only sanitized PASS/FAIL result (no inputs or digest). Then delete the disposable credential through the n8n UI; keep the workflow inactive.
+- Do not export/decrypt actual credential rows. Existing persisted-credential decryption remains unverified; no plaintext should be produced.
+- After the synthetic HMAC test, obtain the separate owner decisions for production HMAC key custody/versioning and suppression retention/deletion before any production implementation.
+- Keep Phase 4 Main, Inbound Resolver, Contact Permission Resolver, JIT Resolver and Sender Adapter inactive/unpublished; no provider POST, SMS or customer dispatch.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0004 — 2026-11-23
 
 - Latest verified Phase 4 recovery checkpoint: local n8n_core .n8n archive is created, host SHA-256 matched, and offline extraction into a separate restore-probe folder passed SQLite integrity and content-count checks.
