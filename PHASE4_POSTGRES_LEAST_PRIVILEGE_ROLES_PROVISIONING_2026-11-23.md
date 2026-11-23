@@ -136,9 +136,9 @@ This confirms that setting each role password out of band will store a SCRAM-SHA
 Suggested interactive operator flow (passwords are typed only at the psql prompts, not into the shell command/history):
 ```powershell
 docker exec -it crm-postgres psql -U crm_app -d crm_state
-`password phase4_smsir_runtime
-password phase4_smsir_audit
-q
+\\password phase4_smsir_runtime
+\\password phase4_smsir_audit
+\\q
 ```
 
 Use two independent strong passwords. Do not paste either password into ChatGPT, GitHub, a SQL query, environment variable, command argument or workflow. After the operator confirms only that both are set, enable LOGIN in a controlled transaction and verify the password fields are non-NULL without reading their contents.
