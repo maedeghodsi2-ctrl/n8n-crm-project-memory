@@ -1,10 +1,15 @@
-## ACTIVE PHASE 4 OVERRIDE — P4-0002 — 2026-11-22
-- Current owner assignment: this ChatGPT account/session owns Phase 4; the owner's other account/session owns Phase 1. This supersedes the older role assignment in historical entries.
-- Latest valid Phase 4 checkpoint: P4-0002 in Issue #7. Isolated no-send canonicalizer + installation Business scope harness Rxk3l4VhU99UpLTY, execution 5664, 39/39 PASS (Inbound 13/13, Primary 13/13, JIT 13/13). This does not modify production resolver graphs.
-- Keep n8n_core operational on SQLite; no stop, restart, reconfigure, migration or cutover. Keep n8n_pg_stage isolated as the Phase 1 Stage lane.
-- NEXT Phase 4 action: establish a complete, consistent full .n8n backup and isolated restore without interrupting n8n_core. The Nov 21 partial archive with a zero-byte database.sqlite member is not restore-ready. The Node 24 online backup probe stalled; no new valid backup or restore is proven.
-- Do not create/execute Crypto v2 HMAC credentials, apply Inbox/Ledger DDL, create roles/grants, or alter production resolver/sender workflows until backup/restore and harmless credential-decryption proof pass. Key custody and retention/deletion remain owner policy gates.
-- Keep Phase 4 Main, Inbound Resolver, Contact Permission Resolver, JIT Resolver and Sender Adapter inactive/unpublished; no POST, SMS, customer dispatch, or public provider ingress.
+## ACTIVE PHASE 4 OVERRIDE — P4-0004 — 2026-11-23
+
+- Latest verified Phase 4 recovery checkpoint: local n8n_core .n8n archive is created, host SHA-256 matched, and offline extraction into a separate restore-probe folder passed SQLite integrity and content-count checks.
+- Archive: D:\n8n_backups\phase4_n8n_core_full_20261123\n8n_core_full_20261123.tar.gz (86,811,765 bytes; SHA-256 fc9b74917e5f38ae2beaf7abf2728b16d190af98dae179a662c35513ebee0d19). The adjacent deployment folder contains local copies of D:\automation_project\docker-compose.yml and .env; these files contain sensitive deployment values and must remain local, never GitHub.
+- Verified restored SQLite: integrity_check=ok, 104231 pages, 206 tables, 277 workflow rows and 41 credential rows. Archive contains config, database.sqlite, nodes and storage, and no WAL/SHM members. The restore probe is offline file/database validation, not a full runtime boot.
+- n8n_core remains operational and unchanged; /healthz returned HTTP 200. n8n_pg_stage remains separate. Do not stop/restart/reconfigure/migrate/cut over either track.
+- Harness Rxk3l4VhU99UpLTY remains inactive; execution retention is now read back as disabled for manual/success/error data.
+- **OPEN GATE:** existing credential decryption has NOT been verified. The n8n CLI plaintext-decryption export attempt was blocked by host-tool safety controls before execution; no decrypted credential file or secret output exists. Complete a harmless check only against the isolated restore copy through an approved method; never paste, print, commit or upload credential data.
+- Until credential decryption is verified, do not create/use the Crypto v2 credential, apply Inbox/Ledger DDL, create Postgres roles/grants, alter production resolvers/senders, enable provider POSTs or send customers messages.
+- After decryption proof, resolve owner policy gates for HMAC key custody/versioning and suppression retention/deletion. Only then proceed to the approved HMAC and ledger implementation sequence.
+- Scope note: this package is the n8n_core .n8n state plus deployment configuration companion; it does not back up the separate crm-postgres data volume or the n8n_pg_stage volume.
+
 
 ---
 ## ACTIVE EXECUTION RULE — Preserve parallel n8n tracks — 2026-11-21
