@@ -122,6 +122,29 @@ Do not bulk-rebind all 19 workflows.
 - No provider GET/POST, SMS, customer dispatch, Phase 1 resource or n8n Stage resource was changed.
 - No Docker container was stopped/restarted/recreated/reconfigured.
 
+## Authentication detail confirmed — 2026-11-23
+
+A fresh PostgreSQL configuration read returned:
+- `password_encryption = scram-sha-256`
+- HBA local socket rules: `trust`
+- HBA loopback host rules (127.0.0.1 / ::1): `trust`
+- Non-loopback host rule: `scram-sha-256`
+- No HBA parsing errors.
+
+This confirms that setting each role password out of band will store a SCRAM-SHA-256 verifier compatible with the non-loopback n8n-to-Postgres host rule. Keep both roles `NOLOGIN` until the separate passwords are set.
+
+Suggested interactive operator flow (passwords are typed only at the psql prompts, not into the shell command/history):
+```powershell
+docker exec -it crm-postgres psql -U crm_app -d crm_state
+`password phase4_smsir_runtime
+password phase4_smsir_audit
+q
+```
+
+Use two independent strong passwords. Do not paste either password into ChatGPT, GitHub, a SQL query, environment variable, command argument or workflow. After the operator confirms only that both are set, enable LOGIN in a controlled transaction and verify the password fields are non-NULL without reading their contents.
+
+---
+
 ## 6. Next bounded action
 
 Both roles are currently `NOLOGIN` with no password. This is intentional because the live HBA configuration uses `trust` for local/loopback connections and `scram-sha-256` for non-loopback TCP.
