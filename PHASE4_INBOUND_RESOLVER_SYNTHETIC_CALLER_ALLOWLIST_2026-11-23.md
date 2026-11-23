@@ -80,3 +80,40 @@ No workflow execution or caller-denial acceptance test was run. The policy setti
 ## 7. Next bounded action
 
 Before enabling the production Intake caller, finish approved runtime/audit role setup and HMAC/suppression persistence gates, then test the real Intake-to-Resolver call only with controlled synthetic input and the provider GET node still disabled. Do not add the Intake ID to the allowlist before those conditions are met.
+
+
+## 8. Synthetic caller acceptance after the allowlist change — 2026-11-23
+
+After the exact two-harness allowlist was read back, both permitted manual acceptance workflows were run once to verify the actual subworkflow caller path:
+
+### Inbound Destination Line Routing Acceptance — `ISWeJFRH6QF63oHG`
+- Manual execution ID: `5665`.
+- New acceptance evidence row (system row ID 7) in `Phase4_Inbound_Line_Routing_Acceptance`:
+  - Status: `passed`
+  - Test_Count=5, Passed=5, Failed=0
+  - Cleanup_Status=`verified_clean`, Leftovers=0
+  - Real_Provider_Called=false, Real_Send_Performed=false.
+- Post-run readback: zero rows remain with `Source_System=synthetic-inbound-line-routing-test` in Inbound Line Registry, Contact Permissions and Business Config Registry.
+
+### Inbound Sender Resolver Acceptance — `JCFoBa08yPxjsoOF`
+- Manual execution ID: `5671`.
+- New acceptance evidence row (system row ID 16) in `Phase4_Inbound_Sender_Resolver_Acceptance`:
+  - Status: `passed`
+  - Test_Count=27, Passed=27, Failed=0
+  - Real_Provider_Called=false, Real_Contacts_Used=false
+  - Raw_Phone_Persisted=false, Raw_Message_Persisted=false.
+- Post-run readback: zero rows remain with `Source_System=synthetic-inbound-resolver-test` in Contact Permissions, Inbound Invitation Registry, Business Config Registry and Inbound Line Registry.
+
+Both harnesses remain inactive/manual-only and all execution-data retention settings remain disabled. The MCP execution-detail read returned no execution payload/metadata after these runs, consistent with manual retention being off; acceptance evidence was instead verified from the intended DataTables. No provider API was called and no real customer data was used.
+
+### Evidence-table identifier caveat
+
+Both existing harnesses currently use a fixed `Test_Run_ID` string embedded in their code. Re-running the same harness therefore inserts a second evidence row with the same `Test_Run_ID`; the DataTable system row ID and timestamp distinguish the individual executions. Current rows are:
+- Line routing: two rows for `PH4-INBOUND-LINE-ROUTING-2026-11-20-02` (system IDs 6 and 7); both PASS 5/5, latest cleanup verified clean.
+- Sender resolver: two rows for `PH4-INBOUND-SENDER-RESOLVER-2026-11-20-07` (system IDs 15 and 16); both PASS 27/27.
+
+This was not changed in this task; consider a future unique run identifier improvement before repeated acceptance cycles.
+
+### Remaining authorization boundary
+
+The real Intake `pTxJ40js8cVlNUTb` and deprecated duplicate `lC5csAysDViyTwMJ` were not allowlisted or executed. The Intake's provider GET remains disabled, but its Inbox Postgres write still uses the existing privileged CRM credential. It remains excluded until role separation and the HMAC/Inbox+Ledger release gates are complete. No caller-denial test was run for the excluded callers.
