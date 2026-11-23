@@ -1,3 +1,26 @@
+## PHASE 4 — P4-0004 n8n_core archive + offline restore evidence — 2026-11-23
+
+**Classification:** READ-ONLY LIVE CHECK + LOCAL BACKUP WRITE + OFFLINE RESTORE TEST.
+
+- Desktop Commander DESKTOP-60TP8FF online. n8n_core (SQLite, volume automation_project_n8n_storage) and the separate n8n_pg_stage, crm-postgres and qdrant containers remained Up. n8n_core /healthz returned HTTP 200 after the work; no stop, restart, recreation, repoint or reconfiguration was performed.
+- The synthetic harness Rxk3l4VhU99UpLTY remains inactive (5 nodes, activeVersionId=null). Retention was corrected and read back: saveManualExecutions=false, saveDataSuccessExecution=none, saveDataErrorExecution=none, saveExecutionProgress=false. This supersedes P4-0002's earlier UNCONFIRMED retention note.
+- Created a standalone SQLite snapshot from the live n8n_core database using Node node:sqlite backup API. The wrapper took a long time and was terminated to protect the live service; the resulting 426,930,176-byte snapshot was independently reopened read-only and verified: PRAGMA integrity_check=ok, 104231 pages × 4096 bytes, 206 tables, 277 workflow_entity rows and 41 credentials_entity rows. No credential values were read or displayed.
+- Created and verified local archive:
+  - D:\n8n_backups\phase4_n8n_core_full_20261123\n8n_core_full_20261123.tar.gz
+  - 86,811,765 bytes; 150 archive entries.
+  - Includes .n8n config, standalone database.sqlite snapshot, nodes and storage; excludes live database.sqlite-wal and database.sqlite-shm.
+  - SHA-256 matched between container source and Windows copy: fc9b74917e5f38ae2beaf7abf2728b16d190af98dae179a662c35513ebee0d19.
+- Copied deployment companions locally (not to GitHub): D:\automation_project\docker-compose.yml and D:\automation_project\.env → D:\n8n_backups\phase4_n8n_core_full_20261123\deployment\. The Compose file is 1240 bytes and .env is 176 bytes. These files may contain secrets; only hashes/sizes were recorded in the local manifest. N8N_ENCRYPTION_KEY was absent from n8n_core's environment; the key remains in the archived .n8n/config.
+- Offline restore probe extracted the archive into D:\n8n_backups\phase4_n8n_core_restore_probe_20261123. Read-only validation returned integrity_check=ok, 104231 pages, 206 tables, 277 workflows, 41 credentials, config=56 bytes and both nodes/storage directories present. Direct archive listing confirmed only ./database.sqlite and no WAL/SHM members. SQLite created zero-byte WAL and 32768-byte SHM sidecars in the extracted probe copy while validating it; they were not archive entries.
+- This verifies the n8n_core .n8n archive and offline file/database extraction. It does not verify a complete CRM Postgres or n8n_pg_stage backup, a full n8n runtime boot, or existing credential decryption.
+- The documented n8n CLI credential-decryption export attempt was blocked by host-tool safety controls before execution. No decrypted export was created; no credential values were read or printed. Credential decryption remains an OPEN GATE. Do not create/use Crypto v2 credentials, apply Inbox/Ledger DDL, create roles/grants, or alter production resolvers/senders until this gate passes.
+- Temporary snapshot/staging/archive files inside n8n_core:/tmp were removed after verification. An unused temporary Docker volume was removed. A separately running container using a different backup path was observed and left untouched.
+- No Phase 1 Stage resources, production workflows, provider routes, customer data, or dispatch state were changed.
+
+Next bounded action: complete a harmless credential-decryption check against the isolated restored copy using an approved method that does not expose plaintext to logs, chat, or GitHub. Then resolve the separate owner policy gates for key custody/versioning and suppression retention/deletion.
+
+---
+
 ## PHASE 4 — P4-0002 canonicalizer + installation Business scope acceptance — 2026-11-22
 
 Owner reassignment effective 2026-11-22: **this ChatGPT account/session owns Phase 4; the owner's other ChatGPT account/session owns Phase 1.** This supersedes the original 2026-11-21 account mapping.
