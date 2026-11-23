@@ -1,3 +1,18 @@
+## PHASE 4 — P4-0008 Main execution payload retention minimized — 2026-11-23
+
+**Classification:** READ-ONLY LIVE AUDIT + SINGLE WORKFLOW-SETTING MUTATION + READ-BACK.
+
+- Fresh read of Phase 4 Main `4WbjLyw6AWo229Ym` found `saveManualExecutions=true`, while success/error execution payload retention were already `none` and progress saving was `false`.
+- n8n documents this setting as controlling whether manually started editor executions are saved. Phase 4 Main can carry customer/message context; the Main is inactive and the recent metadata listing returned 41 prior executions, all manual.
+- Changed only `saveManualExecutions=false`, retaining success/error=`none` and progress=`false`.
+- Read-back confirms Main remains `active=false`, `activeVersionId=null`, nodeCount=504 unchanged, with manual/success/error/progress data saving all disabled.
+- Existing execution records were not deleted. The metadata-only listing still returns 41 prior execution records; this setting change prevents future manual execution payload retention and does not claim historical data purge.
+- After change, `n8n_core /healthz=200` and `n8n_pg_stage /healthz=200`; n8n_core, n8n_pg_stage, crm-postgres (healthy) and qdrant remained Up. No container was stopped/restarted/recreated/reconfigured.
+- Report: `PHASE4_MAIN_EXECUTION_RETENTION_MINIMIZATION_2026-11-23.md`.
+- No workflow node/graph/credential, database, role/grant/key, Docker volume, provider route, customer data, Phase 1 resource or dispatch state changed. No execution, provider GET/POST or SMS was run.
+
+---
+
 ## PHASE 4 — P4-0007 Primary Contact Resolver caller allowlist correction — 2026-11-23
 
 **Classification:** READ-ONLY LIVE AUDIT + SINGLE WORKFLOW-SETTING MUTATION + READ-BACK.
