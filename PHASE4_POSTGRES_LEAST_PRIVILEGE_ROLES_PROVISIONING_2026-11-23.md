@@ -34,7 +34,7 @@ Created:
 - No grant yet on the not-yet-created `inbound_suppression_ledger`.
 
 ### `phase4_smsir_audit`
-- LOGIN, NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOINHERIT, NOREPLICATION, NOBYPASSRLS.
+- NOLOGIN (temporary until a password is set out of band), NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOINHERIT, NOREPLICATION, NOBYPASSRLS.
 - Explicit CONNECT on `crm_state`.
 - USAGE on schema `phase4_smsir`.
 - SELECT only on `phase4_smsir.inbound_receipt_ledger`.
