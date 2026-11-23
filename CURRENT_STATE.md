@@ -1,3 +1,26 @@
+## PHASE 4 — P4-0005 independent backup revalidation + Crypto v2 HMAC harness preflight — 2026-11-23
+
+**Classification:** READ-ONLY HOST REVALIDATION + LIVE NODE-SCHEMA VALIDATION + DOCS-ONLY CHECKPOINT.
+
+- Re-read Issue #7's newest Phase 4 evidence (comment 7108940330) and its detailed report `PHASE4_N8N_CORE_ONLINE_BACKUP_AND_RESTORE_2026-11-23.md`. The newer Online Backup API archive is the preferred recovery artifact; do not repeat backup or restore work without a specific changed dependency.
+- Independently rechecked the newer archive on DESKTOP-60TP8FF:
+  - `D:\n8n_backups\phase4_n8n_core_verified_20261123\n8n_core_consistent_20261123.tar.gz`
+  - SHA-256 matched: `efbbb3390e35280178ce31ecc56b75854a3b324dbf380f331d6445165313532a`.
+  - Extracted restore database returned `PRAGMA quick_check=ok`; page_count=104231; workflow_entity=277; credentials_entity=41; execution_entity=359; data_table=39; data_table_column=606.
+  - Restore config, nodes, storage and archive manifest are present.
+- Both `n8n_core /healthz` and `n8n_pg_stage /healthz` returned HTTP 200 on the latest host recheck; n8n_core, n8n_pg_stage, crm-postgres (healthy) and qdrant remained Up. No production/stage container was stopped or restarted, and neither runtime was reconfigured.
+- Independent Phase 4 report 7108940330 records synthetic AES-256-CBC encrypt/decrypt and AES-256-GCM DEK-wrapping round-trips using the restored config key in memory: PASS. No real credential rows were selected or decrypted. This proves those synthetic crypto-class round trips, not decryption of persisted credential records.
+- Live n8n Crypto v2 node schema (n8n-nodes-base.crypto v2) was re-read. The current HMAC node parameters (action=hmac, binaryData=false, type=SHA256, value expression, output field recipient_token, encoding=hex) passed `validate_node_config`.
+- HMAC harness `wnHmGQaXwn0Y2Lwp` remains inactive, unpublished, 4 nodes, with `saveManualExecutions=false`, `saveDataSuccessExecution=none`, `saveDataErrorExecution=none`, `saveExecutionProgress=false`. No credential is bound to its Crypto node.
+- Live `list_credentials(type=crypto)` returned count=0. The available n8n MCP surface exposes credential listing but no credential-create or credential-delete action. No credential was created and no HMAC execution was attempted.
+- No bulk plaintext export/decryption of existing credentials occurred. The persisted-credential decryption question remains unverified and is not to be confused with the synthetic AES/GCM round-trip evidence.
+- Both backup artifacts remain local; the first P4-0004 archive and its local-only deployment companion were not modified. The newer Online Backup API archive is preferred because its source volume was mounted read-only into a network-isolated helper and its restore was independently verified.
+- No HMAC production key, SQL DDL/DML, PostgreSQL role/grant, production resolver/sender, provider POST, SMS, customer record or dispatch state was changed.
+
+Next bounded action: create the disposable Crypto credential in the n8n UI using the exact public synthetic fixture documented in `PHASE4_CRYPTO_V2_HMAC_SYNTHETIC_HARNESS_2026-11-21.md`, attach it to the inactive HMAC harness, run once and inspect only sanitized PASS/FAIL metadata; then delete the disposable credential in the UI. This is a test-only setup step, not an owner policy decision. Keep all production HMAC/ledger/dispatch work gated on the separate owner key-custody/versioning and retention/deletion decisions.
+
+---
+
 ## PHASE 4 — P4-0004 n8n_core archive + offline restore evidence — 2026-11-23
 
 **Classification:** READ-ONLY LIVE CHECK + LOCAL BACKUP WRITE + OFFLINE RESTORE TEST.
