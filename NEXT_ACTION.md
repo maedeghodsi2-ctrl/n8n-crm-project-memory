@@ -1,3 +1,20 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0010 — 2026-11-23
+
+- Inbound Resolver `KVcYjDlzmSp90ebx` now has a list-only caller policy for exactly two reviewed synthetic acceptance harnesses. This setting was re-read before manual acceptance.
+- Both allowed synthetic callers were manually run once:
+  - `ISWeJFRH6QF63oHG` — Line Routing 5/5 PASS; cleanup verified; zero leftover fixtures; no provider/real send.
+  - `JCFoBa08yPxjsoOF` — Sender Resolver 27/27 PASS; no real provider/contacts; no raw phone/message persistence; zero leftover fixtures.
+- Evidence is stored as new DataTable rows and the updated report `PHASE4_INBOUND_RESOLVER_SYNTHETIC_CALLER_ALLOWLIST_2026-11-23.md` addendum 8. Manual execution payload retention is disabled on both workflows, so the result was verified via DataTable evidence, not saved execution payload.
+- Both harnesses still use fixed Test_Run_ID strings. Repeated runs produce multiple evidence rows with distinct system row IDs/timestamps but repeated Test_Run_ID. Consider replacing these with a unique per-run ID before repeated acceptance cycles; do not change now without a small, reviewed implementation step.
+- Real Intake `pTxJ40js8cVlNUTb` remains excluded from the Resolver allowlist; deprecated duplicate `lC5csAysDViyTwMJ` also remains excluded. Do not run or enable them. Intake provider GET remains disabled; its Inbox INSERT uses the existing privileged CRM PostgreSQL credential.
+- Caller boundaries remain: Primary Resolver = Main only; JIT Resolver = Sender Adapter only; Sender Adapter = Main only. Provider POSTs disabled. All Phase 4 workflows inactive/unpublished.
+- Main manual execution retention is now disabled; existing 41 execution records were not deleted. Main remains inactive, 504 nodes unchanged.
+- HMAC Crypto v2 credential inventory remains zero and harness uncredentialed; the UI-created disposable synthetic credential remains the only way to validate actual Crypto node credential binding. No API/SQL/real-credential/code-node bypass.
+- Before production Intake release or physical ledger DDL: approve least-privilege runtime/audit roles, HMAC custody/recovery, retention period/clock/refresh, authorized STOP lifecycle reactivation/audit, Inbox+Ledger atomic persistence/readback. No retention duration or lifecycle semantics are to be invented.
+- No provider GET/POST, SMS, customer data, production workflow activation, SQL DDL/DML, role/grant/credential/key change or migration/cutover occurred in P4-0010.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0009 — 2026-11-23
 
 - Inbound Resolver `KVcYjDlzmSp90ebx` caller allowlist was freshly reviewed against all 277 n8n_core workflow definitions. Four direct callers exist.
