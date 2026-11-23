@@ -1727,3 +1727,19 @@ This classification is based on an unofficial transcription of SMS.ir's API refe
 - Unknown-sender exact STOP is currently classified as `stop_unmatched_sender_suppression` with `action=no_customer_mutation`, but no durable global/business suppression record is written. Do not claim this is persisted suppression.
 - A plain mobile SHA-256/MD5 digest is not an acceptable substitute. A keyed HMAC design is documented, but deployment is blocked until a high-entropy HMAC secret can be safely supplied through a protected credential/secret store outside workflow JSON, rows, logs and execution data.
 - Design and required acceptance tests: `PHASE4_INBOUND_UNKNOWN_SENDER_SUPPRESSION_DESIGN_2026-11-20.md`.
+
+
+# CURRENT STATE ADDENDUM — WAL-consistent n8n Core backup and isolated restore verified (2026-11-23)
+
+- Desktop Commander Remote is Online and can execute host PowerShell commands. Read-only checks showed the operational `n8n_core`, separate `n8n_pg_stage`, PostgreSQL and Qdrant containers Up; n8n health endpoints had returned HTTP 200.
+- The earlier raw main-file archive is not accepted as a recovery source. Its execution count differed from the Online Backup result, demonstrating why raw-copy equality checks do not prove WAL consistency.
+- Completed a new backup using SQLite Online Backup API (node-sqlite3 incremental 512-page steps) while the source `n8n_core` volume was mounted read-only in a network-isolated helper container.
+- Authoritative archive: `D:\\n8n_backups\\phase4_n8n_core_verified_20261123\\n8n_core_consistent_20261123.tar.gz`; size 86,807,967 bytes; SHA-256 `efbbb3390e35280178ce31ecc56b75854a3b324dbf380f331d6445165313532a`.
+- Snapshot DB: 426,930,176 bytes; 104,231 pages; `PRAGMA quick_check=ok`; counts: workflow_entity 277, credentials_entity 41, execution_entity 359, data_table 39, data_table_column 606. SQLite WAL/SHM sidecars excluded from final snapshot.
+- Isolated extraction in `D:\\n8n_backups\\phase4_n8n_core_verified_20261123\\consistent_restore_test` passed: immutable SQLite quick_check, page count and row counts vs manifest, config key-presence boolean, custom nodes/storage present, no sidecars, SHA match; 129 restored files.
+- Synthetic test using n8n 2.45.7 crypto modules and restored config key: AES-256-CBC and AES-256-GCM DEK-wrapping round trips both PASS. No real credential rows were accessed or decrypted; no test data was persisted.
+- Temporary /tmp probe main files were absent and only known sidecars were removed; cleanup read-back PASS. n8n_core process list returned to normal `tini` / `n8n` / `n8n task-runner`; no backup helper container remained.
+- Full n8n application boot from the restore copy was intentionally not attempted to avoid re-triggering active workflows. This is a verified file/SQLite restore, not a full app-start restore test.
+- No operational container stop/restart/reconfiguration, volume switch, migration/cutover, SQL write, workflow activation, provider call, or customer send occurred.
+- Detailed evidence: `PHASE4_N8N_CORE_ONLINE_BACKUP_AND_RESTORE_2026-11-23.md`.
+- Recovery file/SQLite gate is complete. Next bounded task: test Crypto v2 HMAC only with the disposable synthetic credential and existing inactive synthetic harness; then stop for owner decisions on key custody/retention/deletion before production HMAC, DDL, role changes, or dispatch.
