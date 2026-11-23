@@ -1,0 +1,92 @@
+# Phase 4 — Suppression ledger lifecycle static gap review — 2026-11-23
+
+**Classification:** DOCS-ONLY / STATIC DESIGN REVIEW  
+**Status:** Findings recorded; no schema, workflow, credential, role, key, or retention policy changed.  
+**Scope:** unmatched internal STOP suppression ledger and its inbound / Primary / JIT contracts.
+
+## 1. Reviewed canonical artifacts
+
+- `PHASE4_DUAL_SUPPRESSION_GATE_CONTRACT_AND_ACCEPTANCE_2026-11-21.md`
+- `PHASE4_UNMATCHED_STOP_PRIVACY_SAFE_SUPPRESSION_DESIGN_DRAFT_2026-11-20.md`
+- `database/schemas/2026-11-21_phase4_inbound_suppression_ledger_draft.sql`
+- `database/migrations/2026-11-21_phase4_inbox_hmac_token_columns_draft.sql`
+- `tests/phase4_hmac_key_version_continuity_reference_model_v1.js`
+- `.github/workflows/phase4-hmac-key-version-continuity-reference-model.yml`
+- Existing Issue #7 Phase 4 evidence comments 7108763559 and 7108940330.
+
+## 2. Reused evidence — do not rerun without a changed dependency
+
+- HMAC key-version continuity reference model: GitHub Actions run **44899789715**, job **136833077034**, success; **11/11 scenarios, 26/26 assertions**. Its evidence class is `PASS_SYNTHETIC_REFERENCE_MODEL_ONLY`; it uses Node's built-in crypto, public synthetic keys and non-routable recipient strings. It does not invoke n8n Crypto v2, real credentials, PostgreSQL or provider services.
+- Dual suppression pure-logic matrix: **21/21** earlier static-model outcomes passed. Its seven installation-scope additions BS-01..BS-07 were a separate later acceptance requirement and were covered by the subsequent 39/39 canonicalizer + business-scope harness, not by the 21-case model.
+- The newer n8n_core Online Backup API archive and offline restore were revalidated in the current turn; do not repeat backup/restore work absent a changed dependency.
+- Live n8n Crypto v2 HMAC node configuration validates against the current node schema. The inactive HMAC harness remains uncredentialed; `list_credentials(type=crypto)` returned zero.
+
+## 3. Findings
+
+### F1 — Retention deadline is correctly separated from STOP effectiveness, but lifecycle enforcement is incomplete
+
+The contract correctly states that `retain_until` is a data-retention / purge deadline, not an opt-in or STOP expiry. An active matching STOP remains blocking even when the deadline has passed; an overdue active row must return blocked/unavailable, never clear. The key-version continuity reference model already covers one such case (KV-09).
+
+The ledger DDL correctly has a nullable `retain_until` and comments that it must not drive send clearance. Its upsert example is explicitly incomplete: it does not refresh `retain_until`; the final operation must derive the value atomically from an approved active retention policy or fail closed.
+
+**Gap:** the DDL draft does not yet identify the retention policy record/version that supplied a row's deadline, nor define the transaction/locking/readback proof for obtaining and refreshing it. The policy source and duration are intentionally unapproved; no period or clock start is inferred here.
+
+### F2 — Status transitions are specified in prose but not auditable in the proposed physical schema
+
+The contract says `expired` or `superseded` must only be set through a separately approved lifecycle operation with authenticated actor, explicit evidence, idempotency and retention/hold checks. It also says generic upsert must not change lifecycle state.
+
+The proposed ledger table currently stores `status` (`active | expired | superseded`), effective time, retention deadline, and first/last provider event provenance. It does not provide a separate durable lifecycle record or explicit transition evidence fields for:
+- lifecycle operation/idempotency identifier;
+- authenticated actor identity and actor class;
+- transition reason and evidence reference;
+- previous and resulting status;
+- the retention policy identifier/version and the hold check used;
+- the effective transition timestamp distinct from ingestion/update time.
+
+**Gap:** the SQL draft alone cannot demonstrate that a row moved from active to expired/superseded through the authorized lifecycle path. Provider receive provenance (first/last receive IDs and opaque line references) is not a substitute for actor/evidence provenance for an administrative or consent-driven state transition.
+
+This review does not prescribe a particular table shape. A separate append-only lifecycle audit relation or another equivalently durable, access-controlled audit mechanism must be designed and reviewed before the status values can safely affect outbound clearance.
+
+### F3 — The meaning of `expired` needs an explicit non-time-based definition
+
+The contract says a past `retain_until` never expires STOP. The table's status enum nevertheless includes `expired`.
+
+**Gap:** without a precise definition, implementers could mistake `expired` for "retention deadline elapsed". The canonical contract should state that any non-active status is the result of an authorized lifecycle transition with evidence, and is never inferred from a timestamp alone. The exact release/reactivation semantics remain an owner policy decision.
+
+### F4 — START / opt-in does not yet have an implementable reactivation evidence contract
+
+The contract says a later START / opt-in may end suppression only through an approved reactivation process and must not overwrite/delete the old STOP just because a new Contact Permission row exists. The model tests key retirement and overdue suppression, but not a durable authorized reactivation/audit flow.
+
+**Gap:** the artifacts do not yet bind the reactivation transition to a canonical event/evidence source, authenticated actor class, idempotency key, legal/retention hold check, and readback result. A newly created contact permission row is not by itself proof that the earlier STOP was legitimately superseded.
+
+### F5 — Key-version model is stronger than the initial-release rotation policy; keep the distinction explicit
+
+The documented first release uses one fixed per-installation key version (initial label `k1`) and no automatic rotation. The synthetic model additionally tests a future overlap scenario (`k1` + `k2`) and requires every retained key to be readable before returning clear.
+
+**Clarification:** the CI model proves a future continuity rule; it does not authorize introducing `k2`, rotating a production key, or retiring `k1`. Initial release remains single-version until the owner separately approves a custody, backup/recovery, rotation, compromise and retirement policy.
+
+### F6 — The new Inbox columns and ledger are still design-only
+
+The live schema audit recorded that `suppression_scope`, `recipient_token`, `key_version` and the suppression ledger table do not exist in the current database. The proposed additive Inbox migration and ledger DDL remain drafts. No DDL or DML was run for this review.
+
+## 4. Required closure evidence before any DDL
+
+1. Owner-approved retention policy: data class, legal/business basis, retention duration, clock start, refresh rule for repeated STOP, hold conditions, and deletion/archive disposition. No duration is proposed by this review.
+2. Owner-approved lifecycle authority: which exact event/source can reactivate or supersede a STOP, who/what may authorize it, and what evidence makes the event valid.
+3. Physical lifecycle audit design: immutable/idempotent transition record or equivalent; authenticated actor, evidence reference, previous/new state, policy/hold evaluation, and exact readback semantics.
+4. SQL/application contract: atomic STOP upsert that refreshes retention from the approved policy or fails closed; separately authorized lifecycle transition; no generic status-changing upsert; active overdue rows never clear.
+5. Key policy: per-installation key custody and recovery; one initial version; no retirement while dependent suppression rows remain; all retained-version calculations and reads must succeed before clear.
+6. Least-privilege roles and grants, using the reviewed runtime/audit separation draft; do not use the existing `CRM PostgreSQL - Local` superuser credential in a new operational worker.
+7. Only after these gates: synthetic Crypto v2 credential binding/runtime test, then isolated SQL parsing/application tests, resolver integration tests, and outbound fail-closed tests. Keep every production workflow inactive and provider POST disabled.
+
+## 5. Explicit non-actions
+
+- No PostgreSQL table, index, column, role, grant, credential, password or key was created or changed.
+- No n8n workflow or node was modified or executed.
+- No source phone, canonical mobile, message text, customer data, HMAC input, production token or credential value was read or emitted.
+- No SMS.ir GET/POST, customer send, provider action, workflow activation, migration or cutover occurred.
+- No Phase 1 resource was modified.
+
+## 6. Next bounded action
+
+The immediate technical prerequisite remains the disposable synthetic Crypto credential UI step for harness `wnHmGQaXwn0Y2Lwp`. Separately, the retention and lifecycle points above require owner decisions before the physical ledger schema can be finalized. The two gates must not be conflated: passing the HMAC smoke test does not authorize retention policy or DDL.
