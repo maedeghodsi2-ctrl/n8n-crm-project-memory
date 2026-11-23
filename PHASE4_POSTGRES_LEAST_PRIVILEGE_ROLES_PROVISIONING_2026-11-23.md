@@ -124,7 +124,10 @@ Do not bulk-rebind all 19 workflows.
 
 ## 6. Next bounded action
 
-1. Set separate strong passwords for the two roles out of band using pgAdmin's role UI or interactive psql `\\password`; never paste either password into chat, GitHub or an n8n Code/Postgres query.
-2. In n8n UI, create two PostgreSQL credentials named `Phase4 PostgreSQL Runtime` and `Phase4 PostgreSQL Read Only Audit`, using the existing connection endpoint/database/SSL settings but their respective role names and independently set passwords.
-3. Once the credentials exist, list them through n8n metadata and bind only the read-only schema audit workflow `2kRpcbVnRpxO6ncD` to the audit credential, verify read-only SQL succeeds, and confirm writes are denied.
-4. Then plan limited runtime credential bindings per workflow; do not rebind Intake, Sender, Processor or test cleanup until their specific gates pass.
+Both roles are currently `NOLOGIN` with no password. This is intentional because the live HBA configuration uses `trust` for local/loopback connections and `scram-sha-256` for non-loopback TCP.
+
+1. Set separate strong passwords out of band using pgAdmin's secure role UI or interactive psql `\\password`; never paste either password into chat, GitHub or an n8n Code/Postgres query. Keep both roles NOLOGIN.
+2. After the owner confirms both passwords are set, enable LOGIN for both roles in a separate controlled SQL transaction and verify only `rolcanlogin=true` / `rolpassword IS NOT NULL`, without reading password values.
+3. In n8n UI, create two PostgreSQL credentials named `Phase4 PostgreSQL Runtime` and `Phase4 PostgreSQL Read Only Audit`, using the existing connection endpoint/database/SSL settings but their respective role names and independently set passwords.
+4. Once the credentials exist, list them through n8n metadata and bind only the read-only schema audit workflow `2kRpcbVnRpxO6ncD` to the audit credential; verify read-only SQL succeeds and confirm writes are denied.
+5. Then plan limited runtime credential bindings per workflow; do not rebind Intake, Sender, Processor or test cleanup until their specific gates pass.
