@@ -1,3 +1,26 @@
+## PHASE 4 — P4-0010 inbound Resolver synthetic caller acceptance — 2026-11-23
+
+**Classification:** SYNTHETIC MANUAL TESTS + DATA TABLE EVIDENCE READ-BACK; NO PROVIDER / CUSTOMER.
+
+- After changing Inbound Resolver `KVcYjDlzmSp90ebx` to a list-only policy containing only reviewed synthetic caller IDs `JCFoBa08yPxjsoOF` and `ISWeJFRH6QF63oHG`, both allowed callers were manually executed once.
+- Inbound Destination Line Routing Acceptance `ISWeJFRH6QF63oHG`, execution 5665:
+  - Evidence row ID 7: PASS, 5/5, 0 failed.
+  - Cleanup_Status=verified_clean, Leftovers=0.
+  - Real_Provider_Called=false, Real_Send_Performed=false.
+  - Read-back found zero fixture rows remaining in Inbound Line Registry, Contact Permissions and Business Config Registry for the exact synthetic source tag.
+- Inbound Sender Resolver Acceptance `JCFoBa08yPxjsoOF`, execution 5671:
+  - Evidence row ID 16: PASS, 27/27, 0 failed.
+  - Real_Provider_Called=false, Real_Contacts_Used=false, Raw_Phone_Persisted=false, Raw_Message_Persisted=false.
+  - Read-back found zero fixture rows remaining in Contact Permissions, Inbound Invitation Registry, Business Config Registry and Inbound Line Registry for the exact synthetic source tag.
+- Both test workflows remain inactive/manual-only with manual/success/error/progress execution retention disabled. Their outputs were verified only from acceptance DataTables; no execution payloads were read or retained.
+- Both harnesses currently write a fixed Test_Run_ID, so the repeated runs created a second evidence row with the same Test_Run_ID but a new system row ID/timestamp. This is a test-evidence identifier improvement to handle separately; no workflow code changed.
+- Real Intake `pTxJ40js8cVlNUTb` and deprecated duplicate `lC5csAysDViyTwMJ` remain excluded from Inbound Resolver caller allowlist and were not executed. The real Intake provider GET remains disabled; its Inbox Postgres write still uses the existing privileged CRM credential and is not released.
+- Inbound Resolver remains inactive, 9 nodes unchanged, callerPolicy=workflowsFromAList with exactly the two synthetic harnesses; no caller-denial test was run for excluded workflows.
+- Report: `PHASE4_INBOUND_RESOLVER_SYNTHETIC_CALLER_ALLOWLIST_2026-11-23.md` (addendum 8).
+- No Provider API call, SMS, real customer data, Phase 1 resource, SQL/role/credential/key change, Main/JIT/Sender graph change or workflow activation occurred.
+
+---
+
 ## PHASE 4 — P4-0009 Inbound Resolver synthetic-only caller allowlist — 2026-11-23
 
 **Classification:** READ-ONLY LIVE WORKFLOW + READ-ONLY SQLite DEFINITION SCAN + SINGLE WORKFLOW-SETTING MUTATION + READ-BACK.
