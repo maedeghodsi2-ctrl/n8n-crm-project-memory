@@ -1,3 +1,21 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0016 — 2026-11-23
+
+- Audit-role exact-query compatibility rehearsal completed:
+  - Schema audit `2kRpcbVnRpxO6ncD`: full query passed under `SET ROLE phase4_smsir_audit`, `BEGIN READ ONLY`; embedded CHECK CTE 15/15 PASS.
+  - Credential Smoke `aZzUXoe9lZBk77sQ`: SELECT passed under Audit.
+  - Capability Check `3AEW43jzap3P4GtM`: SELECT passed under Audit.
+  - Inbox Final Audit `PDeBgsING5jMK1KJ`: SELECT passed under Audit; zero Inbox rows, PK/index present, no named raw phone/message columns, no synthetic fixture rows.
+- Diagnostic `2dAXFgXQF32mH4Ed` was tested under Audit and correctly failed with permission denied on `inbound_action_confirmation`. Keep it excluded from Audit unless a separate, narrow privilege design is reviewed; do not widen the audit grant.
+- Report: `PHASE4_AUDIT_ROLE_READONLY_WORKFLOW_COMPATIBILITY_2026-11-23.md`.
+- These were `SET ROLE` rehearsals within admin-established read-only transactions, not actual n8n credential login tests. No workflow was run/modified; all four still bind the legacy credential and remain inactive.
+- Once owner-set passwords exist and LOGIN is enabled, create n8n credentials through UI. Rebind only the four safe read-only candidates, one at a time after fresh query review, starting with schema audit; test actual connection and write denial. Do not bulk-rebind.
+- Both roles `phase4_smsir_runtime` and `phase4_smsir_audit` are still NOLOGIN/passwordless because local/loopback pg_hba uses trust. Owner must set separate strong passwords out of band, then report only that passwords are configured; never send passwords in chat.
+- Legacy `CRM PostgreSQL - Local` remains attached to 38 nodes across 19 inactive workflows. DDL/setup remains admin-only; cleanup requiring DELETE excluded from Runtime; synthetic Processor still needs an action-confirmation privilege design; real Intake blocked.
+- HMAC Crypto v2 synthetic credential remains absent, no actual HMAC runtime proof yet. Owner decisions on STOP retention/lifecycle/key custody/recovery remain open before Inbox/Ledger DDL or real Intake release.
+- All Phase 4 production workflows remain inactive, SMS.ir POSTs disabled, no provider request/SMS/customer dispatch, no migration/cutover or Phase1/Stage change.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0015 — 2026-11-23
 
 - The exact saved read-only schema audit SQL from workflow `2kRpcbVnRpxO6ncD` was run under `BEGIN READ ONLY; SET LOCAL ROLE phase4_smsir_audit; ...; ROLLBACK;` on PostgreSQL 17.11 / `crm_state`.
