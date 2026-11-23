@@ -1,3 +1,21 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0009 — 2026-11-23
+
+- Inbound Resolver `KVcYjDlzmSp90ebx` caller allowlist was freshly reviewed against all 277 n8n_core workflow definitions. Four direct callers exist.
+- Resolver is now `callerPolicy=workflowsFromAList`, allowlisted ONLY to two reviewed, inactive, no-HTTP/no-credential/no-Postgres synthetic acceptance harnesses:
+  - `JCFoBa08yPxjsoOF` — Inbound Sender Resolver Acceptance.
+  - `ISWeJFRH6QF63oHG` — Inbound Destination Line Routing Acceptance.
+- Real Intake `pTxJ40js8cVlNUTb` remains excluded even though it directly calls the resolver: provider GET is disabled but the graph still contains an Inbox Postgres INSERT using the privileged CRM credential. Do not allow it until runtime role separation, HMAC token creation, Inbox+Ledger persistence/readback and the explicit intake release gates pass.
+- Deprecated duplicate `lC5csAysDViyTwMJ` remains excluded.
+- Read-back confirmed Resolver inactive, activeVersionId=null, 9 nodes unchanged, manual/success/error/progress data retention disabled. No workflow or harness was executed.
+- Report: `PHASE4_INBOUND_RESOLVER_SYNTHETIC_CALLER_ALLOWLIST_2026-11-23.md`.
+- The two synthetic callers write/clean up TEST-tagged DataTable fixtures when manually executed; this work only allowlists them and did not execute them. Before running, check for existing tagged fixtures and ensure exact cleanup filters/readback remain safe.
+- Main is also now configured with saveManualExecutions=false; its 504-node graph and inactive/unpublished state remain unchanged. Existing 41 manual execution records were not deleted.
+- Primary Resolver caller allowlist: Main only. JIT: Sender Adapter only. Sender Adapter: Main only; provider POST nodes remain disabled.
+- HMAC Crypto v2 credential remains absent (latest list count zero); do not bypass the UI setup through undocumented API/SQL/real credential/code-node substitution. HMAC harness remains inactive and execution-retention settings disabled.
+- Keep retention/lifecycle policy, HMAC key custody/recovery, least-privilege Postgres roles and suppression ledger DDL gated until approved. No provider POST, customer SMS, workflow activation, SQL DDL/DML, role/grant, key/credential or cutover.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0008 — 2026-11-23
 
 - Phase 4 Main `4WbjLyw6AWo229Ym` had `saveManualExecutions=true` while success/error payload retention were already none and progress saving was false. Changed only `saveManualExecutions=false`.
