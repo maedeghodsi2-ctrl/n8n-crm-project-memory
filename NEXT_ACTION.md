@@ -1,3 +1,19 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0013 — 2026-11-23
+
+- The two least-privilege roles `phase4_smsir_runtime` and `phase4_smsir_audit` are provisioned, but currently NOLOGIN and passwordless.
+- Reason: live `pg_hba_file_rules` showed local socket and loopback rules use `trust`; remote TCP uses `scram-sha-256`. Enabling passwordless LOGIN would still allow local/loopback connections without a password. NOLOGIN is a temporary hold until credentials are ready.
+- Read-back confirms `rolcanlogin=false`, `rolpassword IS NULL`, no elevated attributes/memberships, and original least-privilege grants unchanged.
+- Owner/UI prerequisite:
+  1. Set independent strong passwords out of band via pgAdmin secure role UI or interactive psql `\\password`. Do not share them in chat.
+  2. Tell me only that passwords are set; I will enable LOGIN in one controlled SQL step and verify only the boolean/non-null state (never read password values).
+  3. Create n8n Postgres credentials in UI: `Phase4 PostgreSQL Runtime` and `Phase4 PostgreSQL Read Only Audit`, using existing endpoint/database/SSL settings but separate role usernames/passwords.
+- After those credentials exist, list metadata; bind only read-only audit workflow `2kRpcbVnRpxO6ncD` to Audit first, then test read-only success and write denial. Do not bulk-rebind all 19 workflows.
+- Current blast radius of old `CRM PostgreSQL - Local`: 38 nodes across 19 inactive workflows. DDL/setup remains admin-only; read-only audits target Audit; operational Intake/claim target Runtime only after HMAC and Inbox+Ledger gates; synthetic cleanup requiring DELETE does not get Runtime; Processor remains pending because it uses `inbound_action_confirmation`; deprecated Intake remains blocked.
+- HMAC Crypto v2 credential remains absent; the HMAC runtime test is still pending the disposable UI credential. Retention/lifecycle/key custody decisions remain open. No Inbox token-column migration or suppression Ledger DDL. Real Intake and all Phase 4 workflows remain inactive; SMS.ir POSTs remain disabled.
+- Report: `PHASE4_POSTGRES_LEAST_PRIVILEGE_ROLES_PROVISIONING_2026-11-23.md`.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0012 — 2026-11-23
 
 - PostgreSQL least-privilege roles were provisioned in `crm_state` according to the reviewed draft:
