@@ -1,3 +1,21 @@
+## PHASE 4 — P4-0011 final active-workflow inventory — 2026-11-23
+
+**Classification:** READ-ONLY LIVE n8n metadata + READ-ONLY SQLite workflow-definition inventory.
+
+- Re-read the seven relevant Phase 4 workflows: Main (504 nodes), Inbound Resolver (9), Primary Resolver (3), JIT Resolver (8), Sender Adapter (60), Inbound Sender acceptance (22), and Inbound Line Routing acceptance (18). All seven are `active=false`, `activeVersionId=null`.
+- Execution-data retention is disabled for manual/success/error/progress on all seven.
+- Current caller policies are read back:
+  - Primary Resolver: list-only, Main caller only.
+  - JIT Resolver: list-only, Sender Adapter caller only.
+  - Sender Adapter: list-only, Main caller only.
+  - Inbound Resolver: list-only, the two reviewed synthetic acceptance harnesses only. Real Intake and deprecated Intake duplicate remain excluded.
+- Sender Adapter’s two HTTP POST nodes (SMS.ir Sandbox and Production) are both still `disabled=true`.
+- A read-only scan of all 277 `workflow_entity` rows found only two active workflows in the entire n8n_core database: `Product Indexer` (Phase 1) and `aliagha` (not one of the reviewed Phase 4 workflows). Both were left untouched. No Phase 4 workflow is active.
+- Final host check: `n8n_core /healthz=200`, `n8n_pg_stage /healthz=200`; `n8n_core`, `n8n_pg_stage`, `crm-postgres` (healthy) and `qdrant` remained Up.
+- No workflow was activated, no provider API was called, no SMS was sent, and no Phase 1 resource, CRM row, credential, key, role, Docker config or production state was changed by this inventory.
+
+---
+
 ## PHASE 4 — P4-0010 inbound Resolver synthetic caller acceptance — 2026-11-23
 
 **Classification:** SYNTHETIC MANUAL TESTS + DATA TABLE EVIDENCE READ-BACK; NO PROVIDER / CUSTOMER.
