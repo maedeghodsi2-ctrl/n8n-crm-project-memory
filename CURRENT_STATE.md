@@ -1,3 +1,21 @@
+## PHASE 4 — P4-0009 Inbound Resolver synthetic-only caller allowlist — 2026-11-23
+
+**Classification:** READ-ONLY LIVE WORKFLOW + READ-ONLY SQLite DEFINITION SCAN + SINGLE WORKFLOW-SETTING MUTATION + READ-BACK.
+
+- Fresh live Intake graph read confirmed `pTxJ40js8cVlNUTb` calls Inbound Resolver `KVcYjDlzmSp90ebx` from node `Resolve Each Inbound Message Without Retaining PII`.
+- A read-only scan of all 277 stored `workflow_entity` definitions found exactly four direct Execute Workflow callers:
+  - `JCFoBa08yPxjsoOF` — Inbound Sender Resolver Acceptance (synthetic, Manual Trigger, 22 nodes, inactive; DataTable synthetic fixtures/cleanup only; no HTTP/credentials/Postgres).
+  - `pTxJ40js8cVlNUTb` — real Intake (manual-only, inactive; provider GET disabled, but contains Inbox Postgres INSERT with current privileged CRM credential).
+  - `lC5csAysDViyTwMJ` — deprecated duplicate Intake (keep blocked).
+  - `ISWeJFRH6QF63oHG` — Inbound Destination Line Routing Acceptance (synthetic, Manual Trigger, 18 nodes, inactive; DataTable synthetic fixtures/cleanup only; no HTTP/credentials/Postgres).
+- Only the two synthetic acceptance workflows were added to the Inbound Resolver allowlist. Resolver `KVcYjDlzmSp90ebx` is now `callerPolicy=workflowsFromAList`, `callerIds=JCFoBa08yPxjsoOF,ISWeJFRH6QF63oHG`. Read-back confirms 9 nodes unchanged, inactive, activeVersionId=null, and retention disabled.
+- The real Intake `pTxJ40js8cVlNUTb` and deprecated duplicate `lC5csAysDViyTwMJ` were deliberately excluded. The Intake remains blocked because its Inbox Postgres write still uses the current high-privilege CRM credential and HMAC/ledger/role gates are not ready.
+- Neither acceptance harness nor Intake was executed; no test fixture row was inserted/deleted by this work. The caller policy setting was changed and read back, but no runtime allow/deny call test was executed.
+- Report: `PHASE4_INBOUND_RESOLVER_SYNTHETIC_CALLER_ALLOWLIST_2026-11-23.md`.
+- No node/graph, SQL, DB, credential/key/role/grant, Docker, provider, customer, SMS or Phase 1 resource changed. All workflows remain inactive/unpublished.
+
+---
+
 ## PHASE 4 — P4-0008 Main execution payload retention minimized — 2026-11-23
 
 **Classification:** READ-ONLY LIVE AUDIT + SINGLE WORKFLOW-SETTING MUTATION + READ-BACK.
