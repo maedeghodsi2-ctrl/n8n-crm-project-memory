@@ -1,3 +1,24 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0006 — 2026-11-23
+
+- New docs-only static review: `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`.
+- Do not repeat the already green static/CI work absent a changed dependency:
+  - HMAC key-version continuity model: 11/11 scenarios, 26/26 assertions, GitHub Actions run 44899789715.
+  - Dual suppression logic: earlier 21/21 pure-model pass.
+  - Business installation/canonicalization harness: 39/39 synthetic cases, remains inactive and no-send.
+- Keep preferred Online Backup API archive `D:\n8n_backups\phase4_n8n_core_verified_20261123\n8n_core_consistent_20261123.tar.gz`; no need to recreate it absent a changed dependency.
+- HMAC harness `wnHmGQaXwn0Y2Lwp` remains inactive/unpublished, retention disabled, no Crypto credential bound. Last live list returned zero `crypto` credentials. Its node configuration validates; actual Crypto v2 HMAC runtime still awaits the disposable synthetic credential via n8n UI. No credential-create/delete MCP action is exposed.
+- **Do not bypass the UI gap** by extracting secrets, using production credentials, fabricating a credential ID, invoking undocumented APIs, or replacing the Crypto node with a Code node. The test's purpose is to verify Crypto v2 credential binding.
+- **Owner-policy gates remain open before physical Ledger DDL:**
+  1. Retention class/legal-business basis, duration, clock start, repeat-STOP refresh and purge/deletion disposition.
+  2. Authenticated lifecycle authority and evidence required for reactivation/supersession; START or new Contact Permission alone does not release a STOP.
+  3. Durable lifecycle audit/idempotency/actor/evidence/previous-state/new-state and hold-check contract. Current draft DDL has the status enum but no physical audit/authorization mechanism.
+  4. Per-installation HMAC key custody/recovery/compromise and future rotation/retirement. First release remains one fixed key version per installation; no automatic rotation.
+  5. Least-privilege Phase 4 runtime/audit roles and grants; never bind the existing CRM PostgreSQL superuser credential to a new operational worker.
+- Do not invent retention periods or transition semantics. Do not create tables/columns, roles/grants, keys/credentials, or modify production resolver/sender workflows until these gates and backup proof are complete.
+- Production safety stays unchanged: keep Phase 4 Main, Inbound Resolver, Contact Permission Resolver, JIT Resolver and Sender Adapter inactive/unpublished; no provider POST or customer dispatch.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0005 — 2026-11-23
 
 - Latest recovery artifact to prefer: `D:\n8n_backups\phase4_n8n_core_verified_20261123\n8n_core_consistent_20261123.tar.gz`; SHA-256 `efbbb3390e35280178ce31ecc56b75854a3b324dbf380f331d6445165313532a`. It was built with SQLite Online Backup API while the n8n_core source volume was read-only in a network-isolated helper. Offline restore and all five recorded row counts revalidated; quick_check=ok.
