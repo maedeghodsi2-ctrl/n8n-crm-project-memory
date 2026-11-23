@@ -1,3 +1,18 @@
+## PHASE 4 — P4-0015 exact schema-audit query passed under Audit role — 2026-11-23
+
+**Classification:** EXACT LIVE WORKFLOW SQL REHEARSAL UNDER `SET ROLE` + `BEGIN READ ONLY`; NO n8n WORKFLOW/ CREDENTIAL MUTATION.
+
+- Read the exact 10,642-character Postgres query from inactive read-only schema audit workflow `2kRpcbVnRpxO6ncD`, node `Read PostgreSQL Inbox Schema Metadata (SELECT Only)`.
+- Executed the exact query within `BEGIN READ ONLY; SET LOCAL ROLE phase4_smsir_audit; ...; ROLLBACK;` on PostgreSQL 17.11 / `crm_state`.
+- Output confirmed `current_user=phase4_smsir_audit`, `transaction_read_only=on`, non-superuser, not schema owner, schema USAGE=true / CREATE=false, Inbox SELECT=true / INSERT=false / UPDATE=false / DELETE=false / TRUNCATE=false, database CREATE=false, role creation=false, BYPASSRLS=false, and no role memberships.
+- The exact audit query returned schema metadata/constraints/indexes successfully and reported no named raw phone/message columns. Suppression Ledger and Inbox HMAC token columns remain absent.
+- Its embedded proposed CHECK-expression rehearsal returned 15/15 PASS, zero failed. This is CTE-level expression evidence only; no constraint/table was applied.
+- Report: `PHASE4_AUDIT_ROLE_QUERY_PRIVILEGE_REHEARSAL_2026-11-23.md`.
+- Evidence limit: this was a `SET ROLE` privilege rehearsal on an admin-established connection, not the final n8n credential authentication test. `phase4_smsir_audit` and `phase4_smsir_runtime` remain NOLOGIN/passwordless, and the n8n audit workflow still binds `CRM PostgreSQL - Local`. No credential was created or rebound.
+- No workflow executed, no row-level Inbox/customer data read, no DDL/DML, no provider call, SMS, Phase 1 or Stage change occurred.
+
+---
+
 ## PHASE 4 — P4-0014 unique inbound acceptance Test_Run_ID and regression PASS — 2026-11-23
 
 **Classification:** TWO INACTIVE SYNTHETIC WORKFLOW CODE-NODE FIXES + MANUAL ACCEPTANCE + DATA TABLE READ-BACK.
