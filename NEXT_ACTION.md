@@ -1,3 +1,21 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0014 — 2026-11-23
+
+- Fixed duplicate test evidence IDs in both synthetic inbound acceptance harnesses:
+  - Line Routing `ISWeJFRH6QF63oHG`: Summary now uses `PH4-INBOUND-LINE-ROUTING-<n8n execution ID>`; Finalize fails closed if the unique ID is missing.
+  - Sender Resolver `JCFoBa08yPxjsoOF`: Summary now uses `PH4-INBOUND-SENDER-RESOLVER-<n8n execution ID>`; fails closed if the ID is missing.
+- All three changed Code-node configurations passed node-schema validation before mutation. Both workflows remain inactive/manual-only; node counts remain 18 and 22; execution payload retention remains disabled.
+- Fresh manual regression:
+  - Line Routing execution 5699: `PH4-INBOUND-LINE-ROUTING-5699`, 5/5 PASS, cleanup verified clean, zero leftovers, no provider/send.
+  - Sender Resolver execution 5705: `PH4-INBOUND-SENDER-RESOLVER-5705`, 27/27 PASS, no provider/real contacts/raw phone/raw message persistence.
+  - All four exact-tag fixture tables read back zero rows after cleanup.
+- Report: `PHASE4_INBOUND_ACCEPTANCE_UNIQUE_RUN_ID_2026-11-23.md`. Historical rows with old fixed IDs are preserved; no historical records were rewritten.
+- PostgreSQL roles `phase4_smsir_runtime` and `phase4_smsir_audit` are provisioned but remain NOLOGIN/passwordless because local/loopback pg_hba entries use trust. Owner must set independent passwords out of band, then confirm only that they are set. After confirmation, enable LOGIN in a controlled step and create separate n8n credentials. Never share passwords in chat.
+- Existing `CRM PostgreSQL - Local` remains on 38 nodes across 19 inactive workflows. Do not bulk-rebind; audit paths first, runtime only after HMAC/Inbox+Ledger gates, admin DDL only on controlled admin path, cleanup requiring DELETE excluded from runtime, Processor still needs review for `inbound_action_confirmation`.
+- HMAC Crypto v2 credential still absent; actual n8n HMAC runtime test remains blocked on the disposable synthetic Crypto credential created through n8n UI. No SQL/API/real-key/Code-node bypass.
+- Retention/lifecycle/key custody and recovery owner decisions remain open. No Inbox HMAC migration, suppression Ledger DDL, real Intake release, provider GET/POST, customer SMS, workflow activation, or Phase 1/Stage change.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0013 — 2026-11-23
 
 - The two least-privilege roles `phase4_smsir_runtime` and `phase4_smsir_audit` are provisioned, but currently NOLOGIN and passwordless.
