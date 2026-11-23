@@ -1,3 +1,21 @@
+## PHASE 4 — P4-0014 unique inbound acceptance Test_Run_ID and regression PASS — 2026-11-23
+
+**Classification:** TWO INACTIVE SYNTHETIC WORKFLOW CODE-NODE FIXES + MANUAL ACCEPTANCE + DATA TABLE READ-BACK.
+
+- Fixed the duplicate fixed-literal `Test_Run_ID` in the two synthetic inbound acceptance harnesses using n8n's documented unique `$execution.id` Code-node variable. Missing execution ID now fails closed; Line Routing finalizer no longer has a static fallback.
+- Schema validation passed for all three changed Code-node configurations before the workflow updates.
+- `ISWeJFRH6QF63oHG` Line Routing: updated Summary and Finalize nodes; workflow remains inactive, 18 nodes unchanged. New version `452871ba-ee1b-45d9-92a3-da5a2efa5b87`.
+- `JCFoBa08yPxjsoOF` Sender Resolver: updated Summary node; workflow remains inactive, 22 nodes unchanged. New version `5edb6cc3-5421-4328-89b4-53a4f9c9252b`.
+- Fresh manual regression after the change:
+  - Line Routing execution 5699: Test_Run_ID `PH4-INBOUND-LINE-ROUTING-5699`; 5/5 PASS, Failed=0; Cleanup_Status=verified_clean, Leftovers=0; no provider/send.
+  - Sender Resolver execution 5705: Test_Run_ID `PH4-INBOUND-SENDER-RESOLVER-5705`; 27/27 PASS, Failed=0; no provider/real contacts/raw phone/raw message persistence.
+- Post-run read-back: zero rows remain under both exact synthetic Source_System tags across Inbound Line Registry, Contact Permissions, Business Config Registry and Inbound Invitation Registry.
+- Existing historical rows with duplicate fixed IDs were not edited. Future IDs now identify the specific n8n execution.
+- Report: `PHASE4_INBOUND_ACCEPTANCE_UNIQUE_RUN_ID_2026-11-23.md`.
+- Both harnesses still inactive/manual-only with manual/success/error/progress retention disabled. No provider call, SMS, customer data, Inbox/Ledger DDL, credential/key/role, Main/Resolver/Sender, Phase 1, or Stage change occurred in this fix.
+
+---
+
 ## PHASE 4 — P4-0013 PostgreSQL roles held at NOLOGIN pending passwords — 2026-11-23
 
 **Classification:** LIVE POSTGRES ROLE-ATTRIBUTE HARDENING + READ-ONLY VERIFICATION.
