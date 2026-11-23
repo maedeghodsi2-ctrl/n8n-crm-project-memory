@@ -5177,3 +5177,14 @@ Do not repeat the 31-case command matrix, 10-case processor integration, 19-case
 - Use `PHASE4_INBOUND_UNKNOWN_SENDER_SUPPRESSION_DESIGN_2026-11-20.md` as the design contract. Once a secure key source is available, implement the versioned HMAC suppression registry and test a later contact import against a prior unknown-sender STOP/11.
 - In parallel, provider/account evidence remains outstanding for service-line class and advertising-blocked-recipient reachability, template/content purpose, tariff, prior permission and external `لغو ۱۱` / 11/12 handling.
 - Keep all customer POST nodes and lifecycle dispatch paths disabled. Do not rerun the completed 31/10/19 inbound suites unless the relevant logic changes.
+
+
+# NEXT ACTION ADDENDUM — after WAL-consistent SQLite backup and isolated restore (2026-11-23)
+
+Recovery gate completed; do not repeat the backup, restore extraction, row-count, archive hash or synthetic CBC/GCM round-trip checks unless the underlying archive/source changes.
+
+1. Continue with the already-planned Crypto v2 HMAC runtime acceptance using the inactive synthetic harness `wnHmGQaXwn0Y2Lwp` and a disposable synthetic-only Crypto credential. Do not bind a production key or use a real recipient/customer value. Keep manual/success/error/progress execution-data retention disabled; after acceptance, remove the disposable credential, verify the harness remains inactive and publish only PASS/FAIL metadata.
+2. If HMAC runtime passes, retain the result as test evidence only. Do not apply Inbox/Ledger DDL, change PostgreSQL roles/grants, integrate live HMAC, or enable any send path until the owner explicitly decides key custody, retention, rotation, deletion and recovery policy.
+3. Continue provider/account evidence work independently: service-line purpose approval, blocked-recipient reachability, approved templates/content classes, tariff/cost, prior permission, and external لغو ۱۱ / 11/12 compatibility. No customer POST or automated dispatch.
+4. Preserve the two-track layout: operational `n8n_core` on SQLite and the separate Phase 1 `n8n_pg_stage` lane. No migration/cutover. Do not boot the extracted restore copy because it could start workflows; use it only as an isolated file/database restore artifact unless a separately isolated no-send boot plan is approved.
+5. Do not repeat previously passed Phase 4 suites. Run only tests directly affected by new HMAC implementation or provider evidence.
