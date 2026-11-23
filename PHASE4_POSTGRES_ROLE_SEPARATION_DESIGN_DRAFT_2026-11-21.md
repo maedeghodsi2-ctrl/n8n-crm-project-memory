@@ -1,3 +1,18 @@
+## Latest implementation status — 2026-11-23 (P4-0012/P4-0013)
+
+The two roles in this design were provisioned in `crm_state` and their grants verified. Current auth state is deliberately **NOLOGIN with no password** until the owner sets independent passwords out of band:
+- `phase4_smsir_runtime`: SELECT/INSERT/UPDATE only on Inbox; no DELETE/TRUNCATE/CREATE; no `inbound_action_confirmation`.
+- `phase4_smsir_audit`: SELECT only on Inbox.
+- Both NOSUPERUSER/NOCREATEDB/NOCREATEROLE/NOREPLICATION/NOBYPASSRLS/NOINHERIT, no memberships.
+
+A follow-up `pg_hba_file_rules` audit found local socket and loopback rules use `trust`; remote TCP uses `scram-sha-256`. Both roles were therefore changed from LOGIN to NOLOGIN immediately after provisioning, to prevent passwordless local/loopback authentication. Read-only verification confirms `rolcanlogin=false` and `rolpassword IS NULL`.
+
+No n8n Postgres credentials were created, and no workflow binding was changed. The latest read-only n8n inventory found the old `CRM PostgreSQL - Local` credential on 38 nodes across 19 inactive workflows. See `PHASE4_POSTGRES_LEAST_PRIVILEGE_ROLES_PROVISIONING_2026-11-23.md` for the current inventory and exact results.
+
+The 2026-11-21 live audit below is historical evidence from before role provisioning; its statement that the two roles were absent is superseded by this update.
+
+---
+
 ## Role-collision and membership preflight — execution 5641
 
 The read-only preflight confirmed:
