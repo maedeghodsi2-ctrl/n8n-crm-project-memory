@@ -1,3 +1,16 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0007 — 2026-11-23
+
+- Primary Contact Permission Resolver `UHA5Hf6qOV9zJMOO` was found with `callerPolicy=workflowsFromSameOwner` while `callerIds` contained Main. Since callerIds is only enforced under `workflowsFromAList`, the previous same-owner policy was broader than the intended Main-only restriction.
+- Corrected only its workflow settings to `callerPolicy=workflowsFromAList`, `callerIds=4WbjLyw6AWo229Ym`; read-back confirmed exact values, nodeCount=3, inactive, activeVersionId=null. No call/execute test was run.
+- JIT remains allowlisted to Sender Adapter; Sender Adapter remains allowlisted to Main and both provider POST nodes remain disabled. Inbound Resolver remains `callerPolicy=none`; do not widen it until exact Intake workflow ID and invocation path are freshly verified.
+- Report: `PHASE4_PRIMARY_CONTACT_RESOLVER_CALLER_ALLOWLIST_FIX_2026-11-23.md`.
+- Lifecycle/retention static findings: `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`. Do not apply ledger DDL until retention/clock/refresh, authorized lifecycle evidence/audit, hold/deletion and role policy are approved.
+- HMAC synthetic node config validates but harness `wnHmGQaXwn0Y2Lwp` remains inactive, retention disabled, and no Crypto credential is present. The next runtime proof still needs the disposable public synthetic Crypto credential created through n8n UI; do not bypass this through undocumented APIs, real credentials or a Code-node replacement.
+- HMAC key-version model 11/11 and dual suppression static matrix 21/21 are existing synthetic evidence; do not rerun without changed code/dependency.
+- No provider POST, customer SMS, Phase 4 workflow activation, SQL DDL/DML, role/grant, key/credential or migration/cutover is authorized by these docs/settings-only items.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0006 — 2026-11-23
 
 - New docs-only static review: `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`.
