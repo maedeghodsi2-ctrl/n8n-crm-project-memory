@@ -27,7 +27,7 @@
 
 A staged archive was built from `/home/node/.n8n`. The live `database.sqlite`, `database.sqlite-wal` and `database.sqlite-shm` were excluded; the verified standalone SQLite snapshot was inserted as `database.sqlite`. The remaining .n8n contents were copied, including the config, custom nodes, storage and event logs.
 
-- Local archive: `D:\\n8n_backups\\phase4_n8n_core_full_20261123\\n8n_core_full_20261123.tar.gz`
+- Local archive: `D:\n8n_backups\phase4_n8n_core_full_20261123\n8n_core_full_20261123.tar.gz`
 - Size: `86811765` bytes.
 - Archive entries: 150.
 - Archive manifest check: `config=true`, `database.sqlite=true`, `nodes=true`, `storage=true`, `database.sqlite-wal=false`, `database.sqlite-shm=false`.
@@ -36,21 +36,21 @@ A staged archive was built from `/home/node/.n8n`. The live `database.sqlite`, `
 
 ## 4. Offline restore probe
 
-- The archive was extracted into a separate Windows directory: `D:\\n8n_backups\\phase4_n8n_core_restore_probe_20261123`.
+- The archive was extracted into a separate Windows directory: `D:\n8n_backups\phase4_n8n_core_restore_probe_20261123`.
 - Read-only verification of the extracted SQLite database returned `PRAGMA integrity_check=ok`, 104231 pages, 206 tables, 277 workflows and 41 credentials. The restored `config` was 56 bytes; custom `nodes` and `storage` directories were present.
 - Direct inspection of the archive showed only `./database.sqlite` for SQLite members. The zero-byte `database.sqlite-wal` and 32768-byte `database.sqlite-shm` visible after the read-only host check were created locally by SQLite while opening the extracted test copy; they were not archive entries.
 - This proves archive extraction and restored-database integrity. It does not yet prove a full n8n runtime boot or successful decryption of the existing credentials.
 
 ## 5. Deployment companion files
 
-The live container's Docker Compose labels pointed to `D:\\automation_project\\docker-compose.yml`; its environment showed no `N8N_ENCRYPTION_KEY`, `N8N_USER_FOLDER` or `N8N_CUSTOM_EXTENSIONS` environment override. The encryption key remains stored in the included .n8n `config` file.
+The live container's Docker Compose labels pointed to `D:\automation_project\docker-compose.yml`; its environment showed no `N8N_ENCRYPTION_KEY`, `N8N_USER_FOLDER` or `N8N_CUSTOM_EXTENSIONS` environment override. The encryption key remains stored in the included .n8n `config` file.
 
 To preserve deployment configuration, copies of:
-- `D:\\automation_project\\docker-compose.yml`
-- `D:\\automation_project\\.env`
+- `D:\automation_project\docker-compose.yml`
+- `D:\automation_project\.env`
 
 were placed under the local-only companion directory:
-`D:\\n8n_backups\\phase4_n8n_core_full_20261123\\deployment\\`.
+`D:\n8n_backups\phase4_n8n_core_full_20261123\deployment\`.
 
 These companion files can contain sensitive deployment values. Their contents and values were not displayed or committed to GitHub. The local `manifest.json` records only filenames, byte sizes and SHA-256 values. The companion files are separate from the .n8n tar archive.
 
