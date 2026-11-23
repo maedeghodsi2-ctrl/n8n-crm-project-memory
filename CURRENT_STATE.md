@@ -1,3 +1,16 @@
+## PHASE 4 — P4-0017 PostgreSQL SCRAM password setup preflight — 2026-11-23
+
+**Classification:** READ-ONLY POSTGRESQL AUTHENTICATION CONFIGURATION CHECK + DOCUMENTATION UPDATE.
+
+- Fresh PostgreSQL configuration read confirmed `password_encryption=scram-sha-256`.
+- `pg_hba_file_rules` confirms local socket and loopback addresses use `trust`, while non-loopback TCP uses `scram-sha-256`; no HBA parse errors.
+- Both provisioned roles remain `NOLOGIN` and passwordless. This is intentional until the owner sets two independent strong passwords out of band.
+- The role provisioning report now includes the interactive psql method (`docker exec -it crm-postgres psql -U crm_app -d crm_state`, then `\\password phase4_smsir_runtime`, `\\password phase4_smsir_audit`, `\\q`). Passwords must not be put in shell arguments/history, chat, GitHub or workflow data.
+- After owner confirmation that both passwords have been set, enable LOGIN in a controlled transaction and verify only boolean/non-NULL state, never password contents.
+- No role/login/password/grant changed in this check; no n8n credential or workflow binding changed. Host health and running containers remain unchanged.
+
+---
+
 ## PHASE 4 — P4-0016 Audit-role read-only workflow compatibility matrix — 2026-11-23
 
 **Classification:** EXACT SAVED POSTGRES SQL REHEARSAL UNDER `SET ROLE phase4_smsir_audit` + `BEGIN READ ONLY`; NO WORKFLOW/CREDENTIAL/GRANT CHANGE.
