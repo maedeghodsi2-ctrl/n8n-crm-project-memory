@@ -1,3 +1,20 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0017 — 2026-11-23
+
+- PostgreSQL auth preflight confirmed `password_encryption=scram-sha-256`, local socket/loopback HBA uses `trust`, non-loopback TCP uses `scram-sha-256`, and there are no HBA parse errors.
+- Both Phase 4 roles remain NOLOGIN/passwordless: `phase4_smsir_runtime` and `phase4_smsir_audit`. Keep them this way until separate strong passwords are set out of band.
+- Owner can set passwords interactively without exposing them in shell history:
+  - `docker exec -it crm-postgres psql -U crm_app -d crm_state`
+  - At the psql prompt: `\\password phase4_smsir_runtime`, then `\\password phase4_smsir_audit`, then `\\q`.
+- Do not send either password in ChatGPT. After confirming only that both are set, enable LOGIN in a controlled step and verify that password verifiers are non-NULL without reading/printing contents.
+- Then create the two n8n credentials through UI: `Phase4 PostgreSQL Runtime` and `Phase4 PostgreSQL Read Only Audit`. Bind/test only the four safe read-only candidates one-by-one; Diagnostic stays excluded because it reads `inbound_action_confirmation`.
+- Latest Audit-role compatibility matrix: four safe SELECT queries passed under `SET ROLE phase4_smsir_audit`; Diagnostic correctly failed on the ungranted `inbound_action_confirmation` table. This is not yet actual n8n credential authentication.
+- Legacy `CRM PostgreSQL - Local` remains bound to 38 nodes across 19 inactive workflows; no bulk rebind. DDL/setup stays admin-only, cleanup requiring DELETE stays off Runtime, Processor remains pending action-confirmation review.
+- The two inbound test harnesses now generate unique Test_Run_ID values from n8n execution IDs; latest runs 5699 (5/5) and 5705 (27/27) passed, all fixture tables read zero after cleanup.
+- HMAC Crypto v2 disposable credential is still absent; actual Crypto runtime test requires the synthetic test-only credential created through n8n UI. Retention/lifecycle/key custody decisions remain open before Inbox/Ledger DDL and real Intake release.
+- No Phase 4 production activation, provider GET/POST, SMS/customer dispatch, migration/cutover, or Phase 1/Stage change.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0016 — 2026-11-23
 
 - Audit-role exact-query compatibility rehearsal completed:
