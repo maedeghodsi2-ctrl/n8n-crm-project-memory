@@ -25,6 +25,22 @@ const TOKEN2 = token(BIZ, '+999000000002');
 function state() { return { receipts: [], episodes: [], events: [], operations: [] }; }
 function logical(x) { return JSON.stringify([x.businessId, x.scope, x.channel, x.keyVersion, x.token]); }
 function source(x) { return [x.providerName, x.environment, x.receiveId].join('|'); }
+function receiptFingerprint(x) {
+  // Only the persisted minimized receipt projection; no raw mobile/message.
+  return JSON.stringify([logical(x), x.sourceEndpoint, x.lineRef, x.receivedAt,
+    x.commandCode || 'stop_internal_opt_out']);
+}
+function acceptReceipt(s, x) {
+  const key = source(x);
+  const fingerprint = receiptFingerprint(x);
+  const prior = s.receipts.find(row => row.key === key);
+  if (prior) return prior.fingerprint === fingerprint
+    ? safe('duplicate_noop', { replay: true })
+    : safe('conflict', { replay: false, reason: 'provider_receipt_projection_conflict' });
+  if (!validStop(x)) return safe('unavailable', { reason: 'invalid_receipt_projection' });
+  s.receipts.push({ key, fingerprint });
+  return safe('inserted', { replay: false });
+}
 function safe(status, extra) {
   return Object.assign({ status, raw_mobile_returned: false, hmac_input_returned: false,
     token_returned: false, secret_returned: false }, extra || {});
@@ -326,6 +342,16 @@ run('SE-15', 'Same provider receive ID with conflicting line provenance is rejec
   eq(r.status, 'unavailable', 'conflicting source payload is rejected');
   eq(r.reason, 'provider_receive_id_conflict', 'typed conflict reason');
   eq(JSON.stringify(s), before, 'conflicting replay cannot mutate episode or event history');
+});
+run('SE-16', 'Inbox intake exact duplicate is a no-op; changed minimized source projection conflicts', () => {
+  const s = state(), first = stopInput();
+  eq(acceptReceipt(s, first).status, 'inserted', 'first receipt inserted');
+  eq(acceptReceipt(s, first).status, 'duplicate_noop', 'identical receipt no-op');
+  const changedLine = stopInput({ lineRef: 'DIFFERENT-LINE-REF' });
+  eq(acceptReceipt(s, changedLine).status, 'conflict', 'changed opaque line conflicts');
+  const changedToken = stopInput({ token: TOKEN2 });
+  eq(acceptReceipt(s, changedToken).status, 'conflict', 'changed logical key conflicts');
+  eq(s.receipts.length, 1, 'no second inbox receipt for reused provider key');
 });
 const report = {
   suite: 'PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_V1',
