@@ -4,6 +4,7 @@
 **Scope:** The narrow Resolver child path for unmatched internal STOP and its parent Intake caller.
 
 Related:
+- PHASE4_RESOLVER_DECISION_LOGIC_CORRECTION_CANDIDATE_2026-11-24.md
 - PHASE4_INBOUND_ROUTING_AND_HMAC_HANDOFF_CONTRACT_CANDIDATE_2026-11-24.md
 - database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md
 - PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md
