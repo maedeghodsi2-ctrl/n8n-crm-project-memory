@@ -111,7 +111,7 @@ The proposed Episode/Event function alone is therefore not a complete security b
 
 The existing Intake and Atomic Claim workflows must be converted from direct SQL nodes before the restricted Runtime credential is bound. The current broad grants are deliberately not revoked now because those inactive workflows still depend on direct SQL and the replacement APIs are not yet implemented or validated. Do not bind the current direct-SQL workflows to a restricted Runtime role unchanged.
 
-Detailed future boundary and conversion gates: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`.
+Detailed future boundary and conversion gates: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`; Inbox-first locks and PG-SE-01..PG-SE-20 tests: `PHASE4_SUPPRESSION_LEDGER_ATOMIC_SQL_AND_PRIVILEGE_API_CONTRACT_CANDIDATE_2026-11-24.md`.
 
 
 
@@ -146,7 +146,7 @@ The inactive Intake workflow `pTxJ40js8cVlNUTb` calls resolver `KVcYjDlzmSp90ebx
 
 This proves unique verified line mapping logic in the current resolver, but it does not prove that the Business_ID equals an immutable installation ID for this deployed workflow/database. Runtime has direct Inbox INSERT and can bypass a resolver-only guard. A database-resident immutable installation binding must be checked before insert and again by the Processor; direct INSERT must not bypass it (API function or trusted DB trigger/constraint).
 
-The existing business-scope reference model is synthetic evidence only; it does not prove this check is physically present in the live resolver/Intake graph. See §4.2 of `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`.
+The existing business-scope reference model is synthetic evidence only; it does not prove this check is physically present in the live Resolver/Intake graph. See the immutable installation-binding contract in §2.0 of `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md` and the Inbox-first implementation/test contract in §4.1 of `PHASE4_SUPPRESSION_LEDGER_ATOMIC_SQL_AND_PRIVILEGE_API_CONTRACT_CANDIDATE_2026-11-24.md`.
 
 **Storage/PG17 evidence update — 2026-11-24:**
 
