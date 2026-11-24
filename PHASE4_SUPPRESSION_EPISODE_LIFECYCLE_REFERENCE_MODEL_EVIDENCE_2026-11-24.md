@@ -128,3 +128,24 @@ This run supersedes runs 45326032272 (16/62) and 45325152176 (15/53) for the lat
 
 Evidence remains synthetic in-memory only, not a real PostgreSQL ingress function, transaction, role/grant or n8n workflow test.
 
+
+
+## Repeat confirmation and PostgreSQL storage smoke — 2026-11-24
+
+The current model source was rerun unchanged after the preceding 16/63 acceptance:
+- GitHub Actions run **45327626488**, job **138220909900** — success.
+- Same source blob SHA at the run commit and current model: `ce0d4171bd94b806baa9f3e91932f2e2b35dbfcd`.
+- **16/16 scenarios, 63 assertions, zero failures.**
+- [Open repeat-confirmation run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45327626488).
+
+This is a repeat confirmation of the same model revision, **not an additional 16 scenarios or 63 new assertions**. The previous 16/63 run 45326275260 remains valid; do not aggregate the two.
+
+A separate disposable PostgreSQL 17 storage-schema smoke then passed:
+- Run **45327871708**, job **138221707616** — success.
+- The two-session concurrency test observed exactly one active episode for the same logical key; the second INSERT was rejected by the partial unique active index.
+- Runtime/Audit direct table privilege denials passed for the disposable roles; rollback readback showed zero residual episode rows and zero residual event rows.
+- Detailed report: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+- [Open PostgreSQL 17 disposable run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45327871708).
+
+The PostgreSQL result is **storage/index/selected base-table privilege evidence only**. It does not execute a SECURITY DEFINER API function or atomically finalize Inbox+Episode+Event, and it does not validate actual Runtime/Audit network login, n8n, HMAC Crypto v2, retention, lifecycle authority or provider/customer dispatch.
+
