@@ -26,7 +26,7 @@ The live schema/workflow evidence recorded on 2026-11-21 and 2026-11-23 establis
 - The suppression ledger does not exist in the live database according to the latest recorded read-only schema audit.
 - The provisioned `phase4_smsir_runtime` role currently has direct Inbox SELECT/INSERT/UPDATE only; the `phase4_smsir_audit` role has Inbox SELECT only. Both remain NOLOGIN/passwordless in the latest recorded evidence. Their grants do not extend to a not-yet-created suppression ledger.
 
-**Type rule:** `provider_receive_id` must remain PostgreSQL `BIGINT` end-to-end. Do not coerce it through JavaScript Number/string formatting or silently change the schema type. n8n parameters and read-back must preserve its exact decimal integer value.
+**Type rule:** `provider_receive_id` must remain PostgreSQL `BIGINT` end-to-end. Never coerce it through JavaScript `Number`/IEEE-754 or scientific notation. If n8n must pass it as text, preserve its exact base-10 decimal digits and cast the parameter to PostgreSQL `BIGINT`; read-back must preserve the same exact value.
 
 These are read-only recorded facts, not a new live database read in this design step.
 
@@ -178,6 +178,16 @@ Required behavior:
 ### Runtime role
 
 The new episode and event base tables must have no direct Runtime INSERT/UPDATE/DELETE/TRUNCATE grants.
+
+**Inbox bypass condition — mandatory to resolve before using the atomic API:** the currently provisioned `phase4_smsir_runtime` has table-level `SELECT, INSERT, UPDATE` on `inbound_receipt_ledger`. That is broader than the proposed atomic completion boundary: it would allow a Runtime-connected workflow to set `processing_status='processed'` directly and bypass the episode/event/read-back function. Therefore the function contract is not enforceable while this table-level UPDATE grant remains.
+
+Before any live Processor binding, choose and verify one of these enforcement approaches:
+1. **Preferred API-only write boundary:** move Intake insert, Atomic Claim, claim recovery and terminal Inbox status transitions behind narrowly scoped `SECURITY DEFINER` functions; revoke direct Runtime table-level INSERT/UPDATE and grant EXECUTE only on the required function signatures.
+2. **Transitional constrained boundary:** revoke table-level Inbox UPDATE, grant only the exact claim/heartbeat columns required by the existing claim worker, and add a non-SECURITY-DEFINER trigger guard so a Runtime direct statement cannot transition an Inbox row to `processed`; only the dedicated non-login function-owner execution context can perform the terminal transition. Intake duplicate-conflict handling must still be made atomic and privacy-safe.
+
+Do not treat a column-level UPDATE grant on `processing_status` alone as sufficient: without the trigger/API restriction, Runtime could still forge `processed`. The actual grants, trigger execution identity and function-owner role must be verified with both positive and expected-denial tests under separate real logins. Do not widen the current Audit role.
+
+
 
 - Runtime receives EXECUTE only on the reviewed STOP processing function and any separately approved narrow read/check function.
 - The SECURITY DEFINER function owner should be a dedicated NOLOGIN role with only the minimum underlying object privileges. Do not use the existing superuser `crm_app` as an ordinary function owner or Runtime identity.
