@@ -31,7 +31,7 @@ function safe(status, extra) {
 }
 const RECEIPT_FIELDS = [
   'providerName', 'environment', 'receiveId', 'sourceEndpoint', 'receivedAt',
-  'commandCode', 'processingStatus', 'businessId', 'lineRef', 'senderReference',
+  'commandCode', 'businessId', 'lineRef', 'senderReference',
   'customerId', 'consentRecordId', 'permissionSourceSystem',
   'permissionSourceRecordId', 'suppressionScope', 'recipientToken', 'keyVersion'
 ];
@@ -56,8 +56,7 @@ function receiptInput(extra) {
     providerName: 'SMS.ir', environment: 'sandbox',
     receiveId: '9223372036854775807', sourceEndpoint: 'manual_test',
     receivedAt: '2026-11-24T09:00:00.000Z',
-    commandCode: 'stop_internal_opt_out', processingStatus: 'received',
-    businessId: BIZ, lineRef: 'LINE-REF-SYNTH-01',
+    commandCode: 'stop_internal_opt_out', businessId: BIZ, lineRef: 'LINE-REF-SYNTH-01',
     senderReference: null, customerId: null, consentRecordId: null,
     permissionSourceSystem: null, permissionSourceRecordId: null,
     suppressionScope: SCOPE, recipientToken: TOKEN, keyVersion: 'k1'
@@ -70,7 +69,7 @@ function acceptReceipt(s, x) {
       !validReceiveId(x.receiveId) ||
       !['latest', 'live', 'archive', 'manual_test'].includes(x.sourceEndpoint) ||
       !Number.isFinite(Date.parse(x.receivedAt)) ||
-      x.commandCode !== 'stop_internal_opt_out' || x.processingStatus !== 'received' ||
+      x.commandCode !== 'stop_internal_opt_out' ||
       typeof x.businessId !== 'string' || !/^INSTALL-TEST-[0-9]{2}$/.test(x.businessId) ||
       typeof x.lineRef !== 'string' || !x.lineRef ||
       x.senderReference !== null || x.customerId !== null || x.consentRecordId !== null ||
@@ -227,6 +226,7 @@ run('SE-16', 'Inbox ingress compares exact minimized replay and preserves BIGINT
   eq(acceptReceipt(s, receiptInput({ receiveId: 9223372036854775807 })).status, 'unavailable', 'JavaScript Number is rejected');
   eq(acceptReceipt(s, receiptInput({ receiveId: '9223372036854775808' })).status, 'unavailable', 'BIGINT overflow is rejected');
   eq(acceptReceipt(s, Object.assign(receiptInput(), { rawMobile: '+989000000000' })).status, 'unavailable', 'unapproved PII field is rejected');
+  eq(acceptReceipt(s, Object.assign(receiptInput(), { processingStatus: 'processed' })).status, 'unavailable', 'mutable processing state is not an ingress projection field');
 });
 
 run('SE-01', 'First STOP creates one active episode and one source event', () => {
