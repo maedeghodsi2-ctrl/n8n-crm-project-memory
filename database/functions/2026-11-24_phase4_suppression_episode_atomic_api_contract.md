@@ -277,6 +277,18 @@ The CI should create/discard a disposable Postgres 17 cluster or database, use i
 
 ### Disposable PostgreSQL 17 storage/index/privilege smoke — bounded evidence only
 
+The storage-only draft was applied in an ephemeral PostgreSQL 17 service, not the operational database:
+- Run **45328255629**, job **138222948846**, success.
+- Applied the candidate `installation_binding`, Episode and Event objects in a disposable database/schema with temporary NOLOGIN owner/Runtime/Audit roles.
+- Verified synthetic binding insert/read, UPDATE/DELETE/TRUNCATE guard, Runtime/Audit no direct binding access, one-active partial unique index, superseded history plus new active episode, Provider event uniqueness, lifecycle CHECK, partial retention tuple rejection, and BIGINT maximum/overflow.
+- Two independent psql sessions raced for one logical key; one inserted and held its transaction, the other was rejected by `inbound_suppression_episode_one_active_uq`. Final readback showed one row/one active episode; test fixture cleanup succeeded.
+- Post-rollback residual counts: installation binding **0**, Episode **0**, Event **0**.
+- Evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+
+**Limit:** no atomic SECURITY DEFINER APIs exist yet; this does not prove Inbox/episode/event transaction atomicity, advisory-lock execution, lifecycle-vs-STOP race, real Runtime/Audit authentication, a real Business_ID row or resolver wiring. F8/F10/F11/F12 remain open. This is neither migration approval nor a T-series test.
+
+
+
 The storage-only draft was applied and tested in ephemeral PostgreSQL 17, not the operational database:
 - Run **45328255629**, job **138222948846**, success.
 - Applied the candidate installation_binding, Episode and Event tables/indexes/guard in a disposable crm_state/phase4_smsir schema.
