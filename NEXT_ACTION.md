@@ -1,3 +1,16 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0021 — 2026-11-24
+
+- New non-executable design contract: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`. It defines the Episode/Event model, partial unique active-episode index, source/lifecycle idempotency fingerprints, one-call/one-transaction processing, lock order, exact Inbox claim/finalization, separate lookup/lifecycle APIs and proposed owner/Runtime/Audit boundaries.
+- Preserve existing Inbox contract: provider_receive_id BIGINT, composite PK provider/environment/receive ID, destination_line_reference opaque; do not route large Receive IDs through JavaScript Number.
+- New critical F8: current Runtime has direct SELECT/INSERT/UPDATE on the full Inbox, and direct-SQL Intake/Atomic Claim are inactive but not converted. This means an Episode/Event-only SECURITY DEFINER function would be bypassable: direct INSERT can skip sanitizer; direct UPDATE can mark processed without the Episode/Event transaction.
+- Future target: move every operational Inbox write behind fixed-search-path SECURITY DEFINER functions owned by a dedicated NOLOGIN Phase 4 owner; Runtime gets EXECUTE only and safe read access. Convert Intake + Claim and the known-command processing paths before rebinding. Do not revoke current grants yet because those workflows still depend on direct SQL; do not bind them unchanged to a restricted Runtime credential.
+- F8 recorded in `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`.
+- This is design/static metadata evidence only. No grants, roles, workflow, schema, table, function, credential or database rows were changed. No test index number added.
+- Next: review the API function inventory/signatures and transaction/privilege test plan; after the required owner credential/policy gates close, build an isolated PostgreSQL 17 migration candidate and test parser/apply/rollback, partial unique enforcement, concurrent STOPs, exact Receive replay/conflict, direct DML denial, and atomic Inbox/Episode/Event rollback/commit. Do not apply to crm_state yet.
+- Open gates remain: HMAC Crypto v2 runtime credential; out-of-band Runtime/Audit passwords and actual n8n Audit authentication; owner retention/reactivation policy; approved actor/evidence; disposable PostgreSQL test/rollback proof. Keep workflows inactive, SMS POSTs disabled and customer dispatch blocked.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0020 — 2026-11-24
 
 - Suppression episode/lifecycle reference model added with CI: `tests/phase4_suppression_episode_lifecycle_reference_model_v1.js` and `.github/workflows/phase4-suppression-episode-lifecycle-reference-model.yml`.
