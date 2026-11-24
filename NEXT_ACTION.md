@@ -1,3 +1,18 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0018 — 2026-11-23
+
+- Fresh live inventory reconciled all 19 Phase 4 workflow definitions / 38 Postgres nodes still bound to legacy `CRM PostgreSQL - Local`; all 19 remain inactive/unpublished.
+- n8n metadata currently exposes only the legacy PostgreSQL credential. Runtime/Audit n8n credentials are not present.
+- Binding capability matrix created: `PHASE4_POSTGRES_WORKFLOW_BINDING_CAPABILITY_MATRIX_2026-11-23.md`.
+- Safe first Audit candidates are exactly four: `2kRpcbVnRpxO6ncD`, `aZzUXoe9lZBk77sQ`, `3AEW43jzap3P4GtM`, `PDeBgsING5jMK1KJ`. Their saved queries passed the earlier `SET ROLE phase4_smsir_audit` rehearsals only; actual n8n credential auth still needs to be proven. Bind only schema audit first, and test SELECT success plus write denial before considering the other three individually.
+- Keep diagnostic `2dAXFgXQF32mH4Ed` off Audit: it reads `inbound_action_confirmation` and its expected denial under Audit is correct. Do not widen Audit grants.
+- Only future Runtime candidates are Inbound Intake `pTxJ40js8cVlNUTb` and Atomic Claim `uTt310wBfXonVoVc`; do not bind yet. HMAC, Inbox/Ledger schema and retention lifecycle, recovery semantics and operational acceptance remain prerequisites.
+- Keep DDL workflows `knOCl0GN6NsZSKzU`, `ruxQWDmdP9bsx6rN`, `3c9Ttxrdb8npfLf2` on the controlled admin path. Do not bind synthetic DELETE cleanup or Processor/action-confirmation workflows to Runtime/Audit. Deprecated Intake `lC5csAysDViyTwMJ` remains blocked.
+- Latest role evidence P4-0017 still records both roles NOLOGIN/passwordless. Owner must set separate passwords out of band; after owner confirmation, enable LOGIN in a controlled transaction and verify only boolean/non-NULL state. A live host-side read attempt in this review timed out, so don't report a new role-state verification.
+- HMAC Crypto v2 synthetic credential remains absent; next technical gates are still owner UI credential setup for HMAC and the two PostgreSQL roles. No secrets in chat/GitHub/workflow data.
+- No workflow/credential change or execution, no database change, no provider request/SMS, no activation/publication, no migration/cutover, and no Phase 1/Stage change.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0017 — 2026-11-23
 
 - PostgreSQL auth preflight confirmed `password_encryption=scram-sha-256`, local socket/loopback HBA uses `trust`, non-loopback TCP uses `scram-sha-256`, and there are no HBA parse errors.
