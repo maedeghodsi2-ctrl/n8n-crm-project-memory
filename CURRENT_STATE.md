@@ -1,3 +1,21 @@
+## PHASE 4 — P4-0018 live PostgreSQL workflow binding capability matrix — 2026-11-23
+
+**Classification:** READ-ONLY LIVE n8n WORKFLOW-METADATA INVENTORY + DOCS-ONLY UPDATE.
+
+- Freshly reread all 19 workflow definitions associated with the legacy PostgreSQL credential. All 19 remain `active=false`, `activeVersionId=null`; all 38 Postgres-node bindings still reference `CRM PostgreSQL - Local` (credential ID `38xkogcNOEmMgzxQ`).
+- Live credential inventory returns only this one PostgreSQL credential. The planned `Phase4 PostgreSQL Runtime` and `Phase4 PostgreSQL Read Only Audit` credentials do not yet exist.
+- Reconciled the 19 workflows into 4 read-only Audit candidates, 2 future Runtime candidates, 3 admin-only DDL workflows, 9 synthetic acceptance/processor/diagnostic workflows, and 1 deprecated duplicate Intake.
+- Exact Audit candidates: `2kRpcbVnRpxO6ncD` (schema audit), `aZzUXoe9lZBk77sQ` (credential smoke), `3AEW43jzap3P4GtM` (capability check), `PDeBgsING5jMK1KJ` (Inbox final audit). Their exact stored SELECT queries passed prior SET ROLE rehearsals; actual n8n credential authentication remains unproven.
+- `2dAXFgXQF32mH4Ed` (diagnostic) is intentionally excluded from Audit: it also selects `phase4_smsir.inbound_action_confirmation`, where the Audit role has no grant; the exact expected denial was verified. Do not widen Audit privileges.
+- Future Runtime candidates only: `pTxJ40js8cVlNUTb` (Inbound Intake, INSERT) and `uTt310wBfXonVoVc` (Atomic Claim, SELECT/UPDATE). Do not bind before HMAC, Inbox/Ledger persistence, recovery and release gates pass.
+- Three DDL workflows remain admin-only: `knOCl0GN6NsZSKzU`, `ruxQWDmdP9bsx6rN`, `3c9Ttxrdb8npfLf2`. Synthetic cleanup requiring DELETE and Processor/action-confirmation paths remain outside Runtime/Audit. Deprecated duplicate `lC5csAysDViyTwMJ` remains blocked.
+- The latest recorded role evidence remains P4-0017: Runtime/Audit roles are NOLOGIN/passwordless pending independent out-of-band password setup. A direct host-side read-only role check was attempted in this review but Desktop Commander timed out without output; no fresh live role-state claim is made.
+- HMAC Crypto v2 credential is still absent; no credential or workflow was created/rebound. No SQL, workflow execution, data-row read, DDL/DML, provider call or SMS occurred.
+- Detailed matrix: `PHASE4_POSTGRES_WORKFLOW_BINDING_CAPABILITY_MATRIX_2026-11-23.md`.
+- `TEST_INDEX.md` unchanged; this is a metadata/evidence classification, not a new acceptance test.
+
+---
+
 ## PHASE 4 — P4-0017 PostgreSQL SCRAM password setup preflight — 2026-11-23
 
 **Classification:** READ-ONLY POSTGRESQL AUTHENTICATION CONFIGURATION CHECK + DOCUMENTATION UPDATE.
