@@ -5,6 +5,8 @@
 **Depends on:** PHASE4_SUPPRESSION_EPISODE_AND_LIFECYCLE_AUDIT_DESIGN_CANDIDATE_2026-11-24.md  
 **No change:** Inbox schema/data, role memberships/grants, workflows, credentials and provider state remain unchanged.
 
+**Document hierarchy:** The canonical cross-workflow API/caller contract is `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`; the expanded caller/security matrix is `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`. This file is a supplemental technical review focused on transaction lock ordering and explicit fail-closed semantics. Where any wording/signature differs, the canonical API contract and current storage DDL take precedence. Physical storage names in the current DDL are singular: `inbound_suppression_episode` and `inbound_suppression_event`.
+
 ## 1. Why this contract is required
 
 The current Phase 4 runtime draft contains direct Inbox DML. The least-privilege role draft grants SELECT, INSERT and UPDATE on phase4_smsir.inbound_receipt_ledger to phase4_smsir_runtime. The live Atomic Claim SQL uses a direct FOR UPDATE SKIP LOCKED plus UPDATE. The synthetic Processor directly reads a claimed row and directly changes processing_status, clears claim fields and updates timestamps.
