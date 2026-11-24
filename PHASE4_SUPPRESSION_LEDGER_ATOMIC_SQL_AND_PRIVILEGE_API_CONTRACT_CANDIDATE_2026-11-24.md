@@ -5,7 +5,7 @@
 **Depends on:** PHASE4_SUPPRESSION_EPISODE_AND_LIFECYCLE_AUDIT_DESIGN_CANDIDATE_2026-11-24.md  
 **No change:** Inbox schema/data, role memberships/grants, workflows, credentials and provider state remain unchanged.
 
-**Document hierarchy:** The canonical cross-workflow API/caller contract is `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`; the expanded caller/security matrix is `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`. This file is a supplemental technical review focused on transaction lock ordering and explicit fail-closed semantics. Where any wording/signature differs, the canonical API contract and current storage DDL take precedence. Physical storage names in the current DDL are singular: `inbound_suppression_episode` and `inbound_suppression_event`.
+**Document hierarchy:** The primary expanded API/caller-security and workflow-conversion contract is `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`. This file is its technical supplement for Inbox-first transaction lock ordering, fail-closed semantics and PG-SE-01..PG-SE-20 integration tests. `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md` is an initial static findings supplement, superseded for API signatures and lock order. Routing decisions remain governed by `PHASE4_RESOLVER_DECISION_LOGIC_CORRECTION_CANDIDATE_2026-11-24.md`. Physical storage names in the current DDL are singular: `inbound_suppression_episode` and `inbound_suppression_event`.
 
 ## 1. Why this contract is required
 
