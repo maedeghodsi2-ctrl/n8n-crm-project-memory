@@ -1,3 +1,15 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0024 — 2026-11-24
+
+- Live workflow-to-function mapping added to `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`.
+- Intake `pTxJ40js8cVlNUTb` direct INSERT → accept_inbound_receipt; Atomic Claim `uTt310wBfXonVoVc` direct FOR UPDATE SKIP LOCKED + UPDATE → claim_inbound_receipt. Future processor read/finalize/retry calls must use exact claim-token APIs; unmatched STOP episode/event/Inbox finalization remains one function transaction.
+- Synthetic Processor `FBj2RpyGHzu9bnmT` remains test-only; it directly reads/updates Inbox and accesses `inbound_action_confirmation`, including an expiry UPDATE. Do not reuse or bind it to Runtime/Audit. Any future operational action-confirmation flow needs a separate least-privilege API/role review.
+- Four key workflows reread: Intake, Claim, Processor synthetic and Main remain inactive, activeVersionId=null, versions unchanged. Credential inventory: Crypto 0; PostgreSQL only legacy `CRM PostgreSQL - Local`; no new Runtime/Audit credentials.
+- No workflow/credential/role/DB/provider change was made; no execution or SQL run. Test index remains unchanged.
+- Next: finalize exact API parameter/result contracts and per-function security matrix (caller role, object ownership, EXECUTE grants, safe output, required locks, allowed state transitions); then write a separate non-executable PostgreSQL 17 schema/function draft and disposable integration/concurrency/rollback test plan. Do not apply on crm_state.
+- Keep current roles/credentials/writes unchanged until replacement API implementations and converted workflows pass; do not prematurely revoke direct DML. All Phase 4 workflows remain inactive, provider POSTs disabled, customer dispatch blocked. HMAC and PostgreSQL credential prerequisites and owner retention/reactivation policies remain open.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0023 — 2026-11-24
 
 - Refined Inbox ingress replay to compare only immutable ingress fields. Mutable processing/claim/lease/attempt/error/finalization fields are excluded so an exact replay after processing remains duplicate_noop.
