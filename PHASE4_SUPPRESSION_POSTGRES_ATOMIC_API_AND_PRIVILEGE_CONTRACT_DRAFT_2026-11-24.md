@@ -1,7 +1,7 @@
 # Phase 4 — Suppression episode PostgreSQL atomic API and privilege contract
 
-> **Canonical contract note — 2026-11-24:** The newer consolidated API contract is `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`. Use that file as authoritative for F10–F16 routing/identity, function sequence, immutable installation binding and cross-phase integration. This longer document remains a supplemental implementation checklist; where wording differs, the canonical API contract and latest routing candidate take precedence.  
-> Storage-only PG17 evidence is in `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`, run 45328255629. It is not a live deployment result.
+> **Document hierarchy — 2026-11-24:** This document is the primary expanded API/caller-security matrix and live workflow-to-function conversion reference. The supplemental `PHASE4_SUPPRESSION_LEDGER_ATOMIC_SQL_AND_PRIVILEGE_API_CONTRACT_CANDIDATE_2026-11-24.md` owns the Inbox-first lock order and PG-SE-01..PG-SE-20 database acceptance matrix. `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md` is the initial static findings supplement and is superseded for API signatures/lock order. The current routing authority is `PHASE4_RESOLVER_DECISION_LOGIC_CORRECTION_CANDIDATE_2026-11-24.md`.  
+> Latest storage-only PostgreSQL 17 evidence: run **45328255629**, including the immutable installation-binding trigger checks. It is a disposable CI result, not a live deployment.
 
 **Classification:** DESIGN CONTRACT ONLY — NOT EXECUTABLE SQL, NOT OWNER-APPROVED, NOT APPLIED  
 **Target:** PostgreSQL 17 / database crm_state / schema phase4_smsir  
