@@ -53,6 +53,13 @@ INSERT INTO phase4_smsir.inbound_receipt_ledger (
 COMMIT;
 SQL
 
+SEEDED="$(docker exec "$PG_CONTAINER" psql -U postgres -d crm_state -X -A -t -c \
+  "SELECT count(*) FROM phase4_smsir.inbound_receipt_ledger WHERE provider_environment='sandbox' AND provider_receive_id IN (8201,8202);")"
+if [[ "$SEEDED" != "2" ]]; then
+  echo "concurrency seed failed: expected two Inbox fixtures, got $SEEDED" >&2
+  exit 1
+fi
+
 cat > "$SQL_A" <<'SQL'
 SET application_name = 'phase4_stop_api_ci_tx_a';
 SET ROLE phase4_smsir_runtime;
