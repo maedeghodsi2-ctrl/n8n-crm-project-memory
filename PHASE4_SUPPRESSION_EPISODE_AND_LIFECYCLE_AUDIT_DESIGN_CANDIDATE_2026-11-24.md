@@ -125,29 +125,39 @@ The lifecycle audit journal should not be UPDATE/DELETE accessible to ordinary R
 
 No role, grant, function, table, index or credential is created by this candidate.
 
-## 5. Minimum synthetic acceptance matrix for the candidate
+## 5. Synthetic reference-model acceptance matrix and CI evidence
 
-These are **proposed, unexecuted** tests, not T-series passes:
+The model is **synthetic reference-model evidence only**, not T-series/production acceptance.
 
-| Case | Scenario | Required result |
+| Case | Scenario | Model result |
 |---|---|---|
-| SE-01 | First STOP for an unseen token | One active episode and one unique provider event |
-| SE-02 | Same provider receive ID replayed | No duplicate event/episode; original receipt result returned |
-| SE-03 | New receive ID, same active token | Same active episode; append observation; first provenance preserved |
-| SE-04 | Same token after a verified prior supersession/reactivation | New episode ID; old episode/event history unchanged |
-| SE-05 | Two concurrent new STOPs for the same key | Exactly one active episode; both distinct provider observations auditable |
-| SE-06 | Generic STOP upsert attempts to reactivate a non-active episode | Rejected; no status mutation |
-| SE-07 | Generic worker attempts active → non-active status change | Rejected; no lifecycle event/state mutation |
-| SE-08 | Lifecycle operation replay with same operation ID | Idempotent; one transition event |
-| SE-09 | Same operation ID with conflicting actor/evidence/target | Fail closed; no second transition |
-| SE-10 | Active row is past `retain_until` | Still blocked/unavailable; never clear |
-| SE-11 | Retention policy/clock/hold is missing on a new or repeated STOP | Inbox is not finalized as processed; no stale deadline is accepted |
-| SE-12 | Lifecycle journal update/delete attempted by Runtime/Audit role | Permission denied |
-| SE-13 | One retained HMAC key is missing during lookup | unavailable; no send |
-| SE-14 | Different Business_ID has same token string | No cross-business suppression; only exact installation scope is queried |
-| SE-15 | Same provider receive tuple is replayed with changed source endpoint, opaque line reference, time or logical key | Conflict; no new episode/event and no silent replay acceptance |
+| SE-01 | First STOP creates one active episode and one source event | PASS |
+| SE-02 | Same provider receive ID and exact source fingerprint replay | PASS — idempotent |
+| SE-03 | New receive ID while active | PASS — append event, keep first provenance, refresh test retention |
+| SE-04 | STOP after authorized supersession | PASS — create a new episode; preserve old episode |
+| SE-05 | Two serialized/interleaved unique STOP receives | PASS — one active episode, two source events |
+| SE-06 | Missing/unapproved retention policy or incomplete hold evaluation | PASS — unavailable, no mutation |
+| SE-07 | Active episode past `retain_until` | PASS — blocked, never clear |
+| SE-08 | Lifecycle transition missing actor/evidence/policy/hold proof | PASS — rejected |
+| SE-09 | Caller attempts to inject lifecycle status through generic STOP | PASS — rejected |
+| SE-10 | Exact lifecycle operation replay | PASS — one transition event |
+| SE-11 | Reused lifecycle operation ID with changed evidence/effective time/authorization context | PASS — conflict rejected |
+| SE-12 | Event-journal mutation/deletion through the reference API | PASS — no API path |
+| SE-13 | Business-scoped HMAC lookup | PASS — no cross-business suppression |
+| SE-14 | Provider receive ID reused for a different logical HMAC key | PASS — fail closed |
+| SE-15 | Same provider receive tuple replayed with changed line provenance | PASS — fail closed |
 
-All tests must use synthetic non-routable fixtures, run with execution-data retention disabled, and verify exact fixture cleanup. No provider request or message send.
+**GitHub Actions result — hardened model revision:**
+- Workflow: `.github/workflows/phase4-suppression-episode-lifecycle-reference-model.yml`
+- Model: `tests/phase4_suppression_episode_lifecycle_reference_model_v1.js`
+- Run **45325152176**, job **138212848043** — success.
+- **15/15 scenarios, 53 assertions, zero failures.**
+- [Open the CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45325152176).
+- Detailed scope and evidence limitations: `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`.
+
+The first 14-case run (45325049886) was superseded by the hardened 15-case run; do not add both runs as cumulative scenarios.
+
+**Evidence limits:** SE-05 is only serialized/interleaved in-memory logic, not a PostgreSQL concurrent transaction test. SE-12 validates the reference API surface, not database permissions or triggers. The model does not test PostgreSQL partial unique indexes, advisory locks, FKs, role grants, n8n Crypto credential/runtime, legal retention, approved reactivation authority, provider APIs or real dispatch. The synthetic policy fixture is not an owner-approved retention policy.
 
 ## 6. Owner-policy choices still deliberately unresolved
 
