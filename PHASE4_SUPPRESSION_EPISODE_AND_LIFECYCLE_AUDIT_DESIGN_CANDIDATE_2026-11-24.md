@@ -103,6 +103,15 @@ The event journal must be append-only for application roles. Corrections should 
 - No timestamp-only transition. `retain_until` passing does not itself change status and never makes an outbound check clear.
 - Missing actor/evidence/policy/hold result, stale operation, ambiguous readback or duplicate conflicting operation returns unavailable/blocked.
 
+## 4. Idempotency fingerprint hardening
+
+The reference model includes two exact-replay rules that should be carried into a future database implementation:
+
+1. A provider event is not an exact replay merely because `provider_name + environment + receive_id` matches. The saved immutable source fingerprint must also match the logical suppression key, source endpoint, opaque destination-line reference and received timestamp. Reuse of a provider receive tuple with conflicting material must fail closed; it must not silently return the earlier event as if the payload were identical.
+2. A lifecycle operation replay is exact only when the semantic operation fingerprint matches, including episode ID, target status, authorization context, actor ID/class, reason, evidence reference, policy/hold references, hold result and effective transition timestamp. Reuse of an operation ID with changed evidence, actor/authorization state, hold outcome or effective time must fail closed.
+
+The fingerprint is metadata derived from already-approved opaque/event fields; it must not include raw mobile, message text, canonical phone, HMAC input, secret or token values in logs. The exact database representation and canonical serialization remain implementation details for the later SQL/API review.
+
 ## 4. Least-privilege boundary to design before DDL
 
 The existing `phase4_smsir_runtime` role is only documented with Inbox SELECT/INSERT/UPDATE. It has no grant on a suppression ledger (which does not yet exist) and no access to `inbound_action_confirmation`.
@@ -136,6 +145,7 @@ These are **proposed, unexecuted** tests, not T-series passes:
 | SE-12 | Lifecycle journal update/delete attempted by Runtime/Audit role | Permission denied |
 | SE-13 | One retained HMAC key is missing during lookup | unavailable; no send |
 | SE-14 | Different Business_ID has same token string | No cross-business suppression; only exact installation scope is queried |
+| SE-15 | Same provider receive tuple is replayed with changed source endpoint, opaque line reference, time or logical key | Conflict; no new episode/event and no silent replay acceptance |
 
 All tests must use synthetic non-routable fixtures, run with execution-data retention disabled, and verify exact fixture cleanup. No provider request or message send.
 
