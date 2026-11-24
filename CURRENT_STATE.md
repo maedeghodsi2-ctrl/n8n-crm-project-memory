@@ -1,3 +1,17 @@
+## PHASE 4 — P4-0025 Inbox atomic API function signatures and token-boundary security matrix — 2026-11-24
+
+**Classification:** DESIGN-ONLY CONTRACT REFINEMENT; NO LIVE DB/N8N CHANGE.
+
+- Expanded `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md` with conceptual API signatures, caller/role matrix, exact safe input/output boundaries and mapping to live workflow nodes.
+- Function inventory now includes accept_inbound_receipt, claim_inbound_receipt, read_claimed_inbound_receipt, record_unmatched_internal_stop, finalize_known_command_receipt, retry_or_release_inbound_claim, lookup_internal_stop, transition_suppression_episode and a redacted Audit view.
+- Token boundary hardened: only ingress accepts the transient HMAC token from the PII-isolated Resolver and stores it without echoing it; unmatched-STOP Processor function receives only provider key + claim token and reads Business_ID, line reference and token tuple from the exact locked Inbox row internally; it never returns token. Primary/JIT lookup accepts HMAC token transiently but returns only clear/blocked/unavailable.
+- API ownership/grant target: dedicated Phase 4 NOLOGIN owner owns tables/SECURITY DEFINER functions; Runtime EXECUTE-only on approved APIs + safe reads; Audit SELECT on a reviewed redacted view; lifecycle transition excluded from ordinary Runtime. These are proposed only; no role/grant changed.
+- Live mapping reiterated: Intake direct INSERT and Atomic Claim direct UPDATE are conversion targets; existing Processor is synthetic-only and touches inbound_action_confirmation, so must not be repurposed. This table requires a separate narrow policy/API if a future operational flow uses it.
+- Existing operational DB state remains unchanged; no credential/SQL/workflow changes or executions. Latest model CI remains 16/63 pass from run 45326275260; it does not validate PostgreSQL functions/grants.
+- Owner retention/reactivation policy, HMAC Crypto v2 credential/runtime, PostgreSQL Runtime/Audit login/credentials, and disposable PostgreSQL 17 parser/concurrency/rollback validation remain open. TEST_INDEX unchanged.
+
+---
+
 ## PHASE 4 — P4-0024 live Inbox write-node to atomic API conversion map — 2026-11-24
 
 **Classification:** READ-ONLY LIVE WORKFLOW METADATA/SOURCE INVENTORY + DESIGN DOC UPDATE; NO LIVE WORKFLOW OR DATABASE CHANGE.
