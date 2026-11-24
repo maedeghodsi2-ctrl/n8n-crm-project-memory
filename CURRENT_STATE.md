@@ -1,3 +1,16 @@
+## PHASE 4 — P4-0026 corrected Resolver/Intake decision logic and F16 — 2026-11-24
+
+**Classification:** DOCS-ONLY ROUTING CONTRACT; BASED ON READ-ONLY LIVE WORKFLOW CODE INSPECTION.
+
+- Added `PHASE4_RESOLVER_DECISION_LOGIC_CORRECTION_CANDIDATE_2026-11-24.md` with corrected branch order and 25 proposed route cases (R-01..R-25), including verified-known STOP, genuine unmatched STOP, unique-but-unverified contact, ambiguous sender, malformed input, provider 11/12, immutable Business_ID, HMAC error, caller allowlist, sanitized outputs and exact BIGINT boundaries.
+- F16: actual Resolver emits `stop_unmatched_sender_suppression`, but Intake's actionable set omits that status. Parent therefore stores it as `processing_status=blocked`; it cannot be claimed. The fix is not to append the status blindly: a separate guarded Intake branch must verify the command, genuine not-found identity, verified line, DB immutable Business_ID, HMAC token/key version, NULL customer/consent fields and Provider idempotency before claimable insert.
+- Reconciled F13: known-customer STOP needs `permission_verified=true`, not merely unique identity; unique-but-unverified routes to review/block, not Contact mutation or automatic unmatched episode.
+- Reconciled F14/F15: provider 11/12 stays separate until written provider semantics; invalid Provider Receive ID/timestamp remains no-Inbox-insert but must expose only sanitized drop counts/reasons or have intentional discard formally documented.
+- Cross-linked corrected decision logic from route, HMAC and atomic API contracts. Static gap review now includes F16.
+- No workflow/node/setting/credential change or execution; no HMAC run; no database/role/grant, provider, customer, SMS or Phase 1/Stage change. `TEST_INDEX.md` unchanged.
+
+---
+
 ## PHASE 4 — P4-0025 route edge-case red-team and HMAC/caller plan — 2026-11-24
 
 **Classification:** LIVE INACTIVE n8n CODE/METADATA READ + DOCS-ONLY; NO EXECUTION OR MUTATION.
