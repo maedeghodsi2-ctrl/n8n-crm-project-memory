@@ -114,18 +114,25 @@ The reference model includes two exact-replay rules that should be carried into 
 
 The fingerprint is metadata derived from already-approved opaque/event fields; it must not include raw mobile, message text, canonical phone, HMAC input, secret or token values in logs. The exact database representation and canonical serialization remain implementation details for the later SQL/API review.
 
-## 4. Least-privilege boundary to design before DDL
+### 4.1 Least-privilege boundary to design before DDL
 
 The existing `phase4_smsir_runtime` role is only documented with Inbox SELECT/INSERT/UPDATE. It has no grant on a suppression ledger (which does not yet exist) and no access to `inbound_action_confirmation`.
 
-Do not simply grant the future Runtime role unrestricted UPDATE on the episode table: that would let the worker directly change lifecycle status. Before DDL, define one of these controlled interfaces and test it:
+The consolidated API/privilege contract now selects the **API-only Inbox write boundary**; do not treat the earlier column-limited alternative as a second approved path. The existing Runtime role's table-level Inbox INSERT/UPDATE grants are not compatible with atomic Episode/Event finalization.
 
-- narrow column-level privileges that allow provider metadata/approved retention refresh but not lifecycle status changes, plus a separately authorized transition path; or
-- a carefully reviewed database routine with fixed search path, constrained ownership, explicit inputs, row locking, idempotency, append-only event insertion and no broad table privileges to the caller.
+Required target:
+- All operational Inbox writes (accept receipt, claim/recovery, known-command completion/retry and unmatched STOP Episode/Event/finalization) move behind narrowly typed PostgreSQL functions owned by a dedicated NOLOGIN Phase 4 role.
+- Runtime has no direct Inbox INSERT/UPDATE, no Episode/Event DML and no direct token-bearing table SELECT. It receives EXECUTE only on approved API functions plus narrowly scoped safe reads.
+- Audit receives only a reviewed redacted/sanitized view or aggregate APIs; never raw recipient_token or base-table write permissions.
+- Lifecycle transition remains separate from ordinary Runtime, with an authenticated owner-approved operator boundary.
+- Event history is not UPDATE/DELETE/TRUNCATE accessible to Runtime or Audit; any purge path is separately authorized and auditable.
+- Keep existing inactive direct-SQL Intake/Claim workflows unchanged until replacement APIs are built, tested and the workflow graphs are converted; do not rebind them to the limited Runtime role in their current form.
 
-The lifecycle audit journal should not be UPDATE/DELETE accessible to ordinary Runtime or Audit roles. Any cleanup/purge worker must be separately authorized by the retention policy and must produce auditable purge evidence. Do not widen the existing Audit role beyond its reviewed Inbox SELECT boundary.
+Canonical expanded contract: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`. It defines the candidate API signature matrix, DB installation binding, Inbox API conversion map and current grant gap. The supplementary SQL/locking/test contract is `PHASE4_SUPPRESSION_LEDGER_ATOMIC_SQL_AND_PRIVILEGE_API_CONTRACT_CANDIDATE_2026-11-24.md`; use its Inbox-first lock order and PG-SE-01..20 API integration matrix. Both are design candidates; neither creates or authorizes a live change.
 
-No role, grant, function, table, index or credential is created by this candidate.
+The storage-only DDL/CI result is bounded to PostgreSQL 17 storage/index/selected direct-privilege smoke, not the atomic functions. See `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+
+No role, grant, function or persistent database object is created by this candidate.
 
 ## 5. Synthetic reference-model acceptance matrix and CI evidence
 
