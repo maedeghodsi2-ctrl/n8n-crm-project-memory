@@ -172,6 +172,25 @@ Use the established Phase 1 atomic API pattern as an architectural reference onl
 
 Candidate function owner, exact role name, and whether lifecycle uses a separate NOLOGIN owner plus controlled operator login remain design gates. Do not create roles or grants from this document.
 
+### Critical existing-grant constraint — Runtime currently has direct Inbox DML
+
+The latest role provisioning report records that phase4_smsir_runtime currently has table-level SELECT, INSERT and UPDATE on the entire inbound_receipt_ledger. Existing inactive Intake and Atomic Claim SQL nodes use that direct access.
+
+Therefore the API contract above is **not enforceable** if those direct grants remain in place:
+- A caller could INSERT an Inbox receipt without passing the approved sanitizer/line/business/token contract.
+- A caller with UPDATE could mark a receipt processed, alter command/business/token/claim fields, or bypass the episode/event transaction.
+- Restricting only the new Episode/Event tables does not protect the Inbox half of the atomic invariant.
+
+**Required future release model (not applied now):**
+1. Move every operational Inbox write behind SECURITY DEFINER functions owned by a dedicated NOLOGIN Phase 4 database owner.
+2. Provide narrow API functions for minimized idempotent receipt ingestion, exact claim acquisition, known-customer command finalization/retry and unmatched-STOP episode/event/finalization. Each call owns its complete transaction.
+3. Runtime receives EXECUTE on the approved functions only, plus SELECT only on a reviewed safe view or narrow read functions. Revoke direct table INSERT/UPDATE/DELETE/TRUNCATE from Runtime only after replacement APIs and converted workflow definitions are ready and tested together.
+4. A worker must not be able to update processing_status, claim_token, business_id, command_code or suppression token columns directly. Claim ownership and finalization conditions are checked inside the function against the database row.
+5. Convert the current Intake and Atomic Claim workflows from direct SQL nodes to these function calls before creating or using the restricted Runtime credential. The current direct-SQL versions remain inactive and must not be rebound to the restricted Runtime role unchanged.
+6. Synthetic setup/cleanup remains separate. Never give Runtime DELETE for test cleanup; use a disposable database or separately scoped test-only role/function and verify exact cleanup.
+
+The old broad Runtime grants are the current provisioned state, not the target architecture. Do not revoke them now because the current inactive workflows still contain direct SQL and the replacement APIs have not yet been built or validated. No existing role/grant is modified by this design document.
+
 ## 6. Isolated SQL and privilege acceptance required before live DDL
 
 After owner policy and credential gates close, validate on a disposable PostgreSQL 17 database:
