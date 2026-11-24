@@ -207,7 +207,7 @@ The unique verified business-line Data Table record is useful source validation,
 - re-check the same scope inside the Processor function as defense in depth;
 - prevent direct Runtime INSERT from bypassing this check, either by moving Intake to a narrowly scoped SECURITY DEFINER `accept_inbound_receipt` function or by a database trigger/constraint whose trusted expected ID cannot be changed by Runtime.
 
-The existing table-level Runtime INSERT privilege means a resolver-side comparison alone is not a database enforcement boundary. A storage-only DDL candidate now defines `phase4_smsir.installation_binding` with a singleton key, non-empty Business_ID/version/evidence/provisioned-by fields, and UPDATE/DELETE/TRUNCATE mutation guards. The DDL deliberately inserts no real Business_ID. Disposable PostgreSQL 17 CI run 45328255629 (job 138222948846) successfully applied the draft, inserted only a synthetic binding inside a rollback-only transaction, verified the mutation guards, denied direct Runtime/Audit access, and ended with zero residual binding rows. Evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+The existing table-level Runtime INSERT privilege means a resolver-side comparison alone is not a database enforcement boundary. A storage-only DDL candidate now defines `phase4_smsir.installation_binding` with a singleton key, non-empty Business_ID/version/evidence/provisioned-by fields, and UPDATE/DELETE/TRUNCATE mutation guards. The DDL deliberately inserts no real Business_ID. Its preflight requires `phase4.allow_ephemeral_schema_smoke='yes'`, which only the disposable CI job sets; this is an accidental-execution guard, not a privilege boundary. Disposable PostgreSQL 17 CI run 45329221460 (job 138226058902) successfully applied the draft, inserted only a synthetic binding inside a rollback-only transaction, verified the mutation guards, denied direct Runtime/Audit access, and ended with zero residual binding rows. Evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
 
 This closes only the storage-shape/parser/selected-privilege smoke. The live operational database still has no verified installation-binding row; no `read_installation_business_binding()` function or live Resolver/Intake/Processor/Primary/JIT check is implemented; the owner provisioning/update policy is not approved. F10 remains OPEN.
 
@@ -216,7 +216,7 @@ This closes only the storage-shape/parser/selected-privilege smoke. The live ope
 - The separate storage DDL now defines `phase4_smsir.installation_binding`: exactly one row keyed by `binding_key='business_id'`, carrying Business_ID, non-secret binding version, administrative evidence reference, provisioned-by reference and timestamp.
 - UPDATE/DELETE row trigger and TRUNCATE statement trigger reject mutation; PUBLIC, Runtime and Audit are explicitly revoked from the table and guard function.
 - DDL inserts no value. The only row used so far is the synthetic `BIZ-PG17-SYNTHETIC` inside a rollback-only test. The operational database still has no verified binding row.
-- PostgreSQL 17 disposable run **45328255629**, job **138222948846**, passed parser/apply, synthetic binding readback, mutation guards, Runtime/Audit access denial, Episode/Event constraints and a real two-session partial-unique-index race. Residual binding/Episode/Event rows were all zero.
+- PostgreSQL 17 disposable run **45329221460**, job **138226058902**, passed parser/apply, synthetic binding readback, mutation guards, Runtime/Audit access denial, Episode/Event constraints and a real two-session partial-unique-index race. Residual binding/Episode/Event rows were all zero.
 - Full evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
 
 **Required API surface (not yet implemented):**
@@ -314,7 +314,7 @@ The CI should create/discard a disposable Postgres 17 cluster or database, use i
 ### Disposable PostgreSQL 17 storage/index/privilege smoke — bounded evidence only
 
 The storage-only draft was applied in an ephemeral PostgreSQL 17 service, not the operational database:
-- Run **45328255629**, job **138222948846**, success.
+- Run **45329221460**, job **138226058902**, success.
 - Applied the candidate `installation_binding`, Episode and Event objects in a disposable database/schema with temporary NOLOGIN owner/Runtime/Audit roles.
 - Verified synthetic binding insert/read, UPDATE/DELETE/TRUNCATE guard, Runtime/Audit no direct binding access, one-active partial unique index, superseded history plus new active episode, Provider event uniqueness, lifecycle CHECK, partial retention tuple rejection, and BIGINT maximum/overflow.
 - Two independent psql sessions raced for one logical key; one inserted and held its transaction, the other was rejected by `inbound_suppression_episode_one_active_uq`. Final readback showed one row/one active episode; test fixture cleanup succeeded.
@@ -326,7 +326,7 @@ The storage-only draft was applied in an ephemeral PostgreSQL 17 service, not th
 
 
 The storage-only draft was applied and tested in ephemeral PostgreSQL 17, not the operational database:
-- Run **45328255629**, job **138222948846**, success.
+- Run **45329221460**, job **138226058902**, success.
 - Applied the candidate installation_binding, Episode and Event tables/indexes/guard in a disposable crm_state/phase4_smsir schema.
 - Verified synthetic singleton binding insert/read, UPDATE/DELETE/TRUNCATE rejection, Runtime/Audit base-table access denial, one-active partial unique invariant, preserved superseded history/new active episode, Provider event uniqueness, lifecycle event CHECK, retention tuple CHECK, BIGINT max and overflow.
 - Two actual psql sessions raced for the same logical active key; one inserted and held the transaction, the second was rejected by `inbound_suppression_episode_one_active_uq`. Final state was one row/one active; test fixture was then deleted.
@@ -339,13 +339,13 @@ The storage-only draft was applied and tested in ephemeral PostgreSQL 17, not th
 
 A separate GitHub Actions workflow applied the current storage-only DDL to an ephemeral PostgreSQL 17 service container. This did not connect to operational `crm_state`.
 
-- Latest run **45328255629**, job **138222948846**, head commit `3049dda3312851a513ebc01c0c4a6b892cad436d` — success. It reran the corrected storage/concurrency suite after the installation-binding DDL addition.
+- Latest run **45329221460**, job **138226058902**, head commit `55e43b1c3e9c8bc63607b7179eab89340fc7fe81` — success. It reran the corrected storage/concurrency suite after the installation-binding DDL addition.
 - Two independent sessions raced to insert the same active logical key. The second INSERT was rejected by `inbound_suppression_episode_one_active_uq`; readback proved exactly one episode and one active row.
 - The updated DDL adds `phase4_smsir.installation_binding`. The smoke inserted a synthetic row inside a rollback-only transaction and verified UPDATE/DELETE/TRUNCATE are rejected by the immutable-binding trigger.
 - Runtime had no direct SELECT/INSERT/UPDATE/DELETE/TRUNCATE privilege on `installation_binding`; Audit had no direct SELECT/DML/TRUNCATE privilege on it. Runtime direct DML on Episode/Event and Audit direct SELECT/DML/TRUNCATE on Episode/Event were also denied.
 - The tested BIGINT maximum/overflow boundary and retention tuple CHECK behaved as expected.
 - Final cleanup/readback: zero residual installation-binding, episode and event rows.
-- [Open the latest disposable PostgreSQL 17 CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45328255629).
+- [Open the latest disposable PostgreSQL 17 CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45329221460).
 - Detailed log/evidence report: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
 
 This closes only the storage/index/selected base-table privilege smoke. It does **not** implement or execute `accept_inbound_receipt`, `record_unmatched_internal_stop`, claim/finalize APIs, Inbox+Episode+Event atomicity, PostgreSQL ingress fingerprint comparison, advisory lock order, lifecycle-vs-STOP races, function EXECUTE grants or actual n8n credential authentication. The PG-SE-01..PG-SE-12 API integration plan remains open; no persistent DDL is authorized by this result.
