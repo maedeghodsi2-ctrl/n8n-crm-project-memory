@@ -1,3 +1,22 @@
+## PHASE 4 — P4-0027 Episode/Event storage and immutable installation binding PG17 smoke — 2026-11-24
+
+**Classification:** STORAGE DDL DRAFT + DISPOSABLE POSTGRESQL 17 CI; NO OPERATIONAL DATABASE/N8N MUTATION.
+
+- Added `database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql`: surrogate Episode UUID, one-active partial unique index, append-only-intent Event journal with provider-source/lifecycle-operation uniqueness, Receive IDs as BIGINT, retention tuple CHECK, plus a singleton `installation_binding` candidate keyed by `business_id`.
+- The DDL's installation binding has UPDATE/DELETE row guards and a TRUNCATE statement guard; PUBLIC, Runtime and Audit have no direct access. DDL inserts no real Business_ID and preflights a dedicated NOLOGIN owner plus required roles/schema.
+- Disposable PostgreSQL 17 run **45328255629**, job **138222948846**, success. It applied the current draft in an ephemeral service only and verified: synthetic binding readback; UPDATE/DELETE/TRUNCATE rejection; Runtime/Audit direct binding/Episode/Event access denial; one-active partial unique index; prior superseded history plus new active episode; Provider event uniqueness; lifecycle CHECK; incomplete retention tuple rejection; BIGINT max/overflow.
+- Two independent psql sessions raced for the same active logical key. One insert succeeded while holding its transaction; the second was rejected by `inbound_suppression_episode_one_active_uq`. Final readback showed one row / one active; concurrency fixture cleanup succeeded.
+- Final post-rollback/cleanup counts: installation_binding **0**, Episode **0**, Event **0**.
+- Canonical smoke evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`; earlier schema smoke report is explicitly marked superseded. The JS model remains separate: run **45327626488**, job **138220909900**, **16/16 scenarios, 63 assertions**.
+- Canonical API contract `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md` now describes immutable binding read requirements and removes HMAC token/key version from the Processor function arguments; the Processor reads them from the locked Inbox row. The storage draft alone does not implement `read_installation_business_binding()`.
+- **F10 remains OPEN:** the operational database still has no verified binding row or owner provisioning event; Resolver/Intake/Processor/Primary/JIT do not yet call an implemented read/check function. No real Business_ID was stored in GitHub/chat.
+- **Other open gates remain:** F8 direct Runtime Inbox DML; F9 Intake ON CONFLICT changed-payload detection; F11 HMAC handoff/key credential; F12 Resolver allowlist excludes actual Intake; F13/F14/F15/F16 routing/permission/provider/drop/actionable-branch gaps; owner retention/reactivation/hold/deletion policy; Runtime/Audit passwords and real n8n login tests; atomic SECURITY DEFINER functions and their disposable integration/rollback tests.
+- Evidence boundaries: this PG17 smoke tests storage/index/selected table privileges and one partial-unique race only. It does not test atomic Inbox/Episode/Event functions, advisory-lock processor operation, lifecycle-vs-STOP race, actual installation binding value, real HMAC, real n8n credential auth, provider behavior or customer dispatch.
+- `TEST_INDEX.md` unchanged; these are schema/model CI checks, not a registered T-series test.
+- No live `crm_state` DDL/DML, role/grant/credential change, workflow/node edit/execution/activation, Provider request, SMS/customer data, Docker change, migration/cutover, Phase 1 or Stage change occurred.
+
+---
+
 ## PHASE 4 — P4-0026 corrected Resolver/Intake decision logic and F16 — 2026-11-24
 
 **Classification:** DOCS-ONLY ROUTING CONTRACT; BASED ON READ-ONLY LIVE WORKFLOW CODE INSPECTION.
