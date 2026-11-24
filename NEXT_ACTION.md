@@ -1,3 +1,13 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0024 — 2026-11-24
+
+- F13: Resolver computes `permission_verified` but known STOP route checks `verified_identity` (unique row + required IDs), not `permission_verified`. Synthetic Processor also mutates contact consent for `stop_internal_opt_out` without rechecking `Verified`/`Verification_Status`.
+- Required fix contract: known-customer STOP only on verified identity mapping; unique-but-unverified mapping is blocked/review, no CRM mutation, and no automatic unmatched ledger episode until owner policy defines it; genuinely not-found + unique verified line goes to unmatched suppression; ambiguous remains blocked.
+- Updated `PHASE4_INBOUND_ROUTING_AND_HMAC_HANDOFF_CONTRACT_CANDIDATE_2026-11-24.md` with ROUTE-03b and static gap review with F13.
+- Next action: complete remaining route matrix red-team checks (11/12 and malformed input distinctions), then draft exact resolver HMAC stage I/O and allowlist change plan. Keep all current workflows inactive; do not execute any test with real SMS or customer data.
+- Gates open: immutable installation Business_ID ingress check; Intake exact provider conflict; HMAC Crypto v2 credential/runtime; PostgreSQL Runtime/Audit LOGIN and n8n connection; atomic Inbox finalization privileges; owner policy on retention/reactivation/key custody; Resolver caller allowlist (`pTxJ40js8cVlNUTb` missing). No DDL, workflow edits, credential changes, provider calls, SMS, activation/publication, or Phase 1/Stage changes. `TEST_INDEX.md` unchanged.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0023 — 2026-11-24
 
 - Routing and PII handoff contract candidate: `PHASE4_INBOUND_ROUTING_AND_HMAC_HANDOFF_CONTRACT_CANDIDATE_2026-11-24.md` (15 proposed route tests; not executed).
