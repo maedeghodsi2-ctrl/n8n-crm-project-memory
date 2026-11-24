@@ -1,3 +1,17 @@
+## PHASE 4 — P4-0022 Inbox ingress replay fingerprint / BIGINT model acceptance — 2026-11-24
+
+**Classification:** SYNTHETIC IN-MEMORY REFERENCE MODEL + GITHUB ACTIONS CI; NO LIVE POSTGRES/N8N MUTATION.
+
+- Extended the suppression episode reference model with SE-16 for the current Intake ON CONFLICT DO NOTHING gap.
+- Model verifies: first minimized receipt inserts once; exact same provider/environment/Receive ID + exact approved projection returns duplicate_noop; changed approved metadata such as opaque line reference returns review_required, lists only field names, and preserves the original receipt; PostgreSQL BIGINT max remains exact as decimal text; JavaScript Number and BIGINT overflow are rejected; unapproved raw PII fields are rejected.
+- Latest GitHub Actions run **45326032272**, job **138215743458**, success: **16/16 scenarios, 62 assertions, zero failures**. This run includes the prior SE-01..SE-15 episode/lifecycle checks plus SE-16. Do not add prior CI run counts.
+- Updated API contract: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md` now requires an atomic `accept_inbound_receipt` that distinguishes exact replay from conflicting Receive ID reuse. F9 recorded in `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`.
+- Detailed model evidence: `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`.
+- Evidence boundary: in-memory synthetic model only; not a live PostgreSQL ingress function, Inbox transaction, database concurrency, role privilege or n8n workflow test. `TEST_INDEX.md` unchanged.
+- Existing Inbox/roles/workflows were not modified. No SQL DDL/DML, credentials, grants, provider calls, SMS, customer data, activation/publication, migration/cutover, Phase 1 or Stage changes.
+
+---
+
 ## PHASE 4 — P4-0021 suppression PostgreSQL atomic API / Inbox privilege boundary — 2026-11-24
 
 **Classification:** DESIGN-ONLY / LIVE METADATA + EXISTING SQL CONTRACT REVIEW; NO DATABASE OR WORKFLOW CHANGE.
