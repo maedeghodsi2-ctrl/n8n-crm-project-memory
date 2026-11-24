@@ -290,7 +290,7 @@ The following block final SQL signatures/DDL:
 2. Authorized reactivation sources, actor classes, authentication method and evidence sufficiency.
 3. Final non-active status vocabulary; do not define expired as a timestamp outcome.
 4. Provider/operator 11 semantics and whether it stays separate from internal STOP.
-5. Trusted physical source for immutable Configured_Business_ID and how the DB function verifies it against Inbox.
+5. Trusted physical source for immutable Configured_Business_ID: the storage draft now defines `phase4_smsir.installation_binding` with a single owner-provisioned `business_id` key and UPDATE/DELETE/TRUNCATE guard, but deliberately inserts no real value and defines no `read_installation_business_binding()` or API comparison function. The disposable PG17 run seeded only a synthetic binding and rolled it back (zero residual rows). A real value/evidence reference remains an owner-controlled out-of-band provisioning gate; no operational check is deployed.
 6. Approved retained HMAC key-version manifest and key rotation/restore policy.
 7. Whether event history must survive Inbox purge and the coordinated retention/deletion order.
 8. Safe audit visibility of token-bearing/event-level metadata.
