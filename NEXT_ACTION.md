@@ -1,3 +1,11 @@
+## ACTIVE PHASE 4 clarification — credential project placement — 2026-11-23
+
+- n8n exposes exactly one accessible project: `Eren work` (personal), ID `tMufGxwGrR88hvA4`; team projects are not enabled.
+- The existing legacy PostgreSQL credential belongs to this same project. Create the future `Phase4 PostgreSQL Runtime`, `Phase4 PostgreSQL Read Only Audit`, and disposable `Phase4 HMAC Synthetic Test Only` credentials in this existing personal project; workflow-level project IDs are not exposed in current workflow details, so do not claim a separate per-workflow project check.
+- No credential was created/moved. Secrets remain UI-only and must not be sent in chat or written to GitHub/workflow data.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0018 — 2026-11-23
 
 - Fresh live inventory reconciled all 19 Phase 4 workflow definitions / 38 Postgres nodes still bound to legacy `CRM PostgreSQL - Local`; all 19 remain inactive/unpublished.
