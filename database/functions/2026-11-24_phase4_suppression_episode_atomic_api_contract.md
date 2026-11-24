@@ -51,7 +51,7 @@ This section specifies logical requirements, not executable DDL.
 
 ### 2.1 Episode projection
 
-Candidate object: `phase4_smsir.inbound_suppression_episodes`.
+Candidate object: `phase4_smsir.inbound_suppression_episode`.
 
 Required attributes:
 
@@ -76,7 +76,7 @@ Do not retain the old composite logical key as the episode primary key. Do not i
 
 ### 2.2 Append-only event journal
 
-Candidate object: `phase4_smsir.inbound_suppression_events`.
+Candidate object: `phase4_smsir.inbound_suppression_event`.
 
 Every event has a surrogate UUID, a foreign key to its episode, event type, trusted DB event time, and opaque provenance references. Event types must distinguish at least:
 - `provider_stop_observed` — a specific Provider STOP observation;
@@ -271,6 +271,22 @@ After owner policy decisions and a separate isolated PostgreSQL test database ex
 | PG-SE-12 | Retention purge path cannot run without explicit policy approval and a clear hold result |
 
 The CI should create/discard a disposable Postgres 17 cluster or database, use independent connections for concurrency tests, and never connect to `crm_state`, n8n operational SQLite, SMS.ir, or a customer line. Fixture cleanup must be verified.
+
+### Disposable PostgreSQL 17 storage/index/privilege smoke — bounded evidence only
+
+A separate GitHub Actions workflow applied the current storage-only DDL to an ephemeral PostgreSQL 17 service container. This did not connect to operational `crm_state`.
+
+- Run **45327871708**, job **138221707616** — success.
+- Two independent sessions raced to insert the same active logical key. The second INSERT was rejected by `inbound_suppression_episode_one_active_uq`; readback proved exactly one episode and one active row.
+- Runtime direct INSERT/UPDATE/DELETE/TRUNCATE on the new episode/event base tables and Audit direct SELECT/INSERT/UPDATE/DELETE/TRUNCATE were denied in the disposable role test.
+- The tested BIGINT maximum/overflow boundary and retention tuple CHECK behaved as expected.
+- Final cleanup/readback: zero residual episode rows and zero residual event rows.
+- [Open the disposable PostgreSQL 17 CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45327871708).
+- Detailed log/evidence report: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+
+This closes only the storage/index/selected base-table privilege smoke. It does **not** implement or execute `accept_inbound_receipt`, `record_unmatched_internal_stop`, claim/finalize APIs, Inbox+Episode+Event atomicity, PostgreSQL ingress fingerprint comparison, advisory lock order, lifecycle-vs-STOP races, function EXECUTE grants or actual n8n credential authentication. The PG-SE-01..PG-SE-12 API integration plan remains open; no persistent DDL is authorized by this result.
+
+The in-memory reference model separately passed **16/16 scenarios / 63 assertions** on run 45326275260 and was rerun unchanged at 45327626488. These are separate evidence layers; do not combine counts.
 
 ## 9. Unresolved gates — do not assume
 
