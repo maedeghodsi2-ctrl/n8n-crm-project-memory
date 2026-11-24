@@ -148,6 +148,14 @@ This proves unique verified line mapping logic in the current resolver, but it d
 
 The existing business-scope reference model is synthetic evidence only; it does not prove this check is physically present in the live resolver/Intake graph. See §4.2 of `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`.
 
+**Storage/PG17 evidence update — 2026-11-24:**
+
+A separate candidate DDL now defines `phase4_smsir.installation_binding` with a singleton `business_id` key and a guard rejecting row UPDATE/DELETE and table TRUNCATE. It is in `database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql`; the DDL inserts no real Business_ID.
+
+Disposable PostgreSQL 17 run **45328255629**, job **138222948846**, passed the DDL apply, synthetic binding insert/read, mutation-guard attempts, and Runtime/Audit direct-access denial; final rollback/cleanup returned zero binding rows. Full evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+
+This is storage-shape and disposable privilege evidence only. It does **not** close F10: the operational database still has no verified installation binding row, no real owner provisioning procedure has been approved, `read_installation_business_binding()` is not implemented, Resolver/Intake/Processor checks are not wired, and direct Runtime Inbox INSERT remains a bypass until API conversion. No real Business_ID value is written to GitHub or chat.
+
 **Status:** static workflow/graph inspection; no edits or executions.
 
 **Storage-draft follow-up — 2026-11-24:** the newer unexecuted storage draft now defines `phase4_smsir.installation_binding` with one `business_id` binding key and UPDATE/DELETE/TRUNCATE guard triggers. It deliberately inserts no actual Business_ID. A disposable PostgreSQL 17 CI run (45328255629) inserted a synthetic value, verified the three mutations are rejected, verified Runtime/Audit have no direct table access, and rolled the fixture back (residual binding rows = 0). This improves the proposed physical mechanism but does not close F10 in the live graph: there is no verified operational binding row, no implemented `read_installation_business_binding()` function, and no Intake/Processor function enforcing the comparison. The real value and evidence reference remain an owner-controlled out-of-band provisioning step; do not put them in GitHub or chat.
