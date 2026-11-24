@@ -183,6 +183,21 @@ Before live Intake is allowed, its conflict branch must:
 3. return exact duplicate only when the immutable fingerprint matches;
 4. otherwise emit a privacy-safe conflict outcome/diagnostic and prevent overwrite/reclassification/finalization as an ordinary duplicate.
 
+### 4.3 Installation-binding read API (candidate)
+
+Candidate function: `phase4_smsir.read_installation_business_binding()`.
+
+- No caller-supplied Business_ID or selector.
+- Reads exactly one `installation_binding` row for `binding_key='business_id'`.
+- Returns only the Business_ID and non-secret binding version, or a typed `unavailable` outcome if absent, duplicate or malformed.
+- Caller gets EXECUTE only; it receives no direct SELECT/UPDATE/DELETE/TRUNCATE on the binding table.
+- Intended callers: trusted inbound Resolver before it returns a line as unique/token-ready; Intake ingress to compare the line-row Business_ID before Inbox insert; Primary/JIT suppression checks to derive the installation scope internally.
+- Processor independently reads the same binding and compares it with the locked Inbox Business_ID; it does not trust a previously returned resolver value as the final database authority.
+- The trigger in the storage draft rejects UPDATE/DELETE/TRUNCATE, but it does not protect against table owner/superuser disabling/dropping the guard. Owner membership and break-glass migration controls remain part of deployment design.
+- The real Business_ID and evidence reference must be provisioned out-of-band by the approved owner process; never commit them to GitHub/chat.
+
+F10 remains open until the actual row is owner-provisioned, the function exists with least privilege, and Resolver/Intake/Processor/Primary/JIT enforce the same binding.
+
 ### 4.2 Immutable installation scope at ingress
 
 The unique verified business-line Data Table record is useful source validation, but it is not a server-enforced installation binding. Before Inbox INSERT:
