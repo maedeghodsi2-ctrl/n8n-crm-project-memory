@@ -1,3 +1,17 @@
+## PHASE 4 — P4-0022 inbound Processor/Resolver red-team review — 2026-11-24
+
+**Classification:** LIVE n8n WORKFLOW METADATA + STORED NODE SQL/CODE READ; DOCS-ONLY FINDINGS; NO WORKFLOW EXECUTION OR MUTATION.
+
+- Reviewed inactive Intake `pTxJ40js8cVlNUTb`, Resolver subworkflow `KVcYjDlzmSp90ebx`, synthetic Processor `FBj2RpyGHzu9bnmT`, diagnostic `2dAXFgXQF32mH4Ed`, plus related synthetic acceptance/recovery workflows.
+- F8 concretized: `Finalize Inbound Receipt Under Claim Token` in the synthetic Processor sets `processing_status=$4::text` from upstream data. Claim token fences stale work but does not authorize an arbitrary status or prove suppression Episode/Event/read-back. Current Runtime Inbox table-level UPDATE grants allow the same bypass.
+- F9: current Processor's classifier requires Business_ID + Customer_ID + sender_reference and exactly one CRM Contact permission row. Its `stop_internal_opt_out` path mutates a known Contact's consent flags and its graph touches `inbound_action_confirmation`. It is not a safe unmatched-sender STOP worker. Unmatched STOP must bypass customer/consent lookup and action-confirmation flows, support `customer_id=NULL`, and use a dedicated suppression API. The current Processor's Inbox read query also omits destination_line_reference and draft token fields.
+- F10: Resolver derives Business_ID from a Data Table verified line record and parent Intake inserts resolver output as `$9::text`. This is not an immutable installation Business_ID guard. It must be enforced inside DB at ingress and again during processing; direct Runtime INSERT cannot bypass it.
+- F11: Resolver canonicalizes sender mobile but outputs neither mobile nor HMAC token/key version; no Crypto node exists in the Resolver graph; parent Intake inserts no HMAC fields. Future HMAC must occur inside resolver after canonicalization and before discard; only token+key version may leave the narrow stage. Both parent and resolver have manual/success/error execution-data saving disabled and progress saving false in the current metadata; preserve and re-verify.
+- Updated atomic API contract `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md` with ingress Business_ID guard, Intake duplicate conflict, current HMAC handoff, Processor separation and direct Inbox status bypass requirements. Updated static gap review with F10/F11 (plus earlier F8/F9).
+- All reviewed workflows remain inactive; this was read-only metadata/config inspection, not an execution. No n8n workflow/node/credential, database, role/grant, provider or customer state changed. `TEST_INDEX.md` unchanged.
+
+---
+
 ## PHASE 4 — P4-0021 atomic suppression API and Inbox privilege-bypass contract — 2026-11-24
 
 **Classification:** DOCS-ONLY CONTRACT DESIGN + LIVE WORKFLOW METADATA READ; NO DATABASE OR n8n MUTATION.
