@@ -1,3 +1,17 @@
+## PHASE 4 — P4-0024 live Inbox write-node to atomic API conversion map — 2026-11-24
+
+**Classification:** READ-ONLY LIVE WORKFLOW METADATA/SOURCE INVENTORY + DESIGN DOC UPDATE; NO LIVE WORKFLOW OR DATABASE CHANGE.
+
+- Added the current workflow-to-function conversion map to `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`.
+- Direct Inbox INSERT in Intake `pTxJ40js8cVlNUTb` must move to accept_inbound_receipt; direct SKIP LOCKED / UPDATE claim in `uTt310wBfXonVoVc` must move to claim_inbound_receipt. Future Processor must use read_claimed_inbound_receipt, then unmatched STOP record/finalize or known-command finalize/retry APIs.
+- Existing Processor `FBj2RpyGHzu9bnmT` is explicitly synthetic-only; it reads Inbox plus `inbound_action_confirmation`, directly updates Inbox, and contains an expiry UPDATE on action_confirmation. Do not repurpose or bind it to Runtime/Audit. Any future operational action-confirmation path requires a separate narrow API/role review; do not widen Runtime or Audit grants.
+- Test-only INSERT/DELETE harnesses and DDL/setup workflows remain outside operational Runtime. No direct grant expansion or workflow conversion was performed.
+- Fresh live re-read: Intake `pTxJ40js8cVlNUTb`, Atomic Claim `uTt310wBfXonVoVc`, synthetic Processor `FBj2RpyGHzu9bnmT`, and Main `4WbjLyw6AWo229Ym` all remain inactive with activeVersionId=null and unchanged versions (Intake ff1398df-61f4-44ef-9b03-855d3aff1f62; Claim ad094a73-51b4-4c9f-a4d8-4a16e0b02bb6; Processor 6294d52e-4048-42b3-aa5b-ac6bb904e10f; Main a5de0ada-11c6-4f27-9a95-6a3b7179e244).
+- Credential inventory remains unchanged: Crypto=0; PostgreSQL=1 legacy `CRM PostgreSQL - Local` (38xkogcNOEmMgzxQ), in Eren work personal project. No new Runtime/Audit/HMAC credential exists.
+- No n8n preferences, workflows, nodes, credentials, role/grants, PostgreSQL schema/data, Provider or customer state changed. No SQL executed, no SMS/dispatch, no Phase 1/Stage changes. `TEST_INDEX.md` unchanged.
+
+---
+
 ## PHASE 4 — P4-0023 immutable Inbox ingress replay projection and lock-order refinement — 2026-11-24
 
 **Classification:** SYNTHETIC REFERENCE MODEL + DESIGN-ONLY CONTRACT REFINEMENT; NO LIVE POSTGRES/N8N MUTATION.
