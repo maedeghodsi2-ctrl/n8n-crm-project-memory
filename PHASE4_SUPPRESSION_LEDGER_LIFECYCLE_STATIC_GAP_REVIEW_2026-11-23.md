@@ -244,6 +244,22 @@ Detailed route acceptance case ROUTE-05b: `PHASE4_INBOUND_ROUTING_AND_HMAC_HANDO
 
 **Status:** code review only; no malformed provider event was executed.
 
+### F16 — Resolver unmatched STOP status is absent from Intake's actionable status set
+
+The inactive Resolver returns status `stop_unmatched_sender_suppression` for the genuine not-found sender + unique valid business-line branch. The parent Intake's `Build PII-Minimized Idempotent Inbox Record` currently considers only:
+- `start_opt_in_candidate_ready`;
+- `stop_opt_out_candidate_ready`;
+- `stop_internal_opt_out_candidate_ready`;
+- `provider_stop_candidate`.
+
+It does not include `stop_unmatched_sender_suppression`. Consequently, even a valid unmatched STOP candidate currently becomes `processing_status='blocked'` in the parent builder and is not claimable by the suppression worker. The absence is fail-closed today, but it also means there is no implemented end-to-end suppression path.
+
+Do not fix this by blindly adding the status string to the generic actionable set. A separate guarded branch must require exact STOP command, genuine not-found sender, unique verified destination line, immutable installation Business_ID acceptance, valid 64-hex HMAC token and approved key version, all customer/consent/source fields NULL, and exact Provider idempotency acceptance before creating a claimable Inbox item. Known-customer STOP remains a separate path.
+
+Detailed route corrections and R-08/R-09/R-22/R-24 tests: `PHASE4_RESOLVER_DECISION_LOGIC_CORRECTION_CANDIDATE_2026-11-24.md`.
+
+**Status:** static Resolver/Intake code inspection only; no execution or edit.
+
 ## 4. Required closure evidence before any DDL
 
 1. Owner-approved retention policy: data class, legal/business basis, retention duration, clock start, refresh rule for repeated STOP, hold conditions, and deletion/archive disposition. No duration is proposed by this review.
