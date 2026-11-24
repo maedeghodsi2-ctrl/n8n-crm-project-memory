@@ -7,23 +7,27 @@
 ## 1. Authoritative CI run
 
 - Workflow: `.github/workflows/phase4-suppression-episode-storage-pg17-smoke.yml`
-- Run: **45327871708**
-- Job: **138221707616**
-- Head commit: `a3f183acd77cd438452f0bb0ba3b394a28a5f34d`
+- Latest run: **45328255629**
+- Job: **138222948846**
+- Head commit: `3049dda3312851a513ebc01c0c4a6b892cad436d`
 - Conclusion: **success**
+- This accepted run includes the newer immutable `installation_binding` DDL and tests. The prior corrected concurrency run 45327871708 (job 138221707616) also passed the episode/event storage checks but predates the installation-binding addition.
 - Target: GitHub Actions ephemeral service container using `postgres:17`; a temporary database/schema/roles named `crm_state` / `phase4_smsir` were created inside that throwaway container only.
-- [Open the CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45327871708).
+- [Open the CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45328255629).
 
 Relevant artifact revisions:
-- Storage draft: `database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql` — blob `a8003a7745e36f6a807676e730f308ee260590fc`.
-- Schema/privilege smoke: `database/tests/2026-11-24_phase4_suppression_episode_event_schema_pg17_smoke.sql` — blob `ccf500ac1203dfe231f659bd803eddad74641268`.
+- Storage draft: `database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql` — blob `ae8817a6b5679c435cdd5fd4bf3548497653cd34`.
+- Schema/privilege smoke: `database/tests/2026-11-24_phase4_suppression_episode_event_schema_pg17_smoke.sql` — blob `5af081cb2ffb2edca7d09cf7426d3bf549acec41`.
 - Two-session concurrency harness: `database/tests/2026-11-24_phase4_suppression_episode_event_pg17_concurrency.sh` — blob `4f4ded08c5fd598693b7646b74ba722056db95b6`.
 - Workflow: `.github/workflows/phase4-suppression-episode-storage-pg17-smoke.yml` — blob `17689baf978441992ffd71da86f74754eaf08a16`.
 
 ## 2. Verified in the ephemeral PostgreSQL 17 service
 
 ### Storage/schema constraints
-- Storage draft applied successfully under a disposable NOLOGIN `phase4_smsir_owner` role.
+- Updated storage draft applied successfully under a disposable NOLOGIN `phase4_smsir_owner` role.
+- The draft now also defines `phase4_smsir.installation_binding` as a one-row owner-provisioned fixed Business_ID authority. The DDL deliberately inserts no real value.
+- The test inserted only a synthetic binding in a rollback-only transaction and proved UPDATE, DELETE and TRUNCATE are rejected by the immutable binding trigger (SQLSTATE 55000).
+- Runtime and Audit have no direct SELECT/INSERT/UPDATE/DELETE/TRUNCATE access to the installation-binding table in the disposable role assertions.
 - One active episode per exact logical identity was enforced by the partial unique index.
 - A second active episode for the same logical key was rejected by that index.
 - After the test owner changed the first fixture to `superseded`, a new active episode for the same logical key could be inserted while the old history remained.
@@ -54,7 +58,7 @@ The schema smoke expanded the negative privilege checks:
 ### Cleanup
 - Data-test transactions were rolled back.
 - The two-session concurrency fixture was explicitly deleted after its count assertion.
-- Final disposable-database readback: `residual_episode_rows=0`, `residual_event_rows=0`.
+- Final disposable-database readback: `residual_installation_binding_rows=0`, `residual_episode_rows=0`, `residual_event_rows=0`.
 - CI stopped the temporary Postgres service container successfully.
 
 ## 3. Reference-model evidence — separate layer
@@ -66,6 +70,10 @@ The separate synthetic in-memory reference model completed:
 - [Open model CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45327626488).
 
 The initial SE-16 double-registration and the intervening failing test run were corrected and superseded. Count only the final 16/63 run.
+
+### Installation-binding boundary
+
+The current schema draft creates a candidate protected binding table and a row/table mutation guard, but the persistent operational database still has no verified Business_ID binding row. The CI's `BIZ-PG17-SYNTHETIC` is test-only and was rolled back. A separate owner-controlled, out-of-band provisioning step must supply the exact approved installation value and evidence reference. No Business_ID value is written to this repository or conversation. The DDL guard alone does not implement an API reader/check; `read_installation_business_binding()` and the acceptance/processor checks remain design/API work.
 
 ## 4. Evidence limits — no release claims
 
