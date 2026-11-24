@@ -1,3 +1,17 @@
+## PHASE 4 — P4-0021 suppression PostgreSQL atomic API / Inbox privilege boundary — 2026-11-24
+
+**Classification:** DESIGN-ONLY / LIVE METADATA + EXISTING SQL CONTRACT REVIEW; NO DATABASE OR WORKFLOW CHANGE.
+
+- Created `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md` as a non-executable design contract for Episode/Event/Inbox transaction handling, suppression lookup, separate lifecycle transition, source idempotency, lock order and Runtime/Audit ownership.
+- Matched the design to the last live Inbox schema audit: provider_receive_id remains BIGINT; Inbox PK remains (provider_name, provider_environment, provider_receive_id); opaque destination_line_reference is preserved. Existing Intake uses exact `::bigint` and this same composite key; Atomic Claim uses FOR UPDATE SKIP LOCKED and a claim token.
+- Identified F8: phase4_smsir_runtime currently has direct SELECT/INSERT/UPDATE on the entire Inbox, and current inactive Intake/Claim workflows write through direct SQL. A separate Episode/Event API would not be a security boundary if direct Inbox DML remains; direct INSERT could bypass sanitization and direct UPDATE could bypass atomic processed finalization.
+- Required future target: convert all operational Inbox writes (minimized ingest, claim, known-command finalize/retry, unmatched STOP episode/event/finalize) to SECURITY DEFINER one-call/one-transaction APIs owned by a NOLOGIN Phase 4 owner. Runtime should get EXECUTE-only on those approved functions plus safe reads; current direct-SQL Intake/Claim must be converted before any restricted Runtime binding.
+- F8 added to `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`. Existing grants are intentionally not revoked now because dependent inactive workflows are not yet converted; no role/grant mutation occurred.
+- DDL/privilege contract remains a draft. HMAC Crypto v2 runtime credential, PostgreSQL role password/n8n credential setup, owner retention/reactivation policy and disposable PostgreSQL 17 concurrency/rollback proof remain open. Do not run DDL or activate Intake/dispatch.
+- No n8n workflow/credential executed or changed; no SQL DDL/DML, provider request, SMS, customer row, Phase 1/Stage or Docker change. TEST_INDEX unchanged.
+
+---
+
 ## PHASE 4 — P4-0020 suppression episode lifecycle reference model CI pass — 2026-11-24
 
 **Classification:** SYNTHETIC IN-MEMORY REFERENCE MODEL + GITHUB ACTIONS CI; NO LIVE n8n/POSTGRES MUTATION.
