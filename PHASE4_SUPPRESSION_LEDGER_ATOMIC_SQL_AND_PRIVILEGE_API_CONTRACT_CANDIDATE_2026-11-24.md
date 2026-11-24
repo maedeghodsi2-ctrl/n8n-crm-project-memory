@@ -181,14 +181,15 @@ The in-memory SE-16 contract additionally rejects JavaScript Number for Receive 
 
 Use one lock order for all writes touching a suppression logical identity:
 
-1. Lock exact Inbox receipt by provider_name + provider_environment + provider_receive_id FOR UPDATE.
+1. Lock exact Inbox receipt by provider_name + provider_environment + provider_receive_id FOR UPDATE (the shared first lock for every processor touching this receipt).
 2. Verify claim ownership and live deadline with clock_timestamp() after lock acquisition.
-3. Acquire a transaction-scoped advisory lock derived only from business_id, scope, channel, key_version and recipient_token. Use deterministic server-side construction; HMAC token is already a pseudonymous value. Hash collisions may serialize unrelated keys but must not weaken uniqueness.
-4. Read/lock the active episode for the exact logical key.
-5. Insert provider observation or lifecycle event.
-6. Insert/update episode projection as permitted by partial unique index.
-7. Verify exact expected rows and values.
-8. Finalize Inbox claim in the same transaction, then commit.
+3. Acquire a transaction-scoped provider-source advisory lock derived from provider_name + provider_environment + BIGINT Receive ID. This serializes exact source-event replay/conflict checks after the common Inbox-first lock.
+4. Acquire a transaction-scoped advisory lock derived only from business_id, scope, channel, key_version and recipient_token. Use deterministic server-side construction; HMAC token is already a pseudonymous value. Hash collisions may serialize unrelated keys but must not weaken uniqueness.
+5. Read/lock the active episode for the exact logical key.
+6. Insert provider observation or lifecycle event.
+7. Insert/update episode projection as permitted by partial unique index.
+8. Verify exact expected rows and values.
+9. Finalize Inbox claim in the same transaction, then commit.
 
 Lifecycle transitions first resolve immutable logical key without taking a row lock, acquire the same advisory key lock, then re-read the episode FOR UPDATE and compare version/status. This avoids lock inversion against STOP processing.
 
