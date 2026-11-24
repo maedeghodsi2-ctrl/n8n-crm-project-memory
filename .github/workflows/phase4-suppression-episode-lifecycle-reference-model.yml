@@ -1,0 +1,32 @@
+name: Phase 4 Suppression Episode Lifecycle Reference Model (No I/O)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/phase4-suppression-episode-lifecycle-reference-model.yml"
+      - "tests/phase4_suppression_episode_lifecycle_reference_model_v1.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase4-suppression-episode-lifecycle-reference-model-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic-suppression-episode-model:
+    name: Suppression episode and lifecycle assertions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout canonical repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run synthetic suppression episode reference model
+        run: node tests/phase4_suppression_episode_lifecycle_reference_model_v1.js
