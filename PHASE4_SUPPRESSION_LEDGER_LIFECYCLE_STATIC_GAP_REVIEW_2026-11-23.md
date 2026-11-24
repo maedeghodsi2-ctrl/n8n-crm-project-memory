@@ -115,6 +115,27 @@ Detailed future boundary and conversion gates: `PHASE4_SUPPRESSION_POSTGRES_ATOM
 
 This is a structural privilege gap, not permission to mutate current roles. No grant/role/schema/workflow was changed by this review.
 
+### F9 — Intake's ON CONFLICT DO NOTHING hides changed-payload reuse of a provider Receive ID
+
+The live inactive Intake SQL in workflow pTxJ40js8cVlNUTb inserts the minimized Inbox receipt with the composite key (provider_name, provider_environment, provider_receive_id) and uses ON CONFLICT DO NOTHING. Its result treats any conflict as duplicate; it does not compare the incoming approved minimized receipt projection to the stored row.
+
+Therefore an exact replay and a reused provider Receive ID with changed command, Business_ID, opaque line reference, source endpoint, received timestamp, identity/consent evidence or token metadata are indistinguishable at the current ingress boundary.
+
+**Gap:** a changed provider event can be silently reported as duplicate rather than review_required. This is a static SQL observation; no such conflicting live receipt was found or tested.
+
+**Required future repair:** replace direct Inbox INSERT with one atomic ingress API that compares the exact approved minimized projection:
+- exact key + exact projection => duplicate_noop;
+- same provider/environment/Receive BIGINT key + changed approved field => review_required, preserve original receipt, no actionable mutation;
+- invalid or untrusted fields => unavailable/rejected.
+
+Return only safe changed-field names, never incoming values, raw mobile/message, HMAC input/token or secret. Any durable conflict journal needs separate privacy/retention review; do not silently persist raw or hashed full provider payloads. Keep Receive ID as exact BIGINT/decimal text, never JavaScript Number.
+
+The synthetic reference model now covers SE-16: exact replay, changed line reference conflict, immutable original receipt, PostgreSQL BIGINT max preservation, Number/overflow rejection and unapproved PII-field rejection. Latest GitHub Actions run **45326032272**, job **138215743458**, passed **16/16 scenarios and 62 assertions**. This is model-only evidence, not an actual PostgreSQL function/integration test.
+
+Detailed API/acceptance design: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`; model evidence: `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`.
+
+No live Inbox rows, workflow, database schema or grant was changed.
+
 ## 4. Required closure evidence before any DDL
 
 1. Owner-approved retention policy: data class, legal/business basis, retention duration, clock start, refresh rule for repeated STOP, hold conditions, and deletion/archive disposition. No duration is proposed by this review.
