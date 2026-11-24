@@ -22,13 +22,83 @@ function token(biz, recipient) {
 }
 const TOKEN = token(BIZ, RECIPIENT);
 const TOKEN2 = token(BIZ, '+999000000002');
-function state() { return { episodes: [], events: [], operations: [] }; }
+function state() { return { receipts: [], episodes: [], events: [], operations: [] }; }
 function logical(x) { return JSON.stringify([x.businessId, x.scope, x.channel, x.keyVersion, x.token]); }
 function source(x) { return [x.providerName, x.environment, x.receiveId].join('|'); }
 function safe(status, extra) {
   return Object.assign({ status, raw_mobile_returned: false, hmac_input_returned: false,
     token_returned: false, secret_returned: false }, extra || {});
 }
+const RECEIPT_FIELDS = [
+  'providerName', 'environment', 'receiveId', 'sourceEndpoint', 'receivedAt',
+  'commandCode', 'processingStatus', 'businessId', 'lineRef', 'senderReference',
+  'customerId', 'consentRecordId', 'permissionSourceSystem',
+  'permissionSourceRecordId', 'suppressionScope', 'recipientToken', 'keyVersion'
+];
+const MAX_PG_BIGINT = 9223372036854775807n;
+function validReceiveId(value) {
+  if (typeof value !== 'string' || !/^[1-9][0-9]*$/.test(value)) return false;
+  try {
+    const n = BigInt(value);
+    return n > 0n && n <= MAX_PG_BIGINT;
+  } catch {
+    return false;
+  }
+}
+function receiptProjection(x) {
+  return RECEIPT_FIELDS.map(key => x[key] === undefined ? null : x[key]);
+}
+function receiptFingerprint(x) {
+  return JSON.stringify(receiptProjection(x));
+}
+function receiptInput(extra) {
+  return Object.assign({
+    providerName: 'SMS.ir', environment: 'sandbox',
+    receiveId: '9223372036854775807', sourceEndpoint: 'manual_test',
+    receivedAt: '2026-11-24T09:00:00.000Z',
+    commandCode: 'stop_internal_opt_out', processingStatus: 'received',
+    businessId: BIZ, lineRef: 'LINE-REF-SYNTH-01',
+    senderReference: null, customerId: null, consentRecordId: null,
+    permissionSourceSystem: null, permissionSourceRecordId: null,
+    suppressionScope: SCOPE, recipientToken: TOKEN, keyVersion: 'k1'
+  }, extra || {});
+}
+function acceptReceipt(s, x) {
+  if (!x || typeof x !== 'object' || Array.isArray(x) ||
+      Object.keys(x).some(key => !RECEIPT_FIELDS.includes(key)) ||
+      x.providerName !== 'SMS.ir' || !['sandbox', 'production'].includes(x.environment) ||
+      !validReceiveId(x.receiveId) ||
+      !['latest', 'live', 'archive', 'manual_test'].includes(x.sourceEndpoint) ||
+      !Number.isFinite(Date.parse(x.receivedAt)) ||
+      x.commandCode !== 'stop_internal_opt_out' || x.processingStatus !== 'received' ||
+      typeof x.businessId !== 'string' || !/^INSTALL-TEST-[0-9]{2}$/.test(x.businessId) ||
+      typeof x.lineRef !== 'string' || !x.lineRef ||
+      x.senderReference !== null || x.customerId !== null || x.consentRecordId !== null ||
+      x.permissionSourceSystem !== null || x.permissionSourceRecordId !== null ||
+      x.suppressionScope !== SCOPE || x.keyVersion !== 'k1' ||
+      !/^[0-9a-f]{64}$/.test(String(x.recipientToken || ''))) {
+    return safe('unavailable', { reason: 'invalid_minimized_receipt_contract' });
+  }
+  const key = [x.providerName, x.environment, x.receiveId].join('|');
+  const existing = s.receipts.find(row => row.sourceKey === key);
+  if (existing) {
+    const incoming = receiptFingerprint(x);
+    if (existing.fingerprint === incoming) {
+      return safe('duplicate_noop', { sourceKey: key, receiptCreated: false });
+    }
+    const original = existing.projection;
+    const fieldsChanged = RECEIPT_FIELDS.filter((field, i) =>
+      (original[i] === undefined ? null : original[i]) !==
+      (x[field] === undefined ? null : x[field]));
+    return safe('review_required', {
+      sourceKey: key, receiptCreated: false, conflictingFields: fieldsChanged
+    });
+  }
+  const projection = receiptProjection(x);
+  s.receipts.push({ sourceKey: key, projection, fingerprint: JSON.stringify(projection) });
+  return safe('accepted_new', { sourceKey: key, receiptCreated: true });
+}
+
 function stopInput(extra) {
   return Object.assign({
     businessId: BIZ, scope: SCOPE, channel: CHANNEL, keyVersion: 'k1', token: TOKEN,
@@ -142,6 +212,22 @@ function lookup(s, q) {
 }
 function activeFor(s, x) { return s.episodes.filter(e => e.status === 'active' && logical(e) === logical(x)); }
 function attemptEventMutation(s, index) { return !!s.events[index] ? false : false; }
+
+run('SE-16', 'Inbox ingress compares exact minimized replay and preserves BIGINT Receive ID as decimal text', () => {
+  const s = state(), original = receiptInput();
+  const created = acceptReceipt(s, original);
+  eq(created.status, 'accepted_new', 'first receipt accepted');
+  eq(s.receipts[0].projection[RECEIPT_FIELDS.indexOf('receiveId')], '9223372036854775807', 'BIGINT max remains exact text');
+  eq(acceptReceipt(s, receiptInput()).status, 'duplicate_noop', 'exact minimized replay is a no-op');
+  const before = JSON.stringify(s.receipts[0]);
+  const changed = acceptReceipt(s, receiptInput({ lineRef: 'LINE-REF-SYNTH-02' }));
+  eq(changed.status, 'review_required', 'changed line provenance is not a duplicate');
+  eq(changed.conflictingFields.includes('lineRef'), true, 'only safe conflict field name returned');
+  eq(JSON.stringify(s.receipts[0]), before, 'original receipt remains immutable');
+  eq(acceptReceipt(s, receiptInput({ receiveId: 9223372036854775807 })).status, 'unavailable', 'JavaScript Number is rejected');
+  eq(acceptReceipt(s, receiptInput({ receiveId: '9223372036854775808' })).status, 'unavailable', 'BIGINT overflow is rejected');
+  eq(acceptReceipt(s, Object.assign(receiptInput(), { rawMobile: '+989000000000' })).status, 'unavailable', 'unapproved PII field is rejected');
+});
 
 run('SE-01', 'First STOP creates one active episode and one source event', () => {
   const s = state(), r = stop(s, stopInput());
