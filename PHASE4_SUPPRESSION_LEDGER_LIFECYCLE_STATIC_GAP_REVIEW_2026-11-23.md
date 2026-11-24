@@ -98,6 +98,23 @@ The proposed episode/event design was exercised in a dedicated synthetic referen
 
 **Evidence class remains reference-model only.** It is not a PostgreSQL concurrency/partial-index/FK/grant proof, not actual n8n Crypto credential/runtime proof, and not owner policy approval. SE-05 is sequential serialized interleaving; SE-12 is in-memory API immutability only. Keep real DDL, Processor/Primary/JIT HMAC wiring and customer dispatch blocked until PostgreSQL integration/privilege tests and owner policy gates pass.
 
+### F8 — Existing Runtime Inbox DML grants can bypass the proposed atomic Episode/Event API
+
+The provisioned phase4_smsir_runtime role currently has direct SELECT, INSERT and UPDATE on the whole inbound_receipt_ledger table. Existing inactive Intake and Atomic Claim workflows also issue direct INSERT/UPDATE SQL.
+
+The proposed Episode/Event function alone is therefore not a complete security boundary:
+- Direct Inbox INSERT can bypass the approved sanitized receipt/line/business/token handoff.
+- Direct Inbox UPDATE can bypass the claim-token and atomic finalization checks, including setting processing_status to processed without a committed Episode/Event.
+- Restricting writes only on the new Episode/Event tables does not protect the Inbox half of the transaction invariant.
+
+**Required future architecture (not applied):** move all operational Inbox writes behind dedicated SECURITY DEFINER transaction functions owned by a NOLOGIN Phase 4 owner. This includes minimized receipt ingestion, claim acquisition, known-command processing/finalization/retry and unmatched STOP Episode/Event/Inbox finalization. Runtime should receive EXECUTE only on approved API functions and safe read access, not direct Inbox INSERT/UPDATE or Episode/Event DML.
+
+The existing Intake and Atomic Claim workflows must be converted from direct SQL nodes before the restricted Runtime credential is bound. The current broad grants are deliberately not revoked now because those inactive workflows still depend on direct SQL and the replacement APIs are not yet implemented or validated. Do not bind the current direct-SQL workflows to a restricted Runtime role unchanged.
+
+Detailed future boundary and conversion gates: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`.
+
+This is a structural privilege gap, not permission to mutate current roles. No grant/role/schema/workflow was changed by this review.
+
 ## 4. Required closure evidence before any DDL
 
 1. Owner-approved retention policy: data class, legal/business basis, retention duration, clock start, refresh rule for repeated STOP, hold conditions, and deletion/archive disposition. No duration is proposed by this review.
