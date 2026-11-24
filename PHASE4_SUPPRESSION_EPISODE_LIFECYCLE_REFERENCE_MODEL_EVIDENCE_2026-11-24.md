@@ -87,3 +87,23 @@ Translate the episode/event candidate into a reviewed SQL/privilege contract bef
 5. owner-approved retention/reactivation policy before retain-until calculation or status release;
 6. isolated PostgreSQL integration/concurrency tests only after role credentials and explicit schema approval are ready.
 
+
+
+## Hardened Inbox ingress replay model update — 2026-11-24
+
+A later model revision added SE-16 for the existing Intake INSERT ... ON CONFLICT DO NOTHING gap:
+- First minimized receipt is accepted once.
+- Exact same provider/environment/Receive BIGINT and exact same approved minimized projection returns duplicate_noop.
+- Same provider key with changed line reference (and by the same field-comparison rule, other accepted projection fields) returns review_required with changed field names only; it does not mutate the original receipt.
+- Receive ID remains exact decimal text; PostgreSQL BIGINT maximum is accepted, JavaScript Number input and BIGINT overflow are rejected.
+- Unknown/unapproved extra fields such as raw mobile are rejected.
+
+Latest CI:
+- Run **45326032272**, job **138215743458**, success.
+- **16/16 scenarios, 62 assertions, zero failures**.
+- [Open latest CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45326032272).
+
+Run 45325152176 (15/53) remains valid historical evidence for the preceding matrix but is superseded by the latest cumulative model revision. Do not add results from multiple runs together.
+
+This remains a synthetic in-memory reference model. It does not test the actual PostgreSQL Intake function, database transaction, Inbox grants, or n8n execution.
+
