@@ -167,6 +167,26 @@ Required separation:
 
 **Status:** inactive workflow metadata/query review only; no execution, edit or DB mutation.
 
+### F10 — Resolver-derived Business_ID is not yet an immutable installation guard at Intake
+
+The inactive Intake workflow `pTxJ40js8cVlNUTb` calls resolver `KVcYjDlzmSp90ebx`. The resolver's `Resolve Unique Verified Inbound Business Line` node derives Business_ID from a Data Table line-registry row and returns it as `business_line_resolution.business_id`. The parent then copies that value into `inbound_resolution.business_id` and inserts it directly as `$9::text` into Inbox.
+
+This proves unique verified line mapping logic in the current resolver, but it does not prove that the Business_ID equals an immutable installation ID for this deployed workflow/database. Runtime has direct Inbox INSERT and can bypass a resolver-only guard. A database-resident immutable installation binding must be checked before insert and again by the Processor; direct INSERT must not bypass it (API function or trusted DB trigger/constraint).
+
+The existing business-scope reference model is synthetic evidence only; it does not prove this check is physically present in the live resolver/Intake graph. See §4.2 of `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`.
+
+**Status:** static workflow/graph inspection; no edits or executions.
+
+### F11 — Inbound resolver discards canonical mobile without producing the HMAC handoff
+
+The inactive resolver `KVcYjDlzmSp90ebx` normalizes the inbound sender mobile and uses it for an exact Contact lookup. Its final `inbound_resolution` output deliberately contains neither normalized mobile nor `recipient_token`/key version. The workflow node inventory contains no Crypto/HMAC node. The parent Intake receives only minimized resolver fields and inserts no suppression token/key-version fields. Thus the existing graph has no HMAC handoff to the future suppression Processor after privacy-safe mobile discard.
+
+Required: after canonicalization and before discarding the mobile, run the approved n8n Crypto v2 HMAC operation inside the trusted resolver boundary; expose only the HMAC-SHA256 hex token and key version to the parent; never expose or persist raw/canonical mobile, HMAC input, or secret. Verify execution payload retention remains disabled for parent and child. The current metadata confirms `saveExecutionProgress=false`, `saveManualExecutions=false`, `saveDataErrorExecution='none'` and `saveDataSuccessExecution='none'` on both workflows; keep these settings and re-verify them before testing.
+
+The actual Crypto v2 credential/runtime and token columns remain unimplemented/unverified. See §1.1 of `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`.
+
+**Status:** static workflow metadata/code review only; no HMAC was run and no credential was created/bound.
+
 ## 4. Required closure evidence before any DDL
 
 1. Owner-approved retention policy: data class, legal/business basis, retention duration, clock start, refresh rule for repeated STOP, hold conditions, and deletion/archive disposition. No duration is proposed by this review.
