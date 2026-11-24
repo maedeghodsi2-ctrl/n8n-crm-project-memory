@@ -107,3 +107,24 @@ Run 45325152176 (15/53) remains valid historical evidence for the preceding matr
 
 This remains a synthetic in-memory reference model. It does not test the actual PostgreSQL Intake function, database transaction, Inbox grants, or n8n execution.
 
+
+
+## Immutable ingress projection refinement — latest CI — 2026-11-24
+
+A follow-up review clarified that replay comparison must use immutable receipt-ingress fields only. Mutable processing state (processing_status, attempts, error code, claim token/owner/expiry, processed_at and updated timestamp) is excluded, because it changes after ingestion and must not make an exact provider replay appear conflicting.
+
+The reference model was tightened:
+- Ingress projection contains only approved immutable source, command, business/opaque-line, identity-provenance and optional token metadata.
+- Unapproved fields such as rawMobile and processingStatus are rejected at this ingress function boundary.
+- Exact replay remains duplicate_noop after a prior processing-state transition (the model stores the immutable projection separately from mutable row state).
+- Conflicting immutable fields return review_required with field names only; the original projection is unchanged.
+
+Latest GitHub Actions run:
+- Run **45326275260**, job **138216510741** — success.
+- **16/16 scenarios, 63 assertions, zero failures.**
+- [Open latest CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45326275260).
+
+This run supersedes runs 45326032272 (16/62) and 45325152176 (15/53) for the latest model revision. Do not add results across runs.
+
+Evidence remains synthetic in-memory only, not a real PostgreSQL ingress function, transaction, role/grant or n8n workflow test.
+
