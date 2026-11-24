@@ -4,6 +4,8 @@
 **Status:** PROPOSED — NOT OWNER-APPROVED, NOT IMPLEMENTED, NOT EXECUTED  
 **Scope:** Business-local unknown-sender internal STOP suppression, repeated STOP events, explicit reactivation/supersession, and retention/lifecycle evidence.
 
+Atomic implementation contract candidate: `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`. This specifies the function/transaction/privilege boundary only; it is not executable SQL and is not approved for implementation.
+
 ## 1. Confirmed conflict in the current physical draft
 
 The current draft `database/schemas/2026-11-21_phase4_inbound_suppression_ledger_draft.sql` defines the primary key as:
