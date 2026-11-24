@@ -101,6 +101,23 @@ Replace the current direct SQL claim CTE in workflow uTt310wBfXonVoVc.
 - Existing Processor FBj2RpyGHzu9bnmT is synthetic-only and remains unchanged; do not repurpose it as the operational Processor.
 - Existing direct-SQL versions remain inactive and must be converted before the future restricted Runtime credential is bound.
 
+### Current live workflow-to-API conversion map
+
+The following mappings come from fresh read-only workflow definitions; none of these nodes was edited or run:
+
+| Current workflow/node | Existing behavior | Required future boundary |
+|---|---|---|
+| Intake pTxJ40js8cVlNUTb / Atomically Insert Latest Receive ID into Phase4 Inbox | Direct INSERT; ON CONFLICT DO NOTHING | accept_inbound_receipt |
+| Atomic Claim uTt310wBfXonVoVc / Atomically Claim One Inbound Receipt (SKIP LOCKED) | Direct CTE SELECT FOR UPDATE SKIP LOCKED + UPDATE claim fields | claim_inbound_receipt |
+| Inbound Receipt Processor FBj2RpyGHzu9bnmT / Read Claimed Inbound Receipt | Direct Inbox SELECT plus LEFT JOIN to inbound_action_confirmation | Do not reuse; future operational processor uses read_claimed_inbound_receipt or narrower command-specific functions |
+| Inbound Receipt Processor FBj2RpyGHzu9bnmT / Finalize Inbound Receipt Under Claim Token | Direct Inbox UPDATE processing status/error/claim fields | finalize_known_command_receipt or retry_or_release_inbound_claim; unmatched STOP finalization stays inside record_unmatched_internal_stop |
+| Inbound Receipt Processor FBj2RpyGHzu9bnmT / Expire Stale Stop Confirmation Requests | Direct UPDATE to inbound_action_confirmation | Synthetic-only path; any future operational confirmation-expiry API needs its own narrow table/function/actor review |
+| Processor Acceptance aU3vPUFBROQ6hmuY | Synthetic INSERT/SELECT/DELETE on Inbox and inbound_action_confirmation | Keep isolated as test-only; never bind to Runtime or repurpose as production Processor |
+| Inbox fixture cleanup s8h6dc2LWMVQj173 | DELETE from Inbox fixtures | Test-only/admin cleanup; no Runtime DELETE grant |
+| Inbox/setup and Blue confirmation setup/update workflows | DDL/ALTER/CREATE | Controlled admin migration path only |
+
+The existing Processor FBj2RpyGHzu9bnmT is explicitly synthetic-only. It is not the operational Processor and is not approved for conversion/reuse. Its action-confirmation table access is a separate privilege boundary; do not solve it by widening phase4_smsir_runtime or phase4_smsir_audit. The future operational Processor graph must be designed as a new workflow after the API and owner-policy gates pass.
+
 ### 2.1 Candidate write API: record_unmatched_internal_stop
 
 One function call = one PostgreSQL transaction.
