@@ -166,11 +166,12 @@ The 14/48, 15/53 and 16/62 runs are historical/superseded by the 16/63 revision;
 
 The storage-only DDL candidate was applied solely to an ephemeral GitHub Actions PostgreSQL 17 service container, followed by a two-session same-key race and rollback-only base-table privilege checks.
 
-- Run **45327871708**, job **138221707616** — success.
+- Latest run **45328255629**, job **138222948846** — success, head commit `3049dda3312851a513ebc01c0c4a6b892cad436d`. It reran the corrected two-session storage test after the installation-binding DDL addition.
 - Two independent sessions raced to insert the same active logical key; the second insert was denied by `inbound_suppression_episode_one_active_uq`, and readback confirmed exactly one episode/one active episode.
+- The updated DDL includes `phase4_smsir.installation_binding`; a synthetic row was inserted in a rollback-only test and UPDATE/DELETE/TRUNCATE were rejected by its trigger. Runtime and Audit have no direct access to that table.
 - Runtime direct DML (INSERT/UPDATE/DELETE/TRUNCATE) on the new episode/event tables and Audit direct SELECT/DML/TRUNCATE were denied.
-- BIGINT maximum/overflow and the tested retention tuple CHECK were validated; final rollback readback showed zero residual Episode rows and zero residual Event rows.
-- [Open the disposable PostgreSQL 17 run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45327871708).
+- BIGINT maximum/overflow and the tested retention tuple CHECK were validated; final rollback readback showed zero residual installation-binding, Episode and Event rows.
+- [Open the latest disposable PostgreSQL 17 run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45328255629).
 - Detailed evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
 
 **Scope boundary:** this is real PostgreSQL 17 storage/index/selected base-table privilege evidence in a disposable database. It does not prove atomic SECURITY DEFINER function behavior, Inbox+Episode+Event finalization, PostgreSQL ingress duplicate comparison, lifecycle-vs-STOP locking, function EXECUTE grants, actual n8n authentication, owner tamper-resistance, retention policy or any operational schema deployment. Do not treat it as closure of PG-SE-01..PG-SE-20 or production readiness.
