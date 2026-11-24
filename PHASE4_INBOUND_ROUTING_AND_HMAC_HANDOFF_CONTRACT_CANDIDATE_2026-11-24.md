@@ -118,6 +118,18 @@ Before Inbox INSERT:
 
 A resolver Data Table's Business_ID is a routing assertion, not the immutable authority. The Runtime role's direct INSERT grant must not bypass this check. Preferred approach is a SECURITY DEFINER `accept_inbound_receipt` function; an independently reviewed trusted trigger/constraint is an alternative.
 
+### F10 storage evidence refinement — 2026-11-24
+
+A database-side installation binding storage candidate now exists in `database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql`:
+- singleton `installation_binding` row keyed by `business_id`;
+- no real value inserted by the DDL;
+- UPDATE/DELETE/TRUNCATE guard triggers;
+- no direct Runtime/Audit table access.
+
+Disposable PostgreSQL 17 run **45328255629**, job **138222948846**, passed the synthetic binding readback, mutation-guard and Runtime/Audit access-denial checks; final residual binding/Episode/Event rows were zero. Evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+
+This does **not** implement the live Resolver/Intake guard. There is no real operational binding row, no `read_installation_business_binding()` function, and no Resolver caller/Intake/Processor/Primary/JIT integration yet. Keep F10 OPEN; do not treat a Data Table Business_ID as the immutable installation authority.
+
 ## 5. Subworkflow caller allowlist
 
 The Resolver's current settings are:
