@@ -17,6 +17,14 @@ All 19 workflow definitions were individually read from live n8n metadata in thi
 
 This is a metadata inventory, not an execution or data-row inspection. Query text was classified by the SQL operations and target relations saved in each live Postgres node.
 
+## Credential destination project — fresh metadata check
+
+- `search_projects` returned exactly one accessible project: `Eren work` (personal), project ID `tMufGxwGrR88hvA4`.
+- `teamProjectsEnabled=false`; no team project is enabled on this instance.
+- The existing `CRM PostgreSQL - Local` credential's `homeProject` is this same personal project.
+- Workflow detail metadata does not expose each workflow's project ID, so this is not a direct per-workflow ownership assertion. However, it is the sole accessible project and the confirmed home project for the legacy credential used by these workflows.
+- Create future Phase 4 Crypto and PostgreSQL credentials in this existing personal project so they can be shared with the workflows' credential scope. Do not create them in an unrelated workspace/project.
+
 ## 2. Role capability baseline
 
 The latest PostgreSQL role-provisioning evidence (P4-0012 / P4-0017) records:
