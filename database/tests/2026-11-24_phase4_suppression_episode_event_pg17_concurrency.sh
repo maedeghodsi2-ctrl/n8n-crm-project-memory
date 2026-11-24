@@ -17,6 +17,7 @@ cleanup() {
 trap cleanup EXIT
 
 cat > "$SQL_A" <<'SQL'
+SET application_name = 'phase4_suppression_concurrency_tx_a';
 SET ROLE phase4_smsir_owner;
 BEGIN;
 INSERT INTO phase4_smsir.inbound_suppression_episode (
@@ -32,7 +33,7 @@ INSERT INTO phase4_smsir.inbound_suppression_episode (
   'SMS.ir', 'sandbox', 7001, 'manual_test', now(), 'LINE-REF-CONCURRENT-A',
   'SMS.ir', 'sandbox', 7001, 'manual_test', now(), 'LINE-REF-CONCURRENT-A'
 );
-SELECT pg_catalog.pg_sleep(3);
+SELECT pg_catalog.pg_sleep(5);
 COMMIT;
 SQL
 
@@ -59,8 +60,8 @@ PID_A=$!
 # Wait until transaction A is visibly sleeping after its INSERT. It still
 # holds the uncommitted partial-unique-index key while transaction B starts.
 ready=false
-for _ in $(seq 1 50); do
-  ACTIVE_SLEEP="$(docker exec "$PG_CONTAINER" psql -U postgres -d crm_state -X -A -t -c "SELECT count(*) FROM pg_catalog.pg_stat_activity WHERE datname='crm_state' AND state='active' AND query LIKE '%pg_sleep(4)%';")"
+for _ in $(seq 1 80); do
+  ACTIVE_SLEEP="$(docker exec "$PG_CONTAINER" psql -U postgres -d crm_state -X -A -t -c "SELECT count(*) FROM pg_catalog.pg_stat_activity WHERE datname='crm_state' AND application_name='phase4_suppression_concurrency_tx_a' AND pid <> pg_backend_pid() AND state='active' AND query LIKE '%pg_sleep(5)%';")"
   if [[ "$ACTIVE_SLEEP" == "1" ]]; then
     ready=true
     break
