@@ -1,3 +1,19 @@
+## PHASE 4 — P4-0020 suppression episode lifecycle reference model CI pass — 2026-11-24
+
+**Classification:** SYNTHETIC IN-MEMORY REFERENCE MODEL + GITHUB ACTIONS CI; NO LIVE n8n/POSTGRES MUTATION.
+
+- Implemented `tests/phase4_suppression_episode_lifecycle_reference_model_v1.js` and CI workflow `.github/workflows/phase4-suppression-episode-lifecycle-reference-model.yml`.
+- Hardened provider-source replay fingerprint to reject same provider/environment/receive ID with changed logical token or changed source endpoint/opaque line reference/received timestamp.
+- Hardened lifecycle-operation fingerprint to reject reuse of the same operation ID with changed evidence, effective timestamp, actor/authorization context, policy or hold fields.
+- GitHub Actions run **45325152176**, job **138212848043**, success: **15/15 scenarios, 53 assertions, zero failures**. Initial 14/48 run 45325049886 was superseded; totals are not cumulative.
+- Coverage includes first STOP, exact replay, repeated STOP active episode, new episode after authorized supersession, serialized/interleaved STOPs, retention/hold fail-closed, overdue active STOP, lifecycle authorization, generic status override rejection, lifecycle idempotency and conflict handling, reference journal immutability API, business scope, provider receive ID logical-key conflict and source-provenance conflict.
+- Detailed evidence: `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`; candidate design matrix reconciled to 15 cases in `PHASE4_SUPPRESSION_EPISODE_AND_LIFECYCLE_AUDIT_DESIGN_CANDIDATE_2026-11-24.md`; F7 evidence update in `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`.
+- Evidence boundary: synthetic JavaScript in-memory reference model only. SE-05 is serialized/interleaved reference logic, not real PostgreSQL concurrency; SE-12 is no mutation path in the model API, not a database privilege/trigger test. No partial unique index, advisory lock, FK, SQL transaction, role grant, real credential, n8n Crypto runtime, retention law, or provider path was exercised.
+- `TEST_INDEX.md` remains unchanged: this is model/CI evidence, not a registered T-series or live integration acceptance test.
+- No n8n workflow/credential was created, edited, bound or executed. No DB/role/grant/DDL/DML, provider call, SMS/customer data, activation/publication, migration/cutover, or Phase 1/Stage change occurred.
+
+---
+
 ## PHASE 4 — P4-0019 suppression episode/lifecycle data-model conflict identified — 2026-11-24
 
 **Classification:** DOCS-ONLY STATIC SCHEMA/CONTRACT REVIEW; NO SQL OR LIVE STATE CHANGE.
