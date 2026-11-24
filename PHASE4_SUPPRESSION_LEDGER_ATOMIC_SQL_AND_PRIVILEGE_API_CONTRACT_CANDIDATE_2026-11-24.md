@@ -163,6 +163,22 @@ Purpose:
 
 No generic status setter is permitted. The current broad Runtime Inbox UPDATE grant is incompatible with the API-only target and must be revoked only after all direct-SQL workers are converted and tested.
 
+### 4.5a read_installation_business_binding(...)
+
+Purpose:
+- Return exactly one immutable, owner-provisioned Business_ID and non-secret binding version, or unavailable.
+- Accept no business selector and no caller-supplied expected value.
+- No Runtime/Resolver/Primary/JIT direct table SELECT; callers use EXECUTE on this narrow read function only.
+- Missing, duplicate, empty, or malformed binding is unavailable and must block any receipt acceptance, HMAC construction or outbound suppression lookup.
+
+### 4.5b read_suppression_audit_view(...)
+
+Purpose:
+- Provide the Audit role a bounded read-only projection (or aggregate query interface) of Episode/Event state.
+- Expose only approved, redacted metadata such as opaque episode ID, scope/channel/status, timestamps, event-type counts and policy/evidence references where approved.
+- Do not expose recipient_token, HMAC inputs/secrets, raw/canonical mobile, message text, provider numeric line or customer data.
+- Do not grant Audit direct SELECT on token-bearing Episode/Event base tables; no write or lifecycle function grants.
+
 ### 4.5 lookup_internal_stop(...)
 
 Purpose:
@@ -177,18 +193,19 @@ Purpose:
 - Return only blocked, clear or unavailable, release_allowed boolean and a safe reason code. Never return matched token or destination.
 
 
-### 4.6 transition_suppression_episode(...)
+### 4.8 transition_suppression_episode(...)
 
 Purpose:
 - A separate privileged lifecycle API, not part of Runtime message processing.
 - Require an existing active episode, exact operation_id, allowed target status, authenticated actor identity/class, reason, evidence reference, approved lifecycle-policy reference, legal/business-hold evaluation and effective time.
-- Acquire the same logical-key lock as STOP processing before locking/re-reading the episode. Do not lock episode first and key second.
-- Recheck current status/version after the key lock. Append the lifecycle event and update episode projection in one transaction.
+- Discover the episode's immutable logical key without locking the episode row, then acquire the same logical-key advisory lock used by STOP.
+- Acquire a separate transaction-scoped lifecycle operation-ID lock after the logical-key lock and before locking the episode row. This serializes identical operation IDs without reversing lock order.
+- Re-read/lock the target episode after both locks, then revalidate status/version and actor/authorization. Append the lifecycle event and update episode projection in one transaction.
 - Exact operation_id plus identical semantic fingerprint is a no-op replay. Reuse with changed actor, authorization result, evidence, policy, hold outcome, target or effective timestamp is a conflict and fails closed.
 - Timestamp alone, elapsed retain_until, شروع, 12, provider/operator 11, LLM output or ordinary Runtime message is not lifecycle authority.
 - Do not grant this function to phase4_smsir_runtime or phase4_smsir_audit. Actor identity/reactivation authority remain unresolved; until approved and independently authenticated, no application workflow may call it.
 
-### 4.7 Receipt duplicate conflict boundary
+### 4.9 Receipt duplicate conflict boundary
 
 The current saved Intake SQL uses INSERT ... ON CONFLICT(provider_name, provider_environment, provider_receive_id) DO NOTHING and then reports only inserted/duplicate. That is insufficient to distinguish an exact replay from reuse of the same provider key with changed minimized source data.
 
