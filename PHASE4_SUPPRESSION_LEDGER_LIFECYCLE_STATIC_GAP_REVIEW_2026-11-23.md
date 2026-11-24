@@ -150,6 +150,23 @@ Detailed proposal: `database/functions/2026-11-24_phase4_suppression_episode_ato
 
 **Status:** static privilege-design finding only. No grants, trigger, function or workflow was changed.
 
+### F9 — Existing synthetic Processor is customer-bound and cannot implement unknown-sender STOP
+
+The live metadata/query inspection of inactive workflow `FBj2RpyGHzu9bnmT` shows its current `Classify Claimed Inbound Command` requires a non-empty Business_ID, Customer_ID and sender_reference plus exactly one matching CRM Contact permission row. For `stop_internal_opt_out`, it changes that contact's consent/opt-out/suppressed state. Its related nodes also reference `inbound_action_confirmation`.
+
+That is not the Phase 4 unknown-sender privacy suppression use case. A sender without a verified customer must not be sent through a CRM Contact lookup, have a customer Consent row mutated, or create/read an action-confirmation challenge. The present path fails closed when identity/contact permission is missing, but it does not create a suppression episode.
+
+The same workflow's `Read Claimed Inbound Receipt` does not select `destination_line_reference` or HMAC token fields. Its `Finalize Inbound Receipt Under Claim Token` query trusts upstream parameter `$4::text` for `processing_status` and only fences by the claim fields; it does not require an episode/event/read-back proof. This adds concrete evidence to F8.
+
+Required separation:
+- implement unknown-sender internal STOP as a dedicated branch/API before customer-contact/consent lookup;
+- allow `customer_id=NULL` and keep customer, consent, sender-phone and permission-source fields untouched;
+- do not use `inbound_action_confirmation` for internal unknown STOP;
+- leave the known-customer CRM consent workflow and carrier/operator 11/12 handling separate;
+- finalizer must be within the same atomic SQL transaction as the episode/event/read-back and must not accept a caller-selected terminal status.
+
+**Status:** inactive workflow metadata/query review only; no execution, edit or DB mutation.
+
 ## 4. Required closure evidence before any DDL
 
 1. Owner-approved retention policy: data class, legal/business basis, retention duration, clock start, refresh rule for repeated STOP, hold conditions, and deletion/archive disposition. No duration is proposed by this review.
