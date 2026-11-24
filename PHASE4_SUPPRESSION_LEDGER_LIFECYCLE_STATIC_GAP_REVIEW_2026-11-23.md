@@ -113,6 +113,10 @@ The existing Intake and Atomic Claim workflows must be converted from direct SQL
 
 Detailed future boundary and conversion gates: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`.
 
+
+
+**Specific finalizer evidence:** the inactive synthetic Processor's `Finalize Inbound Receipt Under Claim Token` query uses `SET processing_status=$4::text`. It checks claim ownership/expiry but does not independently authorize the supplied terminal status against an Episode/Event/read-back. The claim token is a stale-worker fence, not proof that suppression processing committed. This is a concrete example of why direct Inbox UPDATE bypasses the future API boundary.
+
 This is a structural privilege gap, not permission to mutate current roles. No grant/role/schema/workflow was changed by this review.
 
 ### F9 — Intake's ON CONFLICT DO NOTHING hides changed-payload reuse of a provider Receive ID
@@ -135,37 +139,6 @@ The synthetic reference model covers SE-16: exact replay, changed line reference
 Detailed API/acceptance design: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`; model evidence: `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`.
 
 No live Inbox rows, workflow, database schema or grant was changed.
-
-### F8 — Existing Inbox table-level UPDATE grant can bypass atomic suppression finalization
-
-The newer atomic-API design has a separate enforcement gap. The provisioned `phase4_smsir_runtime` role currently has table-level SELECT/INSERT/UPDATE on `phase4_smsir.inbound_receipt_ledger`. If the Processor later gets a SECURITY DEFINER function that atomically writes the episode, event, read-back and Inbox final status, the same Runtime login could still bypass the function and directly set `processing_status='processed'`.
-
-The current Atomic Claim workflow also performs direct Inbox UPDATE, so simply revoking UPDATE without replacing that path would break the worker. A real release needs either:
-- API-only Intake/Claim/recovery/finalization functions with Runtime EXECUTE and no direct Inbox write privileges; or
-- a transitional column-limited grant for claim operations plus an owner-context trigger/API guard that denies Runtime direct transitions to `processed`.
-
-A column-level UPDATE grant on `processing_status` by itself is not sufficient. The guard must distinguish the non-login function-owner execution context from the Runtime login, and must be proved by actual positive and expected-denial connections. Audit remains read-only and must not be widened.
-
-Detailed proposal: `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`, §7.
-
-**Status:** static privilege-design finding only. No grants, trigger, function or workflow was changed.
-
-### F9 — Existing synthetic Processor is customer-bound and cannot implement unknown-sender STOP
-
-The live metadata/query inspection of inactive workflow `FBj2RpyGHzu9bnmT` shows its current `Classify Claimed Inbound Command` requires a non-empty Business_ID, Customer_ID and sender_reference plus exactly one matching CRM Contact permission row. For `stop_internal_opt_out`, it changes that contact's consent/opt-out/suppressed state. Its related nodes also reference `inbound_action_confirmation`.
-
-That is not the Phase 4 unknown-sender privacy suppression use case. A sender without a verified customer must not be sent through a CRM Contact lookup, have a customer Consent row mutated, or create/read an action-confirmation challenge. The present path fails closed when identity/contact permission is missing, but it does not create a suppression episode.
-
-The same workflow's `Read Claimed Inbound Receipt` does not select `destination_line_reference` or HMAC token fields. Its `Finalize Inbound Receipt Under Claim Token` query trusts upstream parameter `$4::text` for `processing_status` and only fences by the claim fields; it does not require an episode/event/read-back proof. This adds concrete evidence to F8.
-
-Required separation:
-- implement unknown-sender internal STOP as a dedicated branch/API before customer-contact/consent lookup;
-- allow `customer_id=NULL` and keep customer, consent, sender-phone and permission-source fields untouched;
-- do not use `inbound_action_confirmation` for internal unknown STOP;
-- leave the known-customer CRM consent workflow and carrier/operator 11/12 handling separate;
-- finalizer must be within the same atomic SQL transaction as the episode/event/read-back and must not accept a caller-selected terminal status.
-
-**Status:** inactive workflow metadata/query review only; no execution, edit or DB mutation.
 
 ### F10 — Resolver-derived Business_ID is not yet an immutable installation guard at Intake
 
@@ -261,6 +234,24 @@ Do not fix this by blindly adding the status string to the generic actionable se
 Detailed route corrections and R-08/R-09/R-22/R-24 tests: `PHASE4_RESOLVER_DECISION_LOGIC_CORRECTION_CANDIDATE_2026-11-24.md`.
 
 **Status:** static Resolver/Intake code inspection only; no execution or edit.
+
+### F17 — Existing synthetic Processor is customer-bound and cannot implement unknown-sender STOP
+
+The live metadata/query inspection of inactive workflow `FBj2RpyGHzu9bnmT` shows its current `Classify Claimed Inbound Command` requires a non-empty Business_ID, Customer_ID and sender_reference plus exactly one matching CRM Contact permission row. For `stop_internal_opt_out`, it changes that contact's consent/opt-out/suppressed state. Its related nodes also reference `inbound_action_confirmation`.
+
+That is not the Phase 4 unknown-sender privacy suppression use case. A sender without a verified customer must not be sent through a CRM Contact lookup, have a customer Consent row mutated, or create/read an action-confirmation challenge. The present path fails closed when identity/contact permission is missing, but it does not create a suppression episode.
+
+The same workflow's `Read Claimed Inbound Receipt` does not select `destination_line_reference` or HMAC token fields. Its `Finalize Inbound Receipt Under Claim Token` query trusts upstream parameter `$4::text` for `processing_status` and only fences by the claim fields; it does not require an episode/event/read-back proof. This adds concrete implementation evidence to F8.
+
+Required separation:
+- implement unknown-sender internal STOP as a dedicated branch/API before customer-contact/consent lookup;
+- allow `customer_id=NULL` and keep customer, consent, sender-phone and permission-source fields untouched;
+- do not use `inbound_action_confirmation` for internal unknown STOP;
+- leave the known-customer CRM consent workflow and carrier/operator 11/12 handling separate;
+- finalizer must be within the same atomic SQL transaction as the episode/event/read-back and must not accept a caller-selected terminal status.
+
+**Status:** inactive workflow metadata/query review only; no execution, edit or DB mutation.
+
 
 ## 4. Required closure evidence before any DDL
 
