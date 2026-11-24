@@ -1,3 +1,17 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0027 — 2026-11-24
+
+- Added storage-only candidate `database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql` with Episode/Event tables, partial unique active index, Provider/lifecycle event uniqueness, BIGINT Receive ID, retention shape check and singleton immutable `installation_binding` table/guard. It inserts no real Business_ID and requires a pre-created NOLOGIN owner; do not apply to any persistent DB.
+- PostgreSQL 17 disposable CI run **45328255629** / job **138222948846** passed DDL apply, binding insert/read, UPDATE/DELETE/TRUNCATE mutation denial, Runtime/Audit direct access denial, Episode/Event constraints, BIGINT boundary and two-session concurrency (second active same-key insert rejected by partial unique index).
+- Final rollback/cleanup readback: installation_binding=0, Episode=0, Event=0. No live DB changes.
+- Canonical evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`; prior smoke doc marked superseded. Separate JS model run **45327626488** / job **138220909900** remains 16/16, 63 assertions.
+- Canonical API contract: `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md` now distinguishes storage smoke from atomic function proof; candidate Processor API should receive only provider key + claim token and read Business_ID/token tuple from the locked Inbox row.
+- F10 remains open: no real installation binding row or approved owner provisioning exists in operational DB; `read_installation_business_binding()` is not implemented and no live Resolver/Intake/Processor/Primary/JIT enforcement has been added.
+- Do not close F8/F9/F11/F12/F13/F14/F15/F16: direct Runtime Inbox DML, exact provider replay conflict, HMAC handoff/credential, Intake caller allowlist, known STOP verification, carrier 11/12, invalid Receive ID/time visibility and guarded unmatched STOP branch remain open.
+- Next: reconcile the canonical API/function signatures with the latest route decision matrix; design the trusted binding read function and controlled one-time owner provisioning; then build atomic SECURITY DEFINER APIs and test Inbox/Episode/Event commit/rollback, claim and advisory locks, lifecycle race, direct DML denial and n8n EXECUTE grants in disposable PG17. No live DDL until owner retention/reactivation policy and credential gates are closed.
+- HMAC Crypto UI credential remains absent; PostgreSQL Runtime/Audit credentials and role LOGIN authentication remain unproven. Keep all workflows inactive, provider POSTs disabled and customer dispatch blocked. `TEST_INDEX.md` unchanged. No Phase 1/Stage changes.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0026 — 2026-11-24
 
 - Corrected route contract: `PHASE4_RESOLVER_DECISION_LOGIC_CORRECTION_CANDIDATE_2026-11-24.md` (25 proposed R-01..R-25 cases; not executed).
