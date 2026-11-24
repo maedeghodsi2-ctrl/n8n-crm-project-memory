@@ -148,18 +148,32 @@ The model is **synthetic reference-model evidence only**, not T-series/productio
 | SE-13 | Business-scoped HMAC lookup | PASS — no cross-business suppression |
 | SE-14 | Provider receive ID reused for a different logical HMAC key | PASS — fail closed |
 | SE-15 | Same provider receive tuple replayed with changed line provenance | PASS — fail closed |
+| SE-16 | Inbox receipt replay with same Provider key | Exact immutable minimized projection is duplicate_noop; changed immutable field is review_required with safe field names only; preserve original; reject Number/overflow/PII extras |
 
-**GitHub Actions result — hardened model revision:**
+**GitHub Actions result — latest model revision:**
 - Workflow: `.github/workflows/phase4-suppression-episode-lifecycle-reference-model.yml`
 - Model: `tests/phase4_suppression_episode_lifecycle_reference_model_v1.js`
-- Run **45325152176**, job **138212848043** — success.
-- **15/15 scenarios, 53 assertions, zero failures.**
-- [Open the CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45325152176).
-- Detailed scope and evidence limitations: `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`.
+- Run **45326275260**, job **138216510741** — success: **16/16 scenarios, 63 assertions, zero failures**.
+- Unchanged-source repeat confirmation: run **45327626488**, job **138220909900** — success, **16/16 and 63 assertions**; source blob SHA at the run commit equals current model SHA `ce0d4171bd94b806baa9f3e91932f2e2b35dbfcd`. Do not aggregate the two identical-source runs.
+- [Open the repeat-confirmation CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45327626488).
+- Detailed scope and evidence limits: `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`.
 
-The first 14-case run (45325049886) was superseded by the hardened 15-case run; do not add both runs as cumulative scenarios.
+The 14/48, 15/53 and 16/62 runs are historical/superseded by the 16/63 revision; do not add results across runs.
 
 **Evidence limits:** SE-05 is only serialized/interleaved in-memory logic, not a PostgreSQL concurrent transaction test. SE-12 validates the reference API surface, not database permissions or triggers. The model does not test PostgreSQL partial unique indexes, advisory locks, FKs, role grants, n8n Crypto credential/runtime, legal retention, approved reactivation authority, provider APIs or real dispatch. The synthetic policy fixture is not an owner-approved retention policy.
+
+### PostgreSQL 17 disposable storage/index/privilege evidence — bounded pass
+
+The storage-only DDL candidate was applied solely to an ephemeral GitHub Actions PostgreSQL 17 service container, followed by a two-session same-key race and rollback-only base-table privilege checks.
+
+- Run **45327871708**, job **138221707616** — success.
+- Two independent sessions raced to insert the same active logical key; the second insert was denied by `inbound_suppression_episode_one_active_uq`, and readback confirmed exactly one episode/one active episode.
+- Runtime direct DML (INSERT/UPDATE/DELETE/TRUNCATE) on the new episode/event tables and Audit direct SELECT/DML/TRUNCATE were denied.
+- BIGINT maximum/overflow and the tested retention tuple CHECK were validated; final rollback readback showed zero residual Episode rows and zero residual Event rows.
+- [Open the disposable PostgreSQL 17 run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45327871708).
+- Detailed evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+
+**Scope boundary:** this is real PostgreSQL 17 storage/index/selected base-table privilege evidence in a disposable database. It does not prove atomic SECURITY DEFINER function behavior, Inbox+Episode+Event finalization, PostgreSQL ingress duplicate comparison, lifecycle-vs-STOP locking, function EXECUTE grants, actual n8n authentication, owner tamper-resistance, retention policy or any operational schema deployment. Do not treat it as closure of PG-SE-01..PG-SE-20 or production readiness.
 
 ## 6. Owner-policy choices still deliberately unresolved
 
