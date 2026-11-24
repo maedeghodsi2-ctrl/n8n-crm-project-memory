@@ -17,7 +17,7 @@ cleanup() {
 trap cleanup EXIT
 
 # Seed only non-routable fixtures in the disposable database.
-docker exec "$PG_CONTAINER" psql -U postgres -d crm_state -X -v ON_ERROR_STOP=1 <<'SQL'
+docker exec -i "$PG_CONTAINER" psql -U postgres -d crm_state -X -v ON_ERROR_STOP=1 <<'SQL'
 BEGIN;
 SET ROLE phase4_smsir_owner;
 INSERT INTO phase4_smsir.installation_binding (
