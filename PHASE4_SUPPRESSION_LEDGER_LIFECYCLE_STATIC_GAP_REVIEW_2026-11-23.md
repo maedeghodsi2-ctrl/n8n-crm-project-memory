@@ -187,6 +187,18 @@ The actual Crypto v2 credential/runtime and token columns remain unimplemented/u
 
 **Status:** static workflow metadata/code review only; no HMAC was run and no credential was created/bound.
 
+### F12 — Resolver subworkflow allowlist excludes the current Intake caller
+
+Resolver `KVcYjDlzmSp90ebx` currently uses `callerPolicy=workflowsFromAList` with only:
+- `JCFoBa08yPxjsoOF` — Inbound Sender Resolver Acceptance;
+- `ISWeJFRH6QF63oHG` — Inbound Destination Line Routing Acceptance (Synthetic Only).
+
+The inactive Intake parent `pTxJ40js8cVlNUTb` contains an Execute Workflow node that calls Resolver `KVcYjDlzmSp90ebx`, but its ID is not in the Resolver `callerIds` list. This is a metadata-level caller-policy mismatch and is expected to prevent the configured parent from invoking the child under the current allowlist. No execution was attempted; do not claim an observed runtime error.
+
+Before a synthetic invocation, explicitly review and add only the intended parent caller ID, then read back the policy. Do not broaden the child to all workflows. Detailed routing/I/O contract: `PHASE4_INBOUND_ROUTING_AND_HMAC_HANDOFF_CONTRACT_CANDIDATE_2026-11-24.md`, §5.
+
+**Status:** read-only workflow metadata inspection; no settings changed.
+
 ## 4. Required closure evidence before any DDL
 
 1. Owner-approved retention policy: data class, legal/business basis, retention duration, clock start, refresh rule for repeated STOP, hold conditions, and deletion/archive disposition. No duration is proposed by this review.
