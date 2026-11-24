@@ -57,6 +57,8 @@ Outcomes:
 
 The function should return only the typed outcome and safe field-name conflict diagnostics. It must never return differing values, raw/canonical mobile, message text, HMAC input, token or secret. Any durable conflict journal and its retention policy require separate privacy/schema review; do not silently persist raw or hashed full provider payloads.
 
+Compare only immutable ingress fields: provider/environment/Receive key, source endpoint, received_at, command_code, trusted Business_ID and opaque line reference, minimized identity/consent provenance, and optional suppression scope/token/key version. Do NOT include mutable processing_status, processing_attempt_count, last_error_code, claim_token, claimed_by, claim_expires_at, processed_at or last_updated_at in the replay fingerprint. These legitimately change after ingestion; an exact provider replay must remain duplicate_noop after the receipt has been claimed or processed.
+
 A minimal in-memory reference test now covers this rule: exact minimized projection replay returns duplicate_noop; a differing allowed field returns review_required with field names only and does not mutate the original receipt. The Receive ID is retained as decimal text and validated against PostgreSQL BIGINT bounds; JavaScript Number input and BIGINT overflow are rejected. CI run 45326032272 is synthetic model evidence only, not a PostgreSQL ingress-function test.
 
 Receive ID stays BIGINT end to end. In n8n it is passed as a decimal text value and cast to bigint inside PostgreSQL; never round-trip through JavaScript Number.
@@ -155,6 +157,12 @@ It must lock one exact active episode; verify actor/role, event/source, evidence
 - Ordinary Runtime must not invoke this function merely by choosing an actor ID in its inputs. Authentication must be checked inside the function using the actual database login/role or an independently verified authorization capability.
 - Exact authorized transition source, actor classes, evidence standard and final status vocabulary remain owner policy decisions.
 
+
+
+### Immutable ingress replay-field rule
+
+The SE-16 reference model compares only an explicit immutable allowlist. Mutable Inbox processing state (status, attempt count, errors, claim token/owner/expiry, processed_at and update timestamp) is excluded. This matters because a replay can arrive after the original receipt has already been claimed or processed; processing-state differences must not turn an exact same provider event into a conflict. Conversely, a change in immutable source/command/business/line/identity/token metadata must return review_required without mutating the original row.
+
 ## 3. Candidate physical shape and uniqueness
 
 ### A. Episode projection table
@@ -191,10 +199,22 @@ A lifecycle operation fingerprint must include episode/target, actor and authori
 
 ## 4. Transaction lock order and concurrency contract
 
-One deterministic order must be shared by every writer:
+Use these explicit lock orders; no function may reverse the order within a transaction.
 
-1. Lock the exact Inbox row by provider/environment/Receive BIGINT and verify claim token.
-2. Acquire a transaction advisory lock for the provider source idempotency tuple.
+**Ingress (accept_inbound_receipt):**
+1. Acquire a transaction advisory lock for provider/environment/Receive BIGINT.
+2. Read/lock the existing Inbox row for that source key, if present.
+3. Compare the immutable ingress projection; return duplicate_noop or review_required, or insert one new minimized row.
+4. Commit before any worker claims the row.
+
+**Claim (claim_inbound_receipt):**
+1. Select one eligible Inbox row FOR UPDATE SKIP LOCKED.
+2. Set claim token/owner/expiry/attempt count and return the short-lived claim.
+3. Do not take provider-source or logical-key locks in the claim transaction; commit promptly.
+
+**Unmatched STOP processing (record_unmatched_internal_stop):**
+1. Acquire the provider source advisory lock first.
+2. Lock the exact Inbox row by provider/environment/Receive BIGINT; verify command and live claim token.
 3. Acquire a transaction advisory lock for the exact logical suppression key.
 4. Lock the active episode row, if it exists.
 5. Insert/update the episode projection.
@@ -202,6 +222,14 @@ One deterministic order must be shared by every writer:
 7. Read back the exact active episode/event.
 8. Finalize the Inbox row under the same claim token.
 9. Return from the function, committing the one transaction.
+
+**Lifecycle transition (transition_suppression_episode):**
+1. Acquire the exact logical-key advisory lock.
+2. Acquire the lifecycle operation-ID advisory lock.
+3. Lock the target active episode row.
+4. Append the lifecycle event, update projection status and read both back in one transaction.
+
+No path may acquire the Inbox row after it has already acquired the logical-key lock. Lifecycle must never acquire an Inbox row.
 
 Design constraints:
 - The partial unique active index is the final database invariant; advisory locks serialize expected same-key writers.
