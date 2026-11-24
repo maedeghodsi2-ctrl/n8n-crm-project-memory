@@ -64,6 +64,28 @@ BEGIN
     RAISE EXCEPTION 'Required schema phase4_smsir does not exist';
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_roles
+    WHERE rolname = 'phase4_smsir_runtime'
+      AND rolsuper = false
+      AND rolcreatedb = false
+      AND rolcreaterole = false
+      AND rolreplication = false
+      AND rolbypassrls = false
+  ) OR NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_roles
+    WHERE rolname = 'phase4_smsir_audit'
+      AND rolsuper = false
+      AND rolcreatedb = false
+      AND rolcreaterole = false
+      AND rolreplication = false
+      AND rolbypassrls = false
+  ) THEN
+    RAISE EXCEPTION 'Expected least-privilege Runtime and Audit roles are absent or elevated';
+  END IF;
+
   IF pg_catalog.to_regclass('phase4_smsir.inbound_suppression_episode') IS NOT NULL THEN
     RAISE EXCEPTION 'Episode table already exists; inspect manually before proceeding';
   END IF;
@@ -268,6 +290,22 @@ REVOKE ALL PRIVILEGES
 REVOKE ALL PRIVILEGES
   ON TABLE phase4_smsir.inbound_suppression_event
   FROM PUBLIC;
+
+REVOKE ALL PRIVILEGES
+  ON TABLE phase4_smsir.inbound_suppression_episode
+  FROM phase4_smsir_runtime;
+
+REVOKE ALL PRIVILEGES
+  ON TABLE phase4_smsir.inbound_suppression_episode
+  FROM phase4_smsir_audit;
+
+REVOKE ALL PRIVILEGES
+  ON TABLE phase4_smsir.inbound_suppression_event
+  FROM phase4_smsir_runtime;
+
+REVOKE ALL PRIVILEGES
+  ON TABLE phase4_smsir.inbound_suppression_event
+  FROM phase4_smsir_audit;
 
 COMMENT ON TABLE phase4_smsir.inbound_suppression_episode IS
   'Design draft only. Business-local unmatched internal STOP episodes. Token is pseudonymous and sensitive; retain_until is data retention only, never STOP expiry.';
