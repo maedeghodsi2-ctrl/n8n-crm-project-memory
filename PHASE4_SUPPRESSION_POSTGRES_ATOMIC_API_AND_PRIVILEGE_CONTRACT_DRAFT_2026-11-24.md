@@ -61,6 +61,44 @@ A minimal in-memory reference test now covers this rule: exact minimized project
 
 Receive ID stays BIGINT end to end. In n8n it is passed as a decimal text value and cast to bigint inside PostgreSQL; never round-trip through JavaScript Number.
 
+### Additional Inbox APIs required by the F8 boundary
+
+Because Runtime must not retain direct Inbox INSERT/UPDATE, the complete future API inventory must also include:
+
+#### claim_inbound_receipt
+
+Replace the current direct SQL claim CTE in workflow uTt310wBfXonVoVc.
+
+- Input: exact Provider/Environment/Receive BIGINT key or a bounded due-work selector, worker label and lease duration.
+- In one transaction: select one eligible row FOR UPDATE SKIP LOCKED; validate current state/lease; generate or assign a fresh claim token; update classified/claimed_by/claim_expires_at/attempt count; return the exact row key plus claim token and expiry.
+- No direct UPDATE grant for Runtime is needed.
+- Claim token must be unguessable and treated as a short-lived capability; it is not an authorization to bypass command/business/consent gates.
+
+#### read_claimed_inbound_receipt
+
+- Input: exact Inbox key and claim token.
+- Return only the minimized allowlist for that still-live claim; reject stale, expired or mismatched claim tokens.
+- Never return raw mobile, message body, provider numeric line, HMAC input, secret or event token.
+
+#### finalize_known_command_receipt
+
+- Used only after the known START/STOP command handler has completed its own separately verified permission/invitation operation.
+- Lock the exact Inbox row; require current live claim token; allow only approved command/result pairs and safe terminal statuses; update processed_at/processing_status and clear the lease atomically.
+- It must not finalize unmatched internal STOP. That path must use record_unmatched_internal_stop so episode, event and Inbox finalization share one transaction.
+
+#### retry_or_release_inbound_claim
+
+- Lock the exact Inbox row and require the current claim token.
+- Move only to approved retryable/blocked terminal states; write a controlled error code; clear or expire the claim fields according to the lease policy.
+- It cannot mark a receipt processed or alter provider/business/command/token identity fields.
+
+**Workflow conversion inventory:**
+- Current Intake pTxJ40js8cVlNUTb: replace direct Inbox INSERT/ON CONFLICT SQL with accept_inbound_receipt.
+- Current Atomic Claim uTt310wBfXonVoVc: replace direct claim CTE UPDATE with claim_inbound_receipt.
+- New Processor must use read_claimed_inbound_receipt, then either record_unmatched_internal_stop or the approved known-command operation followed by finalize_known_command_receipt/retry_or_release_inbound_claim.
+- Existing Processor FBj2RpyGHzu9bnmT is synthetic-only and remains unchanged; do not repurpose it as the operational Processor.
+- Existing direct-SQL versions remain inactive and must be converted before the future restricted Runtime credential is bound.
+
 ### 2.1 Candidate write API: record_unmatched_internal_stop
 
 One function call = one PostgreSQL transaction.
