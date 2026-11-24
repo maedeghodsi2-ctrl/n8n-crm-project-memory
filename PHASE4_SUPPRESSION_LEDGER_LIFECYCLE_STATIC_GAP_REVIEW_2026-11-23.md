@@ -136,6 +136,20 @@ Detailed API/acceptance design: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIV
 
 No live Inbox rows, workflow, database schema or grant was changed.
 
+### F8 — Existing Inbox table-level UPDATE grant can bypass atomic suppression finalization
+
+The newer atomic-API design has a separate enforcement gap. The provisioned `phase4_smsir_runtime` role currently has table-level SELECT/INSERT/UPDATE on `phase4_smsir.inbound_receipt_ledger`. If the Processor later gets a SECURITY DEFINER function that atomically writes the episode, event, read-back and Inbox final status, the same Runtime login could still bypass the function and directly set `processing_status='processed'`.
+
+The current Atomic Claim workflow also performs direct Inbox UPDATE, so simply revoking UPDATE without replacing that path would break the worker. A real release needs either:
+- API-only Intake/Claim/recovery/finalization functions with Runtime EXECUTE and no direct Inbox write privileges; or
+- a transitional column-limited grant for claim operations plus an owner-context trigger/API guard that denies Runtime direct transitions to `processed`.
+
+A column-level UPDATE grant on `processing_status` by itself is not sufficient. The guard must distinguish the non-login function-owner execution context from the Runtime login, and must be proved by actual positive and expected-denial connections. Audit remains read-only and must not be widened.
+
+Detailed proposal: `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`, §7.
+
+**Status:** static privilege-design finding only. No grants, trigger, function or workflow was changed.
+
 ## 4. Required closure evidence before any DDL
 
 1. Owner-approved retention policy: data class, legal/business basis, retention duration, clock start, refresh rule for repeated STOP, hold conditions, and deletion/archive disposition. No duration is proposed by this review.
