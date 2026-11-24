@@ -42,7 +42,7 @@ BEGIN
     RAISE EXCEPTION 'Wrong database: expected crm_state';
   END IF;
 
-  IF pg_catalog.current_user <> 'phase4_smsir_owner' THEN
+  IF current_user <> 'phase4_smsir_owner' THEN
     RAISE EXCEPTION 'Run only under the dedicated phase4_smsir_owner role';
   END IF;
 
@@ -71,7 +71,7 @@ BEGIN
   IF pg_catalog.to_regclass('phase4_smsir.inbound_suppression_event') IS NOT NULL THEN
     RAISE EXCEPTION 'Event table already exists; inspect manually before proceeding';
   END IF;
-END
+END;
 $preflight$;
 
 CREATE TABLE phase4_smsir.inbound_suppression_episode (
@@ -192,10 +192,13 @@ CREATE TABLE phase4_smsir.inbound_suppression_event (
   CHECK (
     (
       event_type = 'provider_stop_observed'
+      AND provider_name IS NOT NULL
       AND provider_name = 'SMS.ir'
+      AND provider_environment IS NOT NULL
       AND provider_environment IN ('sandbox', 'production')
       AND provider_receive_id IS NOT NULL
       AND provider_receive_id > 0
+      AND source_endpoint IS NOT NULL
       AND source_endpoint IN ('latest', 'live', 'archive', 'manual_test')
       AND NULLIF(pg_catalog.btrim(destination_line_reference), '') IS NOT NULL
       AND received_at IS NOT NULL
@@ -222,7 +225,9 @@ CREATE TABLE phase4_smsir.inbound_suppression_event (
       AND destination_line_reference IS NULL
       AND received_at IS NULL
       AND operation_id IS NOT NULL
+      AND previous_status IS NOT NULL
       AND previous_status = 'active'
+      AND resulting_status IS NOT NULL
       AND resulting_status = 'superseded'
       AND NULLIF(pg_catalog.btrim(actor_id), '') IS NOT NULL
       AND NULLIF(pg_catalog.btrim(actor_class), '') IS NOT NULL
@@ -230,7 +235,9 @@ CREATE TABLE phase4_smsir.inbound_suppression_event (
       AND NULLIF(pg_catalog.btrim(evidence_reference), '') IS NOT NULL
       AND NULLIF(pg_catalog.btrim(lifecycle_policy_reference), '') IS NOT NULL
       AND NULLIF(pg_catalog.btrim(hold_evaluation_reference), '') IS NOT NULL
+      AND hold_checked IS NOT NULL
       AND hold_checked = true
+      AND hold_active IS NOT NULL
       AND hold_active = false
       AND effective_at IS NOT NULL
     )
