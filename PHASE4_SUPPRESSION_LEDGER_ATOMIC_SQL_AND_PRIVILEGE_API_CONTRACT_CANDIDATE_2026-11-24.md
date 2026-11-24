@@ -163,7 +163,7 @@ Purpose:
 
 No generic status setter is permitted. The current broad Runtime Inbox UPDATE grant is incompatible with the API-only target and must be revoked only after all direct-SQL workers are converted and tested.
 
-### 4.5a read_installation_business_binding(...)
+### 4.5 read_installation_business_binding(...)
 
 Purpose:
 - Return exactly one immutable, owner-provisioned Business_ID and non-secret binding version, or unavailable.
@@ -171,7 +171,7 @@ Purpose:
 - No Runtime/Resolver/Primary/JIT direct table SELECT; callers use EXECUTE on this narrow read function only.
 - Missing, duplicate, empty, or malformed binding is unavailable and must block any receipt acceptance, HMAC construction or outbound suppression lookup.
 
-### 4.5b read_suppression_audit_view(...)
+### 4.6 read_suppression_audit_view(...)
 
 Purpose:
 - Provide the Audit role a bounded read-only projection (or aggregate query interface) of Episode/Event state.
@@ -179,7 +179,7 @@ Purpose:
 - Do not expose recipient_token, HMAC inputs/secrets, raw/canonical mobile, message text, provider numeric line or customer data.
 - Do not grant Audit direct SELECT on token-bearing Episode/Event base tables; no write or lifecycle function grants.
 
-### 4.5 lookup_internal_stop(...)
+### 4.7 lookup_internal_stop(...)
 
 Purpose:
 - One read-only pre-send decision over every retained HMAC key version required by the approved key-version manifest.
