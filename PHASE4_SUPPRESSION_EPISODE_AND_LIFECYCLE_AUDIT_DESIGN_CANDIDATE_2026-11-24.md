@@ -4,7 +4,7 @@
 **Status:** PROPOSED — NOT OWNER-APPROVED, NOT IMPLEMENTED, NOT EXECUTED  
 **Scope:** Business-local unknown-sender internal STOP suppression, repeated STOP events, explicit reactivation/supersession, and retention/lifecycle evidence.
 
-Inbound route and HMAC handoff contract candidate: `PHASE4_INBOUND_ROUTING_AND_HMAC_HANDOFF_CONTRACT_CANDIDATE_2026-11-24.md`. Atomic implementation contract candidate: `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`. This specifies the function/transaction/privilege boundary only; it is not executable SQL and is not approved for implementation.
+Inbound route/HMAC contract: `PHASE4_INBOUND_ROUTING_AND_HMAC_HANDOFF_CONTRACT_CANDIDATE_2026-11-24.md`. Corrected route-decision contract: `PHASE4_RESOLVER_DECISION_LOGIC_CORRECTION_CANDIDATE_2026-11-24.md`. Primary API/caller matrix: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`. Supplemental lock-order and PG-SE test matrix: `PHASE4_SUPPRESSION_LEDGER_ATOMIC_SQL_AND_PRIVILEGE_API_CONTRACT_CANDIDATE_2026-11-24.md`. The older `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md` is retained as an initial static findings supplement. All are non-executable design candidates.
 
 ## 1. Confirmed conflict in the current physical draft
 
