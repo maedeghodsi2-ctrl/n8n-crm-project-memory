@@ -1,3 +1,13 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0023 — 2026-11-24
+
+- Routing and PII handoff contract candidate: `PHASE4_INBOUND_ROUTING_AND_HMAC_HANDOFF_CONTRACT_CANDIDATE_2026-11-24.md` (15 proposed route tests; not executed).
+- Separate unmatched internal STOP from known-customer consent mutation. Unmatched STOP requires valid Iranian mobile + unique verified destination line + sender not found; customer/consent/permission-source fields remain NULL; only HMAC token/key version and opaque line ref leave Resolver. Ambiguous sender, invalid mobile, or invalid line fail closed. Carrier 11/12 remain separate.
+- F12: Resolver caller allowlist contains only two acceptance workflow IDs; actual parent Intake `pTxJ40js8cVlNUTb` is not included. No execution was attempted. Before any approved test, add only the intended parent and read back caller settings; do not open to all workflows.
+- Cross-links and static review updated. Both current Resolver/Intake have execution progress/manual/error/success data saving disabled; preserve/verify.
+- Next: complete a static red-team check of the 15-case route contract against the exact resolver logic and caller policy; then draft the HMAC node I/O and route branch insertion plan (still no node edits). Keep Crypto v2 credential/runtime, immutable installation Business_ID enforcement, Intake duplicate conflict, Inbox privilege bypass and owner policy gates open. No live DDL, SQL, credentials, workflow edits/execution, provider call, SMS, activation/publication or Phase 1/Stage change.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0022 — 2026-11-24
 
 - Static red-team review of inactive live Intake/Resolver/Processor graphs is recorded in `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md` (F8–F11) and detailed in `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`.
