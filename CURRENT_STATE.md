@@ -1,3 +1,19 @@
+## PHASE 4 — P4-0028 Resolver/Intake R-01..R-25 synthetic reference-model CI pass — 2026-11-24
+
+**Classification:** SYNTHETIC JAVASCRIPT REFERENCE MODEL + GITHUB ACTIONS CI; NO LIVE n8n/POSTGRES MUTATION.
+
+- Added `tests/phase4_resolver_intake_decision_reference_model_v1.js` and `.github/workflows/phase4-resolver-intake-decision-reference-model.yml`.
+- Executed the corrected route acceptance matrix R-01..R-25: **25/25 scenarios, 126 assertions, zero failures**.
+- GitHub Actions run **45329243601**, job **138226118548**, conclusion success; [open run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45329243601).
+- Coverage includes known STOP with permission_verified, genuine not_found vs ambiguous/unique-unverified, invalid mobile/line, missing/malformed HMAC handoff, extra customer/consent fields, immutable Business_ID mismatch, exact Provider duplicate vs changed immutable source projection, carrier 11/12 isolation, unknown command, invalid Receive ID/time, exact BIGINT max/overflow, explicit Resolver caller allowlist, sanitized Resolver output and guarded Intake handoff.
+- Model uses only synthetic Business_ID/line/customer references, token fixture and decimal Receive-ID fixtures. It uses no real phone/mobile, raw message, actual line number, HMAC secret, production credential, provider or customer record. The HMAC operation is not invoked; a synthetic token fixture is used to check routing/shape only.
+- Evidence limits: model pass does not fix the live Resolver/Intake graph; F13/F14/F15/F16 remain open in n8n. It does not invoke Crypto v2, read the real installation binding, compare a PostgreSQL Inbox row, or prove actual provider idempotency/transaction behavior.
+- Reconciled the R-01..R-25 candidate with CI in `PHASE4_RESOLVER_DECISION_LOGIC_CORRECTION_CANDIDATE_2026-11-24.md`; updated the cross-artifact matrix in `PHASE4_CROSS_ARTIFACT_CONSISTENCY_REVIEW_2026-11-24.md`.
+- `TEST_INDEX.md` unchanged: synthetic reference model, not a T-series registration or live integration acceptance.
+- No workflow/node/caller setting/credential was created or modified in n8n. No workflow was executed/activated/published. No database/role/grant/DDL/DML, provider request, SMS/customer send, customer data access, Docker change, migration/cutover, Phase 1 or Stage change occurred.
+
+---
+
 ## PHASE 4 — P4-0027 Episode/Event storage and immutable installation binding PG17 smoke — 2026-11-24
 
 **Classification:** STORAGE DDL DRAFT + DISPOSABLE POSTGRESQL 17 CI; NO OPERATIONAL DATABASE/N8N MUTATION.
