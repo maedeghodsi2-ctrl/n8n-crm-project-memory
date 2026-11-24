@@ -1,3 +1,16 @@
+## PHASE 4 — P4-0023 inbound routing/HMAC handoff and Resolver caller-policy contract — 2026-11-24
+
+**Classification:** DOCS-ONLY DESIGN + LIVE n8n METADATA/CODE READ; NO RUNTIME EXECUTION OR MUTATION.
+
+- Added `PHASE4_INBOUND_ROUTING_AND_HMAC_HANDOFF_CONTRACT_CANDIDATE_2026-11-24.md`, defining separate routes for known-customer internal STOP, unknown-sender internal STOP, ambiguous/invalid input, carrier 11, carrier 12, START and unrecognized commands; defines the privacy-minimized Resolver → HMAC → Intake handoff and 15 proposed route acceptance cases.
+- Confirmed Resolver's unmatched STOP candidate is `stop_unmatched_sender_suppression` only when the sender is not found, destination line is unique/verified and mobile/event are valid. It can supply Business_ID from line registry and opaque destination-line reference, while customer/consent fields remain NULL. Ambiguous sender must not be converted to unmatched.
+- F12: Resolver `KVcYjDlzmSp90ebx` uses caller allowlist `JCFoBa08yPxjsoOF, ISWeJFRH6QF63oHG`; these resolve to the two acceptance workflows. The current Intake parent `pTxJ40js8cVlNUTb` calls the Resolver but is not in that allowlist. Metadata-level policy mismatch only; no execution was run. Before any approved synthetic invocation, review/add only the intended parent ID and read back; do not broaden to all workflows.
+- Cross-linked routing contract from the atomic suppression API contract and episode/lifecycle design candidate; static review now records F12.
+- Preserved current privacy setting evidence: both Resolver and Intake have progress/manual/error/success execution-data saving disabled in metadata. No real or synthetic execution was run.
+- No n8n workflow/node/setting/caller allowlist/credential was changed; no HMAC was invoked; no database/role/grant/provider/customer state changed. `TEST_INDEX.md` unchanged; no Phase 1/Stage modifications.
+
+---
+
 ## PHASE 4 — P4-0022 inbound Processor/Resolver red-team review — 2026-11-24
 
 **Classification:** LIVE n8n WORKFLOW METADATA + STORED NODE SQL/CODE READ; DOCS-ONLY FINDINGS; NO WORKFLOW EXECUTION OR MUTATION.
