@@ -1,3 +1,14 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0025 — 2026-11-24
+
+- HMAC node/I-O + Caller allowlist change plan: `PHASE4_HMAC_NODE_IO_AND_CALLER_ALLOWLIST_CHANGE_PLAN_2026-11-24.md`. It reuses Crypto v2 node parameters from the inactive harness but no Crypto credential exists yet (fresh `list_credentials(type=crypto)` returned 0).
+- HMAC runs only inside Resolver for exact unmatched internal STOP after valid canonicalization, unique verified line, and genuine not-found sender; only token+key_version leave the child after a sanitizer. Do not HMAC START, known-customer STOP, ambiguous/unverified sender, 11/12 or unrecognized commands. HMAC domain version v1 remains separate from key version.
+- Caller policy fix is only a future minimal allowlist addition of parent `pTxJ40js8cVlNUTb` to existing two callers; no wildcard/all-workflow policy. No change made.
+- F14: carrier 11 is not implemented end-to-end as provider-global suppression; mapped 11 reaches generic Contact consent mutation, unmapped 11 becomes blocked. Carrier 12 remains blocked. Wait for written provider semantics and a dedicated provider/operator design.
+- F15: invalid/out-of-range Receive ID or missing/invalid timestamp is silently filtered in Intake before Inbox. Continue to reject, but add sanitized counters or explicitly decide intentional drop/monitoring behavior; test int64 boundaries.
+- Next: prepare a corrected Resolver decision logic contract for F13/F14 and a test fixture matrix; then synthetic Crypto credential/runtime can be done once the owner has created the documented test credential. Preserve execution-data-save=none. Keep F8–F15, immutable installation Business_ID, Intake conflict, key/retention/lifecycle, PG auth, and actual integration gates open. No DDL, workflow edits/exec, credential changes, provider calls, SMS, activation/publication, or Phase 1/Stage changes. TEST_INDEX unchanged.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0024 — 2026-11-24
 
 - F13: Resolver computes `permission_verified` but known STOP route checks `verified_identity` (unique row + required IDs), not `permission_verified`. Synthetic Processor also mutates contact consent for `stop_internal_opt_out` without rechecking `Verified`/`Verification_Status`.
