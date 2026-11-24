@@ -190,9 +190,11 @@ BEGIN
   IF has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'INSERT')
      OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'UPDATE')
      OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'DELETE')
+     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'TRUNCATE')
      OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_event', 'INSERT')
      OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_event', 'UPDATE')
-     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_event', 'DELETE') THEN
+     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_event', 'DELETE')
+     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_event', 'TRUNCATE') THEN
     RAISE EXCEPTION 'runtime_direct_dml_privilege_unexpectedly_present';
   END IF;
 
@@ -219,6 +221,20 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
   END;
+
+  BEGIN
+    EXECUTE 'TRUNCATE TABLE phase4_smsir.inbound_suppression_episode';
+    RAISE EXCEPTION 'runtime_direct_episode_truncate_unexpectedly_succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  BEGIN
+    EXECUTE 'TRUNCATE TABLE phase4_smsir.inbound_suppression_event';
+    RAISE EXCEPTION 'runtime_direct_event_truncate_unexpectedly_succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
 END
 $runtime_deny_test$;
 ROLLBACK;
@@ -231,14 +247,41 @@ DO $audit_deny_test$
 BEGIN
   IF has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'SELECT')
      OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'INSERT')
+     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'UPDATE')
+     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'DELETE')
+     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'TRUNCATE')
      OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_event', 'SELECT')
-     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_event', 'INSERT') THEN
+     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_event', 'INSERT')
+     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_event', 'UPDATE')
+     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_event', 'DELETE')
+     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_event', 'TRUNCATE') THEN
     RAISE EXCEPTION 'audit_base_table_privilege_unexpectedly_present';
   END IF;
 
   BEGIN
     PERFORM count(*) FROM phase4_smsir.inbound_suppression_event;
     RAISE EXCEPTION 'audit_direct_select_unexpectedly_succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  BEGIN
+    UPDATE phase4_smsir.inbound_suppression_episode SET status = 'superseded';
+    RAISE EXCEPTION 'audit_direct_update_unexpectedly_succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  BEGIN
+    DELETE FROM phase4_smsir.inbound_suppression_event;
+    RAISE EXCEPTION 'audit_direct_delete_unexpectedly_succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  BEGIN
+    EXECUTE 'TRUNCATE TABLE phase4_smsir.inbound_suppression_event';
+    RAISE EXCEPTION 'audit_direct_event_truncate_unexpectedly_succeeded';
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
   END;
