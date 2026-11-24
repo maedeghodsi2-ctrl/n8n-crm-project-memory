@@ -130,7 +130,7 @@ Therefore an exact replay and a reused provider Receive ID with changed command,
 
 Return only safe changed-field names, never incoming values, raw mobile/message, HMAC input/token or secret. Any durable conflict journal needs separate privacy/retention review; do not silently persist raw or hashed full provider payloads. Keep Receive ID as exact BIGINT/decimal text, never JavaScript Number.
 
-The synthetic reference model now covers SE-16: exact replay, changed line reference conflict, immutable original receipt, PostgreSQL BIGINT max preservation, Number/overflow rejection and unapproved PII-field rejection. Latest GitHub Actions run **45326032272**, job **138215743458**, passed **16/16 scenarios and 62 assertions**. This is model-only evidence, not an actual PostgreSQL function/integration test.
+The synthetic reference model covers SE-16: exact replay, changed line reference conflict, immutable original receipt, PostgreSQL BIGINT max preservation, Number/overflow rejection and unapproved PII-field rejection. A follow-up clarified that replay comparison excludes mutable processing/claim state and uses immutable ingress fields only. Latest GitHub Actions run **45326275260**, job **138216510741**, passed **16/16 scenarios and 63 assertions**. Earlier 16/62 run 45326032272 was superseded by this refinement. This is model-only evidence, not an actual PostgreSQL function/integration test.
 
 Detailed API/acceptance design: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`; model evidence: `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`.
 
