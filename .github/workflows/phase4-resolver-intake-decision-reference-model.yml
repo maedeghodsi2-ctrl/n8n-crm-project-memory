@@ -1,0 +1,32 @@
+name: Phase 4 Resolver and Intake Decision Reference Model (No I/O)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/phase4-resolver-intake-decision-reference-model.yml"
+      - "tests/phase4_resolver_intake_decision_reference_model_v1.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase4-resolver-intake-decision-reference-model-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic-resolver-intake-decision-model:
+    name: Resolver and Intake R-01..R-25 assertions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout canonical repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run synthetic Resolver and Intake decision model
+        run: node tests/phase4_resolver_intake_decision_reference_model_v1.js
