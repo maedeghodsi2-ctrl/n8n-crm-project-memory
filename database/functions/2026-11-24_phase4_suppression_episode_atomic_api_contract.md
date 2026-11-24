@@ -1,4 +1,8 @@
-# Phase 4 — Atomic suppression episode/event API contract candidate — 2026-11-24
+# Phase 4 — Atomic suppression episode/event API contract candidate — 2026-11-24 (initial findings; superseded as canonical API contract)
+
+**Document state:** INITIAL STATIC CONTRACT / SUPPLEMENTAL FINDINGS. For the current consolidated API signature matrix, live workflow-to-API conversion map, and Runtime/Audit security boundary, use `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`. For the harmonized Inbox-first lock order and the PG-SE-01..PG-SE-20 database acceptance matrix, use `PHASE4_SUPPRESSION_LEDGER_ATOMIC_SQL_AND_PRIVILEGE_API_CONTRACT_CANDIDATE_2026-11-24.md`. Those two newer documents supersede this file as the implementation-contract references. This file remains a read-only evidence supplement for the initial Resolver/Intake/Processor review; do not derive SQL signatures or grant changes from this initial draft.
+
+
 
 **Classification:** DESIGN CONTRACT ONLY — NOT OWNER-APPROVED, NOT SQL, NOT EXECUTED.  
 **Target:** PostgreSQL 17, schema `phase4_smsir`.  
@@ -165,7 +169,7 @@ Therefore do not add unmatched STOP behavior by extending the present customer/c
 
 The workflow remains inactive and synthetic-only; this was a metadata/query inspection, not an execution. No workflow edits or database writes were made.
 
-## 4. Intake ingress: exact idempotency and immutable installation scope
+## 5. Intake ingress: exact idempotency and immutable installation scope
 
 The currently stored Intake SQL uses `ON CONFLICT ... DO NOTHING` and returns only `inserted` or `duplicate`. It also inserts `business_id` directly from the upstream resolver result (`$9::text`). A separate resolver reads the business line registry from an n8n Data Table and returns the matched row's Business_ID. This is not yet the same thing as an immutable installation Business_ID guard.
 
@@ -211,7 +215,7 @@ This closes only the storage-shape/parser/selected-privilege smoke. The live ope
 
 No raw message or mobile should be added to solve either issue. The conflict diagnostic schema and provider guarantees must be reviewed before implementation. Neither requirement is closed by the synthetic SE-15 model or the 39/39 business-scope reference model alone.
 
-## 5. Atomic lock order and concurrency invariants
+## 6. Initial lock-order findings (superseded by consolidated contract)
 
 One consistent lock order is required across the STOP processor and lifecycle API:
 
@@ -225,7 +229,7 @@ One consistent lock order is required across the STOP processor and lifecycle AP
 
 The current reference model's SE-05 is not proof of these PostgreSQL semantics. Required database tests must use independent concurrent sessions/transactions against a disposable PostgreSQL 17 instance, force interleavings, and read back both active count and event/episode linkage after commit.
 
-## 6. Lifecycle API and journal integrity
+## 7. Lifecycle API and journal integrity
 
 Candidate API: `phase4_smsir.transition_suppression_episode(...)`.
 
@@ -237,7 +241,7 @@ Required behavior:
 - Do not accept timestamp-only transitions. `retain_until` never triggers a state transition.
 - There is no general Runtime function to reactivate an arbitrary episode or write a caller-selected status. The exact allowed transition(s), actor classes, evidence source, and final status names are owner decisions still open.
 
-## 7. Least-privilege boundary
+## 8. Initial least-privilege findings (superseded by consolidated contract)
 
 ### Runtime role
 
@@ -271,7 +275,7 @@ Do not treat a column-level UPDATE grant on `processing_status` alone as suffici
 
 A future purge path must be a separate owner-authorized operation, check approved retention and legal/business holds, append a purge/audit record, and delete only eligible records in a deterministic transaction. Neither Runtime nor Audit gets purge permissions. This contract does not define retention duration or deletion timing.
 
-## 8. Required PostgreSQL 17 integration test plan (not yet implemented)
+## 9. Initial PostgreSQL 17 integration test plan
 
 After owner policy decisions and a separate isolated PostgreSQL test database exist:
 
@@ -333,7 +337,7 @@ This closes only the storage/index/selected base-table privilege smoke. It does 
 
 The in-memory reference model separately passed **16/16 scenarios / 63 assertions** on run 45326275260 and was rerun unchanged at 45327626488. These are separate evidence layers; do not combine counts.
 
-## 9. Unresolved gates — do not assume
+## 10. Unresolved gates — do not assume
 
 1. Owner-approved retention basis, duration, start clock, repeated STOP refresh rule, legal/business holds, archive and deletion.
 2. Exact reactivation/supersession evidence sources and authorized actor classes; status vocabulary.
@@ -346,7 +350,7 @@ The in-memory reference model separately passed **16/16 scenarios / 63 assertion
 
 Until those gates close, do not apply either existing Phase 4 draft SQL file, create the new episode/event objects, grant Runtime access to them, rebind Intake/Claim/Processor, or activate/publish any workflow.
 
-## 10. Non-actions
+## 11. Non-actions
 
 - No SQL migration or function was created/executed against any database.
 - No n8n workflow, node or credential was changed, bound, activated, published or executed.
