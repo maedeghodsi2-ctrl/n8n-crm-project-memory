@@ -1,3 +1,15 @@
+## PHASE 4 — P4-0024 STOP-route verified identity check red-team finding — 2026-11-24
+
+**Classification:** LIVE INACTIVE WORKFLOW CODE REVIEW; DOCS-ONLY; NO EDIT/EXECUTION.
+
+- Static comparison of Resolver `Resolve Unique Inbound Sender Contact` and `Evaluate Inbound Command Eligibility` found that `permission_verified` is calculated from `Verified=true` and `Verification_Status='verified'`, but the STOP branch instead checks `verified_identity`, which only reflects exactly one row and non-empty Business_ID/Customer_ID/Recipient_Reference.
+- The inactive synthetic Processor's STOP mutation branch independently checks only exactly one matching Contact permission row; it does not re-check `Verified`/`Verification_Status` before setting Consent_Status/Opt_Out/Suppressed.
+- F13 recorded: uniquely matched but unverified mapping can be misrouted as a known-customer STOP and mutated. Revised contract requires verified mapping for the known-customer branch; a unique-but-unverified mapping is blocked/review with no CRM mutation and no automatic unmatched episode until owner policy defines the edge; a genuinely not-found sender on a unique verified line remains the unmatched suppression case.
+- Added ROUTE-03b to `PHASE4_INBOUND_ROUTING_AND_HMAC_HANDOFF_CONTRACT_CANDIDATE_2026-11-24.md` and F13 to the lifecycle static gap review.
+- This was a read-only code review; no SQL, data, workflows, credentials, provider, customer, or Phase 1/Stage resource changed. All relevant workflows remain inactive; no tests run or added to `TEST_INDEX.md`.
+
+---
+
 ## PHASE 4 — P4-0023 inbound routing/HMAC handoff and Resolver caller-policy contract — 2026-11-24
 
 **Classification:** DOCS-ONLY DESIGN + LIVE n8n METADATA/CODE READ; NO RUNTIME EXECUTION OR MUTATION.
