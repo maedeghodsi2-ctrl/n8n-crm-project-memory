@@ -1,0 +1,123 @@
+name: Phase 4 Atomic Suppression API PostgreSQL 17 Prototype (Disposable Only)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/phase4-suppression-atomic-api-pg17-prototype.yml"
+      - "database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql"
+      - "database/tests/fixtures/2026-11-24_phase4_inbox_minimal_schema_ci.sql"
+      - "database/tests/fixtures/2026-11-24_phase4_suppression_atomic_api_ci_prototype.sql"
+      - "database/tests/2026-11-24_phase4_suppression_record_unmatched_stop_ci_smoke.sql"
+      - "database/tests/2026-11-24_phase4_suppression_atomic_api_ci_concurrency.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase4-suppression-atomic-api-pg17-prototype-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  disposable-atomic-stop-api-prototype:
+    name: Prove Inbox/Episode/Event transaction boundary on disposable PostgreSQL 17
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: phase4-ci-only-password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout canonical repository
+        uses: actions/checkout@v4
+
+      - name: Create disposable database and least-privilege roles
+        shell: bash
+        run: |
+          set -euo pipefail
+          PG_CONTAINER="$(docker ps --filter "ancestor=postgres:17" --format '{{.ID}}' | head -n 1)"
+          test -n "$PG_CONTAINER"
+          docker exec "$PG_CONTAINER" psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 -c "CREATE ROLE phase4_smsir_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;"
+          docker exec "$PG_CONTAINER" psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 -c "CREATE ROLE phase4_smsir_runtime NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;"
+          docker exec "$PG_CONTAINER" psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 -c "CREATE ROLE phase4_smsir_audit NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;"
+          docker exec "$PG_CONTAINER" psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 -c "CREATE DATABASE crm_state;"
+          docker exec "$PG_CONTAINER" psql -U postgres -d crm_state -X -v ON_ERROR_STOP=1 -c "CREATE SCHEMA phase4_smsir AUTHORIZATION phase4_smsir_owner;"
+
+      - name: Create minimal disposable Inbox fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          PG_CONTAINER="$(docker ps --filter "ancestor=postgres:17" --format '{{.ID}}' | head -n 1)"
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d crm_state -X -v ON_ERROR_STOP=1 < database/tests/fixtures/2026-11-24_phase4_inbox_minimal_schema_ci.sql
+
+      - name: Apply storage draft only in ephemeral PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          PG_CONTAINER="$(docker ps --filter "ancestor=postgres:17" --format '{{.ID}}' | head -n 1)"
+          {
+            printf "SET phase4.allow_ephemeral_schema_smoke = 'yes';\n"
+            printf 'SET ROLE phase4_smsir_owner;\n'
+            cat database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql
+          } | docker exec -i "$PG_CONTAINER" psql -U postgres -d crm_state -X -v ON_ERROR_STOP=1
+
+      - name: Install CI-only atomic SECURITY DEFINER prototype
+        shell: bash
+        run: |
+          set -euo pipefail
+          PG_CONTAINER="$(docker ps --filter "ancestor=postgres:17" --format '{{.ID}}' | head -n 1)"
+          {
+            printf "SET phase4.allow_ephemeral_schema_smoke = 'yes';\n"
+            printf 'SET ROLE phase4_smsir_owner;\n'
+            cat database/tests/fixtures/2026-11-24_phase4_suppression_atomic_api_ci_prototype.sql
+          } | docker exec -i "$PG_CONTAINER" psql -U postgres -d crm_state -X -v ON_ERROR_STOP=1
+
+      - name: Test API atomicity, exact replay, failure rollback and privilege denials
+        shell: bash
+        run: |
+          set -euo pipefail
+          PG_CONTAINER="$(docker ps --filter "ancestor=postgres:17" --format '{{.ID}}' | head -n 1)"
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d crm_state -X -v ON_ERROR_STOP=1 < database/tests/2026-11-24_phase4_suppression_record_unmatched_stop_ci_smoke.sql
+
+      - name: Test two-session same-key suppression transaction serialization
+        shell: bash
+        run: |
+          set -euo pipefail
+          PG_CONTAINER="$(docker ps --filter "ancestor=postgres:17" --format '{{.ID}}' | head -n 1)"
+          bash database/tests/2026-11-24_phase4_suppression_atomic_api_ci_concurrency.sh "$PG_CONTAINER"
+
+      - name: Final residual fixture verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          PG_CONTAINER="$(docker ps --filter "ancestor=postgres:17" --format '{{.ID}}' | head -n 1)"
+          RESIDUAL="$(docker exec "$PG_CONTAINER" psql -U postgres -d crm_state -X -A -t -c "
+          SELECT
+            (SELECT count(*) FROM phase4_smsir.installation_binding)::text || '|' ||
+            (SELECT count(*) FROM phase4_smsir.ci_retention_context)::text || '|' ||
+            (SELECT count(*) FROM phase4_smsir.inbound_receipt_ledger)::text || '|' ||
+            (SELECT count(*) FROM phase4_smsir.inbound_suppression_episode)::text || '|' ||
+            (SELECT count(*) FROM phase4_smsir.inbound_suppression_event)::text;
+          ")"
+          if [[ "$RESIDUAL" != "0|0|0|0|0" ]]; then
+            echo "final disposable fixture cleanup failed: $RESIDUAL" >&2
+            exit 1
+          fi
+          echo "FINAL_DISPOSABLE_RESIDUAL_ROWS=$RESIDUAL"
+
+      - name: Stop disposable PostgreSQL service
+        if: always()
+        shell: bash
+        run: |
+          PG_CONTAINER="$(docker ps --filter "ancestor=postgres:17" --format '{{.ID}}' | head -n 1)"
+          if [[ -n "$PG_CONTAINER" ]]; then docker stop "$PG_CONTAINER"; fi
