@@ -14,6 +14,8 @@ Related canonical artifacts:
 - `PHASE4_AUDIT_ROLE_READONLY_WORKFLOW_COMPATIBILITY_2026-11-23.md`
 - `database/schemas/2026-11-21_phase4_inbound_suppression_ledger_draft.sql`
 - `database/migrations/2026-11-21_phase4_inbox_hmac_token_columns_draft.sql`
+- `database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql`
+- `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`
 
 ## 1. Verified integration facts that constrain this design
 
@@ -112,9 +114,7 @@ phase4_smsir.process_internal_stop(
   p_provider_environment text,
   p_provider_receive_id bigint,
   p_worker_id text,
-  p_claim_token text,
-  p_key_version text,
-  p_recipient_token text
+  p_claim_token text
 ) RETURNS jsonb
 ```
 
@@ -123,9 +123,9 @@ The function must read authoritative source fields from the claimed Inbox row ra
 ### Required transaction sequence
 
 1. **Lock the Inbox receipt:** select the exact provider/environment/receive BIGINT key `FOR UPDATE`; validate its command is the internal STOP code; validate that claim token, claimed_by and claim expiry match the calling worker and are still valid.
-2. **Validate installation scope:** read Business_ID from the Inbox receipt and compare it against an owner-controlled, immutable installation binding stored inside the trusted DB boundary. The caller must not be able to supply or override the expected Business_ID. This immutable DB binding is not yet evidenced as deployed; its design/creation is a release prerequisite.
+2. **Validate installation scope:** read Business_ID from the Inbox receipt and compare it against the one owner-provisioned immutable row in `phase4_smsir.installation_binding`. The expected ID is never a function argument or caller-selected value. Missing/ambiguous binding or mismatch fails closed.
 3. **Validate privacy/provenance preconditions:** require nonblank opaque destination-line reference, correct source endpoint/environment, valid internal STOP row shape, and NULL customer/sender/consent/permission-source references. Do not infer a customer identity from the unknown sender.
-4. **Validate the HMAC handoff:** require a valid lowercase 64-hex token and an approved key version. The canonicalizer and Crypto v2 runtime are separate upstream gates; SQL does not re-create HMAC or accept raw mobile.
+4. **Validate the HMAC handoff:** read `suppression_scope`, `recipient_token` and `key_version` from that exact locked Inbox row. Require internal_stop, an approved key version and lowercase 64-hex token. The function signature does not accept the token or Business_ID as caller arguments and returns neither. Canonicalization and Crypto v2 runtime happen in the trusted Resolver upstream and remain separate open gates. SQL does not re-create HMAC or accept raw mobile.
 5. **Serialize exact Provider-event idempotency:** acquire a transaction-scoped lock for the provider/environment/receive tuple. Check an existing journal event for that exact source identity. Exact semantic replay is a no-op. Same provider tuple with a changed logical key, source endpoint, received timestamp or opaque line reference is a conflict and fails closed.
 6. **Serialize the logical suppression key:** acquire a transaction-scoped advisory lock over business/scope/channel/key-version/token. Hash collisions may cause extra serialization only; the partial unique index remains the authoritative uniqueness guard.
 7. **Create or observe the active episode:** lock any matching active episode. If none exists, create a new surrogate episode. If one exists, keep its `suppression_id`, original `effective_at`, first-event and first-provenance fields unchanged; update only expressly approved last-observation/retention projection fields. The exact repeated-STOP retention refresh behavior remains an owner-policy choice; the function must not invent it.
@@ -188,7 +188,9 @@ The unique verified business-line Data Table record is useful source validation,
 - re-check the same scope inside the Processor function as defense in depth;
 - prevent direct Runtime INSERT from bypassing this check, either by moving Intake to a narrowly scoped SECURITY DEFINER `accept_inbound_receipt` function or by a database trigger/constraint whose trusted expected ID cannot be changed by Runtime.
 
-The existing table-level Runtime INSERT privilege means a resolver-side comparison alone is not a database enforcement boundary. The configured immutable installation identifier and its administrative update/rotation policy are not yet evidenced as deployed.
+The existing table-level Runtime INSERT privilege means a resolver-side comparison alone is not a database enforcement boundary. A storage-only DDL candidate now defines `phase4_smsir.installation_binding` with a singleton key, non-empty Business_ID/version/evidence/provisioned-by fields, and UPDATE/DELETE/TRUNCATE mutation guards. The DDL deliberately inserts no real Business_ID. Disposable PostgreSQL 17 CI run 45328255629 (job 138222948846) successfully applied the draft, inserted only a synthetic binding inside a rollback-only transaction, verified the mutation guards, denied direct Runtime/Audit access, and ended with zero residual binding rows. Evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+
+This closes only the storage-shape/parser/selected-privilege smoke. The live operational database still has no verified installation-binding row; no `read_installation_business_binding()` function or live Resolver/Intake/Processor/Primary/JIT check is implemented; the owner provisioning/update policy is not approved. F10 remains OPEN.
 
 No raw message or mobile should be added to solve either issue. The conflict diagnostic schema and provider guarantees must be reviewed before implementation. Neither requirement is closed by the synthetic SE-15 model or the 39/39 business-scope reference model alone.
 
@@ -274,6 +276,18 @@ After owner policy decisions and a separate isolated PostgreSQL test database ex
 The CI should create/discard a disposable Postgres 17 cluster or database, use independent connections for concurrency tests, and never connect to `crm_state`, n8n operational SQLite, SMS.ir, or a customer line. Fixture cleanup must be verified.
 
 ### Disposable PostgreSQL 17 storage/index/privilege smoke — bounded evidence only
+
+The storage-only draft was applied and tested in ephemeral PostgreSQL 17, not the operational database:
+- Run **45328255629**, job **138222948846**, success.
+- Applied the candidate installation_binding, Episode and Event tables/indexes/guard in a disposable crm_state/phase4_smsir schema.
+- Verified synthetic singleton binding insert/read, UPDATE/DELETE/TRUNCATE rejection, Runtime/Audit base-table access denial, one-active partial unique invariant, preserved superseded history/new active episode, Provider event uniqueness, lifecycle event CHECK, retention tuple CHECK, BIGINT max and overflow.
+- Two actual psql sessions raced for the same logical active key; one inserted and held the transaction, the second was rejected by `inbound_suppression_episode_one_active_uq`. Final state was one row/one active; test fixture was then deleted.
+- Final readback after rollback/cleanup: `residual_installation_binding_rows=0`, `residual_episode_rows=0`, `residual_event_rows=0`.
+- Evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+
+**Scope limit:** no atomic SECURITY DEFINER API function exists yet; no end-to-end Inbox/Episode/Event transaction, advisory-lock processor behavior, lifecycle-vs-STOP race, actual Runtime/Audit n8n authentication, real Business_ID binding, HMAC runtime or production role grants were tested. This is not migration approval and does not close F8/F10/F11/F12.
+
+
 
 A separate GitHub Actions workflow applied the current storage-only DDL to an ephemeral PostgreSQL 17 service container. This did not connect to operational `crm_state`.
 
