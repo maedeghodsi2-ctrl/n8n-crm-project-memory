@@ -1,0 +1,239 @@
+# Phase 4 — Atomic suppression episode/event API contract candidate — 2026-11-24
+
+**Classification:** DESIGN CONTRACT ONLY — NOT OWNER-APPROVED, NOT SQL, NOT EXECUTED.  
+**Target:** PostgreSQL 17, schema `phase4_smsir`.  
+**Purpose:** Convert the episode/event candidate into an atomic and least-privilege contract before any DDL or live workflow wiring.
+
+Related canonical artifacts:
+- `PHASE4_SUPPRESSION_EPISODE_AND_LIFECYCLE_AUDIT_DESIGN_CANDIDATE_2026-11-24.md`
+- `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`
+- `PHASE4_POSTGRES_LEAST_PRIVILEGE_ROLES_PROVISIONING_2026-11-23.md`
+- `PHASE4_AUDIT_ROLE_READONLY_WORKFLOW_COMPATIBILITY_2026-11-23.md`
+- `database/schemas/2026-11-21_phase4_inbound_suppression_ledger_draft.sql`
+- `database/migrations/2026-11-21_phase4_inbox_hmac_token_columns_draft.sql`
+
+## 1. Verified integration facts that constrain this design
+
+The live schema/workflow evidence recorded on 2026-11-21 and 2026-11-23 establishes:
+
+- Existing Inbox table: `phase4_smsir.inbound_receipt_ledger`.
+- Provider idempotency primary key: `(provider_name TEXT, provider_environment TEXT, provider_receive_id BIGINT)`.
+- Relevant columns include `source_endpoint TEXT`, `received_at TIMESTAMPTZ`, `destination_line_reference TEXT`, `command_code TEXT`, `processing_status TEXT`, `business_id TEXT`, claim fields, and customer/consent references.
+- Current allowed Inbox statuses include `received`, `classified`, `processed`, `blocked`, `failed_retryable`, and `failed_terminal`.
+- Current Atomic Claim SQL locks the receipt with `FOR UPDATE SKIP LOCKED` and issues a claim token, worker ID and expiry.
+- Current Intake SQL uses `ON CONFLICT (provider_name,provider_environment,provider_receive_id) DO NOTHING`.
+- The suppression-token columns `suppression_scope`, `recipient_token`, and `key_version` are still only in an unapplied migration draft.
+- The suppression ledger does not exist in the live database according to the latest recorded read-only schema audit.
+- The provisioned `phase4_smsir_runtime` role currently has direct Inbox SELECT/INSERT/UPDATE only; the `phase4_smsir_audit` role has Inbox SELECT only. Both remain NOLOGIN/passwordless in the latest recorded evidence. Their grants do not extend to a not-yet-created suppression ledger.
+
+**Type rule:** `provider_receive_id` must remain PostgreSQL `BIGINT` end-to-end. Do not coerce it through JavaScript Number/string formatting or silently change the schema type. n8n parameters and read-back must preserve its exact decimal integer value.
+
+These are read-only recorded facts, not a new live database read in this design step.
+
+## 2. Candidate data model contract
+
+This section specifies logical requirements, not executable DDL.
+
+### 2.1 Episode projection
+
+Candidate object: `phase4_smsir.inbound_suppression_episodes`.
+
+Required attributes:
+
+| Attribute | Type intent | Rule |
+|---|---|---|
+| `suppression_id` | UUID | Surrogate primary key; one row per lifecycle episode |
+| `business_id` | TEXT | Exact immutable installation scope, not caller-selected |
+| `suppression_scope` | TEXT | V1 fixed to `internal_stop` |
+| `channel` | TEXT | V1 fixed to `sms` |
+| `key_version` | TEXT | Required HMAC key version |
+| `recipient_token` | TEXT | Lowercase 64-hex HMAC-SHA256 only; never raw/canonical phone |
+| `status` | TEXT | At minimum `active` and an explicitly authorized non-active transition; final vocabulary awaits owner decision |
+| `effective_at` | TIMESTAMPTZ | Trusted database receipt time for the episode; not a caller clock |
+| `retain_until` | TIMESTAMPTZ | Data-retention deadline only; cannot turn an active STOP into clear |
+| `retention_policy_id/version` | opaque reference(s) | Identifies the exact approved policy used for the deadline |
+| `first_event_id / last_event_id` | UUID references | Provenance/read-back pointers |
+| `created_at / updated_at` | TIMESTAMPTZ | Database-generated audit timestamps |
+
+Uniqueness rule: a partial unique index must enforce at most one `active` episode for the exact tuple `(business_id, suppression_scope, channel, key_version, recipient_token)`. Historical non-active episodes remain addressable by `suppression_id`; a later STOP after a separately authorized transition inserts a new episode rather than changing the prior one back to active.
+
+Do not retain the old composite logical key as the episode primary key. Do not implement a generic upsert that can set `status='active'` on a historical row.
+
+### 2.2 Append-only event journal
+
+Candidate object: `phase4_smsir.inbound_suppression_events`.
+
+Every event has a surrogate UUID, a foreign key to its episode, event type, trusted DB event time, and opaque provenance references. Event types must distinguish at least:
+- `provider_stop_observed` — a specific Provider STOP observation;
+- `lifecycle_transition` — an authenticated, evidence-backed state transition;
+- an independently reviewed retention/purge event, only if the owner-approved retention design requires one.
+
+For a provider STOP observation, retain the exact source identity fields with the types already used by Inbox:
+- `provider_name TEXT`;
+- `provider_environment TEXT`;
+- `provider_receive_id BIGINT`;
+- `source_endpoint TEXT`;
+- `received_at TIMESTAMPTZ`;
+- `destination_line_reference TEXT` as the opaque line reference.
+
+A partial unique index must enforce one `provider_stop_observed` event per `(provider_name, provider_environment, provider_receive_id)`. Provider event identifiers must not be treated as globally unique across providers/environments, and no string/float coercion is permitted.
+
+For lifecycle events, store a unique `operation_id UUID` and the actor/evidence/policy/hold references necessary to explain the transition. Reusing an operation ID with a changed semantic fingerprint must return conflict/unavailable, never a successful replay.
+
+The journal must not store raw mobile, canonical mobile, sender phone, provider line number, message text, raw webhook payload, HMAC secret, or HMAC input. The token belongs only in the episode projection; event rows refer to the episode UUID.
+
+The ordinary Runtime and Audit roles must have no UPDATE/DELETE/TRUNCATE privilege on the journal. An eventual retention purge is a separate, audited, owner-authorized path, not a general-purpose event mutation permission. Foreign keys should not silently cascade-delete retained event history.
+
+## 3. Required atomic Runtime API
+
+n8n must call a single PostgreSQL function for the internal STOP processing unit. It must not split episode creation, event append, read-back and Inbox finalization across independent Postgres nodes and assume they share a transaction.
+
+Candidate signature (illustrative only; exact types/signature require review):
+
+```sql
+phase4_smsir.process_internal_stop(
+  p_provider_name text,
+  p_provider_environment text,
+  p_provider_receive_id bigint,
+  p_worker_id text,
+  p_claim_token text,
+  p_key_version text,
+  p_recipient_token text
+) RETURNS jsonb
+```
+
+The function must read authoritative source fields from the claimed Inbox row rather than accepting mutable provenance values from n8n as arguments. It must validate the exact row and the active claim tuple before processing.
+
+### Required transaction sequence
+
+1. **Lock the Inbox receipt:** select the exact provider/environment/receive BIGINT key `FOR UPDATE`; validate its command is the internal STOP code; validate that claim token, claimed_by and claim expiry match the calling worker and are still valid.
+2. **Validate installation scope:** read Business_ID from the Inbox receipt and compare it against an owner-controlled, immutable installation binding stored inside the trusted DB boundary. The caller must not be able to supply or override the expected Business_ID. This immutable DB binding is not yet evidenced as deployed; its design/creation is a release prerequisite.
+3. **Validate privacy/provenance preconditions:** require nonblank opaque destination-line reference, correct source endpoint/environment, valid internal STOP row shape, and NULL customer/sender/consent/permission-source references. Do not infer a customer identity from the unknown sender.
+4. **Validate the HMAC handoff:** require a valid lowercase 64-hex token and an approved key version. The canonicalizer and Crypto v2 runtime are separate upstream gates; SQL does not re-create HMAC or accept raw mobile.
+5. **Serialize exact Provider-event idempotency:** acquire a transaction-scoped lock for the provider/environment/receive tuple. Check an existing journal event for that exact source identity. Exact semantic replay is a no-op. Same provider tuple with a changed logical key, source endpoint, received timestamp or opaque line reference is a conflict and fails closed.
+6. **Serialize the logical suppression key:** acquire a transaction-scoped advisory lock over business/scope/channel/key-version/token. Hash collisions may cause extra serialization only; the partial unique index remains the authoritative uniqueness guard.
+7. **Create or observe the active episode:** lock any matching active episode. If none exists, create a new surrogate episode. If one exists, keep its `suppression_id`, original `effective_at`, first-event and first-provenance fields unchanged; update only expressly approved last-observation/retention projection fields. The exact repeated-STOP retention refresh behavior remains an owner-policy choice; the function must not invent it.
+8. **Append the provider event:** insert one immutable event linked to the episode. A new Receive ID while an episode is active creates an additional event observation, not another active episode.
+9. **Read-back assertions:** verify exactly one active episode for that exact logical key and exactly one journal event for the Provider identity. Verify the event points to the intended episode and the projected first/last provenance is consistent.
+10. **Finalize the Inbox receipt last:** only after all previous writes and read-back assertions succeed may the function transition the claimed Inbox row to its approved terminal processing status and clear the claim fields. The exact Inbox status mapping must be reviewed against the current state machine.
+11. **Return a safe result:** return typed outcome, opaque episode/event UUIDs, and non-sensitive state. Never return token, HMAC input, raw/canonical mobile, provider payload or secret.
+
+All steps 1–10 execute inside the single function-call transaction. An exception/rollback must leave no partially created event/episode and must not falsely mark the Inbox receipt processed.
+
+### Required outcome distinctions
+
+At minimum the function contract distinguishes:
+- `processed_new_episode`;
+- `processed_existing_active_episode`;
+- `duplicate_noop` (exact Provider event replay);
+- `provider_event_conflict` (same Provider tuple with changed semantic payload/provenance);
+- `claim_lost_or_expired`;
+- `installation_scope_mismatch`;
+- `invalid_hmac_handoff`;
+- `policy_or_hold_unavailable`;
+- `ledger_invariant_violation`.
+
+Transient database/key/provider-independent availability errors must not become a `clear` or `processed` outcome. Exact mapping to Inbox `blocked`, `failed_retryable` or `failed_terminal` is a separate state-machine review; no new Inbox statuses are implied here.
+
+## 4. Intake duplicate-conflict gap (separate but required)
+
+The currently stored Intake SQL uses `ON CONFLICT ... DO NOTHING` and returns only `inserted` or `duplicate`. That is insufficient to prove exact duplicate semantics when the same Provider tuple is ever observed with changed source fields.
+
+Before live Intake is allowed, its conflict branch must:
+1. lock/read the already-stored Inbox row for the exact provider/environment/receive BIGINT key;
+2. compare immutable provider metadata that the provider contract says must remain stable, including source endpoint, received_at, opaque destination-line reference and command classification, plus any approved minimized payload fingerprint if one is added;
+3. return exact duplicate only when the immutable fingerprint matches;
+4. otherwise emit a privacy-safe conflict outcome/diagnostic and prevent overwrite/reclassification/finalization as an ordinary duplicate.
+
+No raw message or mobile should be added to solve this. The conflict diagnostic schema and provider guarantees must be reviewed before implementation. This gap is not closed by the synthetic SE-15 model alone.
+
+## 5. Atomic lock order and concurrency invariants
+
+One consistent lock order is required across the STOP processor and lifecycle API:
+
+- STOP processor: Inbox receipt row → Provider receive idempotency advisory lock → logical suppression-key advisory lock → matching active episode row → append event.
+- Lifecycle API: perform an unlocked read only to discover the logical lock key → logical suppression-key advisory lock → re-read/lock episode row and revalidate it → append lifecycle event.
+- No API may acquire a lock earlier in the chain after taking a later lock.
+- Advisory hash collisions are acceptable only as harmless extra serialization; constraints remain the final correctness authority.
+- The partial unique active-episode index protects against missing/incorrect advisory locking.
+- The provider-event unique partial index protects exact provider-source uniqueness.
+- A lifecycle transition cannot race a new STOP into reviving a historical episode. Both paths serialize on the same logical suppression-key lock.
+
+The current reference model's SE-05 is not proof of these PostgreSQL semantics. Required database tests must use independent concurrent sessions/transactions against a disposable PostgreSQL 17 instance, force interleavings, and read back both active count and event/episode linkage after commit.
+
+## 6. Lifecycle API and journal integrity
+
+Candidate API: `phase4_smsir.transition_suppression_episode(...)`.
+
+Required behavior:
+- Discover the target episode and exact logical key, acquire the same logical-key advisory lock as STOP, then re-read/lock and validate the active episode.
+- Require authenticated actor identity/class, approved transition reason, evidence reference, approved lifecycle policy reference, explicit legal/business-hold evaluation and an exact target status allowed by the owner-approved vocabulary.
+- Require a unique operation UUID and canonical semantic fingerprint. Exact replay returns the original result; changed actor, authority, target, evidence, policy, hold outcome or effective timestamp fails closed.
+- Append the lifecycle event and update only the episode's projection status in the same transaction.
+- Do not accept timestamp-only transitions. `retain_until` never triggers a state transition.
+- There is no general Runtime function to reactivate an arbitrary episode or write a caller-selected status. The exact allowed transition(s), actor classes, evidence source, and final status names are owner decisions still open.
+
+## 7. Least-privilege boundary
+
+### Runtime role
+
+The new episode and event base tables must have no direct Runtime INSERT/UPDATE/DELETE/TRUNCATE grants.
+
+- Runtime receives EXECUTE only on the reviewed STOP processing function and any separately approved narrow read/check function.
+- The SECURITY DEFINER function owner should be a dedicated NOLOGIN role with only the minimum underlying object privileges. Do not use the existing superuser `crm_app` as an ordinary function owner or Runtime identity.
+- Revoke default PUBLIC execute on functions and explicitly grant the approved function signature to `phase4_smsir_runtime`.
+- Do not expose a caller-controlled function that accepts an arbitrary status or raw event JSON.
+- Existing direct Inbox permissions and claim/Intake flows are not silently redesigned by this proposal; their interaction with the new atomic finalization API must be resolved before binding the function to live workers.
+
+### Audit role
+
+- Audit remains SELECT-only. It receives no DML or lifecycle function execution.
+- Prefer a sanitized audit view that exposes opaque episode/event IDs, status, timestamps, event type and policy/evidence references without returning `recipient_token` or any phone/message data.
+- Any raw-token forensic access needs a separate explicit policy and is not implied by the existing Audit role.
+
+### Retention/purge authority
+
+A future purge path must be a separate owner-authorized operation, check approved retention and legal/business holds, append a purge/audit record, and delete only eligible records in a deterministic transaction. Neither Runtime nor Audit gets purge permissions. This contract does not define retention duration or deletion timing.
+
+## 8. Required PostgreSQL 17 integration test plan (not yet implemented)
+
+After owner policy decisions and a separate isolated PostgreSQL test database exist:
+
+| Test | Required proof |
+|---|---|
+| PG-SE-01 | First STOP commits one episode, one provider event, and exactly one Inbox terminal update |
+| PG-SE-02 | Exact receive replay commits no duplicate event/episode and returns the original safe result |
+| PG-SE-03 | Same provider tuple with different source/logical fingerprint fails closed with no partial mutation |
+| PG-SE-04 | Different receive IDs for the same active key serialize to one active episode and append both events |
+| PG-SE-05 | Two truly concurrent STOP transactions for one key preserve the partial unique active index and both event rows |
+| PG-SE-06 | STOP racing lifecycle transition has a deterministic serial outcome; no active-history overwrite |
+| PG-SE-07 | Failed read-back or injected constraint/transaction error leaves Inbox unprocessed and no partial ledger state |
+| PG-SE-08 | Missing key/retention/hold/installation binding returns unavailable/blocked, never clear |
+| PG-SE-09 | Runtime can EXECUTE approved API but cannot directly mutate/delete episode or event base tables |
+| PG-SE-10 | Audit can read only approved sanitized view and cannot mutate or execute lifecycle APIs |
+| PG-SE-11 | Lifecycle exact replay is idempotent; conflicting operation-ID reuse is denied |
+| PG-SE-12 | Retention purge path cannot run without explicit policy approval and a clear hold result |
+
+The CI should create/discard a disposable Postgres 17 cluster or database, use independent connections for concurrency tests, and never connect to `crm_state`, n8n operational SQLite, SMS.ir, or a customer line. Fixture cleanup must be verified.
+
+## 9. Unresolved gates — do not assume
+
+1. Owner-approved retention basis, duration, start clock, repeated STOP refresh rule, legal/business holds, archive and deletion.
+2. Exact reactivation/supersession evidence sources and authorized actor classes; status vocabulary.
+3. Key custody, backup, recovery, rotation and retirement policy.
+4. Immutable installation Business_ID binding location and lifecycle.
+5. Provider contract guarantees for SMS.ir Receive ID, environment/source scope, immutable receipt fields, and line reference semantics.
+6. Whether provider/operator `11` remains wholly separate from this internal STOP ledger (current V1 contract says it does).
+7. Actual n8n Crypto v2 HMAC runtime credential test.
+8. PostgreSQL Runtime/Audit independent passwords, LOGIN enablement, n8n credential creation and real connection/deny probes.
+
+Until those gates close, do not apply either existing Phase 4 draft SQL file, create the new episode/event objects, grant Runtime access to them, rebind Intake/Claim/Processor, or activate/publish any workflow.
+
+## 10. Non-actions
+
+- No SQL migration or function was created/executed against any database.
+- No n8n workflow, node or credential was changed, bound, activated, published or executed.
+- No role, grant, table, row or customer data changed.
+- No provider request, SMS or customer send occurred.
+- No Phase 1/Stage resource was changed.
+
