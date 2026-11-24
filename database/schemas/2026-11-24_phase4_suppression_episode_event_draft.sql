@@ -2,7 +2,8 @@
 -- STATUS: DESIGN DRAFT ONLY — DO NOT RUN AGAINST ANY PERSISTENT OR OPERATIONAL DATABASE.
 -- The only allowed execution is the linked disposable PostgreSQL 17 CI smoke,
 -- which creates a throwaway database/service and rolls back all synthetic rows.
--- This file defines storage shape only; it does not define the atomic API functions.
+-- This file defines storage shape and a mutation guard for the immutable installation binding;
+-- it does not define the atomic Runtime/Resolver API functions.
 --
 -- Target database: crm_state
 -- Target schema: phase4_smsir
@@ -36,8 +37,10 @@
 --   - Multiple historical superseded episodes may remain.
 --   - Provider receive idempotency is independent of logical HMAC-key uniqueness.
 --
--- IMPORTANT: no owner role, application roles, table grants, functions, triggers,
--- extension, policy table or operational workflow is created by this draft.
+-- IMPORTANT: no owner/application roles, Runtime/Audit grants, atomic API functions,
+-- extension, retention-policy table or operational workflow is created by this draft.
+-- The one trigger function below only blocks UPDATE/DELETE/TRUNCATE of the
+-- installation binding; it does not provision or mutate the Business_ID row.
 
 BEGIN;
 
@@ -416,5 +419,7 @@ COMMIT;
 -- - verify transaction API atomicity and concurrent same-key STOP behavior;
 -- - rollback and verify no residual schema objects.
 --
--- No functions, roles, grants, triggers, retention policy, HMAC key or provider state
--- are created in this file. Do not run this draft against crm_state.
+-- No Runtime/Resolver/Processor atomic API functions, roles, Runtime/Audit grants,
+-- retention policy, HMAC key or provider state are created in this file. The only
+-- function/triggers are the installation-binding mutation guard. Do not run this
+-- draft against crm_state or any persistent database.
