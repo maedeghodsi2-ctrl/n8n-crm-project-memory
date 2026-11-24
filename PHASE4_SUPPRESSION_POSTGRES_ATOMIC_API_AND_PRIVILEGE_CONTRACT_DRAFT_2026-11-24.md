@@ -39,7 +39,7 @@ Do not implement the operational Processor as separate Postgres nodes that indep
 
 ### 2.0 Candidate ingress API: accept_inbound_receipt
 
-The current inactive Intake SQL uses INSERT ... ON CONFLICT (provider_name, provider_environment, provider_receive_id) DO NOTHING and returns duplicate whenever the composite key already exists. It does not compare the incoming minimized receipt with the original row. That means reuse of one provider Receive ID with changed command, Business_ID, line reference, source endpoint, timestamp or token metadata is indistinguishable from an exact replay at the current Inbox insert boundary.
+The current inactive Intake SQL uses INSERT ... ON CONFLICT (provider_name, provider_environment, provider_receive_id) DO NOTHING and returns duplicate whenever the composite key already exists. It does not compare the incoming minimized receipt with the original row. Reuse of one provider Receive ID with changed command, Business_ID, line reference, source endpoint, timestamp or token metadata is therefore indistinguishable from an exact replay at the current Inbox insert boundary. This is a current static SQL finding, not evidence that such a conflicting provider event has occurred.
 
 A future ingress API must compare the complete approved minimized receipt projection against the existing Inbox row before returning duplicate_noop:
 - The exact provider/environment/Receive BIGINT key;
@@ -56,6 +56,8 @@ Outcomes:
 - unavailable/error: schema, type, validation or transaction failure; no false 2xx acknowledgement.
 
 The function should return only the typed outcome and safe field-name conflict diagnostics. It must never return differing values, raw/canonical mobile, message text, HMAC input, token or secret. Any durable conflict journal and its retention policy require separate privacy/schema review; do not silently persist raw or hashed full provider payloads.
+
+A minimal in-memory reference test now covers this rule: exact minimized projection replay returns duplicate_noop; a differing allowed field returns review_required with field names only and does not mutate the original receipt. The Receive ID is retained as decimal text and validated against PostgreSQL BIGINT bounds; JavaScript Number input and BIGINT overflow are rejected. CI run 45326032272 is synthetic model evidence only, not a PostgreSQL ingress-function test.
 
 Receive ID stays BIGINT end to end. In n8n it is passed as a decimal text value and cast to bigint inside PostgreSQL; never round-trip through JavaScript Number.
 
@@ -212,6 +214,15 @@ Therefore the API contract above is **not enforceable** if those direct grants r
 6. Synthetic setup/cleanup remains separate. Never give Runtime DELETE for test cleanup; use a disposable database or separately scoped test-only role/function and verify exact cleanup.
 
 The old broad Runtime grants are the current provisioned state, not the target architecture. Do not revoke them now because the current inactive workflows still contain direct SQL and the replacement APIs have not yet been built or validated. No existing role/grant is modified by this design document.
+
+### Receipt-ingress idempotency acceptance (required)
+
+The disposable PostgreSQL suite must prove:
+- First exact provider key inserts one minimized Inbox row.
+- Same provider/environment/BIGINT Receive ID with the exact same approved projection returns duplicate_noop and performs no mutation.
+- Same provider key with changed Business_ID, command, opaque line reference, source endpoint, received_at, identity evidence or token metadata returns review_required; preserves the original row and never makes the conflict actionable.
+- A conflict diagnostic, if persisted later, stores only safe field names and opaque provider key references; no incoming values, raw payload or full-payload hash is silently persisted.
+- Receive ID at PostgreSQL BIGINT maximum remains exact; BIGINT overflow, floating-point/JavaScript Number inputs, zero, negative and non-decimal text fail closed.
 
 ## 6. Isolated SQL and privilege acceptance required before live DDL
 
