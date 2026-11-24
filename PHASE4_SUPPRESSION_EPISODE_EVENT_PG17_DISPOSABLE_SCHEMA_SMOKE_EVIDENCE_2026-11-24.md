@@ -7,16 +7,17 @@
 ## 1. Authoritative CI run
 
 - Workflow: `.github/workflows/phase4-suppression-episode-storage-pg17-smoke.yml`
-- Latest run: **45328255629**
-- Job: **138222948846**
-- Head commit: `3049dda3312851a513ebc01c0c4a6b892cad436d`
+- Latest run: **45329221460**
+- Job: **138226058902**
+- Head commit: `55e43b1c3e9c8bc63607b7179eab89340fc7fe81`
 - Conclusion: **success**
-- This accepted run includes the newer immutable `installation_binding` DDL and tests. The prior corrected concurrency run 45327871708 (job 138221707616) also passed the episode/event storage checks but predates the installation-binding addition.
+- This accepted run includes the immutable `installation_binding` DDL, corrected two-session concurrency harness and explicit ephemeral-only session GUC guard. Before applying the draft, the job sets `phase4.allow_ephemeral_schema_smoke='yes'`; the DDL preflight refuses to proceed if this flag is absent. This is an accidental-execution safeguard, not a security boundary.
+- Predecessor run 45328255629 (job 138222948846) passed the same schema/concurrency tests before the GUC guard was added. Run 45329204776 was cancelled by concurrency replacement before test steps ran; it is not a failed test result.
 - Target: GitHub Actions ephemeral service container using `postgres:17`; a temporary database/schema/roles named `crm_state` / `phase4_smsir` were created inside that throwaway container only.
-- [Open the CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45328255629).
+- [Open the latest CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45329221460).
 
 Relevant artifact revisions:
-- Storage draft: `database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql` — blob `ae8817a6b5679c435cdd5fd4bf3548497653cd34`.
+- Storage draft: `database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql` — blob `78bb1778b3d783704ac090888b51ea593dc8d699`.
 - Schema/privilege smoke: `database/tests/2026-11-24_phase4_suppression_episode_event_schema_pg17_smoke.sql` — blob `5af081cb2ffb2edca7d09cf7426d3bf549acec41`.
 - Two-session concurrency harness: `database/tests/2026-11-24_phase4_suppression_episode_event_pg17_concurrency.sh` — blob `4f4ded08c5fd598693b7646b74ba722056db95b6`.
 - Workflow: `.github/workflows/phase4-suppression-episode-storage-pg17-smoke.yml` — blob `17689baf978441992ffd71da86f74754eaf08a16`.
@@ -25,7 +26,7 @@ Relevant artifact revisions:
 
 ### Storage/schema constraints
 - Updated storage draft applied successfully under a disposable NOLOGIN `phase4_smsir_owner` role.
-- The draft now also defines `phase4_smsir.installation_binding` as a one-row owner-provisioned fixed Business_ID authority. The DDL deliberately inserts no real value.
+- The draft now also defines `phase4_smsir.installation_binding` as a one-row owner-provisioned fixed Business_ID authority. The DDL deliberately inserts no real value. Its preflight requires the session-local custom flag `phase4.allow_ephemeral_schema_smoke='yes'`, which only the disposable CI job sets; ordinary/manual invocation fails closed without the flag. This flag is an accidental-execution guard only, not a privilege boundary.
 - The test inserted only a synthetic binding in a rollback-only transaction and proved UPDATE, DELETE and TRUNCATE are rejected by the immutable binding trigger (SQLSTATE 55000).
 - Runtime and Audit have no direct SELECT/INSERT/UPDATE/DELETE/TRUNCATE access to the installation-binding table in the disposable role assertions.
 - One active episode per exact logical identity was enforced by the partial unique index.
