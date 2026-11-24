@@ -1,3 +1,15 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0022 — 2026-11-24
+
+- Static red-team review of inactive live Intake/Resolver/Processor graphs is recorded in `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md` (F8–F11) and detailed in `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`.
+- F8: current Processor finalizer uses untrusted upstream `$4::text` for `processing_status`; current Runtime table-level Inbox UPDATE can bypass atomic Episode/Event/read-back. Require API-only writes or tested column-limited grants plus an owner-context finalization guard.
+- F9: current synthetic Processor is customer-bound: it requires Customer_ID/contact permission and mutates known Contact consent for `stop_internal_opt_out`; it also uses `inbound_action_confirmation`. Do not reuse this branch for unknown senders. A separate STOP suppression path must allow `customer_id=NULL` and perform no CRM contact/consent/action-confirmation access.
+- F10: Resolver gets Business_ID from a Data Table line record; parent Intake inserts it directly. A DB-resident immutable installation Business_ID check must run at ingress and processor, with direct Runtime INSERT unable to bypass.
+- F11: Resolver normalizes then discards mobile but currently creates no HMAC token/key_version and has no Crypto node. HMAC must be produced inside resolver after canonicalization and before discard; only token+key version leave that stage. Both resolver and parent currently disable success/error/manual execution-data saving and progress saving; preserve and verify.
+- Processor/Resolver contracts remain docs-only. Current nodes are inactive, no execution was run, no credentials or SQL changed.
+- Next action: build the inbound branch boundary contract (known verified sender vs unknown internal STOP vs carrier 11/12 vs unrecognized) and exact sanitized I/O contracts for Resolver → HMAC → Intake → suppression API; then design isolated PostgreSQL 17 CI with the PG-SE-01..12 matrix. No DDL before owner retention/reactivation/key custody decisions and HMAC/role authentication gates. `TEST_INDEX.md` unchanged; no Phase 1/Stage edits, provider calls, customer sends, activation or publication.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0021 — 2026-11-24
 
 - Atomic episode/event API contract candidate: `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`.
