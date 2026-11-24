@@ -177,6 +177,8 @@ The existing business-scope reference model is synthetic evidence only; it does 
 
 **Status:** static workflow/graph inspection; no edits or executions.
 
+**Storage-draft follow-up — 2026-11-24:** the newer unexecuted storage draft now defines `phase4_smsir.installation_binding` with one `business_id` binding key and UPDATE/DELETE/TRUNCATE guard triggers. It deliberately inserts no actual Business_ID. A disposable PostgreSQL 17 CI run (45328255629) inserted a synthetic value, verified the three mutations are rejected, verified Runtime/Audit have no direct table access, and rolled the fixture back (residual binding rows = 0). This improves the proposed physical mechanism but does not close F10 in the live graph: there is no verified operational binding row, no implemented `read_installation_business_binding()` function, and no Intake/Processor function enforcing the comparison. The real value and evidence reference remain an owner-controlled out-of-band provisioning step; do not put them in GitHub or chat.
+
 ### F11 — Inbound resolver discards canonical mobile without producing the HMAC handoff
 
 The inactive resolver `KVcYjDlzmSp90ebx` normalizes the inbound sender mobile and uses it for an exact Contact lookup. Its final `inbound_resolution` output deliberately contains neither normalized mobile nor `recipient_token`/key version. The workflow node inventory contains no Crypto/HMAC node. The parent Intake receives only minimized resolver fields and inserts no suppression token/key-version fields. Thus the existing graph has no HMAC handoff to the future suppression Processor after privacy-safe mobile discard.
