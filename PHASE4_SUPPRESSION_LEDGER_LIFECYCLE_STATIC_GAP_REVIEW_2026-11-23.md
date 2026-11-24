@@ -69,6 +69,23 @@ The documented first release uses one fixed per-installation key version (initia
 
 The live schema audit recorded that `suppression_scope`, `recipient_token`, `key_version` and the suppression ledger table do not exist in the current database. The proposed additive Inbox migration and ledger DDL remain drafts. No DDL or DML was run for this review.
 
+### F7 — Composite primary key prevents a second suppression episode after a prior lifecycle transition
+
+The ledger draft uses the logical HMAC identity `(business_id, suppression_scope, channel, key_version, recipient_token)` as its primary key. The example STOP upsert also sets `status='active'` on conflict.
+
+This makes a second episode impossible to represent after an old row becomes `superseded` or otherwise non-active:
+
+- Keeping the old row means the new STOP conflicts with the primary key.
+- Setting the conflicting row back to active overwrites the old episode's lifecycle state and defeats the separate, evidence-backed transition rule.
+- Refusing the conflict means a new STOP cannot be recorded as a fresh episode.
+- Deleting the old row would erase history and cannot be assumed under the unapproved retention/deletion policy.
+
+**Gap:** the current physical key and the lifecycle contract are mutually inconsistent for a later STOP after an authorized release/supersession.
+
+**Candidate repair (not approved or implemented):** give each suppression episode a surrogate `suppression_id` primary key; enforce at most one active episode per exact logical HMAC key using a partial unique index; retain prior non-active episodes as history; and link an append-only event journal containing provider receive observations and authenticated lifecycle transitions. Repeated STOP while active appends a new observation and refreshes retention only from an approved policy. A STOP after a prior authorized transition creates a new episode and never reactivates/rewrites the old one. The detailed candidate and synthetic matrix are in `PHASE4_SUPPRESSION_EPISODE_AND_LIFECYCLE_AUDIT_DESIGN_CANDIDATE_2026-11-24.md`.
+
+This is a structural design defect, not an owner policy choice. The choice of retention period, authorized reactivation source/actor, holds and deletion schedule remains reserved for the owner. Do not patch the physical DDL or apply any migration until the episode/event model and owner-policy contract are both reviewed.
+
 ## 4. Required closure evidence before any DDL
 
 1. Owner-approved retention policy: data class, legal/business basis, retention duration, clock start, refresh rule for repeated STOP, hold conditions, and deletion/archive disposition. No duration is proposed by this review.
