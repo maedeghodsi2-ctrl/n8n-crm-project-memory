@@ -86,6 +86,18 @@ This makes a second episode impossible to represent after an old row becomes `su
 
 This is a structural design defect, not an owner policy choice. The choice of retention period, authorized reactivation source/actor, holds and deletion schedule remains reserved for the owner. Do not patch the physical DDL or apply any migration until the episode/event model and owner-policy contract are both reviewed.
 
+### F7 reference-model evidence update — 2026-11-24
+
+The proposed episode/event design was exercised in a dedicated synthetic reference model:
+- GitHub Actions run **45325152176**, job **138212848043** — success.
+- **15/15 scenarios; 53 assertions; zero failures.**
+- Includes repeated STOP, new episode after authorized supersession, fail-closed retention/hold, lifecycle replay fingerprint, provider receive ID payload-conflict handling and business-scope isolation.
+- The first run (45325049886, 14/48) was superseded by the hardened 15/53 run; do not add totals.
+- Model and workflow: `tests/phase4_suppression_episode_lifecycle_reference_model_v1.js` and `.github/workflows/phase4-suppression-episode-lifecycle-reference-model.yml`.
+- Detailed evidence: `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`.
+
+**Evidence class remains reference-model only.** It is not a PostgreSQL concurrency/partial-index/FK/grant proof, not actual n8n Crypto credential/runtime proof, and not owner policy approval. SE-05 is sequential serialized interleaving; SE-12 is in-memory API immutability only. Keep real DDL, Processor/Primary/JIT HMAC wiring and customer dispatch blocked until PostgreSQL integration/privilege tests and owner policy gates pass.
+
 ## 4. Required closure evidence before any DDL
 
 1. Owner-approved retention policy: data class, legal/business basis, retention duration, clock start, refresh rule for repeated STOP, hold conditions, and deletion/archive disposition. No duration is proposed by this review.
