@@ -135,6 +135,20 @@ At minimum the function contract distinguishes:
 
 Transient database/key/provider-independent availability errors must not become a `clear` or `processed` outcome. Exact mapping to Inbox `blocked`, `failed_retryable` or `failed_terminal` is a separate state-machine review; no new Inbox statuses are implied here.
 
+## 4. Existing synthetic Processor is not the unmatched-sender suppression worker
+
+The live metadata/read of workflow `FBj2RpyGHzu9bnmT` (inactive, synthetic acceptance only) confirms it is a customer/consent-state Processor, not an internal unknown-sender suppression implementation:
+
+- `Classify Claimed Inbound Command` requires non-empty `business_id`, `customer_id` and `sender_reference`, then requires exactly one matching CRM Contact permission row for that business/customer/channel/recipient reference.
+- For `stop_internal_opt_out`, it changes the matched Contact permission to revoked/opt-out/suppressed. This is a known-customer CRM consent mutation path, not an unknown-sender privacy suppression ledger.
+- The same Processor includes `inbound_action_confirmation` reads/writes for a customer-bound flow. The new internal STOP branch must not read/write that table, create a challenge, or resolve a customer identity.
+- `Read Claimed Inbound Receipt` does not currently select `destination_line_reference` or the draft HMAC fields. Those are not yet deployed; the new SECURITY DEFINER function should read the opaque line reference and source fields from the Inbox row itself, while the HMAC token/key version must arrive only from the separately approved Crypto v2 handoff.
+- The current Finalizer executes `SET processing_status=$4::text`; it trusts an upstream status parameter and does not verify a completed suppression episode/event/read-back. A valid claim token alone is not authorization to set `processed`.
+
+Therefore do not add unmatched STOP behavior by extending the present customer/consent branch. Create a separate explicit branch/API that identifies a verified internal STOP before customer-contact lookup; it must be safe with `customer_id=NULL`, must not touch CRM contact/consent or `inbound_action_confirmation`, and must finalize only through the atomic episode/event function. Keep the existing customer-consent path and provider/operator 11/12 semantics separate.
+
+The workflow remains inactive and synthetic-only; this was a metadata/query inspection, not an execution. No workflow edits or database writes were made.
+
 ## 4. Intake duplicate-conflict gap (separate but required)
 
 The currently stored Intake SQL uses `ON CONFLICT ... DO NOTHING` and returns only `inserted` or `duplicate`. That is insufficient to prove exact duplicate semantics when the same Provider tuple is ever observed with changed source fields.
@@ -178,6 +192,8 @@ Required behavior:
 ### Runtime role
 
 The new episode and event base tables must have no direct Runtime INSERT/UPDATE/DELETE/TRUNCATE grants.
+
+The inspected synthetic Processor's current node `Finalize Inbound Receipt Under Claim Token` executes `SET processing_status=$4::text` and takes the status from the upstream payload; its WHERE clause verifies the claim but does not independently authorize the requested status against a suppression-ledger read-back. The claim token prevents stale/unclaimed writes, but it is not authorization for an arbitrary terminal status.
 
 **Inbox bypass condition — mandatory to resolve before using the atomic API:** the currently provisioned `phase4_smsir_runtime` has table-level `SELECT, INSERT, UPDATE` on `inbound_receipt_ledger`. That is broader than the proposed atomic completion boundary: it would allow a Runtime-connected workflow to set `processing_status='processed'` directly and bypass the episode/event/read-back function. Therefore the function contract is not enforceable while this table-level UPDATE grant remains.
 
