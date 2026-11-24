@@ -1,3 +1,18 @@
+## PHASE 4 — P4-0021 atomic suppression API and Inbox privilege-bypass contract — 2026-11-24
+
+**Classification:** DOCS-ONLY CONTRACT DESIGN + LIVE WORKFLOW METADATA READ; NO DATABASE OR n8n MUTATION.
+
+- Added `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`, defining the proposed single-call transaction boundary for Inbox claim validation, installation scope, HMAC handoff validation, provider-event idempotency, active-episode creation/observation, append-only event insertion, read-back and Inbox terminal finalization.
+- Matched the design to recorded live schema facts: Inbox provider key `(provider_name TEXT, provider_environment TEXT, provider_receive_id BIGINT)`; relevant source fields and claim fields; direct Runtime Inbox SELECT/INSERT/UPDATE and Audit SELECT-only grants; current Intake `ON CONFLICT DO NOTHING`; current Atomic Claim `FOR UPDATE SKIP LOCKED` shape. Existing latest schema audit records 22 Inbox columns and no suppression ledger/token columns yet.
+- Added explicit type requirement: preserve provider Receive ID as exact PostgreSQL BIGINT; never pass through JavaScript Number/IEEE-754 or scientific notation. If transmitted as text, preserve exact base-10 digits and cast to BIGINT at SQL boundary.
+- Identified F8: Runtime currently has table-level Inbox UPDATE, which could directly forge `processing_status='processed'` and bypass the proposed atomic API. The contract requires API-only Inbox write functions or a reviewed column-limited/owner-context trigger path before any Processor binding.
+- Identified Intake conflict gap: current `ON CONFLICT DO NOTHING` is not enough to distinguish exact replay from same Provider tuple with changed immutable source metadata. Intake must compare the stored immutable snapshot and fail closed on conflicting reuse.
+- Added PostgreSQL 17 integration test plan PG-SE-01..PG-SE-12 covering exact idempotency, payload conflict, true concurrent STOPs, STOP/lifecycle races, rollback atomicity, role privileges, safe Audit view and purge authorization.
+- Cross-linked the atomic API contract from the episode design candidate; added F8 to the static gap review.
+- This remains a design contract, not executable SQL. No new table/function/trigger/migration file was applied or executed; no DB role/grant, workflow/node/credential, provider, SMS or customer row changed. All previous activation/publication/send and Phase 1/Stage boundaries remain unchanged. `TEST_INDEX.md` unchanged.
+
+---
+
 ## PHASE 4 — P4-0025 Inbox atomic API function signatures and token-boundary security matrix — 2026-11-24
 
 **Classification:** DESIGN-ONLY CONTRACT REFINEMENT; NO LIVE DB/N8N CHANGE.
