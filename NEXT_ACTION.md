@@ -1,3 +1,16 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0028 — 2026-11-24
+
+- Added Resolver/Intake route model `tests/phase4_resolver_intake_decision_reference_model_v1.js` and CI `.github/workflows/phase4-resolver-intake-decision-reference-model.yml`.
+- GitHub Actions run **45329243601**, job **138226118548**: **25/25 R-01..R-25 scenarios, 126 assertions, zero failures**. Evidence: https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45329243601.
+- The model covers verified-known vs genuine not_found vs ambiguous/unique-unverified, invalid mobile/line, HMAC unavailable/malformed token, identity-field exclusion, immutable binding mismatch, exact Provider replay vs changed immutable projection, carrier 11/12 isolation, unknown command, invalid Receive ID/time, BIGINT maximum/overflow, explicit caller allowlist and sanitizer/parent handoff.
+- All values are synthetic. The model performs no real HMAC operation and invokes no n8n workflow, PostgreSQL, provider or customer data. This is not a T-series registration.
+- Updated `PHASE4_RESOLVER_DECISION_LOGIC_CORRECTION_CANDIDATE_2026-11-24.md` with 25/126 CI evidence and `PHASE4_CROSS_ARTIFACT_CONSISTENCY_REVIEW_2026-11-24.md` with model evidence + remaining blockers.
+- Next: re-read current inactive Resolver/Intake graphs and compare exact live nodes to R-01..R-25 before any approved edit. F13/F14/F15/F16 remain live n8n blockers. Then, only after the owner-created synthetic Crypto UI credential exists, run the inactive HMAC harness and verify sanitization. Separately, owner must provision Runtime/Audit passwords out of band before real PostgreSQL login tests.
+- After those gates, implement the candidate `read_installation_business_binding()` API and function-only Inbox write boundary, then test exact Inbox projection conflicts and atomic Inbox+Episode+Event commit/rollback in disposable PostgreSQL 17. Do not apply to operational `crm_state`.
+- Keep all workflows inactive/unpublished, provider POSTs and customer dispatch blocked, credentials unchanged, and Phase 1/Stage resources untouched. No TEST_INDEX change.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0027 — 2026-11-24
 
 - Added storage-only candidate `database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql` with Episode/Event tables, partial unique active index, Provider/lifecycle event uniqueness, BIGINT Receive ID, retention shape check and singleton immutable `installation_binding` table/guard. It inserts no real Business_ID and requires a pre-created NOLOGIN owner; do not apply to any persistent DB.
