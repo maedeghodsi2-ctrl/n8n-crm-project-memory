@@ -41,6 +41,21 @@ Do not implement the operational Processor as separate Postgres nodes that indep
 
 The current inactive Intake SQL uses INSERT ... ON CONFLICT (provider_name, provider_environment, provider_receive_id) DO NOTHING and returns duplicate whenever the composite key already exists. It does not compare the incoming minimized receipt with the original row. Reuse of one provider Receive ID with changed command, Business_ID, line reference, source endpoint, timestamp or token metadata is therefore indistinguishable from an exact replay at the current Inbox insert boundary. This is a current static SQL finding, not evidence that such a conflicting provider event has occurred.
 
+### Immutable installation Business_ID binding (F10)
+
+Candidate database object: `phase4_smsir.installation_binding`, added to the separate storage DDL draft.
+
+- It stores exactly one owner-provisioned row with binding key `business_id`, the immutable Business_ID, non-secret config version, administrative evidence reference, provisioned-by reference and database timestamp.
+- The DDL creates the protected table and an UPDATE/DELETE/TRUNCATE guard, but inserts no real value. A separate owner-approved provisioning operation must insert exactly one real binding once; the Business_ID itself must never be committed to GitHub or sent in chat.
+- PUBLIC, Runtime and Audit receive no direct table access. The NOLOGIN owner/read functions may read it. Any replacement/change is a break-glass administrative migration with evidence, not an n8n API.
+- Missing, empty, duplicate/ambiguous or unavailable binding is unavailable and blocks. Do not infer the expected Business_ID from SMS.ir, line row, caller, customer, request payload or LLM.
+- The inbound Resolver obtains the fixed value through `read_installation_business_binding()`, compares the DataTable line row's Business_ID to it before declaring the line unique/HMAC-ready, and constructs the HMAC input with that fixed value.
+- `accept_inbound_receipt` compares the Resolver-supplied business scope to the DB binding before inserting the Inbox receipt; direct Runtime Inbox INSERT remains revoked in the target architecture.
+- `record_unmatched_internal_stop` re-reads the Inbox Business_ID and checks it against the same binding before Episode/Event writes.
+- `lookup_internal_stop` obtains the expected Business_ID from the binding internally; Primary/JIT cannot select another business by passing a caller-controlled ID.
+
+The actual Business_ID, evidence reference and configuration version are intentionally not recorded in this document.
+
 A future ingress API must compare the complete approved minimized receipt projection against the existing Inbox row before returning duplicate_noop:
 - The exact provider/environment/Receive BIGINT key;
 - source endpoint and received_at;
@@ -136,15 +151,16 @@ The function must:
 1. Acquire the provider/environment/Receive source advisory lock before taking the Inbox row lock.
 2. Lock the exact Inbox row using the provider composite key FOR UPDATE.
 3. Require the exact claim token and a still-valid claim/processing status before accepting work.
-4. Read and revalidate provider/environment/source, exact internal STOP command, fixed installation Business_ID, opaque destination-line reference, token tuple format/key version and all required NULL identity/permission fields for an unmatched sender. The token tuple is read from Inbox inside the function; it is not a caller argument.
-5. Acquire the transaction advisory lock for the exact logical suppression key, then resolve the active episode row.
-6. Resolve the active retention policy and legal/hold result from an owner-managed server-side source. Do not trust a policy ID or deadline supplied by n8n as proof of approval. Missing/ambiguous policy or hold evaluation returns unavailable and leaves Inbox unprocessed.
-6. Check the provider source idempotency key and exact immutable event fingerprint. Exact replay is a no-op; reuse with changed logical key or source metadata is a conflict.
-7. Find/lock the current active episode for the exact business/scope/channel/key-version/token. If active, append the new provider observation and refresh retention metadata from the currently approved policy while preserving first-seen provenance/effective time. If no active episode exists, create a new episode UUID; prior non-active history is never reactivated or overwritten.
-8. Append the provider observation event using its unique source key.
-9. Read back exactly one active episode and its event.
-10. Finalize the same Inbox row to processed under the same claim token only after the episode/event readback passes.
-11. Return only typed disposition/status, opaque episode/event IDs if needed, and safe timestamps. Never return token, mobile, message or secret.
+4. Read and revalidate provider/environment/source, exact internal STOP command, opaque destination-line reference, token tuple format/key version and all required NULL identity/permission fields for an unmatched sender. The token tuple is read from Inbox inside the function; it is not a caller argument.
+5. Read the single DB-resident installation binding and require Inbox Business_ID to equal it; missing/ambiguous/mismatched binding returns blocked/unavailable.
+6. Acquire the provider receive idempotency advisory lock, then the logical suppression-key advisory lock; constraints remain the final uniqueness authority.
+7. Resolve the active retention policy and legal/hold result from an owner-managed server-side source. Do not trust a policy ID or deadline supplied by n8n as proof of approval. Missing/ambiguous policy or hold evaluation returns unavailable and leaves Inbox unprocessed.
+8. Check the provider source idempotency key and exact immutable event fingerprint. Exact replay is a no-op; reuse with changed logical key or source metadata is a conflict.
+9. Find/lock the current active episode for the exact business/scope/channel/key-version/token. If active, append the new provider observation and refresh retention metadata only from the approved policy while preserving first-seen provenance/effective time. If no active episode exists, create a new episode UUID; prior non-active history is never reactivated or overwritten.
+10. Append the provider observation event using its unique source key.
+11. Read back exactly one active episode and its event.
+12. Finalize the same Inbox row to processed under the same claim token only after the episode/event readback passes.
+13. Return only typed disposition/status, opaque episode/event IDs if needed, and safe timestamps. Never return token, mobile, message or secret.
 
 Any error before finalization rolls back the episode/event write and leaves the Inbox claim available to the existing retry/lease policy. No partial commit is acceptable.
 
@@ -158,7 +174,7 @@ Allowed outward result only:
 - unavailable: missing key, unsupported version, query/schema/readback error, ambiguous result or policy/clock uncertainty.
 
 Rules:
-- Match only the one configured installation Business_ID; do not infer it from request/provider/line/customer/LLM data.
+- Read the one configured Business_ID from `installation_binding` inside the function. Do not accept a Business_ID selector from the caller or infer it from request/provider/line/customer/LLM data.
 - An active episode with effective_at <= trusted database now blocks irrespective of retain_until.
 - A past retain_until never converts active STOP into clear.
 - Missing key, schema, readback, database certainty or HMAC result is unavailable/blocked.
@@ -195,7 +211,8 @@ The following signatures are conceptual contract shapes, not final SQL signature
 | record_unmatched_internal_stop | Phase 4 Processor / Runtime | Exact provider key + claim token only | processed/blocked/unavailable + opaque episode/event IDs | Reads HMAC tuple from Inbox internally; atomically writes Episode/Event and finalizes Inbox |
 | finalize_known_command_receipt | Phase 4 Processor / Runtime | Exact provider key + claim token + allowlisted typed outcome | processed/blocked/unavailable | Updates only approved processing/finalization fields; cannot finalize unmatched token-ready STOP |
 | retry_or_release_inbound_claim | Phase 4 worker / Runtime | Exact provider key + claim token + allowlisted retry/error enum | retryable/blocked/unavailable | Clears or advances only claim/retry fields under live lease |
-| lookup_internal_stop | Primary/JIT PII-isolated resolver | Fixed installation Business_ID + scope/channel + key version + transient 64-hex HMAC token | clear/blocked/unavailable + checked_at and safe match count | SELECT only; does not return token or recipient |
+| read_installation_business_binding | Inbound Resolver / Primary / JIT | No business selector | One fixed Business_ID + binding version, or unavailable | SELECT one binding row; no base-table access |
+| lookup_internal_stop | Primary/JIT PII-isolated resolver | Scope/channel + key version + transient 64-hex HMAC token; Business_ID is derived inside DB | clear/blocked/unavailable + checked_at and safe match count | SELECT only; checks fixed binding internally; does not return token or recipient |
 | transition_suppression_episode | Separate owner-approved lifecycle operator | Episode ID + operation UUID + evidence/policy references; actor derived from authenticated DB role, not trusted caller text | transitioned/replay/conflict/unavailable | Separate lifecycle authority; not executable by ordinary Runtime |
 | read_suppression_audit_view | Audit role | Bounded safe query filters | Redacted status/provenance fields only | SELECT on reviewed view; no base-table writes |
 
@@ -206,6 +223,9 @@ Additional signature constraints:
 - accept_inbound_receipt may accept the HMAC token transiently from the sanitized Resolver output because the Crypto step is outside PostgreSQL; it must write the token but never echo it in its result.
 - lookup_internal_stop accepts a transient HMAC token from the PII-isolated Primary/JIT resolver but returns no token/mobile/destination.
 - No generic table update function, generic status setter, dynamic table name, caller-selected schema, SQL text argument or arbitrary JSON patch is permitted.
+- `read_installation_business_binding` returns the fixed Business_ID and non-secret binding version only; Runtime/Resolver/Primary/JIT may EXECUTE it but cannot read or update the table directly.
+- `accept_inbound_receipt` checks the Resolver's matched-line Business_ID against the DB binding before storing a row; it never treats the caller's ID as authority.
+- `record_unmatched_internal_stop` and `lookup_internal_stop` re-read the DB binding internally; no business ID is accepted as a selector in the suppression API.
 - Known-command permission/invitation side effects remain a separate workflow/API concern. Inbox finalization occurs only after the command-specific operation reports an approved typed result.
 - inbound_action_confirmation is outside the Runtime/Audit grant set. The current synthetic Processor's access is not precedent for a new production grant; any future operational two-step STOP confirmation API needs a separate narrow contract.
 
@@ -248,10 +268,10 @@ A lifecycle operation fingerprint must include episode/target, actor and authori
 Use these explicit lock orders; no function may reverse the order within a transaction.
 
 **Ingress (accept_inbound_receipt):**
-1. Acquire a transaction advisory lock for provider/environment/Receive BIGINT.
-2. Read/lock the existing Inbox row for that source key, if present.
-3. Compare the immutable ingress projection; return duplicate_noop or review_required, or insert one new minimized row.
-4. Commit before any worker claims the row.
+1. Insert using the unique provider/environment/Receive BIGINT key with conflict handling that does not mutate the existing row.
+2. On conflict, lock/read the existing Inbox row FOR UPDATE and compare only the immutable ingress projection; return duplicate_noop or review_required.
+3. If no existing row was present, insert one minimized receipt after validating the DB-resident installation binding.
+4. Commit before any worker claims the row. No separate advisory lock is required at ingress; the Inbox primary key plus row lock serializes this source identity.
 
 **Claim (claim_inbound_receipt):**
 1. Select one eligible Inbox row FOR UPDATE SKIP LOCKED.
@@ -259,15 +279,16 @@ Use these explicit lock orders; no function may reverse the order within a trans
 3. Do not take provider-source or logical-key locks in the claim transaction; commit promptly.
 
 **Unmatched STOP processing (record_unmatched_internal_stop):**
-1. Acquire the provider source advisory lock first.
-2. Lock the exact Inbox row by provider/environment/Receive BIGINT; verify command and live claim token.
-3. Acquire a transaction advisory lock for the exact logical suppression key.
-4. Lock the active episode row, if it exists.
-5. Insert/update the episode projection.
-6. Append the event row.
-7. Read back the exact active episode/event.
-8. Finalize the Inbox row under the same claim token.
-9. Return from the function, committing the one transaction.
+1. Lock the exact Inbox row by provider/environment/Receive BIGINT; verify command and live claim token.
+2. Revalidate the database-resident installation binding against the Inbox Business_ID.
+3. Acquire a transaction advisory lock for the provider/environment/Receive source identity.
+4. Acquire a transaction advisory lock for the exact logical suppression key.
+5. Lock the active episode row, if it exists.
+6. Insert/update the episode projection.
+7. Append the event row.
+8. Read back the exact active episode/event.
+9. Finalize the Inbox row under the same claim token.
+10. Return from the function, committing the one transaction.
 
 **Lifecycle transition (transition_suppression_episode):**
 1. Acquire the exact logical-key advisory lock.
