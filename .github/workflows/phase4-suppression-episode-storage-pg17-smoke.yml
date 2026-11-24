@@ -57,6 +57,7 @@ jobs:
           set -euo pipefail
           PG_CONTAINER="$(docker ps --filter "ancestor=postgres:17" --format '{{.ID}}' | head -n 1)"
           {
+            printf "SET phase4.allow_ephemeral_schema_smoke = 'yes';\n"
             printf 'SET ROLE phase4_smsir_owner;\n'
             cat database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql
           } | docker exec -i "$PG_CONTAINER" psql -U postgres -d crm_state -X -v ON_ERROR_STOP=1
