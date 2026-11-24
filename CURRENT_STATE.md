@@ -1,3 +1,16 @@
+## PHASE 4 — P4-0025 route edge-case red-team and HMAC/caller plan — 2026-11-24
+
+**Classification:** LIVE INACTIVE n8n CODE/METADATA READ + DOCS-ONLY; NO EXECUTION OR MUTATION.
+
+- Completed static red-team review of resolver routing for carrier 11/12, invalid mobile/event, invalid Provider Receive ID, destination-line failures and unknown command handling.
+- F14: mapped carrier 11 is marked `apply_global_provider_suppression_and_block_dispatch` in Resolver but parent sends `provider_stop_candidate` to the generic customer Processor, which only mutates known Contact consent. Unmapped 11 is not actionable and becomes blocked. No separate Provider-global suppression API exists in the inspected graph. Carrier 12 remains blocked/review and does not auto-grant/release. Provider-specific 11/12 rules remain an external evidence gate.
+- F15: Intake silently drops rows with invalid/out-of-BIGINT Receive ID or invalid/missing received_at via `continue`, without a sanitized drop counter/reason. Continue rejecting before Inbox, but decide explicit monitoring/intentional-discard behavior without storing PII.
+- Updated route contract with ROUTE-05b, ROUTE-08b and ROUTE-09b; static gap review now contains F14/F15.
+- Added `PHASE4_HMAC_NODE_IO_AND_CALLER_ALLOWLIST_CHANGE_PLAN_2026-11-24.md`: exact Crypto v2 HMAC node shape reused from the harness; 0 accessible Crypto credentials currently exist; HMAC placement/sanitization/key-version mapping and minimal Resolver caller allowlist update are specified but unapplied.
+- No workflows/nodes/caller settings/credentials changed. No HMAC run. No database, roles, provider, customer data, or Phase 1/Stage state changed. No tests executed; TEST_INDEX unchanged.
+
+---
+
 ## PHASE 4 — P4-0024 STOP-route verified identity check red-team finding — 2026-11-24
 
 **Classification:** LIVE INACTIVE WORKFLOW CODE REVIEW; DOCS-ONLY; NO EDIT/EXECUTION.
