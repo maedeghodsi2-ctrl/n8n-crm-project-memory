@@ -277,12 +277,13 @@ The CI should create/discard a disposable Postgres 17 cluster or database, use i
 
 A separate GitHub Actions workflow applied the current storage-only DDL to an ephemeral PostgreSQL 17 service container. This did not connect to operational `crm_state`.
 
-- Run **45327871708**, job **138221707616** — success.
+- Latest run **45328255629**, job **138222948846**, head commit `3049dda3312851a513ebc01c0c4a6b892cad436d` — success. It reran the corrected storage/concurrency suite after the installation-binding DDL addition.
 - Two independent sessions raced to insert the same active logical key. The second INSERT was rejected by `inbound_suppression_episode_one_active_uq`; readback proved exactly one episode and one active row.
-- Runtime direct INSERT/UPDATE/DELETE/TRUNCATE on the new episode/event base tables and Audit direct SELECT/INSERT/UPDATE/DELETE/TRUNCATE were denied in the disposable role test.
+- The updated DDL adds `phase4_smsir.installation_binding`. The smoke inserted a synthetic row inside a rollback-only transaction and verified UPDATE/DELETE/TRUNCATE are rejected by the immutable-binding trigger.
+- Runtime had no direct SELECT/INSERT/UPDATE/DELETE/TRUNCATE privilege on `installation_binding`; Audit had no direct SELECT/DML/TRUNCATE privilege on it. Runtime direct DML on Episode/Event and Audit direct SELECT/DML/TRUNCATE on Episode/Event were also denied.
 - The tested BIGINT maximum/overflow boundary and retention tuple CHECK behaved as expected.
-- Final cleanup/readback: zero residual episode rows and zero residual event rows.
-- [Open the disposable PostgreSQL 17 CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45327871708).
+- Final cleanup/readback: zero residual installation-binding, episode and event rows.
+- [Open the latest disposable PostgreSQL 17 CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45328255629).
 - Detailed log/evidence report: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
 
 This closes only the storage/index/selected base-table privilege smoke. It does **not** implement or execute `accept_inbound_receipt`, `record_unmatched_internal_stop`, claim/finalize APIs, Inbox+Episode+Event atomicity, PostgreSQL ingress fingerprint comparison, advisory lock order, lifecycle-vs-STOP races, function EXECUTE grants or actual n8n credential authentication. The PG-SE-01..PG-SE-12 API integration plan remains open; no persistent DDL is authorized by this result.
@@ -294,7 +295,7 @@ The in-memory reference model separately passed **16/16 scenarios / 63 assertion
 1. Owner-approved retention basis, duration, start clock, repeated STOP refresh rule, legal/business holds, archive and deletion.
 2. Exact reactivation/supersession evidence sources and authorized actor classes; status vocabulary.
 3. Key custody, backup, recovery, rotation and retirement policy.
-4. Immutable installation Business_ID binding location and lifecycle.
+4. Immutable installation Business_ID binding: the storage draft now defines a one-row table and UPDATE/DELETE/TRUNCATE guard, but it deliberately seeds no real value; the owner-controlled provisioning step and safe DB read/check functions remain unimplemented.
 5. Provider contract guarantees for SMS.ir Receive ID, environment/source scope, immutable receipt fields, and line reference semantics.
 6. Whether provider/operator `11` remains wholly separate from this internal STOP ledger (current V1 contract says it does).
 7. Actual n8n Crypto v2 HMAC runtime credential test.
