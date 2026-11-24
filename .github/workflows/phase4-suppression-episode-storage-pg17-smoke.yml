@@ -6,6 +6,7 @@ on:
       - ".github/workflows/phase4-suppression-episode-storage-pg17-smoke.yml"
       - "database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql"
       - "database/tests/2026-11-24_phase4_suppression_episode_event_schema_pg17_smoke.sql"
+      - "database/tests/2026-11-24_phase4_suppression_episode_event_pg17_concurrency.sh"
   workflow_dispatch:
 
 permissions:
@@ -59,6 +60,13 @@ jobs:
             printf 'SET ROLE phase4_smsir_owner;\n'
             cat database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql
           } | docker exec -i "$PG_CONTAINER" psql -U postgres -d crm_state -X -v ON_ERROR_STOP=1
+
+      - name: Verify concurrent active-episode uniqueness on two PostgreSQL sessions
+        shell: bash
+        run: |
+          set -euo pipefail
+          PG_CONTAINER="$(docker ps --filter "ancestor=postgres:17" --format '{{.ID}}' | head -n 1)"
+          bash database/tests/2026-11-24_phase4_suppression_episode_event_pg17_concurrency.sh "$PG_CONTAINER"
 
       - name: Run rollback-only synthetic constraints and direct-privilege tests
         shell: bash
