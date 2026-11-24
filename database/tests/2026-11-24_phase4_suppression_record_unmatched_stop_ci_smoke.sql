@@ -65,8 +65,7 @@ DECLARE
   v_first JSONB;
   v_second JSONB;
   v_replay JSONB;
-  v_conflict JSONB;
-  v_hold JSONB;
+  v_scope JSONB;
   v_failure_seen BOOLEAN := false;
   v_denied BOOLEAN;
   v_suppression_id UUID;
@@ -95,16 +94,10 @@ BEGIN
     RAISE EXCEPTION 'exact_provider_replay_not_idempotent';
   END IF;
 
-  -- Mutate one immutable test-only source value to prove the same Provider key
-  -- cannot be accepted as an exact replay with changed provenance.
-  -- This mutation is performed only after temporarily returning to the owner
-  -- in the surrounding test setup below; Runtime never receives this access.
-  v_conflict := pg_catalog.jsonb_build_object('status','conflict_test_deferred');
-
-  v_hold := phase4_smsir.record_unmatched_internal_stop_ci(
+  v_scope := phase4_smsir.record_unmatched_internal_stop_ci(
     'SMS.ir','sandbox',8104,'ci-worker-d','CI-CLAIM-8104',false
   );
-  IF v_hold->>'status' <> 'installation_scope_mismatch' THEN
+  IF v_scope->>'status' <> 'installation_scope_mismatch' THEN
     RAISE EXCEPTION 'installation_business_scope_mismatch_not_rejected';
   END IF;
 
@@ -167,6 +160,20 @@ BEGIN
 
   v_denied := false;
   BEGIN
+    INSERT INTO phase4_smsir.inbound_receipt_ledger (
+      provider_name,provider_environment,provider_receive_id,source_endpoint,received_at,
+      command_code,processing_status
+    ) VALUES (
+      'SMS.ir','sandbox',8198,'manual_test',clock_timestamp(),
+      'stop_internal_opt_out','received'
+    );
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_denied := true;
+  END;
+  IF NOT v_denied THEN RAISE EXCEPTION 'runtime_inbox_insert_unexpectedly_succeeded'; END IF;
+
+  v_denied := false;
+  BEGIN
     UPDATE phase4_smsir.inbound_receipt_ledger
     SET processing_status='processed'
     WHERE provider_name='SMS.ir' AND provider_environment='sandbox' AND provider_receive_id=8103;
@@ -209,6 +216,58 @@ BEGIN
 END
 $audit_denial_tests$;
 RESET ROLE;
+
+-- Reuse the exact Provider tuple after changing only its persisted source
+-- projection. The processor must return a conflict, not treat it as replay.
+BEGIN;
+SET LOCAL ROLE phase4_smsir_owner;
+UPDATE phase4_smsir.inbound_receipt_ledger
+SET destination_line_reference='LINE-REF-CONFLICT'
+WHERE provider_name='SMS.ir' AND provider_environment='sandbox' AND provider_receive_id=8101;
+COMMIT;
+
+SET ROLE phase4_smsir_runtime;
+DO $provider_conflict_test$
+DECLARE
+  v_result JSONB;
+BEGIN
+  v_result := phase4_smsir.record_unmatched_internal_stop_ci(
+    'SMS.ir','sandbox',8101,'ci-worker-a','CI-CLAIM-8101',false
+  );
+  IF v_result->>'status' <> 'provider_event_conflict' THEN
+    RAISE EXCEPTION 'changed_provider_source_not_rejected_as_conflict';
+  END IF;
+END
+$provider_conflict_test$;
+RESET ROLE;
+
+BEGIN;
+SET LOCAL ROLE phase4_smsir_owner;
+UPDATE phase4_smsir.inbound_receipt_ledger
+SET destination_line_reference='LINE-REF-CI-01'
+WHERE provider_name='SMS.ir' AND provider_environment='sandbox' AND provider_receive_id=8101;
+UPDATE phase4_smsir.ci_retention_context SET hold_active=true WHERE policy_key='active';
+COMMIT;
+
+SET ROLE phase4_smsir_runtime;
+DO $hold_denial_test$
+DECLARE
+  v_result JSONB;
+BEGIN
+  v_result := phase4_smsir.record_unmatched_internal_stop_ci(
+    'SMS.ir','sandbox',8105,'ci-worker-e','CI-CLAIM-8105',false
+  );
+  IF v_result->>'status' <> 'policy_or_hold_unavailable' THEN
+    RAISE EXCEPTION 'active_hold_was_not_fail_closed';
+  END IF;
+END
+$hold_denial_test$;
+RESET ROLE;
+
+BEGIN;
+SET LOCAL ROLE phase4_smsir_owner;
+UPDATE phase4_smsir.ci_retention_context SET hold_active=false WHERE policy_key='active';
+COMMIT;
 
 -- Owner-only test checks and conflict/hold/failure assertions.
 BEGIN;
