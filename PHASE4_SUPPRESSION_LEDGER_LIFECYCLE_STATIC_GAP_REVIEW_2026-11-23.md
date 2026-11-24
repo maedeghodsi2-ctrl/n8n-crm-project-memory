@@ -215,6 +215,35 @@ The route contract and proposed test ROUTE-03b now record this distinction: `PHA
 
 **Status:** static code review only; no resolver/processor edit or execution.
 
+### F14 — Carrier/operator 11 is not implemented end-to-end as provider-global suppression
+
+Static graph comparison shows:
+- Resolver labels a mapped 11 event with action `apply_global_provider_suppression_and_block_dispatch` and status `provider_stop_candidate`.
+- Parent Intake's actionable allowlist includes `provider_stop_candidate`, so a mapped 11 event can reach the existing synthetic customer Processor.
+- The Processor's classifier handles `carrier_stop_11` like internal `stop_internal_opt_out` and changes the matched Contact's Consent_Status/Opt_Out/Suppressed fields. That is not a separate provider-global suppression mechanism.
+- An unmapped 11 yields `provider_stop_unmapped_sender`, which is not in the parent actionable allowlist and is therefore inserted as blocked; it does not create a provider-global suppression record.
+- Carrier 12 remains `provider_reactivation_requires_verification`, outside the actionable list; it is blocked and does not grant CRM consent or release an internal episode in the inspected graph.
+
+The Resolver's early branch also exempts 11/12 from the ordinary destination-line status gate. Exact SMS.ir semantics and service-line/recipient effects therefore need written provider evidence before this branch is used. Keep 11/12 outside the internal unknown-sender ledger and known-customer consent route until separately designed and approved.
+
+Detailed routing plan and new ROUTE-08b/09b cases: `PHASE4_INBOUND_ROUTING_AND_HMAC_HANDOFF_CONTRACT_CANDIDATE_2026-11-24.md`.
+
+**Status:** read-only inactive workflow inspection; no execution or state change.
+
+### F15 — Invalid Provider Receive ID / timestamp is silently filtered before Inbox
+
+In parent Intake's `Build PII-Minimized Idempotent Inbox Record` code, invalid/out-of-range provider Receive ID or invalid/missing received_at executes `continue`, returning no Inbox row and no sanitized aggregate count/reason. This correctly avoids creating a non-idempotent receipt, but it also makes the drop invisible in the workflow's output because execution-data saving is disabled.
+
+Required before live Intake:
+- continue to reject invalid/non-BIGINT Receive IDs and invalid timestamps before Inbox INSERT;
+- add only sanitized count/reason metrics (no mobile/message/line values), or explicitly document the deliberate silent discard and its retry/monitoring consequence;
+- test 19-digit BIGINT upper boundary, one-above-max, zero/negative/non-numeric IDs, and invalid/missing times;
+- do not coerce IDs through JavaScript Number or scientific notation.
+
+Detailed route acceptance case ROUTE-05b: `PHASE4_INBOUND_ROUTING_AND_HMAC_HANDOFF_CONTRACT_CANDIDATE_2026-11-24.md`.
+
+**Status:** code review only; no malformed provider event was executed.
+
 ## 4. Required closure evidence before any DDL
 
 1. Owner-approved retention policy: data class, legal/business basis, retention duration, clock start, refresh rule for repeated STOP, hold conditions, and deletion/archive disposition. No duration is proposed by this review.
