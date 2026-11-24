@@ -88,7 +88,7 @@ BEGIN
   IF v_inbox.command_code IS DISTINCT FROM 'stop_internal_opt_out'
      OR v_inbox.suppression_scope IS DISTINCT FROM 'internal_stop'
      OR v_inbox.recipient_token IS NULL
-     OR v_inbox.recipient_token !~ '^[0-9a-f]{64}
+     OR v_inbox.recipient_token !~ '^[0-9a-f]{64}$'
      OR NULLIF(pg_catalog.btrim(v_inbox.key_version),'') IS NULL
      OR NULLIF(pg_catalog.btrim(v_inbox.destination_line_reference),'') IS NULL
      OR NULLIF(pg_catalog.btrim(v_inbox.business_id),'') IS NULL
