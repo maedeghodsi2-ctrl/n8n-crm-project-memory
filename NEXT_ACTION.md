@@ -1,3 +1,15 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0022 — 2026-11-24
+
+- Added SE-16 to the synthetic suppression reference model for exact Inbox ingress replay: same provider/environment/Receive BIGINT + exact minimized projection => duplicate_noop; changed allowed field => review_required with field names only and no original-row mutation; BIGINT max exact; JavaScript Number/overflow/unapproved PII field => unavailable.
+- CI latest run 45326032272 / job 138215743458: **16/16 scenarios, 62 assertions, zero failures**. This is a synthetic in-memory model, not a real PostgreSQL function or n8n execution.
+- Static finding F9: current inactive Intake SQL uses ON CONFLICT DO NOTHING and cannot distinguish exact replay from reused Receive ID with changed metadata. Added required `accept_inbound_receipt` API contract comparing the full approved minimized projection before returning duplicate_noop; conflicting projections return review_required and preserve the original Inbox row.
+- F9 and CI evidence are in `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`, `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md` and `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`.
+- Keep the earlier F8 rule: current Runtime has direct Inbox SELECT/INSERT/UPDATE; convert all operational Inbox write paths to one-call SECURITY DEFINER functions before revoking existing grants or binding restricted Runtime. Do not run current direct-SQL Intake/Claim under a restricted role unchanged.
+- Next: finalize function inventory/signatures for minimized receipt ingress, atomic claim, known-command finalization/retry, unmatched STOP Episode/Event/finalize, suppression read and authorized lifecycle transition; then prepare a non-executable PostgreSQL 17 SQL draft and a disposable parser/privilege/concurrency/rollback suite.
+- No live schema/function/role/grant/credential/workflow changes; no SQL DDL/DML, provider call/SMS/customer dispatch, activation/publication, migration/cutover or Phase 1/Stage changes. `TEST_INDEX.md` remains unchanged.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0021 — 2026-11-24
 
 - New non-executable design contract: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`. It defines the Episode/Event model, partial unique active-episode index, source/lifecycle idempotency fingerprints, one-call/one-transaction processing, lock order, exact Inbox claim/finalization, separate lookup/lifecycle APIs and proposed owner/Runtime/Audit boundaries.
