@@ -45,7 +45,7 @@ The unexecuted HMAC hand-off migration adds nullable suppression_scope, recipien
 
 ### 3.1 Episode projection
 
-Candidate table: phase4_smsir.inbound_suppression_ledger.
+Candidate table: phase4_smsir.inbound_suppression_episode.
 
 - Primary key: suppression_id UUID, one value per historical suppression episode.
 - Logical identity: business_id + suppression_scope + channel + key_version + recipient_token.
@@ -92,9 +92,15 @@ The exact function signatures and return composite types require PostgreSQL pars
 
 Purpose:
 - Validate the fixed installation configuration and verified inbound-line result.
-- Accept only the minimized Inbox shape and preserve Receive ID as BIGINT.
+- Accept only an explicit allowlist of minimized receipt fields; do not accept caller-supplied mutable processing state, raw mobile, canonical phone, raw message or arbitrary JSON.
+- Preserve provider_receive_id as a base-10 decimal string through n8n and cast/validate it as PostgreSQL BIGINT only at the SQL boundary. Reject JavaScript Number, non-decimal strings, zero/negative IDs and values outside signed BIGINT range.
 - Insert one Inbox row using the actual provider composite key.
-- Return inserted, exact duplicate_noop, review_required or unavailable without raw message/mobile values.
+- On a provider-key conflict, lock/read the existing receipt and compare the exact persisted minimized projection: provider identity/environment/Receive ID; source endpoint/time; command; fixed Business_ID; opaque line reference; existing customer/sender/consent/permission-source references; and the suppression scope/token/key-version tuple when present.
+- Exact projection equality returns duplicate_noop. Any changed persisted projection returns review_required with only safe conflicting field names. Never overwrite the original Inbox receipt or silently classify a changed payload as an exact duplicate.
+- A rejected/conflicting duplicate does not create a second Inbox row or make the existing row actionable.
+- Return accepted_new, duplicate_noop, review_required or unavailable without raw message/mobile/token values.
+
+The Phase 4 reference model's receipt allowlist is explicit: providerName, environment, receiveId-as-decimal-text, sourceEndpoint, receivedAt, commandCode, businessId, lineRef, senderReference, customerId, consentRecordId, permissionSourceSystem, permissionSourceRecordId, suppressionScope, recipientToken and keyVersion. A future SQL API must map those names to the real Inbox columns and exact types; this list is not a JSON payload field. The model rejects an extra rawMobile or processingStatus field and preserves the first projection immutably when a conflict is detected.
 
 The function must not trust a caller/provider/line-row/LLM-supplied Business_ID. It must compare the event against one deployment-fixed, database-verifiable installation identity. Until that trusted configuration source is provisioned and checked inside the database trust boundary, no unmatched STOP may become actionable.
 
@@ -160,6 +166,14 @@ Purpose:
 - Exact operation_id plus identical semantic fingerprint is a no-op replay. Reuse with changed actor, authorization result, evidence, policy, hold outcome, target or effective timestamp is a conflict and fails closed.
 - Timestamp alone, elapsed retain_until, شروع, 12, provider/operator 11, LLM output or ordinary Runtime message is not lifecycle authority.
 - Do not grant this function to phase4_smsir_runtime or phase4_smsir_audit. Actor identity/reactivation authority remain unresolved; until approved and independently authenticated, no application workflow may call it.
+
+### 4.7 Receipt duplicate conflict boundary
+
+The current saved Intake SQL uses INSERT ... ON CONFLICT(provider_name, provider_environment, provider_receive_id) DO NOTHING and then reports only inserted/duplicate. That is insufficient to distinguish an exact replay from reuse of the same provider key with changed minimized source data.
+
+The replacement acceptance function must not stop at the unique conflict. It must lock and compare the existing row against the incoming allowlisted projection. At minimum, the comparison covers source endpoint, received_at, command_code, Business_ID, destination_line_reference, customer/sender/consent/permission-source references and the suppression scope/token/key_version tuple, as applicable. Exact equality is duplicate_noop; changed values are review_required and the prior receipt remains immutable. Only safe field names may be returned in diagnostics. A later conflict-history table may be considered only if it stores safe conflict metadata and does not retain raw input.
+
+The in-memory SE-16 contract additionally rejects JavaScript Number for Receive ID. This protects the PostgreSQL BIGINT boundary from precision loss before the SQL cast. The database function must revalidate the decimal string and BIGINT range; n8n-side validation is not the only enforcement.
 
 ## 5. Locking, isolation and conflict order
 
@@ -280,6 +294,18 @@ The following block final SQL signatures/DDL:
 9. Final Runtime migration plan for existing direct claim/finalize/insert Postgres nodes.
 
 Until resolved, no Inbox token-column migration, suppression ledger/event DDL, role grant, n8n credential creation/binding, operational HMAC wiring, Primary/JIT integration, Processor promotion or customer dispatch is authorized by this candidate.
+
+## 9.1 Reconciliation to the current storage draft and its evidence
+
+The currently present storage-only SQL candidate uses the physical names:
+- phase4_smsir.inbound_suppression_episode
+- phase4_smsir.inbound_suppression_event
+
+Its episode projection stores both first_* and last_* provider-source references; the event journal remains the per-observation history. The partial unique active index is named inbound_suppression_episode_one_active_uq. The contract above uses those names.
+
+The current storage draft's retention policy ID/version/clock tuple sits on the episode projection. It does not yet add those policy-evaluation fields to provider event rows. Before implementation, decide whether retention-policy evaluation/refresh itself needs a separate append-only event; if so, add a typed event/columns and tests. Do not claim that the present storage smoke validates a retention-policy event journal.
+
+The storage draft also has no API functions or triggers. Its Runtime/Audit table-level denials prove that those two roles receive no direct access to the new base tables in the disposable test. They do not prevent the table owner or a sufficiently privileged administrator from altering them; production tamper-resistance depends on keeping the owner NOLOGIN, tightly restricting SET ROLE/membership and not using the owner in n8n.
 
 ## 10. Non-actions and status
 
