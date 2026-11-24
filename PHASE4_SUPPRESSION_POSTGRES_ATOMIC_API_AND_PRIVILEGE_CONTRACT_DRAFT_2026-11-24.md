@@ -1,5 +1,8 @@
 # Phase 4 — Suppression episode PostgreSQL atomic API and privilege contract
 
+> **Canonical contract note — 2026-11-24:** The newer consolidated API contract is `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`. Use that file as authoritative for F10–F16 routing/identity, function sequence, immutable installation binding and cross-phase integration. This longer document remains a supplemental implementation checklist; where wording differs, the canonical API contract and latest routing candidate take precedence.  
+> Storage-only PG17 evidence is in `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`, run 45328255629. It is not a live deployment result.
+
 **Classification:** DESIGN CONTRACT ONLY — NOT EXECUTABLE SQL, NOT OWNER-APPROVED, NOT APPLIED  
 **Target:** PostgreSQL 17 / database crm_state / schema phase4_smsir  
 **Purpose:** Translate the 16-case synthetic episode/event reference model into a database transaction and least-privilege API contract without assuming unresolved retention/reactivation policy.
