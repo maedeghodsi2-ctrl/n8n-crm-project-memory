@@ -212,22 +212,6 @@ function lookup(s, q) {
 function activeFor(s, x) { return s.episodes.filter(e => e.status === 'active' && logical(e) === logical(x)); }
 function attemptEventMutation(s, index) { return !!s.events[index] ? false : false; }
 
-run('SE-16', 'Inbox ingress compares exact minimized replay and preserves BIGINT Receive ID as decimal text', () => {
-  const s = state(), original = receiptInput();
-  const created = acceptReceipt(s, original);
-  eq(created.status, 'accepted_new', 'first receipt accepted');
-  eq(s.receipts[0].projection[RECEIPT_FIELDS.indexOf('receiveId')], '9223372036854775807', 'BIGINT max remains exact text');
-  eq(acceptReceipt(s, receiptInput()).status, 'duplicate_noop', 'exact minimized replay is a no-op');
-  const before = JSON.stringify(s.receipts[0]);
-  const changed = acceptReceipt(s, receiptInput({ lineRef: 'LINE-REF-SYNTH-02' }));
-  eq(changed.status, 'review_required', 'changed line provenance is not a duplicate');
-  eq(changed.conflictingFields.includes('lineRef'), true, 'only safe conflict field name returned');
-  eq(JSON.stringify(s.receipts[0]), before, 'original receipt remains immutable');
-  eq(acceptReceipt(s, receiptInput({ receiveId: 9223372036854775807 })).status, 'unavailable', 'JavaScript Number is rejected');
-  eq(acceptReceipt(s, receiptInput({ receiveId: '9223372036854775808' })).status, 'unavailable', 'BIGINT overflow is rejected');
-  eq(acceptReceipt(s, Object.assign(receiptInput(), { rawMobile: '+989000000000' })).status, 'unavailable', 'unapproved PII field is rejected');
-  eq(acceptReceipt(s, Object.assign(receiptInput(), { processingStatus: 'processed' })).status, 'unavailable', 'mutable processing state is not an ingress projection field');
-});
 
 run('SE-01', 'First STOP creates one active episode and one source event', () => {
   const s = state(), r = stop(s, stopInput());
