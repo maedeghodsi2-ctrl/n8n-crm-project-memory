@@ -1,3 +1,15 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0025 — 2026-11-24
+
+- Atomic PostgreSQL API contract now contains conceptual signatures and per-function caller/security boundaries for: accept_inbound_receipt, claim_inbound_receipt, read_claimed_inbound_receipt, record_unmatched_internal_stop, finalize_known_command_receipt, retry_or_release_inbound_claim, lookup_internal_stop, transition_suppression_episode and a redacted Audit view.
+- Token boundary: only ingress accepts the transient HMAC token and writes it to Inbox; record_unmatched_internal_stop receives only provider key + claim token, reads token/business/opaque line reference from the locked Inbox row inside its one transaction, and never returns token. Primary/JIT lookup accepts token transiently but outputs only safe clear/blocked/unavailable metadata.
+- Dedicated Phase 4 NOLOGIN owner owns tables/SECURITY DEFINER functions; Runtime gets EXECUTE-only on approved write APIs + safe reads; Audit gets SELECT on a reviewed redacted view; ordinary Runtime cannot perform lifecycle transitions. This is a design target, not current grants.
+- Live workflow mapping: Intake direct INSERT -> accept_inbound_receipt; Atomic Claim direct SKIP LOCKED/UPDATE -> claim_inbound_receipt; future Processor -> claim/read + unmatched STOP or known-command finalize/retry functions. Existing Processor FBj2RpyGHzu9bnmT remains synthetic-only and accesses inbound_action_confirmation; do not repurpose or widen Runtime/Audit grants.
+- No SQL or live role/grant/credential/workflow changes were made. All relevant workflows remain inactive; Crypto credential count remains zero; only the legacy PostgreSQL credential exists. Latest CI is 16/16 / 63 assertions (run 45326275260), model-only.
+- Next: create a non-executable schema/function SQL draft with explicit hard stops for owner-approved retention policy and lifecycle authority, then a disposable PostgreSQL 17 parser/apply/rollback/concurrency/privilege suite. Do not apply on crm_state. First close owner credential gates and policy approvals; no DDL or real Intake until then.
+- Preserve TEST_INDEX unchanged; this is design/reference evidence, not T-series acceptance. Keep provider POST and customer dispatch disabled; no Phase1/Stage changes.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0024 — 2026-11-24
 
 - Live workflow-to-function mapping added to `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`.
