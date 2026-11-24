@@ -1,3 +1,17 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0020 — 2026-11-24
+
+- Suppression episode/lifecycle reference model added with CI: `tests/phase4_suppression_episode_lifecycle_reference_model_v1.js` and `.github/workflows/phase4-suppression-episode-lifecycle-reference-model.yml`.
+- Hardened provider source idempotency fingerprint includes logical suppression key, provider/source metadata, opaque line reference and timestamp. Same receive tuple with changed material now fails closed.
+- Hardened lifecycle operation fingerprint includes episode/target, actor and authorization context, evidence, policy/hold references/result and effective timestamp. Reusing an operation ID with changed semantics fails closed.
+- GitHub Actions run 45325152176 / job 138212848043: **15/15 scenarios, 53 assertions, zero failures**. Initial run 45325049886 (14/48) is superseded, not cumulative.
+- Evidence: `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`; matrix reconciled in `PHASE4_SUPPRESSION_EPISODE_AND_LIFECYCLE_AUDIT_DESIGN_CANDIDATE_2026-11-24.md`.
+- Model-only limits remain explicit: SE-05 does not test PostgreSQL concurrency; SE-12 does not prove DB immutability/privileges. No SQL, n8n, credentials, HMAC Crypto runtime, or provider was invoked.
+- Next technical task: translate the candidate to a separate unexecuted SQL/privilege contract, reviewing a partial unique active-episode index, source receive idempotency, per-key transaction locking/order, atomic event/episode/Inbox finalization, and restricted lifecycle write interface. Do not modify/apply the existing DDL yet.
+- Before any DDL: HMAC Crypto v2 runtime credential gate remains open; PostgreSQL Runtime/Audit role passwords/credential setup and actual n8n Audit login test remain open; owner-approved retention clock/duration/holds/deletion and reactivation source/actor/evidence policy remain unresolved.
+- Keep active workflows, SMS.ir POSTs, real Intake, operational HMAC, schema changes and customer dispatch blocked. Keep `TEST_INDEX.md` unchanged. No Phase 1/Stage changes.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0019 — 2026-11-24
 
 - Static review found F7: the current suppression-ledger composite logical key as PRIMARY KEY conflicts with the lifecycle promise to retain `superseded` history and accept a later STOP. The sketch `ON CONFLICT SET status='active'` could overwrite a prior lifecycle transition.
