@@ -1,7 +1,7 @@
 # Phase 4 — Cross-artifact consistency review — 2026-11-24
 
 **Classification:** DOCS-ONLY STATIC REVIEW + VERIFICATION OF EXISTING CI RUNS  
-**Scope:** P4-0020..P4-0026 episode/storage, atomic API, resolver routing, HMAC handoff and Intake status work.  
+**Scope:** P4-0020..P4-0028 episode/storage, atomic API, resolver routing, HMAC handoff and Intake status work.  
 **Operational impact:** None. No n8n workflow, live PostgreSQL, credential, provider or customer state was changed.
 
 ## 1. Overall result
@@ -42,7 +42,17 @@ This does **not** mean the feature is operational. The remaining workflow, key, 
 - SE-16 tests immutable Inbox receipt projection, exact replay, changed source metadata review, BIGINT decimal-text preservation, Number/overflow rejection, and rejection of raw-mobile/mutable-status extras.
 - These results are synthetic JavaScript reference-model evidence, not n8n or PostgreSQL ingress-function evidence.
 
-### 3.2 PostgreSQL 17 disposable storage smoke
+### 3.2 Resolver/Intake route reference model
+
+- Model: `tests/phase4_resolver_intake_decision_reference_model_v1.js`.
+- Workflow: `.github/workflows/phase4-resolver-intake-decision-reference-model.yml`.
+- GitHub Actions run **45329243601**, job **138226118548** — success: **25/25 scenarios, 126 assertions, zero failures**.
+- Covered R-01..R-25: verified-known versus genuinely not-found versus ambiguous/unverified sender; bad mobile/line; HMAC unavailable/malformed token; unexpected customer/consent data; installation-binding mismatch; exact and changed Provider replay; 11/12 separation; unrecognized command; invalid timestamp/Receive ID; signed BIGINT maximum/overflow; explicit caller allowlist; sanitizer and parent handoff field allowlist.
+- [Open the route-model CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45329243601).
+
+This is deterministic JavaScript reference-model evidence only. It does not call the actual Resolver, Intake, HMAC/Crypto node, installation-binding SQL function, PostgreSQL APIs, SMS.ir or CRM. It does not close F13/F14/F15/F16 in the live graph, change the Resolver caller allowlist, add the unmatched status branch or prove production readiness.
+
+### 3.3 PostgreSQL 17 disposable storage smoke
 
 - Latest storage run: **45328255629**, job **138222948846**, commit `3049dda3312851a513ebc01c0c4a6b892cad436d` — success.
 - Runs only inside an ephemeral GitHub Actions PostgreSQL 17 service container.
@@ -59,7 +69,7 @@ This does **not** mean the feature is operational. The remaining workflow, key, 
 
 1. **Routing/Intake:** F13/F14/F15/F16 remain live workflow mismatches. No dedicated unmatched Intake branch exists; Resolver parent allowlist remains incomplete; invalid Receive/time drops have no sanitized monitoring path.
 2. **HMAC:** No Crypto credential exists. The synthetic HMAC harness is inactive/unbound. No HMAC token is produced in the live Resolver, and no token fields have been migrated into live Inbox.
-3. **Installation binding:** The candidate table/guard is not deployed and is unseeded in operational `crm_state`. A real value and evidence reference must be provisioned out of band. The database read/check functions are not implemented.
+3. **Installation binding:** The candidate table/guard is not deployed and is unseeded in operational `crm_state`. The candidate contract for `read_installation_business_binding()` is now specified in the canonical API document, but no SQL function exists in the database and no Resolver/Intake/Processor/Primary/JIT workflow calls it. A real value and evidence reference must be provisioned out of band.
 4. **PostgreSQL authentication and write boundary:** Runtime/Audit remain NOLOGIN/passwordless. No matching n8n credentials or real connection tests exist. Existing direct Runtime Inbox UPDATE remains a bypass until replaced by function-only writes.
 5. **Atomic APIs:** No `accept_inbound_receipt`, `claim_inbound_receipt`, `record_unmatched_internal_stop`, safe read/finalize/retry, suppression lookup or privileged lifecycle function has been implemented in PostgreSQL.
 6. **Owner policy:** Retention basis/duration/clock/repeat refresh/holds/archive/delete; reactivation source/actor/evidence; final lifecycle statuses; key custody/rotation/recovery; provider/operator 11/12 semantics remain unresolved.
@@ -67,10 +77,10 @@ This does **not** mean the feature is operational. The remaining workflow, key, 
 
 ## 5. Next bounded work sequence
 
-1. Build a pure synthetic Resolver/Intake route reference model for R-01..R-25, especially F13/F14/F15/F16 and the guarded unmatched-status mapping. Do not edit live n8n.
+1. Re-read the exact live Resolver/Intake graphs and compare them against the 25/126 route-model evidence immediately before any approved workflow change; the model pass does not fix F13/F14/F15/F16 in n8n.
 2. Once the owner has created the documented synthetic Crypto test credential, run only the inactive HMAC harness and verify secret/token output remains sanitized. Do not use a production key.
 3. Owner must provision Runtime/Audit passwords out of band; then test actual PostgreSQL authentication and negative privileges through n8n before any binding.
-4. Only after policy/auth gates: implement the function draft and isolated PostgreSQL tests for Intake exact projection conflict and full Inbox+Episode+Event atomicity. Do not apply to operational `crm_state`.
+4. After the policy/auth gates: implement the candidate binding read function and the API-only Inbox write boundary, then isolated PostgreSQL tests for Intake exact projection conflict and full Inbox+Episode+Event atomicity. Do not apply to operational `crm_state`.
 
 ## 6. Non-actions
 
