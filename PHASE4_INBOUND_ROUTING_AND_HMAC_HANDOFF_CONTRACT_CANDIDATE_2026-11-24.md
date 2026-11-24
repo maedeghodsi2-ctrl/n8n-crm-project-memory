@@ -44,6 +44,8 @@ The following is the intended routing contract, aligned with the current resolve
 | `stop_internal_opt_out` + missing, ambiguous, unverified or expired destination line | Block | None | No episode; installation scope cannot be established |
 | Any command + invalid sender mobile / malformed event | Block as invalid | None | No token/episode |
 | `carrier_stop_11` | Separate provider/operator 11 contract | No internal Consent grant or implicit CRM mutation | **Not** this internal STOP ledger unless owner/provider contract explicitly changes V1 boundary |
+**Current graph mismatch:** Resolver labels mapped 11 as `apply_global_provider_suppression_and_block_dispatch`, but parent Intake treats `provider_stop_candidate` as actionable and sends it into the generic customer Processor; that Processor handles `carrier_stop_11` by mutating the matched Contact Consent flags. An unmapped 11 becomes `provider_stop_unmapped_sender`, which is not in the parent's actionable allowlist and is stored blocked. Neither branch currently implements an independent provider-global suppression ledger/API. No 11 behavior is approved for live use until SMS.ir/provider contract and an isolated state design settle this.
+
 | `carrier_resubscribe_12` | Verification-required, dispatch remains blocked | No automatic consent grant | No automatic episode release |
 | `start_opt_in` | Existing pre-consent invitation and evidence path | Only after explicit verified consent gates | Never treated as release of an internal STOP by timestamp |
 | unrecognized / not classified | Record safe outcome only; no automatic customer mutation | None | None |
@@ -148,10 +150,13 @@ Keep and re-verify these settings before any test that processes a real or synth
 | ROUTE-03b | One contact candidate exists but permission mapping is not verified; block/review, no customer mutation, no automatic ledger episode |
 | ROUTE-04 | Invalid/missing/unverified line blocks and creates no suppression token |
 | ROUTE-05 | Invalid mobile/event blocks before HMAC |
+| ROUTE-05b | Invalid/missing/out-of-range Receive ID or invalid received_at never inserts an Inbox row; report only a sanitized drop count/reason, or document explicit intentional discard |
 | ROUTE-06 | HMAC token matches frozen synthetic vector and key version; only token/key version leave Resolver |
 | ROUTE-07 | Crypto/key failure fails closed and never emits a clear/processed outcome |
 | ROUTE-08 | Carrier 11 remains separate from internal STOP ledger |
+| ROUTE-08b | Carrier 11 mapped/unmapped sender cases are proven against written provider rules; neither is sent through the customer-consent path as a substitute for provider-global suppression |
 | ROUTE-09 | Carrier 12 never releases active STOP or grants consent |
+| ROUTE-09b | Carrier 12 remains blocked/review and cannot update an internal suppression episode or CRM consent; verify no lifecycle-release function is called |
 | ROUTE-10 | Unrecognized command produces no automatic customer mutation |
 | ROUTE-11 | DB installation Business_ID mismatch is rejected before Inbox insert |
 | ROUTE-12 | Provider tuple exact replay is idempotent; conflicting immutable metadata returns conflict |
