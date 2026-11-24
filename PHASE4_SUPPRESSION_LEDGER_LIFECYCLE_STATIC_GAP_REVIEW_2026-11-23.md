@@ -199,6 +199,22 @@ Before a synthetic invocation, explicitly review and add only the intended paren
 
 **Status:** read-only workflow metadata inspection; no settings changed.
 
+### F13 — Known STOP route uses uniqueness instead of verified permission identity
+
+The Resolver code computes `sender_resolution.permission_verified` from the contact row's `Verified=true` and `Verification_Status='verified'`. However, its `Evaluate Inbound Command Eligibility` STOP branch checks `sender_resolution.verified_identity`, which only requires one matching row with non-empty Business_ID, Customer_ID and Recipient_Reference; it does not require `permission_verified=true`.
+
+The downstream inactive synthetic Processor also requires exactly one Contact permission row but does not re-check `Verified` or `Verification_Status` before it mutates the Consent_Status/Opt_Out/Suppressed fields for `stop_internal_opt_out`.
+
+Therefore a uniquely matched but unverified contact mapping can be routed as a known-customer STOP and mutated. The safe route contract is:
+- known-customer STOP only when the exact mapping is verified;
+- unique-but-unverified mapping => blocked/review, no CRM mutation, no automatic unmatched ledger episode until owner policy defines this edge; keep outbound blocked while unresolved;
+- genuinely not-found sender + unique verified line => dedicated unmatched suppression path;
+- ambiguous mapping remains blocked/review and never becomes not-found.
+
+The route contract and proposed test ROUTE-03b now record this distinction: `PHASE4_INBOUND_ROUTING_AND_HMAC_HANDOFF_CONTRACT_CANDIDATE_2026-11-24.md`.
+
+**Status:** static code review only; no resolver/processor edit or execution.
+
 ## 4. Required closure evidence before any DDL
 
 1. Owner-approved retention policy: data class, legal/business basis, retention duration, clock start, refresh rule for repeated STOP, hold conditions, and deletion/archive disposition. No duration is proposed by this review.
