@@ -192,6 +192,23 @@ The existing table-level Runtime INSERT privilege means a resolver-side comparis
 
 This closes only the storage-shape/parser/selected-privilege smoke. The live operational database still has no verified installation-binding row; no `read_installation_business_binding()` function or live Resolver/Intake/Processor/Primary/JIT check is implemented; the owner provisioning/update policy is not approved. F10 remains OPEN.
 
+**Storage candidate and bounded test evidence — 2026-11-24:**
+
+- The separate storage DDL now defines `phase4_smsir.installation_binding`: exactly one row keyed by `binding_key='business_id'`, carrying Business_ID, non-secret binding version, administrative evidence reference, provisioned-by reference and timestamp.
+- UPDATE/DELETE row trigger and TRUNCATE statement trigger reject mutation; PUBLIC, Runtime and Audit are explicitly revoked from the table and guard function.
+- DDL inserts no value. The only row used so far is the synthetic `BIZ-PG17-SYNTHETIC` inside a rollback-only test. The operational database still has no verified binding row.
+- PostgreSQL 17 disposable run **45328255629**, job **138222948846**, passed parser/apply, synthetic binding readback, mutation guards, Runtime/Audit access denial, Episode/Event constraints and a real two-session partial-unique-index race. Residual binding/Episode/Event rows were all zero.
+- Full evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+
+**Required API surface (not yet implemented):**
+- `read_installation_business_binding()` returns the one Business_ID + non-secret binding version or unavailable; it does not grant direct table SELECT.
+- The Resolver must compare its matched line row to this returned ID before it emits unique/token-ready.
+- `accept_inbound_receipt` must compare the resolver-supplied Business_ID to the same DB row before any Inbox insert.
+- The Processor and `lookup_internal_stop` must independently check the DB binding again.
+- Runtime/Resolver callers may receive only EXECUTE on the read function, never INSERT/UPDATE/DELETE/TRUNCATE on the binding table.
+
+**Remaining status:** F10 is still open. No real installation value or owner-provisioning operation exists in the live database; the live resolver/Intake/Processor/Primary/JIT paths do not yet call the function, and actual HMAC/caller allowlist requirements remain open.
+
 No raw message or mobile should be added to solve either issue. The conflict diagnostic schema and provider guarantees must be reviewed before implementation. Neither requirement is closed by the synthetic SE-15 model or the 39/39 business-scope reference model alone.
 
 ## 5. Atomic lock order and concurrency invariants
