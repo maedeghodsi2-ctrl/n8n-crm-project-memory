@@ -4,6 +4,7 @@
 **Purpose:** Define a safe and explicit split between known-customer consent handling, unmatched internal STOP suppression, carrier/operator commands, and unrecognized input.
 
 Related:
+- `PHASE4_HMAC_NODE_IO_AND_CALLER_ALLOWLIST_CHANGE_PLAN_2026-11-24.md`
 - `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`
 - `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`
 - `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`
