@@ -1,0 +1,69 @@
+name: Phase 4 Suppression Episode Storage PostgreSQL 17 Smoke (Disposable)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/phase4-suppression-episode-storage-pg17-smoke.yml"
+      - "database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql"
+      - "database/tests/2026-11-24_phase4_suppression_episode_event_schema_pg17_smoke.sql"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase4-suppression-episode-storage-pg17-smoke-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  disposable-postgres-schema-smoke:
+    name: Apply draft on ephemeral PostgreSQL 17 and verify constraints/privilege denials
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: phase4-ci-only-password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout canonical repository
+        uses: actions/checkout@v4
+
+      - name: Create disposable database and least-privilege test roles
+        shell: bash
+        run: |
+          set -euo pipefail
+          PG_CONTAINER="$(docker ps --filter "ancestor=postgres:17" --format '{{.ID}}' | head -n 1)"
+          test -n "$PG_CONTAINER"
+          docker exec "$PG_CONTAINER" psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 -c "CREATE ROLE phase4_smsir_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;"
+          docker exec "$PG_CONTAINER" psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 -c "CREATE ROLE phase4_smsir_runtime NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;"
+          docker exec "$PG_CONTAINER" psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 -c "CREATE ROLE phase4_smsir_audit NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;"
+          docker exec "$PG_CONTAINER" psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 -c "CREATE DATABASE crm_state;"
+          docker exec "$PG_CONTAINER" psql -U postgres -d crm_state -X -v ON_ERROR_STOP=1 -c "CREATE SCHEMA phase4_smsir AUTHORIZATION phase4_smsir_owner;"
+
+      - name: Apply storage draft only inside disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          PG_CONTAINER="$(docker ps --filter "ancestor=postgres:17" --format '{{.ID}}' | head -n 1)"
+          {
+            printf 'SET ROLE phase4_smsir_owner;\n'
+            cat database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql
+          } | docker exec -i "$PG_CONTAINER" psql -U postgres -d crm_state -X -v ON_ERROR_STOP=1
+
+      - name: Run rollback-only synthetic constraints and direct-privilege tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          PG_CONTAINER="$(docker ps --filter "ancestor=postgres:17" --format '{{.ID}}' | head -n 1)"
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d crm_state -X -v ON_ERROR_STOP=1 < database/tests/2026-11-24_phase4_suppression_episode_event_schema_pg17_smoke.sql
+
