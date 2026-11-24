@@ -91,6 +91,15 @@ BEGIN
     RAISE EXCEPTION 'Expected least-privilege Runtime and Audit roles are absent or elevated';
   END IF;
 
+  IF NOT pg_catalog.has_schema_privilege('phase4_smsir_owner', 'phase4_smsir', 'USAGE')
+     OR NOT pg_catalog.has_schema_privilege('phase4_smsir_owner', 'phase4_smsir', 'CREATE') THEN
+    RAISE EXCEPTION 'NOLOGIN owner requires explicit USAGE and CREATE on phase4_smsir';
+  END IF;
+
+  IF pg_catalog.to_regclass('phase4_smsir.installation_binding') IS NOT NULL THEN
+    RAISE EXCEPTION 'Installation binding table already exists; inspect manually before proceeding';
+  END IF;
+
   IF pg_catalog.to_regclass('phase4_smsir.inbound_suppression_episode') IS NOT NULL THEN
     RAISE EXCEPTION 'Episode table already exists; inspect manually before proceeding';
   END IF;
@@ -98,8 +107,64 @@ BEGIN
   IF pg_catalog.to_regclass('phase4_smsir.inbound_suppression_event') IS NOT NULL THEN
     RAISE EXCEPTION 'Event table already exists; inspect manually before proceeding';
   END IF;
+
+  IF pg_catalog.to_regprocedure('phase4_smsir.reject_installation_binding_mutation()') IS NOT NULL THEN
+    RAISE EXCEPTION 'Installation binding guard function already exists; inspect manually before proceeding';
+  END IF;
 END;
 $preflight$;
+
+-- Exactly one database-resident installation Business_ID authority.
+-- No row is inserted by this DDL. A separately controlled owner provisioning
+-- step must insert the exact approved Business_ID once; never store that value
+-- in GitHub or pass a caller-selected value as the trusted authority.
+CREATE TABLE phase4_smsir.installation_binding (
+  binding_key TEXT PRIMARY KEY
+    CHECK (binding_key = 'business_id'),
+  business_id TEXT NOT NULL
+    CHECK (NULLIF(pg_catalog.btrim(business_id), '') IS NOT NULL),
+  binding_version TEXT NOT NULL
+    CHECK (NULLIF(pg_catalog.btrim(binding_version), '') IS NOT NULL),
+  evidence_reference TEXT NOT NULL
+    CHECK (NULLIF(pg_catalog.btrim(evidence_reference), '') IS NOT NULL),
+  provisioned_by TEXT NOT NULL
+    CHECK (NULLIF(pg_catalog.btrim(provisioned_by), '') IS NOT NULL),
+  provisioned_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now()
+);
+
+-- Application-immutable binding. A correction/business migration must be a
+-- separately reviewed administrative operation; no Runtime/Audit API may
+-- change or delete this row. The NOLOGIN owner is used by read-only functions.
+CREATE FUNCTION phase4_smsir.reject_installation_binding_mutation()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = pg_catalog
+AS $binding_guard$
+BEGIN
+  RAISE EXCEPTION 'Installation Business_ID binding is immutable; use a separately reviewed migration'
+    USING ERRCODE = '55000';
+END;
+$binding_guard$;
+
+CREATE TRIGGER installation_binding_no_row_mutation
+  BEFORE UPDATE OR DELETE
+  ON phase4_smsir.installation_binding
+  FOR EACH ROW
+  EXECUTE FUNCTION phase4_smsir.reject_installation_binding_mutation();
+
+CREATE TRIGGER installation_binding_no_truncate
+  BEFORE TRUNCATE
+  ON phase4_smsir.installation_binding
+  FOR EACH STATEMENT
+  EXECUTE FUNCTION phase4_smsir.reject_installation_binding_mutation();
+
+REVOKE ALL PRIVILEGES
+  ON TABLE phase4_smsir.installation_binding
+  FROM PUBLIC;
+
+REVOKE ALL PRIVILEGES
+  ON FUNCTION phase4_smsir.reject_installation_binding_mutation()
+  FROM PUBLIC;
 
 CREATE TABLE phase4_smsir.inbound_suppression_episode (
   suppression_id UUID PRIMARY KEY DEFAULT pg_catalog.gen_random_uuid(),
@@ -289,6 +354,22 @@ CREATE INDEX inbound_suppression_event_episode_history_idx
 -- Runtime and Audit grants are deliberately absent from this storage draft.
 -- They may be added only after the atomic API functions are implemented/tested.
 REVOKE ALL PRIVILEGES
+  ON TABLE phase4_smsir.installation_binding
+  FROM phase4_smsir_runtime;
+
+REVOKE ALL PRIVILEGES
+  ON TABLE phase4_smsir.installation_binding
+  FROM phase4_smsir_audit;
+
+REVOKE ALL PRIVILEGES
+  ON FUNCTION phase4_smsir.reject_installation_binding_mutation()
+  FROM phase4_smsir_runtime;
+
+REVOKE ALL PRIVILEGES
+  ON FUNCTION phase4_smsir.reject_installation_binding_mutation()
+  FROM phase4_smsir_audit;
+
+REVOKE ALL PRIVILEGES
   ON TABLE phase4_smsir.inbound_suppression_episode
   FROM PUBLIC;
 
@@ -311,6 +392,12 @@ REVOKE ALL PRIVILEGES
 REVOKE ALL PRIVILEGES
   ON TABLE phase4_smsir.inbound_suppression_event
   FROM phase4_smsir_audit;
+
+COMMENT ON TABLE phase4_smsir.installation_binding IS
+  'Exactly one owner-provisioned immutable installation Business_ID binding. No Runtime/Audit access; missing or mismatched binding must fail closed.';
+
+COMMENT ON FUNCTION phase4_smsir.reject_installation_binding_mutation() IS
+  'Blocks row UPDATE/DELETE and table TRUNCATE; Business_ID replacement requires a separately reviewed administrative migration.';
 
 COMMENT ON TABLE phase4_smsir.inbound_suppression_episode IS
   'Design draft only. Business-local unmatched internal STOP episodes. Token is pseudonymous and sensitive; retain_until is data retention only, never STOP expiry.';
@@ -321,6 +408,7 @@ COMMENT ON TABLE phase4_smsir.inbound_suppression_event IS
 COMMIT;
 
 -- POST-APPLY TESTS ARE NOT INCLUDED HERE AND MUST RUN ONLY IN A DISPOSABLE PG17 DATABASE:
+-- - provision exactly one synthetic installation binding inside a rollback-only test; verify UPDATE/DELETE/TRUNCATE guard and Runtime/Audit access denial;
 -- - verify the partial unique active index and preservation of superseded history;
 -- - verify provider Receive BIGINT boundaries and source replay conflicts;
 -- - verify event/episode CHECK behavior for both event types;
