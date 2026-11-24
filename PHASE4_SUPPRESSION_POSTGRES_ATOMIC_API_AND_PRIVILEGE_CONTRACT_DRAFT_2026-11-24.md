@@ -56,7 +56,7 @@ Candidate database object: `phase4_smsir.installation_binding`, added to the sep
 
 The actual Business_ID, evidence reference and configuration version are intentionally not recorded in this document.
 
-A future ingress API must compare the complete approved minimized receipt projection against the existing Inbox row before returning duplicate_noop:
+A future ingress API must first compare the caller-supplied matched-line Business_ID against the single DB-resident installation_binding row, then compare the complete approved minimized receipt projection against the existing Inbox row before returning duplicate_noop:
 - The exact provider/environment/Receive BIGINT key;
 - source endpoint and received_at;
 - command_code and validated processing/actionability classification;
@@ -148,15 +148,15 @@ The only workflow that supplies a token is the earlier ingress call accept_inbou
 The caller must NOT provide raw/canonical mobile, message text, HMAC input, HMAC secret, arbitrary retention duration, arbitrary retain_until, caller-selected Business_ID/token, or an unverified actor/policy approval.
 
 The function must:
-1. Acquire the provider/environment/Receive source advisory lock before taking the Inbox row lock.
-2. Lock the exact Inbox row using the provider composite key FOR UPDATE.
-3. Require the exact claim token and a still-valid claim/processing status before accepting work.
-4. Read and revalidate provider/environment/source, exact internal STOP command, opaque destination-line reference, token tuple format/key version and all required NULL identity/permission fields for an unmatched sender. The token tuple is read from Inbox inside the function; it is not a caller argument.
-5. Read the single DB-resident installation binding and require Inbox Business_ID to equal it; missing/ambiguous/mismatched binding returns blocked/unavailable.
-6. Acquire the provider receive idempotency advisory lock, then the logical suppression-key advisory lock; constraints remain the final uniqueness authority.
+1. Lock the exact Inbox row using the provider composite key FOR UPDATE.
+2. Require the exact claim token and a still-valid claim/processing status before accepting work.
+3. Read and revalidate provider/environment/source, exact internal STOP command, opaque destination-line reference, token tuple format/key version and all required NULL identity/permission fields for an unmatched sender. The token tuple is read from Inbox inside the function; it is not a caller argument.
+4. Read the single DB-resident installation binding and require Inbox Business_ID to equal it; missing/ambiguous/mismatched binding returns blocked/unavailable.
+5. Acquire a transaction advisory lock for the provider/environment/Receive source idempotency tuple.
+6. Acquire a transaction advisory lock for the exact logical suppression key, then resolve/lock the active episode row.
 7. Resolve the active retention policy and legal/hold result from an owner-managed server-side source. Do not trust a policy ID or deadline supplied by n8n as proof of approval. Missing/ambiguous policy or hold evaluation returns unavailable and leaves Inbox unprocessed.
 8. Check the provider source idempotency key and exact immutable event fingerprint. Exact replay is a no-op; reuse with changed logical key or source metadata is a conflict.
-9. Find/lock the current active episode for the exact business/scope/channel/key-version/token. If active, append the new provider observation and refresh retention metadata only from the approved policy while preserving first-seen provenance/effective time. If no active episode exists, create a new episode UUID; prior non-active history is never reactivated or overwritten.
+9. If an active episode exists, append the new provider observation and refresh retention metadata only from the approved policy while preserving first-seen provenance/effective time. Otherwise create a new episode UUID; prior non-active history is never reactivated or overwritten.
 10. Append the provider observation event using its unique source key.
 11. Read back exactly one active episode and its event.
 12. Finalize the same Inbox row to processed under the same claim token only after the episode/event readback passes.
