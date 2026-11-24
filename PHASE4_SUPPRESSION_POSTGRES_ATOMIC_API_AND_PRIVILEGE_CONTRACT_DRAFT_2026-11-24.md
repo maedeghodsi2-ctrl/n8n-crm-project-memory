@@ -37,6 +37,28 @@ Detailed schema evidence: PHASE4_POSTGRESQL_READ_ONLY_SCHEMA_AUDIT_2026-11-21.md
 
 Do not implement the operational Processor as separate Postgres nodes that independently write the episode, event and Inbox final state. These outcomes must commit or roll back together.
 
+### 2.0 Candidate ingress API: accept_inbound_receipt
+
+The current inactive Intake SQL uses INSERT ... ON CONFLICT (provider_name, provider_environment, provider_receive_id) DO NOTHING and returns duplicate whenever the composite key already exists. It does not compare the incoming minimized receipt with the original row. That means reuse of one provider Receive ID with changed command, Business_ID, line reference, source endpoint, timestamp or token metadata is indistinguishable from an exact replay at the current Inbox insert boundary.
+
+A future ingress API must compare the complete approved minimized receipt projection against the existing Inbox row before returning duplicate_noop:
+- The exact provider/environment/Receive BIGINT key;
+- source endpoint and received_at;
+- command_code and validated processing/actionability classification;
+- trusted fixed Business_ID and opaque destination_line_reference;
+- all minimized identity/consent provenance fields;
+- suppression scope/token/key version when this is a token-ready unmatched STOP.
+
+Outcomes:
+- accepted_new: no existing row; insert one minimized immutable receipt.
+- duplicate_noop: exact same key and exact same approved projection; do not create a second receipt or increment counters.
+- review_required: same provider key but any approved field differs; preserve the original Inbox row and do not make the conflicting receipt actionable.
+- unavailable/error: schema, type, validation or transaction failure; no false 2xx acknowledgement.
+
+The function should return only the typed outcome and safe field-name conflict diagnostics. It must never return differing values, raw/canonical mobile, message text, HMAC input, token or secret. Any durable conflict journal and its retention policy require separate privacy/schema review; do not silently persist raw or hashed full provider payloads.
+
+Receive ID stays BIGINT end to end. In n8n it is passed as a decimal text value and cast to bigint inside PostgreSQL; never round-trip through JavaScript Number.
+
 ### 2.1 Candidate write API: record_unmatched_internal_stop
 
 One function call = one PostgreSQL transaction.
