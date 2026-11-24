@@ -1,3 +1,16 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0023 — 2026-11-24
+
+- Refined Inbox ingress replay to compare only immutable ingress fields. Mutable processing/claim/lease/attempt/error/finalization fields are excluded so an exact replay after processing remains duplicate_noop.
+- Deterministic lock order is now explicit: Ingress source advisory lock → Inbox row; Claim locks only the Inbox row and commits; unmatched STOP source advisory lock → Inbox row/claim verification → logical-key advisory lock → active episode; Lifecycle logical-key advisory lock → operation-ID advisory lock → episode. No path acquires Inbox after logical-key lock.
+- Latest CI run 45326275260 / job 138216510741: **16/16 scenarios, 63 assertions, zero failures**. This supersedes 45326032272 (16/62); do not add results.
+- Updated non-executable design: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`; evidence `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`; static gaps F8/F9 in `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`.
+- F8: existing Runtime direct Inbox INSERT/UPDATE means future API is not safe until all operational Inbox writes (ingress, claim, read, known-command finalization/retry, unmatched STOP finalization) are moved behind fixed-search-path SECURITY DEFINER functions and current direct DML is revoked after conversion. Do not revoke grants prematurely; do not bind current direct-SQL Intake/Claim unchanged to restricted Runtime.
+- F9: current Intake DO NOTHING hides changed-payload reuse of a Provider Receive ID. Future ingress function compares immutable minimized fields, returns duplicate_noop only for exact replay and review_required for conflicts; no conflict values/raw payloads returned or persisted implicitly.
+- Next: complete static signature-to-workflow mapping and exact safe field/enum contracts; then prepare a separate non-executable PostgreSQL 17 schema/function/role draft. No apply to crm_state until user credential prerequisites, owner retention/reactivation policy, disposable parse/apply/rollback, concurrent STOP and privilege-denial tests are all complete.
+- Keep HMAC Crypto v2 runtime, Runtime/Audit credentials, actual n8n Audit auth/write denial, roles LOGIN, real Intake/Processor/Primary/JIT wiring, DDL and dispatch blocked pending their gates. Workflows inactive and provider POST disabled. No Phase 1/Stage change.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0022 — 2026-11-24
 
 - Added SE-16 to the synthetic suppression reference model for exact Inbox ingress replay: same provider/environment/Receive BIGINT + exact minimized projection => duplicate_noop; changed allowed field => review_required with field names only and no original-row mutation; BIGINT max exact; JavaScript Number/overflow/unapproved PII field => unavailable.
