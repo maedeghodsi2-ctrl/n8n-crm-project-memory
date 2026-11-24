@@ -2,7 +2,7 @@
 
 **Classification:** DESIGN CONTRACT ONLY — NOT EXECUTABLE SQL, NOT OWNER-APPROVED, NOT APPLIED  
 **Target:** PostgreSQL 17 / database crm_state / schema phase4_smsir  
-**Purpose:** Translate the 15-case synthetic episode/event reference model into a database transaction and least-privilege API contract without assuming unresolved retention/reactivation policy.
+**Purpose:** Translate the 16-case synthetic episode/event reference model into a database transaction and least-privilege API contract without assuming unresolved retention/reactivation policy.
 
 ## 1. Canonical live Inbox contract (read-only evidence)
 
@@ -74,7 +74,7 @@ The function should return only the typed outcome and safe field-name conflict d
 
 Compare only immutable ingress fields: provider/environment/Receive key, source endpoint, received_at, command_code, trusted Business_ID and opaque line reference, minimized identity/consent provenance, and optional suppression scope/token/key version. Do NOT include mutable processing_status, processing_attempt_count, last_error_code, claim_token, claimed_by, claim_expires_at, processed_at or last_updated_at in the replay fingerprint. These legitimately change after ingestion; an exact provider replay must remain duplicate_noop after the receipt has been claimed or processed.
 
-A minimal in-memory reference test now covers this rule: exact minimized projection replay returns duplicate_noop; a differing allowed field returns review_required with field names only and does not mutate the original receipt. The Receive ID is retained as decimal text and validated against PostgreSQL BIGINT bounds; JavaScript Number input and BIGINT overflow are rejected. CI run 45326032272 is synthetic model evidence only, not a PostgreSQL ingress-function test.
+A minimal in-memory reference test now covers this rule: exact minimized projection replay returns duplicate_noop; a differing allowed field returns review_required with field names only and does not mutate the original receipt. The Receive ID is retained as decimal text and validated against PostgreSQL BIGINT bounds; JavaScript Number input and BIGINT overflow are rejected. Latest model CI run 45327626488 is 16/16 scenarios and 63 assertions; it is synthetic model evidence only, not a PostgreSQL ingress-function test.
 
 Receive ID stays BIGINT end to end. In n8n it is passed as a decimal text value and cast to bigint inside PostgreSQL; never round-trip through JavaScript Number.
 
@@ -374,6 +374,23 @@ After owner policy and credential gates close, validate on a disposable PostgreS
 12. Restore rehearsal verifies key version/custody and data readback before operational release.
 
 Tests must use synthetic non-routable identifiers, synthetic tokens and disposable DB state; no provider request or message send.
+
+### Implemented disposable storage-only PostgreSQL subset — evidence, not API closure
+
+The current storage-only draft has been applied in an ephemeral PostgreSQL 17 CI service container. The latest run **45328255629**, job **138222948846**, head commit `3049dda3312851a513ebc01c0c4a6b892cad436d`, completed successfully.
+
+- The DDL includes the candidate immutable `phase4_smsir.installation_binding` table, with UPDATE/DELETE row trigger and TRUNCATE statement trigger. DDL inserts no real Business_ID.
+- A synthetic binding was inserted only inside a rollback-only test. UPDATE, DELETE and TRUNCATE were rejected; Runtime and Audit have no direct access to this table.
+- The partial unique active-episode index rejected the second concurrent same-key insert under two independent sessions; one active episode remained.
+- Runtime direct writes to Episode/Event and Audit direct reads/writes to Episode/Event were denied by the disposable-role test.
+- BIGINT max/overflow, event-source uniqueness, supersession history and retention tuple CHECK were also exercised.
+- Cleanup proved `residual_installation_binding_rows=0`, `residual_episode_rows=0`, `residual_event_rows=0`.
+- [Open the latest disposable PostgreSQL 17 CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45328255629).
+- Detailed report: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+
+This closes only storage/schema/index/selected base-table privilege checks. It does **not** test `accept_inbound_receipt`, claim/read/finalize APIs, `record_unmatched_internal_stop`, PostgreSQL ingress immutable-projection comparison, a single Inbox+Episode+Event transaction, lock-order/lifecycle races, function EXECUTE grants, actual n8n authentication, or real installation Business_ID provisioning. The synthetic binding is rolled back. PG-SE-01..PG-SE-12 remain open as an atomic API acceptance suite; none of this is a T-series registration or permission to apply DDL to operational `crm_state`.
+
+The model CI is a separate evidence layer: **16/16 scenarios / 63 assertions** on run 45326275260, with unchanged-source confirmation run 45327626488. Do not combine those counts with the PostgreSQL run.
 
 ## 7. Owner-policy and infrastructure blockers still open
 
