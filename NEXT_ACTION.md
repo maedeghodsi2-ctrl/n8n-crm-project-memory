@@ -1,3 +1,15 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0026 — 2026-11-24
+
+- Corrected route contract: `PHASE4_RESOLVER_DECISION_LOGIC_CORRECTION_CANDIDATE_2026-11-24.md` (25 proposed R-01..R-25 cases; not executed).
+- F16: Resolver status `stop_unmatched_sender_suppression` is absent from Intake's actionable set; parent currently stores it as `blocked`. Do not add the string blindly. Add a dedicated guarded branch only after verified line + genuine not-found sender + valid event/mobile + approved HMAC token/key version + DB immutable installation Business_ID + Provider idempotency + NULL customer/consent/source fields all pass.
+- Corrected F13 route: known STOP must use permission_verified=true; unique-but-unverified is review/block, neither known Contact mutation nor automatic unknown suppression.
+- Carrier 11/12 remain distinct provider/operator path; provider 11 has no implemented global action in current graph; 12 remains blocked. Obtain written provider/service-line semantics before any enabling.
+- Invalid Receive ID/time stays rejected before Inbox; add sanitized counters or explicitly decide intentional discard. Test exact signed BIGINT max and overflow.
+- Cross-linked corrected logic from routing and HMAC docs; atomic API cross-link refreshed after reconciling a concurrent GitHub update.
+- Next: cross-artifact static consistency review across P4-0020..0026, then await synthetic Crypto UI credential/Runtime role auth dependencies before n8n test steps. No workflow edits, settings, credentials, test execution, SQL/DDL, provider call, SMS, activation/publication, or Phase 1/Stage change. TEST_INDEX unchanged.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0025 — 2026-11-24
 
 - HMAC node/I-O + Caller allowlist change plan: `PHASE4_HMAC_NODE_IO_AND_CALLER_ALLOWLIST_CHANGE_PLAN_2026-11-24.md`. It reuses Crypto v2 node parameters from the inactive harness but no Crypto credential exists yet (fresh `list_credentials(type=crypto)` returned 0).
