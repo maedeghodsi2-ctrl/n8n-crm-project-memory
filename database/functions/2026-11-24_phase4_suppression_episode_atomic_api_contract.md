@@ -29,6 +29,19 @@ The live schema/workflow evidence recorded on 2026-11-21 and 2026-11-23 establis
 **Type rule:** `provider_receive_id` must remain PostgreSQL `BIGINT` end-to-end. Never coerce it through JavaScript `Number`/IEEE-754 or scientific notation. If n8n must pass it as text, preserve its exact base-10 decimal digits and cast the parameter to PostgreSQL `BIGINT`; read-back must preserve the same exact value.
 
 These are read-only recorded facts, not a new live database read in this design step.
+## 1.1 Current workflow handoff gaps
+
+The live workflow metadata review of inactive workflows `pTxJ40js8cVlNUTb` and `KVcYjDlzmSp90ebx` found:
+
+- The resolver has a pure canonicalizer and branches unmatched `stop_internal_opt_out` as `stop_unmatched_sender_suppression`, preserving customer_id as NULL and returning an opaque line reference.
+- The resolver's final `inbound_resolution` output does not contain a normalized mobile, HMAC token, or key version. Its node inventory contains no Crypto/HMAC node.
+- The parent Intake then maps only the PII-minimized resolver fields and inserts no `suppression_scope`, `recipient_token`, or `key_version` values.
+- Thus, after privacy-safe mobile discard, the current path has no token handoff to the future Processor. HMAC generation must occur inside the trusted resolver path after canonicalization and before the normalized mobile is discarded; only token + key version may leave that narrow stage. The raw/canonical mobile must never be written to Inbox or output to the parent workflow.
+- Both inspected workflows currently set `saveExecutionProgress=false`, `saveManualExecutions=false`, `saveDataErrorExecution='none'`, and `saveDataSuccessExecution='none'`. Preserve and verify these settings before any synthetic or live test; they reduce execution-history exposure but do not replace data-minimization or credential controls.
+
+Actual Crypto v2 credential/runtime validation and the physical token handoff remain open gates.
+
+
 
 ## 2. Candidate data model contract
 
@@ -149,9 +162,13 @@ Therefore do not add unmatched STOP behavior by extending the present customer/c
 
 The workflow remains inactive and synthetic-only; this was a metadata/query inspection, not an execution. No workflow edits or database writes were made.
 
-## 4. Intake duplicate-conflict gap (separate but required)
+## 4. Intake ingress: exact idempotency and immutable installation scope
 
-The currently stored Intake SQL uses `ON CONFLICT ... DO NOTHING` and returns only `inserted` or `duplicate`. That is insufficient to prove exact duplicate semantics when the same Provider tuple is ever observed with changed source fields.
+The currently stored Intake SQL uses `ON CONFLICT ... DO NOTHING` and returns only `inserted` or `duplicate`. It also inserts `business_id` directly from the upstream resolver result (`$9::text`). A separate resolver reads the business line registry from an n8n Data Table and returns the matched row's Business_ID. This is not yet the same thing as an immutable installation Business_ID guard.
+
+This creates two distinct ingress requirements:
+
+### 4.1 Exact Provider tuple conflict
 
 Before live Intake is allowed, its conflict branch must:
 1. lock/read the already-stored Inbox row for the exact provider/environment/receive BIGINT key;
@@ -159,7 +176,18 @@ Before live Intake is allowed, its conflict branch must:
 3. return exact duplicate only when the immutable fingerprint matches;
 4. otherwise emit a privacy-safe conflict outcome/diagnostic and prevent overwrite/reclassification/finalization as an ordinary duplicate.
 
-No raw message or mobile should be added to solve this. The conflict diagnostic schema and provider guarantees must be reviewed before implementation. This gap is not closed by the synthetic SE-15 model alone.
+### 4.2 Immutable installation scope at ingress
+
+The unique verified business-line Data Table record is useful source validation, but it is not a server-enforced installation binding. Before Inbox INSERT:
+- derive the expected Business_ID from an owner-controlled immutable value within the trusted database boundary;
+- compare the resolver's matched business-line Business_ID against that value;
+- reject a mismatch before storing the Inbox receipt;
+- re-check the same scope inside the Processor function as defense in depth;
+- prevent direct Runtime INSERT from bypassing this check, either by moving Intake to a narrowly scoped SECURITY DEFINER `accept_inbound_receipt` function or by a database trigger/constraint whose trusted expected ID cannot be changed by Runtime.
+
+The existing table-level Runtime INSERT privilege means a resolver-side comparison alone is not a database enforcement boundary. The configured immutable installation identifier and its administrative update/rotation policy are not yet evidenced as deployed.
+
+No raw message or mobile should be added to solve either issue. The conflict diagnostic schema and provider guarantees must be reviewed before implementation. Neither requirement is closed by the synthetic SE-15 model or the 39/39 business-scope reference model alone.
 
 ## 5. Atomic lock order and concurrency invariants
 
