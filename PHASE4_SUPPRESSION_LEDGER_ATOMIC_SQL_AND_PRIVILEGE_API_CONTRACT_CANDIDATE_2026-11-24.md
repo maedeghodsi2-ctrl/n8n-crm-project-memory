@@ -113,9 +113,19 @@ Purpose:
 - Lock one eligible Inbox row with FOR UPDATE SKIP LOCKED.
 - Claim/fence it by setting processing_status=classified, unique claim token, worker reference, lease deadline, attempt count and update time.
 - Use database time. After obtaining the row lock, validate deadlines with clock_timestamp() rather than relying on transaction-start time.
-- Return only fields required by the Processor and the opaque claim tuple.
+- Return only the exact provider key and opaque short-lived claim tuple; do not return suppression token, mobile or message data.
 
 A successful call returns one authoritative claim. A stale worker cannot later process or finalize using an old claim token.
+
+### 4.2a read_claimed_inbound_receipt(...)
+
+Purpose:
+- Read the exact claimed Inbox row only after revalidating the provider composite key, claim token, worker reference and still-live claim deadline.
+- Return a strictly minimized allowlist needed to classify/dispatch the command, but never return recipient_token, HMAC input, raw/canonical mobile, message text, or provider numeric line.
+- Any stale, expired or mismatched claim returns no receipt and no mutation.
+
+The unmatched STOP recorder reads its token tuple directly from the locked Inbox row inside its own transaction; a general read node must not leak it into n8n execution output.
+
 
 ### 4.3 record_unmatched_internal_stop(...)
 
@@ -134,22 +144,30 @@ Purpose:
 
 Return only bounded, non-sensitive statuses such as recorded, duplicate_noop, blocked, unavailable or conflict, plus suppression_id where useful. Never return raw mobile, canonical phone, HMAC input, HMAC token, HMAC secret or message content.
 
-### 4.4 finalize_inbound_receipt(...)
+### 4.4 finalize_known_command_receipt(...)
 
 Purpose:
-- Replace the Processor's direct generic Inbox UPDATE for all non-suppression commands.
+- Replace the current Processor's direct generic Inbox UPDATE only after the separate known-command handler has completed its verified permission/invitation operation.
 - Validate exact provider composite key, claim token, worker reference and still-live lease.
-- Permit only explicitly enumerated final statuses/error codes for the command/branch.
-- Never allow an untrusted status to mark an unmatched STOP processed without record_unmatched_internal_stop.
-- Disallowed state change returns a typed denial and changes no row.
+- Accept only an allowlisted typed result for the exact command branch (for example, verified START invitation or known-contact STOP result); it must not accept free-form processing_status.
+- It must never finalize a token-ready unmatched internal STOP. That outcome is exclusive to record_unmatched_internal_stop, which commits Episode/Event/read-back and Inbox finalization in one transaction.
+- A disallowed result or stale claim returns a typed denial and changes no row.
 
-This is required because the current broad Runtime Inbox UPDATE grant otherwise lets Processor bypass the atomic suppression write.
+### 4.4a retry_or_release_inbound_claim(...)
 
-### 4.5 check_outbound_suppression(...)
+Purpose:
+- Validate exact provider key, claim token, worker reference and live/expired lease according to the reviewed recovery rule.
+- Accept only a small allowlist of retryable/blocked reason codes and target states.
+- It cannot mark a receipt processed, alter the immutable ingress projection or mutate suppression status.
+- Clear/expire claim metadata and update attempt/retry fields atomically; return a safe typed result.
+
+No generic status setter is permitted. The current broad Runtime Inbox UPDATE grant is incompatible with the API-only target and must be revoked only after all direct-SQL workers are converted and tested.
+
+### 4.5 lookup_internal_stop(...)
 
 Purpose:
 - One read-only pre-send decision over every retained HMAC key version required by the approved key-version manifest.
-- Inputs are only already-computed (key_version, token) candidates plus fixed Business_ID/scope/channel. No secret or raw phone is sent to PostgreSQL.
+- Inputs are only already-computed (key_version, token) candidates plus scope/channel. The Business_ID is always derived inside PostgreSQL from the single installation binding; no secret or raw phone is sent to PostgreSQL.
 - Validate that candidate versions exactly match the approved required version set (no missing, duplicate or unexpected version). The expected set must come from a protected owner-controlled manifest, not the caller's own list.
 - Check all required versions in a consistent database snapshot.
 - blocked means an active matching episode exists for any required version.
@@ -157,6 +175,7 @@ Purpose:
 - Missing/ambiguous manifest, missing key candidate, malformed token, DB/table/index/read failure or ambiguous active rows returns unavailable, never clear.
 - retain_until is not used to clear or ignore an active episode.
 - Return only blocked, clear or unavailable, release_allowed boolean and a safe reason code. Never return matched token or destination.
+
 
 ### 4.6 transition_suppression_episode(...)
 
