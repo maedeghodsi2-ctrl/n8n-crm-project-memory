@@ -1,3 +1,12 @@
+## P4-0018 credential destination project clarification — 2026-11-23
+
+- n8n project inventory returned one accessible project only: `Eren work` (personal), ID `tMufGxwGrR88hvA4`; `teamProjectsEnabled=false`.
+- Existing `CRM PostgreSQL - Local` credential homeProject matches that personal project. Workflow details do not expose individual workflow project IDs; no per-workflow ownership is inferred.
+- Create the future Phase 4 Crypto and PostgreSQL credentials in this existing personal project. No credential was created or moved.
+- Evidence added to `PHASE4_POSTGRES_WORKFLOW_BINDING_CAPABILITY_MATRIX_2026-11-23.md`.
+
+---
+
 ## PHASE 4 — P4-0018 live PostgreSQL workflow binding capability matrix — 2026-11-23
 
 **Classification:** READ-ONLY LIVE n8n WORKFLOW-METADATA INVENTORY + DOCS-ONLY UPDATE.
