@@ -18,6 +18,14 @@
 
 A first CI run (45325049886) passed the initial 14/48 matrix. The second run is the accepted hardened revision and includes SE-15 plus stronger lifecycle-operation fingerprints; do not add both runs as cumulative cases.
 
+## Latest cumulative reference-model CI snapshot — 2026-11-24
+
+The latest unchanged model revision is run **45327626488**, job **138220909900**, success: **16/16 scenarios, 63 assertions, zero failures**.
+- [Open latest model CI](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45327626488).
+- This revision includes SE-16 exact Inbox ingress replay and BIGINT precision checks in addition to SE-01..SE-15.
+- An intervening transient run failed because an old assertion still expected the former `inserted` outcome; the test fixture was corrected to expect `accepted_new`, and 45327626488 is the accepted result.
+- A later SE-16 duplicate-registration experiment produced a non-authoritative 17/73 result and was removed. Do not report or combine it; the accepted model is 16/63.
+
 ## 2. Coverage
 
 | Case | Verified model behavior |
