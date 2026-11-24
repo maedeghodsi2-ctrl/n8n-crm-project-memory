@@ -152,7 +152,7 @@ The existing business-scope reference model is synthetic evidence only; it does 
 
 A separate candidate DDL now defines `phase4_smsir.installation_binding` with a singleton `business_id` key and a guard rejecting row UPDATE/DELETE and table TRUNCATE. It is in `database/schemas/2026-11-24_phase4_suppression_episode_event_draft.sql`; the DDL inserts no real Business_ID.
 
-Disposable PostgreSQL 17 run **45328255629**, job **138222948846**, passed the DDL apply, synthetic binding insert/read, mutation-guard attempts, and Runtime/Audit direct-access denial; final rollback/cleanup returned zero binding rows. Full evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+Disposable PostgreSQL 17 run **45329221460**, job **138226058902**, passed the DDL apply, synthetic binding insert/read, mutation-guard attempts, and Runtime/Audit direct-access denial; final rollback/cleanup returned zero binding rows. Full evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
 
 This is storage-shape and disposable privilege evidence only. It does **not** close F10: the operational database still has no verified installation binding row, no real owner provisioning procedure has been approved, `read_installation_business_binding()` is not implemented, Resolver/Intake/Processor checks are not wired, and direct Runtime Inbox INSERT remains a bypass until API conversion. No real Business_ID value is written to GitHub or chat.
 
