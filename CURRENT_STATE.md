@@ -1,3 +1,18 @@
+## PHASE 4 — P4-0019 suppression episode/lifecycle data-model conflict identified — 2026-11-24
+
+**Classification:** DOCS-ONLY STATIC SCHEMA/CONTRACT REVIEW; NO SQL OR LIVE STATE CHANGE.
+
+- Identified a concrete contradiction in the current suppression-ledger DDL: its composite logical HMAC key is the primary key, while the sketch upsert sets `status='active'` on conflict. Once an episode is explicitly superseded/released, a later STOP for the same sender/key cannot create a new episode without either overwriting old history, deleting it, or refusing the new STOP.
+- Candidate direction: surrogate `suppression_id` per episode; partial unique index enforcing at most one active episode for the exact business/scope/channel/key-version/token; append-only event journal for provider observations and authenticated lifecycle transitions. Active STOP replay remains idempotent; a new STOP after an authorized lifecycle transition creates a new episode. No lifecycle transition is inferred from `retain_until`.
+- Candidate design and proposed 14-case synthetic matrix: `PHASE4_SUPPRESSION_EPISODE_AND_LIFECYCLE_AUDIT_DESIGN_CANDIDATE_2026-11-24.md`.
+- Added F7 to `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`.
+- This is a structural design finding and proposal only; it is not an approved schema or executed test. `TEST_INDEX.md` unchanged.
+- Owner choices remain open: retention basis/duration/clock/holds/deletion; authorized reactivation sources and actors; evidence standards; final non-active status vocabulary; treatment of carrier/operator 11. Do not invent these.
+- Existing DB schema is unchanged; no DDL/DML, role/grant, credential, workflow/node, provider or customer state changed. All workflows remain under previous inactive/locked state; HMAC v2 runtime still needs the disposable UI credential.
+- No Phase 1/Stage resource was touched.
+
+---
+
 ## P4-0018 credential destination project clarification — 2026-11-23
 
 - n8n project inventory returned one accessible project only: `Eren work` (personal), ID `tMufGxwGrR88hvA4`; `teamProjectsEnabled=false`.
