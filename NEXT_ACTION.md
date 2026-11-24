@@ -1,3 +1,16 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0021 — 2026-11-24
+
+- Atomic episode/event API contract candidate: `database/functions/2026-11-24_phase4_suppression_episode_atomic_api_contract.md`.
+- The STOP processor must be one PostgreSQL 17 SECURITY DEFINER function call owned by a dedicated NOLOGIN role: lock/validate claimed Inbox row and claim tuple; compare DB-resident immutable installation Business_ID; validate opaque line reference and HMAC token/key-version handoff; exact Provider receive idempotency; acquire logical-key lock; create or observe one active episode; append event; read back invariant; finalize Inbox last; return only safe opaque references/outcomes.
+- Provider Receive ID remains BIGINT end-to-end. Do not route it through JavaScript Number/IEEE-754 or scientific notation; text transport must preserve exact decimal digits before `::bigint` cast.
+- F8: current Runtime has table-level Inbox SELECT/INSERT/UPDATE. This can bypass a future atomic API by directly setting `processed`. Before Processor binding, choose API-only Intake/Claim/Recovery/Finalize functions or a tested column-limited grant plus owner-context trigger that blocks Runtime direct `processed` transitions. A column grant on status alone is not sufficient.
+- Intake duplicate logic also needs an exact immutable source fingerprint compare; present `ON CONFLICT DO NOTHING`/`inserted|duplicate` is not enough to detect conflicting reuse of one Provider tuple.
+- Atomic API contract includes 12 proposed PostgreSQL 17 isolated tests PG-SE-01..PG-SE-12. These are not executed and are not T-series passes.
+- F7 and F8 are static design findings. Keep DDL and Inbox/token migrations unapplied. Keep HMAC v2 runtime, role password/LOGIN and actual n8n auth gates open. Owner must decide retention basis/duration/clock/repeat-STOP refresh/holds/deletion, actor/evidence/reactivation/status policy, key custody and Business_ID binding.
+- Next work: static red-team consistency review of atomic contract against exact live Intake/Claim/Processor SQL and exact role grants; then draft the least-privilege SQL shape separately, still unexecuted. Only after owner policy and synthetic auth/integration gates may isolated PostgreSQL CI be built. No live DB DDL, n8n credential/workflow changes, provider calls, SMS, activation/publication, or Phase 1/Stage changes.
+
+---
+
 ## ACTIVE PHASE 4 OVERRIDE — P4-0025 — 2026-11-24
 
 - Atomic PostgreSQL API contract now contains conceptual signatures and per-function caller/security boundaries for: accept_inbound_receipt, claim_inbound_receipt, read_claimed_inbound_receipt, record_unmatched_internal_stop, finalize_known_command_receipt, retry_or_release_inbound_claim, lookup_internal_stop, transition_suppression_episode and a redacted Audit view.
