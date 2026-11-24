@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PG_CONTAINER="\${1:-}"
+PG_CONTAINER="${1:-}"
 if [[ -z "$PG_CONTAINER" ]]; then
   echo "missing disposable PostgreSQL 17 container id" >&2
   exit 2
