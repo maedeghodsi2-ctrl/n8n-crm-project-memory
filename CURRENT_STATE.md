@@ -1,3 +1,18 @@
+## PHASE 4 — P4-0023 immutable Inbox ingress replay projection and lock-order refinement — 2026-11-24
+
+**Classification:** SYNTHETIC REFERENCE MODEL + DESIGN-ONLY CONTRACT REFINEMENT; NO LIVE POSTGRES/N8N MUTATION.
+
+- Refined SE-16 so Inbox replay comparison uses only immutable ingress projection fields. Mutable processing_status, processing_attempt_count, last_error_code, claim token/owner/expiry, processed_at and last_updated_at are excluded; they legitimately change after ingestion and must not turn an exact provider replay into review_required.
+- Added a deterministic lock-order contract: ingress source advisory lock before Inbox row; claim holds only Inbox row and commits promptly; unmatched STOP takes provider-source lock before Inbox row, then logical suppression key, then active episode; lifecycle takes logical-key lock, then operation-id lock, then episode. No path takes Inbox after logical-key lock.
+- Latest GitHub Actions run **45326275260**, job **138216510741**, success: **16/16 scenarios, 63 assertions, zero failures**. This supersedes P4-0022's 16/62 run 45326032272; do not add totals.
+- The non-executable API contract now includes immutable ingress fields, exact replay/conflict outcomes, BigInt precision, F8 direct Inbox DML boundary, F9 ON CONFLICT DO NOTHING conflict gap, full Inbox API inventory (ingress/claim/read/finalize/retry/unmatched STOP), Episode/Event APIs, lock ordering and privilege test plan.
+- Evidence and designs: `PHASE4_SUPPRESSION_POSTGRES_ATOMIC_API_AND_PRIVILEGE_CONTRACT_DRAFT_2026-11-24.md`; `PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_EVIDENCE_2026-11-24.md`; F8/F9 review in `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`.
+- Evidence boundary remains synthetic in-memory model + static contract only. No PostgreSQL parser/apply/rollback/concurrency or database privilege test has occurred; no n8n runtime/credential test.
+- `TEST_INDEX.md` remains unchanged; not a registered T-series/integration result.
+- No schema/table/index/function/role/grant/credential/workflow was changed. No SQL DDL/DML, provider call/SMS/customer data/dispatch, activation/publication, migration/cutover or Phase 1/Stage change.
+
+---
+
 ## PHASE 4 — P4-0022 Inbox ingress replay fingerprint / BIGINT model acceptance — 2026-11-24
 
 **Classification:** SYNTHETIC IN-MEMORY REFERENCE MODEL + GITHUB ACTIONS CI; NO LIVE POSTGRES/N8N MUTATION.
