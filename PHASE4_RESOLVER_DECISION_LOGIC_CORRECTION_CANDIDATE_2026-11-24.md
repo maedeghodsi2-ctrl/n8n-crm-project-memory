@@ -110,16 +110,22 @@ The BIGINT boundary matrix must include 0, negative, non-numeric, maximum signed
 | R-24 | parent Intake output inspected | Contains only token/version and approved metadata for unmatched STOP; no customer/consent references |
 | R-25 | carrier 11/12 with missing/ambiguous line | Remains provider-contract review/blocked until exact line/service eligibility is verified |
 
-All are proposed tests, not executed and not T-series passes.
+The complete R-01..R-25 matrix is now exercised by the synthetic reference model:
+- Source: `tests/phase4_resolver_intake_decision_reference_model_v1.js`.
+- CI: `.github/workflows/phase4-resolver-intake-decision-reference-model.yml`.
+- GitHub Actions run **45329243601**, job **138226118548** — success: **25/25 scenarios, 126 assertions, zero failures**.
+- [Open the CI run](https://github.com/maedeghodsi2-ctrl/n8n-crm-project-memory/actions/runs/45329243601).
+
+This is a synthetic JavaScript reference-model pass, not execution of the live Resolver/Intake, the Crypto node, PostgreSQL APIs, provider endpoints or customer processing. No R-case is a T-series registration or evidence that the live route has been fixed.
 
 ## 6. Read-only dependencies and next steps
 
-1. Correct the Resolver code contract for F13 and isolate F14 provider commands before any n8n edit.
-2. Fix the parent Intake's guarded unmatched status branch (F16), preserving the distinct route.
-3. Implement the Resolver HMAC operation only after the synthetic Crypto credential/runtime passes and key-version mapping is approved.
-4. Resolve the minimal caller allowlist by adding only the authorized Intake parent after reading current n8n preferences and version state.
-5. Resolve immutable installation Business_ID enforcement and exact Provider conflict API before any claimable Inbox insert.
-6. Only then build isolated PostgreSQL 17 concurrency/privilege tests and n8n synthetic acceptance. Do not use the live DB/provider for these tests.
+1. Treat the current R-01..R-25 model pass as reference evidence only; compare its branch preconditions against the actual Resolver/Intake nodes again immediately before any approved edit.
+2. Keep F13/F14/F15/F16 corrections as the first live-graph design gate: verified-known STOP, separate provider 11/12, sanitized invalid-event counters and the dedicated guarded unmatched-status branch.
+3. After the owner-created synthetic Crypto credential exists, test only the inactive HMAC harness, then implement the Resolver HMAC branch and bounded parent Caller allowlist under the approved test plan.
+4. Implement and test `read_installation_business_binding()` and the trusted one-time Business_ID provisioning/readback contract before any claimable Inbox insert.
+5. Reconcile current direct Runtime Inbox DML with API-only Inbox writes, then implement the atomic receipt/claim/STOP/finalize functions.
+6. Add PostgreSQL 17 tests for actual Inbox projection compare and one-transaction Inbox+Episode+Event commit/rollback. Do not use operational crm_state or a live provider.
 
 ## 7. Non-actions
 
