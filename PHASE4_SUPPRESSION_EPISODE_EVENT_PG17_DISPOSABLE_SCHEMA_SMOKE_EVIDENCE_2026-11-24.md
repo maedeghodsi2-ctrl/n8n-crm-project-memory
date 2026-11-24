@@ -47,7 +47,7 @@ The concurrency harness was corrected before this accepted run:
   - `ONE_ACTIVE_EPISODE=PASS`
   - `SECOND_INSERT_DENIED_BY_PARTIAL_UNIQUE_INDEX=PASS`
 
-The earlier run **45327704335** also concluded success, but its first barrier condition could count its own observer query. Do not rely on it as concurrency evidence. Run **45327871708** is the accepted corrected barrier run.
+The earlier run **45327704335** also concluded success, but its first barrier condition could count its own observer query; do not rely on it as concurrency evidence. Run **45327871708** was the corrected predecessor before the immutable binding test was added. Run **45328255629** is the accepted authoritative run: it includes the corrected two-session barrier plus the installation-binding storage/guard assertions.
 
 ### Runtime and Audit direct table privileges
 The schema smoke expanded the negative privilege checks:
