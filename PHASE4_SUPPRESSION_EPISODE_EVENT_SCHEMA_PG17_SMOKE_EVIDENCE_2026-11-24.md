@@ -1,5 +1,7 @@
 # Phase 4 — Suppression Episode/Event schema PostgreSQL 17 disposable smoke evidence — 2026-11-24
 
+> **Historical precursor — superseded.** This document records the earlier run 45327219914 before the immutable `installation_binding` table and corrected two-session barrier were included. The authoritative latest evidence is [PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md](PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md), run **45328255629** / job **138222948846**. Use that later result; do not combine counts or claim this earlier run covered the binding guard.
+
 **Classification:** PASS — DISPOSABLE POSTGRESQL 17 SCHEMA/CONSTRAINT/PRIVILEGE SMOKE ONLY  
 **Live deployment status:** NOT APPLIED. No operational database was touched.
 
