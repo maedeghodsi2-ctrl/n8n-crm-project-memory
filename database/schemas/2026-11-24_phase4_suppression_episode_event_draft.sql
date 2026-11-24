@@ -1,19 +1,24 @@
 -- PHASE 4 — Suppression Episode + Append-only Event Journal
--- STATUS: DESIGN DRAFT ONLY — DO NOT RUN.
--- This file defines storage shape only. It does not define or grant the atomic
--- API functions. No table/role/grant has been created by this draft.
+-- STATUS: DESIGN DRAFT ONLY — DO NOT RUN AGAINST ANY PERSISTENT OR OPERATIONAL DATABASE.
+-- The only allowed execution is the linked disposable PostgreSQL 17 CI smoke,
+-- which creates a throwaway database/service and rolls back all synthetic rows.
+-- This file defines storage shape only; it does not define the atomic API functions.
 --
 -- Target database: crm_state
 -- Target schema: phase4_smsir
 -- Required owner: phase4_smsir_owner (must be a pre-created NOLOGIN role).
 --
--- Preconditions before any future execution:
+-- Preconditions before any live or persistent target execution:
 --   1. Owner-approved retention basis, duration, clock start, hold and deletion policy.
 --   2. Owner-approved lifecycle/reactivation source, actor classes and evidence standard.
 --   3. Crypto v2 HMAC runtime/key custody/recovery gate closed.
 --   4. The Runtime/Audit and all Inbox writes have been converted to the API contract.
 --   5. Disposable PostgreSQL 17 parser/apply/rollback/concurrency/privilege tests pass.
 --   6. A complete current n8n_core backup and restore plan remains valid.
+--
+-- The disposable CI schema smoke is parser/constraint/privilege-boundary evidence
+-- only. It does not close any live deployment precondition or authorize applying
+-- this file to crm_state or another persistent database.
 --
 -- Privacy:
 --   - No raw/canonical mobile, raw message, provider line number, HMAC input or secret.
