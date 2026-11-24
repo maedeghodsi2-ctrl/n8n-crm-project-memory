@@ -13,7 +13,54 @@ DECLARE
   observed_receive_id TEXT;
   active_count INTEGER;
   history_count INTEGER;
+  binding_read TEXT;
+  binding_mutation_blocked BOOLEAN;
 BEGIN
+  INSERT INTO phase4_smsir.installation_binding (
+    binding_key, business_id, binding_version, evidence_reference, provisioned_by
+  ) VALUES (
+    'business_id', 'BIZ-PG17-SYNTHETIC', 'test-v1', 'EVIDENCE-PG17-SYNTHETIC', 'CI-OWNER'
+  );
+
+  SELECT business_id INTO binding_read
+  FROM phase4_smsir.installation_binding
+  WHERE binding_key = 'business_id';
+
+  IF binding_read <> 'BIZ-PG17-SYNTHETIC' THEN
+    RAISE EXCEPTION 'installation_binding_exact_business_id_assertion_failed';
+  END IF;
+
+  binding_mutation_blocked := false;
+  BEGIN
+    UPDATE phase4_smsir.installation_binding
+    SET business_id = 'BIZ-PG17-OVERRIDE'
+    WHERE binding_key = 'business_id';
+  EXCEPTION WHEN SQLSTATE '55000' THEN
+    binding_mutation_blocked := true;
+  END;
+  IF NOT binding_mutation_blocked THEN
+    RAISE EXCEPTION 'installation_binding_update_guard_failed';
+  END IF;
+
+  binding_mutation_blocked := false;
+  BEGIN
+    DELETE FROM phase4_smsir.installation_binding WHERE binding_key = 'business_id';
+  EXCEPTION WHEN SQLSTATE '55000' THEN
+    binding_mutation_blocked := true;
+  END;
+  IF NOT binding_mutation_blocked THEN
+    RAISE EXCEPTION 'installation_binding_delete_guard_failed';
+  END IF;
+
+  binding_mutation_blocked := false;
+  BEGIN
+    TRUNCATE TABLE phase4_smsir.installation_binding;
+  EXCEPTION WHEN SQLSTATE '55000' THEN
+    binding_mutation_blocked := true;
+  END;
+  IF NOT binding_mutation_blocked THEN
+    RAISE EXCEPTION 'installation_binding_truncate_guard_failed';
+  END IF;
   INSERT INTO phase4_smsir.inbound_suppression_episode (
     business_id, suppression_scope, channel, key_version, recipient_token,
     effective_at,
@@ -187,7 +234,12 @@ SET LOCAL ROLE phase4_smsir_runtime;
 
 DO $runtime_deny_test$
 BEGIN
-  IF has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'INSERT')
+  IF has_table_privilege(current_user, 'phase4_smsir.installation_binding', 'SELECT')
+     OR has_table_privilege(current_user, 'phase4_smsir.installation_binding', 'INSERT')
+     OR has_table_privilege(current_user, 'phase4_smsir.installation_binding', 'UPDATE')
+     OR has_table_privilege(current_user, 'phase4_smsir.installation_binding', 'DELETE')
+     OR has_table_privilege(current_user, 'phase4_smsir.installation_binding', 'TRUNCATE')
+     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'INSERT')
      OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'UPDATE')
      OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'DELETE')
      OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'TRUNCATE')
@@ -245,7 +297,12 @@ SET LOCAL ROLE phase4_smsir_audit;
 
 DO $audit_deny_test$
 BEGIN
-  IF has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'SELECT')
+  IF has_table_privilege(current_user, 'phase4_smsir.installation_binding', 'SELECT')
+     OR has_table_privilege(current_user, 'phase4_smsir.installation_binding', 'INSERT')
+     OR has_table_privilege(current_user, 'phase4_smsir.installation_binding', 'UPDATE')
+     OR has_table_privilege(current_user, 'phase4_smsir.installation_binding', 'DELETE')
+     OR has_table_privilege(current_user, 'phase4_smsir.installation_binding', 'TRUNCATE')
+     OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'SELECT')
      OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'INSERT')
      OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'UPDATE')
      OR has_table_privilege(current_user, 'phase4_smsir.inbound_suppression_episode', 'DELETE')
@@ -291,5 +348,6 @@ ROLLBACK;
 
 -- Final read-only verification as disposable postgres administrator.
 SELECT
+  (SELECT count(*)::integer FROM phase4_smsir.installation_binding) AS residual_installation_binding_rows,
   (SELECT count(*)::integer FROM phase4_smsir.inbound_suppression_episode) AS residual_episode_rows,
   (SELECT count(*)::integer FROM phase4_smsir.inbound_suppression_event) AS residual_event_rows;
