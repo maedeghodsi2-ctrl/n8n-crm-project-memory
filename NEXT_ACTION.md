@@ -1,3 +1,15 @@
+## ACTIVE PHASE 4 OVERRIDE — P4-0019 — 2026-11-24
+
+- Static review found F7: the current suppression-ledger composite logical key as PRIMARY KEY conflicts with the lifecycle promise to retain `superseded` history and accept a later STOP. The sketch `ON CONFLICT SET status='active'` could overwrite a prior lifecycle transition.
+- Candidate design: surrogate episode ID + partial unique index for one active episode per exact HMAC identity + append-only event journal. Repeated STOP while active appends observations; STOP after authorized lifecycle transition creates a new episode and does not revive the old row. Detailed candidate: `PHASE4_SUPPRESSION_EPISODE_AND_LIFECYCLE_AUDIT_DESIGN_CANDIDATE_2026-11-24.md`.
+- F7 was added to `PHASE4_SUPPRESSION_LEDGER_LIFECYCLE_STATIC_GAP_REVIEW_2026-11-23.md`.
+- Proposed SE-01..SE-14 are unexecuted design acceptance cases; no test index number added.
+- Do not edit/apply DDL until the episode/event model is reviewed and owner lifecycle/retention choices are explicitly supplied. Open owner choices: retention basis, duration, clock start, holds and deletion; valid reactivation event/source, actor classes and evidence; final status vocabulary; carrier/operator 11 boundary.
+- Preserve fail-closed behavior: active row stays blocking past `retain_until`; no timestamp-only status transitions; no generic upsert can change lifecycle state; no STOP is finalized in Inbox before policy, event, episode and readback all succeed.
+- No workflow/credential change or execution, database DDL/DML, provider call/SMS, activation/publication, migration/cutover or Phase 1/Stage change.
+
+---
+
 ## ACTIVE PHASE 4 clarification — credential project placement — 2026-11-23
 
 - n8n exposes exactly one accessible project: `Eren work` (personal), ID `tMufGxwGrR88hvA4`; team projects are not enabled.
