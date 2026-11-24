@@ -122,20 +122,23 @@ The existing Processor FBj2RpyGHzu9bnmT is explicitly synthetic-only. It is not 
 
 One function call = one PostgreSQL transaction.
 
-The caller may provide only already-sanitized identity/provenance values and the exact claimed Inbox key:
-- provider name/environment/receive BIGINT/source endpoint;
-- opaque destination-line reference and trusted fixed Business_ID;
-- suppression scope/channel/key version and 64-character lowercase HMAC token;
-- Inbox claim token and worker identity.
+The caller provides only the exact claimed Inbox key and claim capability:
+- provider name/environment/Receive BIGINT;
+- short-lived Inbox claim token.
 
-The caller must NOT provide raw/canonical mobile, message text, HMAC input, HMAC secret, arbitrary retention duration, arbitrary retain_until, or an unverified actor/policy approval.
+The function itself reads the trusted Business_ID, opaque destination-line reference, suppression scope, key version and HMAC token from the claimed Inbox row. It does not accept these values from the caller, and it never returns the token. This prevents a caller from swapping the token or business scope between claim and persistence.
+
+The only workflow that supplies a token is the earlier ingress call accept_inbound_receipt, which receives it transiently from the PII-isolated Resolver after Crypto v2 HMAC. That ingress function writes it into the token columns beside the exact Inbox receipt and returns no token. Execution-data retention remains disabled.
+
+The caller must NOT provide raw/canonical mobile, message text, HMAC input, HMAC secret, arbitrary retention duration, arbitrary retain_until, caller-selected Business_ID/token, or an unverified actor/policy approval.
 
 The function must:
-1. Lock the exact Inbox row using the provider composite key FOR UPDATE.
-2. Require the exact claim token and a still-valid claim/processing status before accepting work.
-3. Revalidate provider/environment/source, exact internal STOP command, fixed installation Business_ID, opaque destination-line reference, token format, key version and all required NULL identity/permission fields for an unmatched sender.
-4. Resolve the active retention policy and legal/hold result from an owner-managed server-side source. Do not trust a policy ID or deadline supplied by n8n as proof of approval. Missing/ambiguous policy or hold evaluation returns unavailable and leaves Inbox unprocessed.
-5. Acquire transaction-scoped locks in the deterministic order specified below.
+1. Acquire the provider/environment/Receive source advisory lock before taking the Inbox row lock.
+2. Lock the exact Inbox row using the provider composite key FOR UPDATE.
+3. Require the exact claim token and a still-valid claim/processing status before accepting work.
+4. Read and revalidate provider/environment/source, exact internal STOP command, fixed installation Business_ID, opaque destination-line reference, token tuple format/key version and all required NULL identity/permission fields for an unmatched sender. The token tuple is read from Inbox inside the function; it is not a caller argument.
+5. Acquire the transaction advisory lock for the exact logical suppression key, then resolve the active episode row.
+6. Resolve the active retention policy and legal/hold result from an owner-managed server-side source. Do not trust a policy ID or deadline supplied by n8n as proof of approval. Missing/ambiguous policy or hold evaluation returns unavailable and leaves Inbox unprocessed.
 6. Check the provider source idempotency key and exact immutable event fingerprint. Exact replay is a no-op; reuse with changed logical key or source metadata is a conflict.
 7. Find/lock the current active episode for the exact business/scope/channel/key-version/token. If active, append the new provider observation and refresh retention metadata from the currently approved policy while preserving first-seen provenance/effective time. If no active episode exists, create a new episode UUID; prior non-active history is never reactivated or overwritten.
 8. Append the provider observation event using its unique source key.
@@ -179,6 +182,32 @@ It must lock one exact active episode; verify actor/role, event/source, evidence
 ### Immutable ingress replay-field rule
 
 The SE-16 reference model compares only an explicit immutable allowlist. Mutable Inbox processing state (status, attempt count, errors, claim token/owner/expiry, processed_at and update timestamp) is excluded. This matters because a replay can arrive after the original receipt has already been claimed or processed; processing-state differences must not turn an exact same provider event into a conflict. Conversely, a change in immutable source/command/business/line/identity/token metadata must return review_required without mutating the original row.
+
+## 2.4 Candidate API signature and caller-security matrix
+
+The following signatures are conceptual contract shapes, not final SQL signatures. All are intended to be SECURITY DEFINER functions owned by a dedicated NOLOGIN Phase 4 owner, with a fixed safe search_path. Runtime arguments are never treated as proof of business identity or lifecycle authorization.
+
+| API function | Intended caller | Input boundary | Safe result | Table authority |
+|---|---|---|---|---|
+| accept_inbound_receipt | Phase 4 Intake / Runtime | Exact Provider/Environment/Receive BIGINT-as-decimal-text, source endpoint/time, command and allowlisted minimized identity/line/business references; optional HMAC scope/token/version only for verified token-ready unknown STOP | accepted_new / duplicate_noop / review_required / unavailable; changed field names only | Inserts Inbox inside function; no direct Runtime INSERT |
+| claim_inbound_receipt | Phase 4 worker / Runtime | Exact provider key or bounded due selector, worker label, bounded lease seconds | claimed/not_claimed + short-lived claim token/expiry/attempt count | Performs SKIP LOCKED claim/update inside function |
+| read_claimed_inbound_receipt | Phase 4 worker / Runtime | Exact provider key + claim token | Minimized claim-bound row; no HMAC token, mobile, message or secret | SELECT after exact live-claim verification |
+| record_unmatched_internal_stop | Phase 4 Processor / Runtime | Exact provider key + claim token only | processed/blocked/unavailable + opaque episode/event IDs | Reads HMAC tuple from Inbox internally; atomically writes Episode/Event and finalizes Inbox |
+| finalize_known_command_receipt | Phase 4 Processor / Runtime | Exact provider key + claim token + allowlisted typed outcome | processed/blocked/unavailable | Updates only approved processing/finalization fields; cannot finalize unmatched token-ready STOP |
+| retry_or_release_inbound_claim | Phase 4 worker / Runtime | Exact provider key + claim token + allowlisted retry/error enum | retryable/blocked/unavailable | Clears or advances only claim/retry fields under live lease |
+| lookup_internal_stop | Primary/JIT PII-isolated resolver | Fixed installation Business_ID + scope/channel + key version + transient 64-hex HMAC token | clear/blocked/unavailable + checked_at and safe match count | SELECT only; does not return token or recipient |
+| transition_suppression_episode | Separate owner-approved lifecycle operator | Episode ID + operation UUID + evidence/policy references; actor derived from authenticated DB role, not trusted caller text | transitioned/replay/conflict/unavailable | Separate lifecycle authority; not executable by ordinary Runtime |
+| read_suppression_audit_view | Audit role | Bounded safe query filters | Redacted status/provenance fields only | SELECT on reviewed view; no base-table writes |
+
+Additional signature constraints:
+- All BIGINT identifiers enter as decimal text and are cast inside PostgreSQL; do not let JavaScript Number hold them.
+- The claim token is generated/validated within the database API and is returned only to the worker that owns the claim. Treat it as a short-lived capability and never persist it in logs or public outputs.
+- record_unmatched_internal_stop does not accept Business_ID, line reference, HMAC token or key version from the caller. It reads them from the exact locked Inbox row after claim verification.
+- accept_inbound_receipt may accept the HMAC token transiently from the sanitized Resolver output because the Crypto step is outside PostgreSQL; it must write the token but never echo it in its result.
+- lookup_internal_stop accepts a transient HMAC token from the PII-isolated Primary/JIT resolver but returns no token/mobile/destination.
+- No generic table update function, generic status setter, dynamic table name, caller-selected schema, SQL text argument or arbitrary JSON patch is permitted.
+- Known-command permission/invitation side effects remain a separate workflow/API concern. Inbox finalization occurs only after the command-specific operation reports an approved typed result.
+- inbound_action_confirmation is outside the Runtime/Audit grant set. The current synthetic Processor's access is not precedent for a new production grant; any future operational two-step STOP confirmation API needs a separate narrow contract.
 
 ## 3. Candidate physical shape and uniqueness
 
