@@ -126,7 +126,7 @@ A database-side installation binding storage candidate now exists in `database/s
 - UPDATE/DELETE/TRUNCATE guard triggers;
 - no direct Runtime/Audit table access.
 
-Disposable PostgreSQL 17 run **45328255629**, job **138222948846**, passed the synthetic binding readback, mutation-guard and Runtime/Audit access-denial checks; final residual binding/Episode/Event rows were zero. Evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
+Disposable PostgreSQL 17 run **45329221460**, job **138226058902**, passed the synthetic binding readback, mutation-guard and Runtime/Audit access-denial checks; final residual binding/Episode/Event rows were zero. Evidence: `PHASE4_SUPPRESSION_EPISODE_EVENT_PG17_DISPOSABLE_SCHEMA_SMOKE_EVIDENCE_2026-11-24.md`.
 
 This does **not** implement the live Resolver/Intake guard. There is no real operational binding row, no `read_installation_business_binding()` function, and no Resolver caller/Intake/Processor/Primary/JIT integration yet. Keep F10 OPEN; do not treat a Data Table Business_ID as the immutable installation authority.
 
