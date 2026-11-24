@@ -50,6 +50,12 @@ BEGIN
     RAISE EXCEPTION 'Wrong database: expected crm_state';
   END IF;
 
+  -- Accidental-execution guard: only the disposable CI smoke sets this GUC.
+  -- This is not a privilege boundary; never run the draft on a persistent DB.
+  IF pg_catalog.current_setting('phase4.allow_ephemeral_schema_smoke', true) IS DISTINCT FROM 'yes' THEN
+    RAISE EXCEPTION 'Disposable smoke flag is absent; refusing to apply storage draft';
+  END IF;
+
   IF current_user <> 'phase4_smsir_owner' THEN
     RAISE EXCEPTION 'Run only under the dedicated phase4_smsir_owner role';
   END IF;
