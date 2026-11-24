@@ -56,10 +56,12 @@ SQL
 docker exec -i "$PG_CONTAINER" psql -U postgres -d crm_state -X -v ON_ERROR_STOP=1 < "$SQL_A" > "$LOG_A" 2>&1 &
 PID_A=$!
 
-# Wait until transaction A has inserted and is holding the unique-index key.
+# Wait until transaction A is visibly sleeping after its INSERT. It still
+# holds the uncommitted partial-unique-index key while transaction B starts.
 ready=false
 for _ in $(seq 1 50); do
-  if grep -q "INSERT 0 1" "$LOG_A"; then
+  ACTIVE_SLEEP="$(docker exec "$PG_CONTAINER" psql -U postgres -d crm_state -X -A -t -c "SELECT count(*) FROM pg_catalog.pg_stat_activity WHERE datname='crm_state' AND state='active' AND query LIKE '%pg_sleep(4)%';")"
+  if [[ "$ACTIVE_SLEEP" == "1" ]]; then
     ready=true
     break
   fi
@@ -68,7 +70,7 @@ done
 if [[ "$ready" != true ]]; then
   cat "$LOG_A" >&2
   wait "$PID_A"
-  echo "first concurrent transaction did not reach its insert" >&2
+  echo "first concurrent transaction did not reach its lock-holding sleep" >&2
   exit 1
 fi
 
