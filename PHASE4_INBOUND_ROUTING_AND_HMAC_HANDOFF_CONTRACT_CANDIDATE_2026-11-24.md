@@ -16,6 +16,8 @@ Read-only n8n metadata/code inspection of the following inactive workflows:
 - synthetic Processor: `FBj2RpyGHzu9bnmT`.
 
 The current Resolver:
+The current STOP route contains an additional validation gap: `Resolve Unique Inbound Sender Contact` computes `permission_verified` from the row's `Verified` and `Verification_Status` fields, but `Evaluate Inbound Command Eligibility` checks `sender_resolution.verified_identity` for the known STOP route. That latter flag only proves one row with Business_ID, Customer_ID and Recipient_Reference; it does not require `permission_verified=true`. The current Processor also requires exactly one matching Contact row but does not re-check its `Verified`/`Verification_Status` before the STOP mutation. A unique-but-unverified mapping must therefore be treated as a blocked/review state until its exact handling is owner-approved; it must not mutate CRM consent or be silently treated as a known verified customer.
+
 - normalizes Iranian mobile formats and exact command text;
 - resolves one verified inbound business line and yields an opaque `Provider_Line_Reference`;
 - attempts exact sender matching against the business contact permission registry;
@@ -37,6 +39,7 @@ The following is the intended routing contract, aligned with the current resolve
 |---|---|---|---|
 | `stop_internal_opt_out` + unique verified sender/contact | Existing known-customer consent path; independently revalidate exact identity/permission evidence | Only the approved known-customer opt-out contract | No unknown-sender episode required |
 | `stop_internal_opt_out` + sender not found + unique verified line + valid Iranian mobile | Dedicated unmatched internal STOP path | **None**; `customer_id=NULL`, no Consent/Contact lookup result is written | Yes; HMAC token + current approved key version; atomic Episode/Event/Inbox API |
+| `stop_internal_opt_out` + exactly one contact candidate but `permission_verified=false` | Block/review; do not classify it as a verified known customer or as not-found | None; no Contact/Consent mutation | No automatic episode until owner defines this identity edge; block outbound while unresolved |
 | `stop_internal_opt_out` + ambiguous sender | Fail closed / review | None | No episode is created from an ambiguous customer match |
 | `stop_internal_opt_out` + missing, ambiguous, unverified or expired destination line | Block | None | No episode; installation scope cannot be established |
 | Any command + invalid sender mobile / malformed event | Block as invalid | None | No token/episode |
@@ -142,6 +145,7 @@ Keep and re-verify these settings before any test that processes a real or synth
 | ROUTE-01 | Known verified sender STOP routes to known-customer path; no unmatched episode token emitted |
 | ROUTE-02 | Unknown sender + unique verified line + valid mobile routes to suppression path with customer/consent fields NULL |
 | ROUTE-03 | Ambiguous sender never becomes unmatched |
+| ROUTE-03b | One contact candidate exists but permission mapping is not verified; block/review, no customer mutation, no automatic ledger episode |
 | ROUTE-04 | Invalid/missing/unverified line blocks and creates no suppression token |
 | ROUTE-05 | Invalid mobile/event blocks before HMAC |
 | ROUTE-06 | HMAC token matches frozen synthetic vector and key version; only token/key version leave Resolver |
