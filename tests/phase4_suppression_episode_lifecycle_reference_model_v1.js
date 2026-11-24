@@ -52,7 +52,8 @@ function validStop(x) {
 function stop(s, x) {
   if (!validStop(x)) return safe('unavailable', { reason: 'invalid_stop_contract' });
   const prior = s.events.find(e => e.type === 'provider_stop' && e.sourceKey === source(x));
-  if (prior) return prior.logicalKey === logical(x)
+  const sourceFingerprint = JSON.stringify([logical(x), x.sourceEndpoint, x.lineRef, x.receivedAt]);
+  if (prior) return prior.sourceFingerprint === sourceFingerprint
     ? safe('accepted', { replay: true, episodeId: prior.episodeId, eventCreated: false })
     : safe('unavailable', { reason: 'provider_receive_id_conflict' });
 
@@ -88,7 +89,8 @@ function stop(s, x) {
     e.lastLineRef = x.lineRef;
   }
   s.events.push(Object.freeze({
-    type: 'provider_stop', sourceKey: source(x), logicalKey: k, episodeId: e.id,
+    type: 'provider_stop', sourceKey: source(x), sourceFingerprint,
+    logicalKey: k, episodeId: e.id,
     providerName: x.providerName, environment: x.environment, receiveId: x.receiveId,
     sourceEndpoint: x.sourceEndpoint, lineRef: x.lineRef, receivedAt: x.receivedAt
   }));
@@ -96,8 +98,8 @@ function stop(s, x) {
 }
 function transition(s, x) {
   if (!x || !x.operationId || !x.episodeId) return safe('unavailable', { reason: 'invalid_lifecycle_operation' });
-  const fp = JSON.stringify([x.episodeId, x.toStatus, x.actorId, x.actorClass,
-    x.reason, x.evidence, x.policyRef, x.holdRef]);
+  const fp = JSON.stringify([x.episodeId, x.toStatus, x.authorized, x.actorId, x.actorClass,
+    x.reason, x.evidence, x.policyRef, x.holdRef, x.holdChecked, x.holdActive, x.effectiveAt]);
   const old = s.operations.find(o => o.id === x.operationId);
   if (old) return old.fingerprint === fp
     ? safe('transitioned', { replay: true, episodeId: x.episodeId })
@@ -208,7 +210,9 @@ run('SE-10', 'Lifecycle operation replay is idempotent', () => {
 run('SE-11', 'Reused lifecycle operation ID with conflicting evidence is rejected', () => {
   const s = state(); stop(s, stopInput()); const id = s.episodes[0].id;
   transition(s, lifecycleInput(id));
-  eq(transition(s, lifecycleInput(id, { evidence: 'DIFFERENT-EVIDENCE' })).status, 'unavailable', 'conflict');
+  eq(transition(s, lifecycleInput(id, { evidence: 'DIFFERENT-EVIDENCE' })).status, 'unavailable', 'conflicting evidence');
+  eq(transition(s, lifecycleInput(id, { effectiveAt: '2026-11-25T11:00:00.000Z' })).status, 'unavailable', 'conflicting effective time');
+  eq(transition(s, lifecycleInput(id, { authorized: false })).status, 'unavailable', 'different authorization context');
   eq(s.events.filter(e => e.type === 'lifecycle_transition').length, 1, 'no duplicate');
 });
 run('SE-12', 'Event journal has no mutation/deletion interface in reference API', () => {
@@ -230,6 +234,13 @@ run('SE-14', 'Provider receive ID reused for a different token is a conflict', (
   eq(s.episodes.length, 1, 'no episode'); eq(s.events.length, 1, 'no event');
 });
 
+run('SE-15', 'Same provider receive ID with conflicting line provenance is rejected as a payload conflict', () => {
+  const s = state(); stop(s, stopInput()); const before = JSON.stringify(s);
+  const r = stop(s, stopInput({ lineRef: 'DIFFERENT-LINE-REF' }));
+  eq(r.status, 'unavailable', 'conflicting source payload is rejected');
+  eq(r.reason, 'provider_receive_id_conflict', 'typed conflict reason');
+  eq(JSON.stringify(s), before, 'conflicting replay cannot mutate episode or event history');
+});
 const report = {
   suite: 'PHASE4_SUPPRESSION_EPISODE_LIFECYCLE_REFERENCE_MODEL_V1',
   evidence_class: 'PASS_SYNTHETIC_REFERENCE_MODEL_ONLY',
